@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
 """Compare two compiled FATSTACK versions against the same reference audio."""
+
+from dsp_lab.provenance import sha256
 import argparse
 import csv
 import hashlib
@@ -13,10 +15,6 @@ from scipy.io import wavfile
 
 TOLERANCE = 1e-6
 TRIM_SECONDS = .5
-
-
-def sha256(path):
-    return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
 def read_audio(path, sample_rate):

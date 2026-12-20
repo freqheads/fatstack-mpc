@@ -42,3 +42,10 @@ Add Fatstack to a track or bus. Start with modest Fatness and Color near zero, t
 - [Current original-binary matching results](measurements/binary100-refinement-2026-12-18/README.md)
 
 [MIT license](LICENSE) · [Third-party notices](plugins/Fatstack/Content/THIRD_PARTY_NOTICES.txt)
+
+## DSP experiments
+
+Development measurements use [FreqHeads DSP Lab](https://github.com/freqheads/dsp-lab).
+See [experiment setup and usage](docs/DSP_LAB.md) for the pinned installation,
+existing commands, and contribution guidance. Released plugins install normally
+without DSP Lab.

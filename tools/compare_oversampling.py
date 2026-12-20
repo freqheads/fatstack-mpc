@@ -40,7 +40,7 @@ def main():
     p.add_argument('--color',nargs='+',type=float,default=[25,75])
     p.add_argument('--out',type=Path,default=Path('measurements/oversampling.json'))
     a=p.parse_args()
-    from pedalboard import load_plugin
+    from dsp_lab.hosts import load_plugin
     def load(path,name): return load_plugin(path,**({'plugin_name':name} if name else {}))
     if a.list:
         for path,name in [(a.reference,a.reference_name),(a.candidate,a.candidate_name)]:
