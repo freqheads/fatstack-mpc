@@ -57,7 +57,7 @@ def prepare():
         point='    const Tables& tables;';assert text.count(point)==1;text=text.replace(point,'    float measuredSecondB0=1,measuredSecondA1=0,measuredSecondA2=0;\n'+point)
         text=text.replace('identifiedHp1','identifiedHpPair')
         name='hp_pair_'+suffix;(OUT/f'{name}.cpp').write_text(text);models.append(name)
-    dependencies=[Path(__file__),ROOT/'tools/trial_identified_hp1_v6.py',ROOT/'plugins/Fatstack/src/FastApproxMath.h',
+    dependencies=[Path(__file__),ROOT/'scripts/trial_identified_hp1_v6.py',ROOT/'plugins/Fatstack/src/FastApproxMath.h',
         ROOT/'measurements/refinement-v6-2026-12-15/startup/hp2-cold44100/HP-cascade-model.cpp',
         ROOT/'measurements/refinement-v6-2026-12-15/startup/hp2-cold44100/CASCADE-MODEL-LOCK.json',
         ROOT/'measurements/refinement-v6-2026-12-15/hp-identification/hp2-isolation/fresh/COEFFICIENT-FREEZE.json']

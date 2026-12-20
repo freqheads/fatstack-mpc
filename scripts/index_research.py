@@ -41,7 +41,7 @@ def main():
     parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('--check',action='store_true',help='verify generated files are current without writing');args=parser.parse_args()
     for name,text in render().items():
         path=ROOT/'measurements'/name
-        if args.check:assert path.read_bytes()==text.encode(),f'Stale index: {path}; run tools/index_research.py'
+        if args.check:assert path.read_bytes()==text.encode(),f'Stale index: {path}; run scripts/index_research.py'
         else:path.write_bytes(text.encode())
     print('PASS: study coverage, report links/hashes and generated catalogs'+(' verified' if args.check else ' updated'))
 

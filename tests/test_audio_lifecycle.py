@@ -8,7 +8,7 @@ import tempfile
 import time
 import unittest
 
-TOOLS = Path(__file__).resolve().parents[1] / 'tools'
+TOOLS = Path(__file__).resolve().parents[1] / 'scripts'
 sys.path.insert(0, str(TOOLS))
 from audio_test import run_case
 from check_no_audio import violations

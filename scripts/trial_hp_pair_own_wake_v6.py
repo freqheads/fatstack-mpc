@@ -85,8 +85,8 @@ def prepare():
         patches[suffix]={'original_sha256':sha(OLD/f'hp_pair_{suffix}.cpp'),
             'new_sha256':sha(OUT/name),'measured_float_kernel_unchanged':True,
             'stage_coefficients_prepared_before_both_channels':True}
-    dependencies=[Path(__file__),PROJECT/'tools/trial_identified_hp1_v6.py',PROJECT/'tools/trial_identified_hp_pair_v6.py',
-        PROJECT/'tools/validate_idle_gate_regression_v5.py',PROJECT/'plugins/Fatstack/src/FastApproxMath.h',
+    dependencies=[Path(__file__),PROJECT/'scripts/trial_identified_hp1_v6.py',PROJECT/'scripts/trial_identified_hp_pair_v6.py',
+        PROJECT/'scripts/validate_idle_gate_regression_v5.py',PROJECT/'plugins/Fatstack/src/FastApproxMath.h',
         STARTUP/'hp-stage-wake/existing-block1-discriminator.json',
         STARTUP/'hp44100-discriminator/HP1-FULL-MODEL-LOCK.json',
         STARTUP/'hp2-cold44100/CASCADE-MODEL-LOCK.json']

@@ -1,7 +1,7 @@
 from pathlib import Path
 from PIL import Image, ImageDraw
 import sys
-root=Path(__file__).resolve().parent
+root=Path(__file__).resolve().parents[2]/'plugins/Fatstack'
 assets=root/'assets'; assets.mkdir(exist_ok=True)
 im=Image.open(sys.argv[1]).convert('RGB')
 w,h=im.size

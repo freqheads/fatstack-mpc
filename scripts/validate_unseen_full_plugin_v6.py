@@ -157,7 +157,7 @@ def lock(candidate,expected):
     files.update({str(OUT/name):digest for name,digest in prepared['plans'].items()})
     for path in (OUT/'PREPARED.json',OUT/'candidate-206.cpp',OUT/'baseline-205.cpp',OUT/'candidate-lineage.patch',
         OUT/'CANDIDATE-MODEL-LOCK.json',frozen_host,
-        Path(__file__),PROJECT/'tools/validate_idle_gate_regression_v5.py',PROJECT/'plugins/Fatstack/src/FastApproxMath.h',
+        Path(__file__),PROJECT/'scripts/validate_idle_gate_regression_v5.py',PROJECT/'plugins/Fatstack/src/FastApproxMath.h',
         PROJECT.parent/'mpc-plugin-builder-sdk/framework/mpc_plugin.h'):
         files[str(path)]=sha(path)
     for path in sorted((OUT/'generated-native-build').rglob('*')):

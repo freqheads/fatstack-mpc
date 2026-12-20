@@ -96,7 +96,7 @@ def prepare():
     dump(OUT/'C0-PREFLIGHT.json',{'scope':'Coefficient-only preflight; no audio validation/output. Three fixed C0 targets, no fit/grid. Global stability across every possible control history is not established.',
         'compile_command':command,'preflight_library_sha256':sha(library),'rates':targets})
     records=api.records();assert len(records)==616
-    dependencies=[Path(__file__),PROJECT/'tools/validate_idle_gate_regression_v5.py',
+    dependencies=[Path(__file__),PROJECT/'scripts/validate_idle_gate_regression_v5.py',
         PROJECT/'plugins/Fatstack/src/FastApproxMath.h',ROOT/'hp-pair-own-wake/results.json',
         ROOT/'color-ramp-whole-path/results.json',ROOT/'color-ramp-whole-path/DECLARATION.json',
         ROOT/'color-b0-boundaries/README.md',ROOT/'color-b0-boundaries/RESULTS.json']

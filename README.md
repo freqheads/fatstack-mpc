@@ -34,6 +34,27 @@ Requires **MPC OS 3.10.1 or later** with External Plugin Support.
 
 Add Fatstack to a track or bus. Start with modest Fatness and Color near zero, then raise Fatness for more body and add Color to taste. Adjust Output to match the level when comparing with bypass. On MPC, lower Mix to blend a stronger effect with the dry signal.
 
+## Signal chain
+
+The shared audio core processes the stereo signal in this order:
+
+```mermaid
+flowchart LR
+    I[Input] --> H[Two high-pass filters]
+    H --> E[Color EQ]
+    E --> G[Gain]
+    G --> C[Stereo-linked compression]
+    C --> M[Fatness makeup]
+    M --> L[Soft limiting]
+    L --> O[Output trim]
+```
+
+Fatness controls compression and makeup; Color shapes the EQ and limiter knee.
+The MPC wrapper adds optional oversampling around the core, Auto Gain on the wet
+signal, and an aligned dry/wet Mix. On MPC, Output trim follows Mix; the dry and
+wet paths share the declared 32-frame latency. The desktop wrapper exposes the
+four core controls.
+
 ## Close to Sausage Fattener
 
 Fatstack is very close sonically to Sausage Fattener. In the final qualification,

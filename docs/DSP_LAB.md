@@ -30,10 +30,10 @@ require DSP Lab.
 For WAV analysis and temporary-audio checks:
 
 ```sh
-python tools/compare.py generate measurements/input --probe noise
-python tools/compare.py compare /absolute/reference /absolute/candidate measurements/comparison.json
+python scripts/compare.py generate measurements/input --probe noise
+python scripts/compare.py compare /absolute/reference /absolute/candidate measurements/comparison.json
 python -m unittest discover -s tests -v
-python tools/check_no_audio.py
+python scripts/check_no_audio.py
 ```
 
 The comparison command pairs same-named WAVs in two directories. It preserves
@@ -41,8 +41,8 @@ FATSTACK's original 44.1 kHz normalization, cross-correlation alignment, residua
 and harmonic calculations. Probe generation is explicit; normal validation
 uses one procedural input at a time without retaining audio.
 
-To host a local effect, install `python -m pip install -r tools/requirements.txt`,
-then follow `python tools/render_reference.py --help` and the existing capture
+To host a local effect, install `python -m pip install -r scripts/requirements.txt`,
+then follow `python scripts/render_reference.py --help` and the existing capture
 settings. Host loading, capture provenance, scratch storage, signal/metric primitives,
 and SDK WAV validation use DSP Lab. Named probes, analysis settings, report
 policies, and all plugin-specific tests stay in this repository. Existing parameter mappings, gain unit confirmation,
@@ -61,3 +61,15 @@ belong in DSP Lab. Plugin DSP, parameter semantics, and acceptance criteria
 belong here. Validate a shared change, publish its commit, then update
 `requirements-dsp-lab.txt` and run the affected tests. The DSP Lab developer
 guide describes this process.
+
+## Repository script paths
+
+Developer commands and helper sources live in `scripts/` (formerly `tools/`).
+Use the updated paths in the current build, tests and guides. Historical
+experiment reports and frozen source snapshots retain their acquisition-time
+paths; reproduce those snapshots at their recorded revision. External SDK
+checkouts keep their own directory layout.
+
+Skin generators, preview support, editable artwork and bundled fonts are grouped
+under [`mpc-skin/`](../mpc-skin/README.md). SDK-required project inputs and
+generated package skin folders retain their native layout.

@@ -581,7 +581,7 @@ def finalize():
         'recordings_both_versions': len(rows)*2})
     files = {p.name: sha(p) for p in sorted(ROOT.iterdir()) if p.is_file() and
              p.suffix in ('.json','.md','.csv','.log','.cpp') and p.name != 'MANIFEST.json'}
-    files['tools/research_hp_startup_discriminator_v6.py'] = sha(Path(__file__))
+    files['scripts/research_hp_startup_discriminator_v6.py'] = sha(Path(__file__))
     write(ROOT/'MANIFEST.json', {'scope': 'Checkpoint text/research-source inventory; generated WAVs and dylib remain local and are represented by render-provenance hashes.',
         'root': str(ROOT), 'files': files})
     print('Finalized', len(rows), 'actual pairs;', checked, 'hash checks;', len(files), 'checkpoint evidence files', flush=True)

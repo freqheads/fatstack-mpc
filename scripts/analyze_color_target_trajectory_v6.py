@@ -10,7 +10,7 @@ import subprocess
 
 PROJECT=Path(__file__).resolve().parents[1]
 ROOT=PROJECT/'measurements/refinement-v6-2026-12-15/color-target-constraints/trajectory-control'
-SOURCE=PROJECT/'tools/trial_color_ramp_v6.py'
+SOURCE=PROJECT/'scripts/trial_color_ramp_v6.py'
 HELD=[1067434512,3217137456,1054403484,3217137456,1059846624]
 
 

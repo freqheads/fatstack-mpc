@@ -1,7 +1,7 @@
 # Test audio lifecycle
 
 Audio files and dense sample arrays are local artifacts, not repository assets.
-`python3 tools/check_no_audio.py` checks tracked filenames and file headers;
+`python3 scripts/check_no_audio.py` checks tracked filenames and file headers;
 the CI suite runs it. Global ignore patterns also cover common audio formats.
 
 DSP unit tests synthesize short signals in memory. Procedural plugin checks
@@ -13,7 +13,7 @@ No full generated WAV corpus is needed for these checks. The existing
 For a test that needs files, use the standard-library-only scratch runner:
 
 ```sh
-python3 tools/audio_test.py -- /absolute/path/to/test --output '{audio_dir}/render.wav'
+python3 scripts/audio_test.py -- /absolute/path/to/test --output '{audio_dir}/render.wav'
 ```
 
 The command's working directory, TMPDIR, TMP, TEMP, and TEST_AUDIO_DIR all point

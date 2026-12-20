@@ -44,5 +44,5 @@ with tempfile.TemporaryDirectory(prefix='fatstack-meter-host-') as folder:
     copy=temporary/'host.cpp';copy.write_text(source)
     binary=temporary/'host'
     subprocess.run([str(args.python),'-m','ziglang','c++','-std=c++17','-O2','-I'+str(args.sdk.resolve()/'framework'),str(copy),'-o',str(binary)],check=True)
-    subprocess.run([sys.executable,str(root.parents[1]/'tools/check_host_audio.py'),
+    subprocess.run([sys.executable,str(root.parents[1]/'scripts/check_host_audio.py'),
                     '--host',str(binary),'--plugin',str(args.plugin.resolve())],check=True)

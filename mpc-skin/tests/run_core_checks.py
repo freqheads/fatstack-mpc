@@ -11,7 +11,7 @@ import time
 
 SKIN = Path(__file__).resolve().parents[1]
 REPOSITORY = SKIN.parent
-sys.path.insert(0, str(REPOSITORY / 'tools'))
+sys.path.insert(0, str(REPOSITORY / 'scripts'))
 from audio_test import run_case
 
 

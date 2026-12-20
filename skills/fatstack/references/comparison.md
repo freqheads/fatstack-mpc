@@ -35,7 +35,7 @@ provenance and keep the caveat near the claim.
 Use DSP Lab for all reusable infrastructure: signals, host capture, audio I/O,
 scratch storage, generic metrics and provenance. Keep normalized parameter
 mapping, named cases, clocks/reset rules and acceptance policy in Fatstack.
-The general historical `tools/compare.py` adapter includes alignment diagnostics;
+The general historical `scripts/compare.py` adapter includes alignment diagnostics;
 do not silently use its aligned residual as the raw whole-record score.
 
 Before new reference acquisition, freeze the hypothesis/source, inputs,
@@ -58,6 +58,6 @@ assume a lack of user feedback is a successful listening result.
 
 Record findings, retained regressions, source/input/artifact hashes and coverage
 in a dated report. Update `measurements/studies.json` and run
-`python tools/index_research.py`. Preserve old numerical evidence and chronology.
+`python scripts/index_research.py`. Preserve old numerical evidence and chronology.
 Do not commit audio, dense sample arrays or vendor binaries; historical local
 paths/hashes do not establish that a capture survived cleanup.

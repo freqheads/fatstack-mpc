@@ -24,7 +24,7 @@ compatibility and pin the approved available shared commit after validation.
 For the released MPC project, supply a supported MPC Plugin SDK checkout:
 
 ```sh
-python tools/build_mpc.py --sdk /absolute/path/to/mpc-plugin-builder-sdk
+python scripts/build_mpc.py --sdk /absolute/path/to/mpc-plugin-builder-sdk
 ```
 
 The runner uses a fresh isolated `build-mpc/Fatstack` stage by default and runs
@@ -48,7 +48,7 @@ Run the checks relevant to the change:
 
 ```sh
 python -m unittest discover -s tests -v
-python tools/check_no_audio.py
+python scripts/check_no_audio.py
 python plugins/Fatstack/tests/run_color_regressions.py --sdk-framework /absolute/sdk/framework --sanitizers --negative-controls
 python plugins/Fatstack/tests/run_dsp_regressions.py --sdk-framework /absolute/sdk/framework --sanitizers --negative-controls
 python mpc-skin/tests/run_core_checks.py --sdk /absolute/sdk --output /absolute/fresh-results --tests core_sync core_parity features autogain skin meter_clipping lifecycle

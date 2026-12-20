@@ -33,7 +33,7 @@ def prepare():
         'models':['baseline','paired_hp','paired_hp_colour_target_delta'],
         'hypothesis':'Delta from newTarget−previousTarget, accumulate current32floatsteps without endpoint snapping. This allows cumulative history drift beyond16ULP; unlike rejected target−current self-correction.',
         'unchanged':'Measured HP pair, signal FMA kernel, BW1.893/public sqrt amplitude, zero-gain identity target, parameter smoothing and first Color wake.',
-        'selection':lock['selection'],'dependencies':{str(p.relative_to(ROOT)):sha(p) for p in [Path(__file__),ROOT/'tools/trial_identified_hp1_v6.py',ROOT/'plugins/Fatstack/src/FastApproxMath.h']},
+        'selection':lock['selection'],'dependencies':{str(p.relative_to(ROOT)):sha(p) for p in [Path(__file__),ROOT/'scripts/trial_identified_hp1_v6.py',ROOT/'plugins/Fatstack/src/FastApproxMath.h']},
         'sources':{p.name:sha(p) for p in OUT.glob('*.cpp')}}
     (OUT/'DECLARATION.json').write_text(json.dumps(record,indent=2)+'\n')
 

@@ -149,7 +149,7 @@ def main():
         path=OUT/f'gate_reset{reset}.cpp'
         path.write_text(f'#define IDLE_RESET {reset}\n'+proto)
         sources[f'reset{reset}']=path
-    spec=importlib.util.spec_from_file_location('hpv4', ROOT/'tools/research_hp_startup_v4.py')
+    spec=importlib.util.spec_from_file_location('hpv4', ROOT/'scripts/research_hp_startup_v4.py')
     helper=importlib.util.module_from_spec(spec);spec.loader.exec_module(helper)
     settings=json.loads((DATA/'plan-candidate.json').read_text())['cases']
     rows=[]

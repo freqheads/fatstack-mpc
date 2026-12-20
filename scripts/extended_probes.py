@@ -150,7 +150,7 @@ def main():
                         "channel_peaks": np.max(np.abs(audio), axis=0).tolist(),
                         "rms": float(np.sqrt(np.mean(audio.astype(np.float64) ** 2))),
                         "sha256": hashlib.sha256(path.read_bytes()).hexdigest()})
-    manifest = {"generator": "tools/extended_probes.py", "schema_version": 1,
+    manifest = {"generator": "scripts/extended_probes.py", "schema_version": 1,
                 "sample_rate": args.sample_rate, "channels": 2, "sample_format": "IEEE float32",
                 "frames": frames, "frames_mod_128": frames % 128, "nominal_seconds": args.seconds,
                 "actual_seconds": frames / args.sample_rate, "seed": SEED,

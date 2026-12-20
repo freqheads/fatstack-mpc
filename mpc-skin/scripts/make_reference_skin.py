@@ -9,7 +9,7 @@ p.add_argument("sdk",type=Path)
 a=p.parse_args()
 sys.path.insert(0,str(a.sdk.resolve()/"tools"))
 import gen_ui as u
-out=Path(__file__).resolve().parent/"skins"; out.mkdir(exist_ok=True)
+out=Path(__file__).resolve().parents[2]/"plugins/Fatstack/skins"; out.mkdir(exist_ok=True)
 im=Image.open(a.mockup).convert("RGB")
 if abs(im.width/im.height-1568/981)>.02: raise ValueError("Expected full final approved mockup including host chrome")
 im=im.resize((1568,981),Image.Resampling.LANCZOS)

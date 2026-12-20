@@ -205,7 +205,7 @@ def audit(build, archives, catalog_tools, validation):
             assert checker == f'OK: fatstack {version} (0 warnings)', checker
         packages[archive.name] = {'sha256': sha(archive.read_bytes()), 'bytes': archive.stat().st_size, 'catalog_check': checker}
 
-    source_files = ['CMakeLists.txt', 'desktop/CMakeLists.txt', 'plugins/Fatstack/plugin.json', 'plugins/Fatstack/src/Fatstack.cpp', 'mpc-skin/CORE-SYNC.json', 'mpc-skin/build_skin.py', 'mpc-skin/tests/skin_regressions.py', 'mpc-skin/tests/preset_host.cpp', 'mpc-skin/plugins/Fatstack/plugin.json', 'mpc-skin/skin-preview.png', 'tested.json', 'tools/verify_release_candidate.py']
+    source_files = ['CMakeLists.txt', 'desktop/CMakeLists.txt', 'plugins/Fatstack/plugin.json', 'plugins/Fatstack/src/Fatstack.cpp', 'mpc-skin/CORE-SYNC.json', 'mpc-skin/build_skin.py', 'mpc-skin/tests/skin_regressions.py', 'mpc-skin/tests/preset_host.cpp', 'mpc-skin/plugins/Fatstack/plugin.json', 'mpc-skin/skin-preview.png', 'tested.json', 'scripts/verify_release_candidate.py']
     source_files += [str(p.relative_to(ROOT)) for folder in ('src', 'skins', 'Content') for p in sorted((project / folder).rglob('*')) if p.is_file()]
     tested = json.loads((ROOT / 'tested.json').read_text())
     current_records = [r for r in tested if r['version'] == version]

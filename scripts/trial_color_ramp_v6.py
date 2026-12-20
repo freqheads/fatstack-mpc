@@ -86,7 +86,7 @@ def prepare():
         'hypothesis':'BW1.893, known parameter-domain smoothing, float coefficient target/ramp32, zero-gain identity target, own first Color wake snap and float DFI/FMA. No rawColor-change reset or output fit.',
         'prior_rejection_context':'V4 float coefficient trial retained double signal state and inaccurate HPs. This joint hypothesis is new, not an unchanged revival.',
         'selection':'Retain original strict rate/cohort raw+settled RMS and raw-max gates; new independent complete plugin validation required.',
-        'dependencies':{str(p.relative_to(ROOT)):sha(p) for p in [Path(__file__),ROOT/'tools/trial_identified_hp1_v6.py',ROOT/'plugins/Fatstack/src/FastApproxMath.h',PAIR]},
+        'dependencies':{str(p.relative_to(ROOT)):sha(p) for p in [Path(__file__),ROOT/'scripts/trial_identified_hp1_v6.py',ROOT/'plugins/Fatstack/src/FastApproxMath.h',PAIR]},
         'sources':{p.name:sha(p) for p in OUT.glob('*.cpp')}}
     (OUT/'DECLARATION.json').write_text(json.dumps(record,indent=2)+'\n')
     (OUT/'coefficient-state.cpp').write_text(COLOUR)

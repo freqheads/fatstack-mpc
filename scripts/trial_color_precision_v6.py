@@ -28,7 +28,7 @@ def prepare():
         'models':['baseline','paired_hp','paired_hp_float_color_state'],
         'hypothesis':'Same chained-FMA float state as causally established HPs, with original Color target and interpolation unchanged. This separates sample arithmetic from coefficient-generation changes.',
         'difference':'One branch extends processMeasured to Color at44.1/48/96 only. No new target formula, coefficient ramp or parameter fit.',
-        'selection':lock['selection'],'dependencies':{str(p.relative_to(ROOT)):sha(p) for p in [Path(__file__),ROOT/'tools/trial_identified_hp1_v6.py',ROOT/'plugins/Fatstack/src/FastApproxMath.h']},
+        'selection':lock['selection'],'dependencies':{str(p.relative_to(ROOT)):sha(p) for p in [Path(__file__),ROOT/'scripts/trial_identified_hp1_v6.py',ROOT/'plugins/Fatstack/src/FastApproxMath.h']},
         'sources':{p.name:sha(p) for p in OUT.glob('*.cpp')}}
     (OUT/'DECLARATION.json').write_text(json.dumps(record,indent=2)+'\n')
 

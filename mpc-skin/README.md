@@ -10,4 +10,11 @@ Version 1.1 improves Color, Gain, silence/wake behavior and host lifecycle handl
 
 Requires MPC OS 3.10.1+ with Enable Enhancements and External Plugin Support. The published 1.1.0 build is user-verified on MPC XL (Gen2), OS 3.11.0.12, on December 18, 2026. UI fit, 1× defaults, audio/controls, presets, both popups, Q-Links and save/reload passed. Gen1 is unverified. The preview is a composition of shipped assets, not a hardware capture. Original code is MIT licensed; third-party notices are included.
 
-Build in an isolated stage with `python3 tools/build_mpc.py --sdk /path/to/mpc-plugin-builder-sdk`. The installed SDK folder is `FreqHeads - VST - Fatstack`. See [1.1 release record](../measurements/releases/1.1.0/README.md).
+Build in an isolated stage with `python3 scripts/build_mpc.py --sdk /path/to/mpc-plugin-builder-sdk`. The installed SDK folder is `FreqHeads - VST - Fatstack`. See [1.1 release record](../measurements/releases/1.1.0/README.md).
+
+## Source layout
+
+Skin generators and preview code live in `mpc-skin/scripts/`; fonts and source
+artwork belong under this directory as well. General build, test and comparison
+commands live in the repository's `scripts/` directory. SDK-required project
+inputs and generated `skins/` / `Plugin Skins/` outputs keep their package layout.

@@ -44,7 +44,7 @@ Install the [pinned Python tooling](DSP_LAB.md), then run the ordinary checks:
 
 ```sh
 python -m unittest discover -s tests -v
-python tools/check_no_audio.py
+python scripts/check_no_audio.py
 ```
 
 For DSP changes, use the owned regressions; they do not require Sausage Fattener:
@@ -76,4 +76,4 @@ Commit small reports, definitions, patches and hashes rather than waveforms,
 dense sample arrays or vendor binaries. Shared infrastructure belongs in
 [DSP Lab](DSP_LAB.md); Fatstack recipes, policies and tests stay here. Add a
 human-readable report to a dated study and update the catalog with
-`python tools/index_research.py` after adding a campaign to `measurements/studies.json`.
+`python scripts/index_research.py` after adding a campaign to `measurements/studies.json`.

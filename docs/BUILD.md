@@ -18,7 +18,7 @@ cd fatstack-mpc
 Install the [pinned Python tools](DSP_LAB.md) in a virtual environment, then:
 
 ```sh
-python tools/build_mpc.py --sdk ../mpc-plugin-builder-sdk
+python scripts/build_mpc.py --sdk ../mpc-plugin-builder-sdk
 ```
 
 The runner stages the release project in a new `build-mpc/Fatstack` directory,

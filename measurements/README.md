@@ -36,6 +36,6 @@ machine evidence remain historical; Markdown links were repaired after docs move
 
 For a new campaign, follow the [comparison workflow](../docs/COMPARISON.md),
 add a report and an entry in `studies.json`, then run
-`python tools/index_research.py`. `catalog.json` and `catalog.csv` are generated
+`python scripts/index_research.py`. `catalog.json` and `catalog.csv` are generated
 navigation aids. They inventory retained files and report hashes, not a new
 numerical or listening validation.

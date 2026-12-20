@@ -27,7 +27,7 @@ requests and the exact candidate mapping.
 Generate only the probes needed for the hypothesis:
 
 ```sh
-python tools/compare.py generate /absolute/study/input --probe noise
+python scripts/compare.py generate /absolute/study/input --probe noise
 build-mac/FatstackRender_artefacts/Release/FatstackRender --plugin /absolute/SausageFattener.vst3 --list
 ```
 
@@ -57,7 +57,7 @@ raw peak/RMS error and nonfinite sample counts. Keep signed zero when reporting
 bit-exactness. If a reference is nonfinite, whole-record real peak/RMS is
 undefined; retain the failure instead of replacing it with a finite-only pass.
 
-The general `tools/compare.py compare` command includes cross-correlation
+The general `scripts/compare.py compare` command includes cross-correlation
 alignment diagnostics. Its aligned residual must not be reported as the raw
 whole-record exactness metric. Fitted gain/delay, settled windows and spectral
 features can aid diagnosis, but remain separate from unmodified primary scores.

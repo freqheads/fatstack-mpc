@@ -49,7 +49,7 @@ def generate(root):
                             "peak": float(np.max(abs(samples))),
                             "sha256": hashlib.sha256(path.read_bytes()).hexdigest()})
         write_json(folder / "manifest.json", {
-            "generator": "tools/spectrum_validation.py", "sample_rate": sr,
+            "generator": "scripts/spectrum_validation.py", "sample_rate": sr,
             "duration_seconds": duration, "tail_samples": 17, "channels": 2,
             "chirp_start_hz": 20, "chirp_end_hz": .49 * sr,
             "noise_spectrum": "Independent stereo white noise up to Nyquist",
