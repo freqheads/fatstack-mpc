@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
 """Bounded black-box identification of HP/C0 coefficient and state arithmetic."""
+
+from dsp_lab.provenance import sha256 as digest
 import argparse
 import ctypes
 import hashlib
@@ -22,10 +24,6 @@ RATES = (48000,96000)
 FRAMES = 65536
 SEED = 202612151701
 GAIN = 1.1219635009765625
-
-
-def digest(path):
-    return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
 def plugin_binary(plugin):

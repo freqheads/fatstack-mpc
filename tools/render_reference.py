@@ -2,9 +2,10 @@
 """Offline reference rendering using a locally installed licensed VST3 or AU."""
 import argparse, itertools, json, hashlib
 from pathlib import Path
+from dsp_lab.provenance import toolchain
 import numpy as np
 from scipy.io import wavfile
-from pedalboard import load_plugin
+from dsp_lab.hosts import load_plugin
 from compare import read, SR
 
 def main():
@@ -62,6 +63,6 @@ def main():
             tmp=dest.with_suffix(".tmp.wav")
             wavfile.write(tmp,SR,y.T.astype(np.float32)); tmp.replace(dest)
             records.append({"file":path.name,"input_sha256":hashlib.sha256(path.read_bytes()).hexdigest(),"output_sha256":hashlib.sha256(dest.read_bytes()).hexdigest()})
-        (folder/"manifest.json").write_text(json.dumps({"plugin":a.plugin,"plugin_name":a.plugin_name,"sample_rate":SR,"buffer_size":128,"parameters":dict(zip(names,values)),"files":records},indent=2))
+        (folder/"manifest.json").write_text(json.dumps({"plugin":a.plugin, 'dsp_lab': toolchain(),"plugin_name":a.plugin_name,"sample_rate":SR,"buffer_size":128,"parameters":dict(zip(names,values)),"files":records},indent=2))
         print(f"Rendered {folder}: {len(records)} probes",flush=True)
 if __name__=="__main__": main()

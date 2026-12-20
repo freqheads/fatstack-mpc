@@ -1,58 +1,54 @@
 #!/usr/bin/env python3
 """Generate matched stereo probes and compare offline renders. No proprietary code."""
+
+from dsp_lab.provenance import toolchain
+from dsp_lab.metrics import rms, db, aligned_by_correlation, harmonic_levels
+from dsp_lab.signals import time_axis, tone, stereo, linear_fade, log_sweep, normal_noise
+from dsp_lab.audio import read_stereo as read
+
 import argparse, json
 from pathlib import Path
 import numpy as np
 from scipy.io import wavfile
-from scipy import signal
+
+# This repository owns fixture names/settings; DSP Lab supplies the reusable math.
 SR=44100
-def read(p):
-    sr,x=wavfile.read(p)
-    if np.issubdtype(x.dtype,np.integer):
-        info=np.iinfo(x.dtype)
-        x=(x.astype(float)-128)/128 if x.dtype==np.uint8 else x.astype(float)/max(abs(info.min),info.max)
-    x=np.asarray(x,dtype=float)
-    if x.ndim==1: x=x[:,None]
-    if sr!=SR or x.shape[1]!=2 or not np.isfinite(x).all(): raise ValueError(f"{p}: expected finite 44.1 kHz stereo")
-    return x
+
 PROBE_NAMES=tuple(f"sine_{hz}_{db}" for hz in (100,997,5000,10000)
                  for db in (-30,-18,-6,-1))+("sweep","steps","noise")
+
 def probe(name):
     """Return one original deterministic stereo fixture; never write test audio."""
     if name not in PROBE_NAMES: raise ValueError("Unknown probe: "+name)
-    t=np.arange(3*SR)/SR
-    fade=np.minimum(1,np.minimum(t/.02,(3-t)/.02))
+    t=time_axis(SR,3*SR)
+    fade=linear_fade(t,3,.02)
     if name.startswith("sine_"):
         _,hz,level=name.split("_")
-        x=10**(int(level)/20)*np.sin(2*np.pi*int(hz)*t)*fade
-        return np.column_stack((x,x)).astype(np.float32)
+        x=tone(t,int(hz),10**(int(level)/20))*fade
+        return stereo(x)
     if name=="sweep":
-        x=.25*signal.chirp(t,20,t[-1],20000,method="logarithmic")*fade
-        return np.column_stack((x,x)).astype(np.float32)
+        x=log_sweep(t,20,20000,.25)*fade
+        return stereo(x)
     if name=="steps":
-        x=np.sin(2*np.pi*997*t)*np.where((t%1)<.5,.05,.8)*fade
-        return np.column_stack((x,x*.5)).astype(np.float32)
-    return (np.random.default_rng(42).normal(0,.12,(len(t),2))*fade[:,None]).astype(np.float32)
+        x=tone(t,997)*np.where((t%1)<.5,.05,.8)*fade
+        return stereo(x,x*.5)
+    return (normal_noise(.12,(len(t),2),seed=42)*fade[:,None]).astype(np.float32)
+
 def generate(out,names=PROBE_NAMES):
     out.mkdir(parents=True,exist_ok=True)
     for name in names: wavfile.write(out/(name+".wav"),SR,probe(name))
     print(f"Wrote {len(names)} probes to {out}")
 
-def rms(x): return float(np.sqrt(np.mean(x*x)))
-def db(x): return float(20*np.log10(max(x,1e-12)))
+
 def align(a,b,maxlag=2048):
-    c=signal.correlate(a[:,0],b[:,0],method="fft")
-    lags=signal.correlation_lags(len(a),len(b))
-    valid=np.abs(lags)<=maxlag
-    lag=int(lags[valid][np.argmax(c[valid])])
-    a=a[max(lag,0):]; b=b[max(-lag,0):]
-    n=min(len(a),len(b))
-    return a[:n],b[:n],lag
+    """Keep the historical first-channel, 2048-sample alignment policy here."""
+    return aligned_by_correlation(a,b,maxlag=maxlag,channel=0)
+
 def harmonics(x,hz):
-    x=x[SR//2:SR*2,0]
-    if len(x)<SR: return []
-    t=np.arange(len(x))/SR; w=np.hanning(len(x))
-    return [db(2*abs(np.sum(x*w*np.exp(-2j*np.pi*hz*k*t)))/w.sum()) for k in range(1,min(10,int((SR/2-1)//hz))+1)]
+    """Choose this plugin's settled 0.5-to-2-second harmonic analysis region."""
+    return harmonic_levels(x,hz,SR,start_frame=SR//2,stop_frame=SR*2,
+                           min_frames=SR,max_harmonics=10,channel=0)
+
 def comparison_row(name,reference,candidate):
     # Match the original float32-WAV roundtrip, without writing either render.
     a,b,lag=align(np.asarray(reference,dtype=float),np.asarray(candidate,dtype=float))
@@ -61,6 +57,7 @@ def comparison_row(name,reference,candidate):
     if Path(name).stem.startswith("sine_"):
         hz=int(Path(name).stem.split("_")[1]); row["reference_harmonics_db"]=harmonics(a,hz); row["candidate_harmonics_db"]=harmonics(b,hz)
     return row
+
 def compare(ref,candidate,out):
     rows=[]
     for p in sorted(ref.glob("*.wav")):
@@ -73,7 +70,7 @@ def compare(ref,candidate,out):
 
 def compare_plugins(a):
     # Lazy import keeps the WAV-only commands usable without Pedalboard.
-    from pedalboard import load_plugin
+    from dsp_lab.hosts import load_plugin
     import itertools
     def load(path,name):
         if str(path).lower().endswith((".dll",".so",".vst")):
@@ -114,7 +111,7 @@ def compare_plugins(a):
                 y=np.asarray(fx.process(x.copy(),SR,buffer_size=128,reset=True))
                 if y.shape!=x.shape or not np.isfinite(y).all(): raise ValueError(f"Invalid render: {source}")
                 rendered.append(y.T.astype(np.float32))
-                manifests[idx]=dict(plugin=path,plugin_name=name,parameters=mapping,
+                manifests[idx]=dict(dsp_lab=toolchain(),plugin=path,plugin_name=name,parameters=mapping,
                                     sample_rate=SR,buffer_size=128)
             rows.append(comparison_row(source.name,*rendered))
             del x,rendered,y  # Release this case before generating the next.

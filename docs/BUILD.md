@@ -1,4 +1,8 @@
 # Building Fatstack
+
+For Python-based checks and measurements, first install the pinned
+[DSP Lab experiment tools](DSP_LAB.md). Use that environment for the commands
+below; DSP Lab does not replace the plugin compiler or MPC SDK.
 Target: MPC XL and Live III, MPC OS 3.10.1, AArch64.
 ## Desktop cross-build (supported)
 Install Git, Python 3 and a C++ toolchain. The SDK uses Zig by default and can bootstrap it. See https://github.com/inmusic-software/mpc-plugin-builder-sdk/blob/main/docs/building.md .
