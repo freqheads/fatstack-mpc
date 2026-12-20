@@ -2,14 +2,61 @@
 """Generate matched stereo probes and compare offline renders. No proprietary code."""
 
 from dsp_lab.provenance import toolchain
+from dsp_lab.metrics import rms, db, aligned_by_correlation, harmonic_levels
+from dsp_lab.signals import time_axis, tone, stereo, linear_fade, log_sweep, normal_noise
 from dsp_lab.audio import read_stereo as read
-from dsp_lab.fatstack_metrics import rms, db, align, harmonics, comparison_row
 
-from dsp_lab.fatstack_fixtures import SR, PROBE_NAMES, probe, generate
 import argparse, json
 from pathlib import Path
 import numpy as np
 from scipy.io import wavfile
+
+# This repository owns fixture names/settings; DSP Lab supplies the reusable math.
+SR=44100
+
+PROBE_NAMES=tuple(f"sine_{hz}_{db}" for hz in (100,997,5000,10000)
+                 for db in (-30,-18,-6,-1))+("sweep","steps","noise")
+
+def probe(name):
+    """Return one original deterministic stereo fixture; never write test audio."""
+    if name not in PROBE_NAMES: raise ValueError("Unknown probe: "+name)
+    t=time_axis(SR,3*SR)
+    fade=linear_fade(t,3,.02)
+    if name.startswith("sine_"):
+        _,hz,level=name.split("_")
+        x=tone(t,int(hz),10**(int(level)/20))*fade
+        return stereo(x)
+    if name=="sweep":
+        x=log_sweep(t,20,20000,.25)*fade
+        return stereo(x)
+    if name=="steps":
+        x=tone(t,997)*np.where((t%1)<.5,.05,.8)*fade
+        return stereo(x,x*.5)
+    return (normal_noise(.12,(len(t),2),seed=42)*fade[:,None]).astype(np.float32)
+
+def generate(out,names=PROBE_NAMES):
+    out.mkdir(parents=True,exist_ok=True)
+    for name in names: wavfile.write(out/(name+".wav"),SR,probe(name))
+    print(f"Wrote {len(names)} probes to {out}")
+
+
+def align(a,b,maxlag=2048):
+    """Keep the historical first-channel, 2048-sample alignment policy here."""
+    return aligned_by_correlation(a,b,maxlag=maxlag,channel=0)
+
+def harmonics(x,hz):
+    """Choose this plugin's settled 0.5-to-2-second harmonic analysis region."""
+    return harmonic_levels(x,hz,SR,start_frame=SR//2,stop_frame=SR*2,
+                           min_frames=SR,max_harmonics=10,channel=0)
+
+def comparison_row(name,reference,candidate):
+    # Match the original float32-WAV roundtrip, without writing either render.
+    a,b,lag=align(np.asarray(reference,dtype=float),np.asarray(candidate,dtype=float))
+    if len(a)<SR: raise ValueError("Render too short")
+    row=dict(file=name,lag_samples=lag,reference_rms_db=db(rms(a)),candidate_rms_db=db(rms(b)),reference_peak_db=db(np.max(abs(a))),candidate_peak_db=db(np.max(abs(b))),residual_db=db(rms(a-b)),relative_residual_db=db(rms(a-b)/max(rms(a),1e-12)))
+    if Path(name).stem.startswith("sine_"):
+        hz=int(Path(name).stem.split("_")[1]); row["reference_harmonics_db"]=harmonics(a,hz); row["candidate_harmonics_db"]=harmonics(b,hz)
+    return row
 
 def compare(ref,candidate,out):
     rows=[]

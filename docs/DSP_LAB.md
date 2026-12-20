@@ -43,8 +43,9 @@ uses one procedural input at a time without retaining audio.
 
 To host a local effect, install `python -m pip install -r tools/requirements.txt`,
 then follow `python tools/render_reference.py --help` and the existing capture
-settings. Host loading, capture provenance, scratch storage, and SDK WAV
-validation now use DSP Lab. Existing parameter mappings, gain unit confirmation,
+settings. Host loading, capture provenance, scratch storage, signal/metric primitives,
+and SDK WAV validation use DSP Lab. Named probes, analysis settings, report
+policies, and all plugin-specific tests stay in this repository. Existing parameter mappings, gain unit confirmation,
 reference binaries, fitting models, volatile-meter identities, and historical
 research remain here. See [build instructions](BUILD.md) for the MPC SDK host.
 
@@ -55,7 +56,7 @@ binary hashes, source commits, rate/block, reset, and latency behavior. Existing
 archived experiments remain associated with their original source revisions.
 Do not replace old evidence when upgrading the tooling.
 
-Common host, I/O, metrics, scheduling, provenance, or inspection improvements
+Reusable host, I/O, signal/metric primitives, scheduling, provenance, or inspection improvements
 belong in DSP Lab. Plugin DSP, parameter semantics, and acceptance criteria
 belong here. Validate a shared change, publish its commit, then update
 `requirements-dsp-lab.txt` and run the affected tests. The DSP Lab developer
