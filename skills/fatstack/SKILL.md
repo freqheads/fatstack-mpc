@@ -1,0 +1,81 @@
+---
+name: fatstack
+description: Help with FreqHeads Fatstack usage, installation, builds, development, and sonic comparison with Sausage Fattener. Use for Fatstack work, including its MPC wrapper and macOS VST3, rather than unrelated audio plugins.
+---
+
+# Fatstack
+
+Support the user's requested usage or development task. Locate the intended
+`freqheads/fatstack-mpc` checkout first; an empty chat workspace need not be the
+plugin repository. Check its branch, local changes and applicable instructions.
+Use existing source and version-specific evidence rather than reconstructing
+the current product from an old experiment report.
+
+## Choose the needed guidance
+
+Read the relevant reference, then the linked guides in that checkout:
+
+- Controls, practical settings or installation: [usage and installation](references/usage-install.md).
+- Source changes, building or testing: [development and builds](references/development-build.md).
+- Matching objectives, experiments or similarity claims: [comparison objectives](references/comparison.md).
+
+The checkout's `docs/README.md` is the human documentation entry point.
+`docs/RESEARCH.md` summarizes current matching, `RELEASE_NOTES.md` summarizes
+fixes, and `measurements/INDEX.md` links dated evidence and rejected ideas.
+Treat archived “not installed,” “unreleased” and “unresolved” statements as
+version-specific, not automatic descriptions of the current product.
+
+## Require DSP Lab for reusable infrastructure
+
+Use [FreqHeads DSP Lab](https://github.com/freqheads/dsp-lab) for **any and all
+reusable infrastructure components**. This includes shared signal/probe
+primitives, host discovery/capture, process orchestration, audio I/O, temporary
+workspaces, generic metrics, experiment scheduling, provenance and validation
+utilities. Compose its existing APIs before writing new machinery.
+
+Keep Fatstack's DSP algorithms, named probe recipes, parameter mappings,
+comparison/acceptance policies, UI, state handling and plugin-specific tests in
+Fatstack. SDK/JUCE build tools remain the native compiler/packaging interfaces;
+DSP Lab is the shared experiment infrastructure, not a replacement plugin SDK.
+
+If a reusable component is missing or deficient, implement or extend it in
+DSP Lab, test compatibility with affected consumers, and prepare the upstream
+change rather than creating a parallel Fatstack-only infrastructure copy.
+Use an approved, available shared commit when updating the consumer pin;
+creating this skill does not authorize publishing or merging unrelated changes.
+
+Install the exact pin from `requirements-dsp-lab.txt` into the interpreter
+running the experiment. Read `docs/DSP_LAB.md` before changing that pin. Preserve
+fixture samples/RNG order, numeric policies and historical reporting semantics
+when extracting common mechanisms. Normal MPC/DAW plugin users do **not** need
+to install Python or DSP Lab.
+
+## Preserve the product contracts
+
+- Canonical DSP is `plugins/Fatstack/src/`; the released MPC wrapper is
+  `mpc-skin/plugins/Fatstack/`. Synchronize canonical changes with
+  `mpc-skin/sync_core.py` and verify parity.
+- The raw core owns four controls; the MPC wrapper has 17 parameters. The
+  historical Wide prototype has a separate identity and schema. Preserve the
+  intended component's IDs/order, state, presets and explicit Float/FMA behavior.
+- Gain spans −36…+36 dB. Legacy plain-value states preserve levels within Float
+  precision; historical external normalized automation outside the center
+  cannot be inferred automatically. Presets preserve Output trim.
+- New MPC instances and factory presets use 1× oversampling. Saved explicit
+  choices remain. Raw desktop latency is zero; MPC wrapper latency is 32 frames.
+- Keep builds, functional tests, reference-sample comparisons and real-device
+  validation distinct. A successful build does not establish a sound match or
+  authorize installing on a device. Follow the user's actual installation scope.
+
+## Communicate the result
+
+It is appropriate to describe Fatstack as **very close sonically to Sausage
+Fattener**. Support stronger claims with the current pinned source/artifact
+and complete-record evidence; see the comparison reference. Do not turn a
+heuristic proxy into a listening threshold or an experiment count into a
+similarity percentage. Preserve the known failure and platform limits.
+
+Write for a human user or developer. Explain behavior and practical fixes in
+guides/release notes; keep worker journals, immutable metrics, hashes, rejected
+candidates and package-validation receipts in the research archive. Update its
+index when adding a study. Keep generated audio and dense arrays out of Git.

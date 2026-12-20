@@ -1,4 +1,4 @@
-> Historical 0.2.19 submission record. Current release preparation: [Fatstack 1.0](../release-1.0/README.md).
+> Historical 0.2.19 submission record. Current release preparation: [Fatstack 1.0](../1.0.0/README.md).
 
 # Fatstack 0.2.19 OpenMPC submission
 

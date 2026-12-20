@@ -29,13 +29,13 @@ export CPLUS_INCLUDE_PATH=/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/us
 
 The final signing step follows JUCE's metadata generation so that `moduleinfo.json` is included in the signature. This is a local ad-hoc signature.
 
-To install, copy `FATSTACK.vst3` into `~/Library/Audio/Plug-Ins/VST3/`, then rescan plugins in your DAW. The build does not install automatically.
+To install, copy `Fatstack.vst3` into `~/Library/Audio/Plug-Ins/VST3/`, then rescan plugins in your DAW. The build does not install automatically.
 
 ## Offline comparison host
 
 `cmake --build build-mac --target FatstackRender -j 6` builds the offline VST3 host. It supports `--plugin /absolute/Plugin.vst3 --list`, or `--input /absolute/input --output /absolute/output --plan /absolute/plan.json` for fresh-instance rendering. Plan parameter values are normalized (0..1), keyed by stable ID or displayed name. Optional `--sample-rate` (8000..192000, default 44100) and `--block-size` (1..8192, default 128) control processing; every input must match the selected rate. Output is float32 stereo with exact input boundaries and no normalization or latency compensation. Reports preserve control values, plugin identity, rate, block size, and reported latency. A case may also contain ordered `events` with zero-based integer `frame` and normalized `parameters` objects. The host applies events immediately before that sample by splitting processing blocks at event boundaries. This is a host-block scheduling test, rather than a VST3 intra-block parameter-queue test. Warmup cycles retain initial controls and do not replay events.
 
-See `measurements/equivalence-2026-12-14/README.md` for the broader comparison suite and its results.
+See the [comparison workflow](../docs/COMPARISON.md) and [current matching summary](../docs/RESEARCH.md).
 
 ### Gain state regression
 

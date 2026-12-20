@@ -23,7 +23,7 @@ Training used all six current159 records at 48 kHz with Fatness=0, nonzero Color
 
 All per-record training raw RMS/peak and spectral/envelope/stereo metrics, including negatives, are retained in [FIT-EVALUATIONS.json](FIT-EVALUATIONS.json). Unselected points were not run on validation.
 
-The private adjustable native graph compiled successfully with strict clang++ flags (`-O3 -fno-fast-math -ffp-contract=off -fno-associative-math`); baseline settings reproduced training goldens exactly. Its build command, log and dylib hash are in [fit-build/BUILD.json](fit-build/BUILD.json). Then the actual selected constant source [SELECTED.cpp](SELECTED.cpp), SHA256 `c655edd3a7a0c4687ef8408e7b8e6c51e4543b8b76605ec5af94f9e021452be6`, was compiled independently as H1 alongside native H0 by the shared runner. The final patch [trial/H1.patch](trial/H1.patch) is empty by design. Final strict commands/logs/library hashes and pre-build hashes are under [trial](trial/).
+The private adjustable native graph compiled successfully with strict clang++ flags (`-O3 -fno-fast-math -ffp-contract=off -fno-associative-math`); baseline settings reproduced training goldens exactly. Its build command, log and dylib hash are in [fit-build/BUILD.json](fit-build/BUILD.json). Then the actual selected constant source [SELECTED.cpp](SELECTED.cpp), SHA256 `c655edd3a7a0c4687ef8408e7b8e6c51e4543b8b76605ec5af94f9e021452be6`, was compiled independently as H1 alongside native H0 by the shared runner. The final patch [trial/H1.patch](trial/H1.patch) is empty by design. Final strict commands/logs/library hashes and pre-build hashes are under [trial](trial).
 
 | Evaluation set | Records / active | Mean loss H0 → H1 | ≤1e-6 peak passes H0 → H1 |
 |---|---:|---:|---:|

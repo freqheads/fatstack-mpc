@@ -12,4 +12,4 @@ The desktop compatibility validator's expected display name is corrected from th
 
 Native-model and actual JUCE output words differ by up to5.96e-8FS on the fresh panel, so exact desktop/native equality is not claimed. Other Color, dynamics, short-silence and off-anchor-rate discrepancies remain. No device installation, cross-architecture release qualification or full sonic-identity claim follows.
 
-[Five-agent results and complete validation evidence](../measurements/parallel-agents-round2-2026-12-17/README.md) include every rejected model, raw score, source freeze, patch, retained-artifact hash, CPU observation and limitation. Generated recordings, arrays and plugin binaries remain local.
+[Five-agent results and complete validation evidence](README.md) include every rejected model, raw score, source freeze, patch, retained-artifact hash, CPU observation and limitation. Generated recordings, arrays and plugin binaries remain local.

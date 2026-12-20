@@ -46,7 +46,7 @@ MPC package validation reports zero errors/warnings. The native MPC host simulat
 - [Actual-source sanitizer report](model/native-sanitizer.json) and [test notes](model/native-test-notes.md)
 - [MPC simulator log](mpc-host-sim.log), [MPC build log](mpc-build.log), and [VST3 checks](vst3-validation.log)
 - [Final source/binary/package provenance and audio hashes](release-provenance.json)
-- [Architecture, parameter compatibility, and timing](../../docs/MODEL-V2.md)
+- [Architecture, parameter compatibility, and timing](MODEL.md)
 
 Use `release-0.2.0/` and `spectrum/analysis-v020-*` for final measurements. Earlier candidate, prototype, and `final-matrix*` directories are exploratory iterations, preserved for provenance.
 

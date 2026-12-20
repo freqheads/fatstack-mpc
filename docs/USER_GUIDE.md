@@ -1,7 +1,5 @@
 # Fatstack user guide
 
-Make your leads bigger, your bass hit harder, and your drums demand attention. Fatstack adds body, punch, and attitude to put your sound front and center.
-
 Fatstack adds weight, warmth and punch through stereo saturation and peak compression. Shape the sound with Fatness and Color, blend it with Mix, and manage level with Auto Gain, Output and stereo peak meters. Oversampling helps reduce aliasing when pushing the effect harder.
 
 ## Quick start
@@ -29,6 +27,24 @@ Use modest Fatness to add body to a lead, increase it for a more assertive bass,
 
 Higher oversampling reduces aliasing while increasing work. All four engines are prepared ahead of time; mode changes crossfade without allocating in the audio callback. The aligned dry/wet paths share the reported 32-frame latency. Mix at zero does not bypass processing; host bypass behavior depends on the MPC. No on-device CPU percentage or Gen1 performance claim has been measured. Use lower factors for less exposed sources or many instances, and render tracks when needed.
 
-## Compatibility and installation
+## Installation
 
-Requires MPC OS 3.10.1+ with Enable Enhancements and External Plugin Support. The folder is `FreqHeads - VST - Fatstack`; the UID remains CnFs and all 17 parameter IDs/order are retained. Save projects before restarting the MPC app. Legacy chunk tests verify saved control values; host project lookup across manufacturer/name changes still needs separate confirmation. The user verified Fatstack 1.0.0 on MPC XL (Gen2), OS 3.11.0.12, on December 18, 2026. Gen1 is unverified. See [build instructions](BUILD.md) and [1.0 preparation](release-1.0/README.md).
+Requires MPC OS 3.10.1 or later with Enable Enhancements and External Plugin
+Support. Download the [current release](https://github.com/freqheads/fatstack-mpc/releases),
+extract it, and copy the complete `FreqHeads - VST - Fatstack` folder into
+`VST2 Plugins` at the root of your USB or SD drive. Save your project before
+restarting the MPC app, then select Fatstack under External Plugins.
+
+For macOS, copy the release VST3 bundle into `~/Library/Audio/Plug-Ins/VST3/`
+and rescan plugins in your DAW. The desktop interface has the four core controls;
+Mix, Auto Gain, the MPC meters and oversampling controls belong to the MPC wrapper.
+
+Version 1.1 was user-verified on MPC XL (Gen2), OS 3.11.0.12. Gen1 remains
+unverified. See [release notes](../RELEASE_NOTES.md) for version-specific fixes.
+
+## Sound
+
+Fatstack is very close sonically to Sausage Fattener. Its matching tests cover
+complete recordings, including automation and silence; the [comparison summary](RESEARCH.md)
+shows the results and remaining limits. Use Output to match levels when judging
+the effect in your mix.
