@@ -4,7 +4,11 @@ Add weight, warmth, and punch to drums, bass, synths, and full mixes. Fatstack b
 
 ![Fatstack MPC interface preview](mpc-skin/skin-preview.png)
 
-*MPC interface preview.*
+*MPC 1.2 interface preview composed from the shipped artwork.*
+
+**New in 1.2:** estimated decoded UI image memory drops from **54.30 MB to
+8.48 MB (84.4%)**, while keeping the full-resolution background and existing
+meter scale. [Release notes](RELEASE_NOTES.md).
 
 ## Shape your sound
 
@@ -14,12 +18,12 @@ Add weight, warmth, and punch to drums, bass, synths, and full mixes. Fatstack b
 
 On MPC, **Mix** blends the effect with your original signal, **Auto Gain** helps balance the level, and **Output** sets the final volume. **Oversampling** helps reduce unwanted high-frequency artifacts when you push the effect harder. It starts at 1×; 2×, 4×, and 8× are optional.
 
-Tested on MPC XL (Gen2), MPC OS 3.11.0.12. The 1.1.0 hardware check covers the UI, audio, controls, presets, popups, Q-Links and project save/reload. Gen1 hardware is unverified.
+Version 1.2.0 is user-verified on MPC XL (Gen2), MPC OS 3.11.0.12, including the updated UI. The earlier 1.1.0 check also covered audio, controls, presets, popups, Q-Links and project save/reload. Gen1 hardware remains unverified. [Release validation](measurements/releases/1.2.0/README.md).
 
 ## Get Fatstack
 
-- **MPC:** [Download the MPC plugin](https://github.com/cjnolet/fatstack-mpc/releases).
-- **macOS VST3:** [Download the universal Mac VST3](https://github.com/cjnolet/fatstack-mpc/releases/tag/fatstack-mpc-v1.1.0) or [build from source](desktop/README.md).
+- **MPC:** [Download the MPC plugin](https://github.com/freqheads/fatstack-mpc/releases).
+- **macOS VST3:** [Download the universal Mac VST3](https://github.com/freqheads/fatstack-mpc/releases/tag/fatstack-mpc-v1.2.0) or [build from source](desktop/README.md).
 
 ### Install on MPC
 

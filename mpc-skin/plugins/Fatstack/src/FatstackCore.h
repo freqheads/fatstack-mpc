@@ -124,7 +124,7 @@ public:
     static mpc::PluginInfo makeInfo() {
         mpc::PluginInfo info;
         info.name = "Fatstack"; info.vendor = "FreqHeads";
-        info.uniqueId = MPC_FOURCC('C', 'n', 'F', 's'); info.version = 1100;
+        info.uniqueId = MPC_FOURCC('C', 'n', 'F', 's'); info.version = 1200;
         info.isInstrument = false; info.numInputs = 2; info.numOutputs = 2;
         return info;
     }

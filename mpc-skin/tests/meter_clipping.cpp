@@ -34,14 +34,21 @@ int main() {
         require(plugin.getBool(13+channel)==clipped,"Output clipping threshold or latency is wrong");
         require(!plugin.getBool(11+1-channel)&&!plugin.getBool(13+1-channel),"Clip leaked to the silent channel");
         if(clipped) {
-            const double expected=std::min(6.0,20*std::log10(std::abs(double(sample))));
-            require(std::abs(plugin.get(7+channel)-expected)<1e-4,"Input meter lost the actual overload level");
-            require(std::abs(plugin.get(9+channel)-expected)<1e-4,"Output meter lost the actual overload level");
+            const double peakDb=20*std::log10(std::abs(double(sample)));
+            const double inputExpected=std::min(6.0,peakDb-20*127/(.3*rate*std::log(10.0)));
+            const double outputExpected=std::min(6.0,peakDb-20*95/(.3*rate*std::log(10.0)));
+            require(std::abs(plugin.get(7+channel)-inputExpected)<1e-4,"Input meter does not follow its release envelope");
+            require(std::abs(plugin.get(9+channel)-outputExpected)<1e-4,"Output meter does not follow its delayed release envelope");
         }
         const int hold=int(std::lround(.75*rate));
+        renderTo(rate/4);
+        if(clipped) {
+            require(plugin.getBool(11+channel)&&plugin.getBool(13+channel),"Clip indication expired before the hold interval");
+            require(plugin.get(7+channel)<0&&plugin.get(9+channel)<0,"Meter bar froze while the clip indicator was holding");
+        }
         renderTo(hold);
         require(plugin.getBool(11+channel)==clipped,"Short clip did not hold for 750 ms");
-        if(clipped)require(plugin.get(7+channel)>=-1e-4,"Overload peak height was not held");
+        if(clipped)require(plugin.get(7+channel)<-10,"Meter bar did not release independently of clip hold");
         renderTo(hold+1);
         require(!plugin.getBool(11+channel),"Input clip hold did not expire");
         renderTo(hold+33);
@@ -61,8 +68,8 @@ int main() {
     for(int poll=0;poll<21;++poll)require(boosted.serviceMeterIdle()==1,"Idle timer stopped");
     require(!boosted.getBool(13)&&!boosted.getBool(14),"Clip hold stuck after audio callbacks stopped");
     require(boosted.get(9)==-60&&boosted.get(10)==-60,"Stopped meters retained an old overrange level");
-    // A smaller continuing overload must replace a previous peak after the
-    // peak hold expires, rather than keeping the largest peak forever.
+    // A smaller continuing overload must take over as the live peak envelope
+    // releases; a held clip flag must not retain the largest bar height.
     FatstackSkin falling;falling.set(4,0);falling.set(6,0);falling.prepare(48000,128);
     std::array<float,128> signal{},low{},right{};
     const float* peakInputs[]={signal.data(),signal.data()};float* peakOutputs[]={low.data(),right.data()};
@@ -71,7 +78,7 @@ int main() {
         signal.fill(block==0?1.9f:1.1f);falling.process(context);
     }
     require(std::abs(falling.get(7)-float(20*std::log10(1.1)))<.001f,"A lower continuing overload did not replace the old peak");
-    std::cout<<"PASS "<<cases<<" signed/adjacent-float/stereo/rate threshold cases; 750 ms hold/expiry/reset; post-fader Output clipping\n";
+    std::cout<<"PASS "<<cases<<" signed/adjacent-float/stereo/rate threshold cases; 750 ms clip-only hold/expiry/reset; live-bar release; post-fader Output clipping\n";
     return 0;
  }catch(const std::exception& error){std::cerr<<"FAIL "<<error.what()<<'\n';return 1;}
 }

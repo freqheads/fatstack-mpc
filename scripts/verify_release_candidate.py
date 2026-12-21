@@ -196,10 +196,10 @@ def audit(build, archives, catalog_tools, validation):
             assert len(version_xml) == 1 and z.read(version_xml[0]) == (build / 'version.xml').read_bytes()
             for name in (n for n in names if n.endswith('/mpc-plugin.json')):
                 manifest = json.loads(z.read(name))
-                assert (manifest['id'], manifest['version'], manifest['source_repo'], manifest['license']) == ('fatstack', version, 'cjnolet/fatstack-mpc', 'MIT')
+                assert (manifest['id'], manifest['version'], manifest['source_repo'], manifest['license']) == ('fatstack', version, 'freqheads/fatstack-mpc', 'MIT')
         checker = None
         if archive.name.endswith(('armv7.zip', 'aarch64.zip')):
-            command = [sys.executable, str(catalog_tools / 'catalog_check.py'), str(archive), '--catalog', '--require-portable', '--expect-id', 'fatstack', '--expect-repo', 'cjnolet/fatstack-mpc']
+            command = [sys.executable, str(catalog_tools / 'catalog_check.py'), str(archive), '--catalog', '--require-portable', '--expect-id', 'fatstack', '--expect-repo', 'freqheads/fatstack-mpc']
             checked = subprocess.run(command, capture_output=True, text=True, check=True)
             checker = (checked.stdout + checked.stderr).strip()
             assert checker == f'OK: fatstack {version} (0 warnings)', checker

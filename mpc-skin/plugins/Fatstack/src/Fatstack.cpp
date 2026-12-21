@@ -103,7 +103,7 @@ class FatstackSkin final : public mpc::Plugin {
     };
 public:
     static mpc::PluginInfo makeInfo() {
-        auto info = FatstackCore::makeInfo(); info.version = 1100; info.latencySamples = latency;
+        auto info = FatstackCore::makeInfo(); info.version = 1200; info.latencySamples = latency;
         return info;
     }
     FatstackSkin() : mpc::Plugin(makeInfo()) {
@@ -312,7 +312,6 @@ public:
         for (auto& v : dry) v.fill(0);
         meterPeaks.fill(0); inputEnergy = wetEnergy = 0;
         clipFrames.fill(0);
-        clipPeakFrames.fill(0); clipPeaks.fill(0);
         clearClipHold.store(false, std::memory_order_relaxed);
         for (int parameter = 11; parameter < 15; ++parameter) set(parameter, 0);
         meterUpdateFrames = meterUpdateInterval;
@@ -321,7 +320,7 @@ public:
     void process(mpc::ProcessContext& context) override {
         if (context.numInputs < 1 || context.numOutputs < 1 || capacity <= 0) return;
         if (clearClipHold.exchange(false, std::memory_order_acq_rel)) {
-            clipFrames.fill(0); clipPeakFrames.fill(0); clipPeaks.fill(0); meterPeaks.fill(0);
+            clipFrames.fill(0); meterPeaks.fill(0);
         }
         const int desired = std::clamp(static_cast<int>(safe(4)), 0, 3);
         const float fatness = safe(1), color = safe(2), gain = getNormalised(3);
@@ -376,7 +375,9 @@ public:
         }
         for (int i = 0; i < 4; ++i) {
             const auto channel = static_cast<size_t>(i);
-            const double peak = std::max(meterPeaks[channel], clipPeakFrames[channel] > 0 ? clipPeaks[channel] : 0);
+            // The level bar follows its release envelope; only the separate
+            // clip flag holds for 750 ms. Do not freeze the whole bar at a clip.
+            const double peak = meterPeaks[channel];
             set(i + 7, static_cast<float>(20 * std::log10(std::max(peak, 1e-3))));
         }
         for (int i = 0; i < 4; ++i) set(i + 11, clipFrames[static_cast<size_t>(i)] > 0 ? 1.f : 0.f);
@@ -412,13 +413,8 @@ private:
     void updateClip(int channel, double magnitude) {
         const auto i = static_cast<size_t>(channel);
         auto& hold = clipFrames[i];
-        if (clipPeakFrames[i] > 0) --clipPeakFrames[i];
         if (magnitude >= 1) {
             hold = clipHoldSamples;
-            if (clipPeakFrames[i] == 0 || magnitude >= clipPeaks[i]) {
-                clipPeaks[i] = magnitude;
-                clipPeakFrames[i] = clipHoldSamples;
-            }
         }
         else if (hold > 0) --hold;
     }
@@ -428,8 +424,6 @@ private:
     std::array<std::array<float, 64>, 2> dry{};
     std::array<double, 4> meterPeaks{};
     std::array<int, 4> clipFrames{};
-    std::array<int, 4> clipPeakFrames{};
-    std::array<double, 4> clipPeaks{};
     int clipHoldSamples = 33075;
     std::atomic<bool> clearClipHold{false};
     std::atomic<bool> menuClosePending{false};

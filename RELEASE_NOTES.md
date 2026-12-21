@@ -3,15 +3,40 @@
 These notes summarize changes that matter when using or developing Fatstack.
 For comparison evidence, see [sound and validation](docs/RESEARCH.md).
 
-## Unreleased
+## 1.2.0
 
-- Reduce the MPC skin's estimated decoded image footprint from 51.8 to 3.9 MiB
-  with shared knob artwork, native rotating pointers/arcs, fader tracks/thumbs,
-  LED meter segments and popup fills/text. The full-resolution background remains.
-  Knobs move continuously; active rings use solid yellow instead of the former
-  gradient/glow, and popup borders are simpler. All 65 normal/clipped meter
-  layouts match the former artwork. This is an asset-based estimate; firmware
-  rendering, responsiveness and actual memory validation are pending.
+- Shrink the estimated MPC UI image cache from **54.30 MB to 8.48 MB**
+  (**51.79 MiB to 8.08 MiB**, an **84.4% reduction**) by reusing knob artwork,
+  rotating pointers, native fader tracks/thumbs, narrow shared meter strips,
+  cropped full-resolution ring tiles and native-size popup/focus artwork.
+  This sums one decoded RGBA copy per referenced image; actual MPC process memory
+  also includes UI objects, buffers and host caching.
+- Keep the full-resolution background, meter colours/uneven dB scale and all 65
+  normal/clipped meter display states. Knobs now move continuously; their active
+  rings use solid yellow instead of the former gradient/glow. Popup borders are
+  simpler, with the original touch targets and dismissal behavior.
+- Keep decorative ring artwork behind the knobs' editable surface so it cannot
+  intercept knob touches. Render static images and ring tiles at native size to
+  avoid enlarged, fuzzy borders. The final candidate is user-verified on MPC XL.
+- Add orange outlines to the active data-wheel target, including the popup Mix
+  slider. The Output outline fits the fader more closely. Touch actions select the corresponding control without adding plugin
+  parameters.
+- Keep level bars moving after clipping; only the red clip indication holds for
+  750 ms. Restore the Oversampling popup's selected-item artwork.
+- Include the Oversampling, Auto Gain and Mix labels inside their orange focus
+  outlines, fitted to the lettering without the extra left padding. Tapping a label selects that control for the data wheel while the
+  value/toggle touch targets retain their positions.
+- Preserve the sound, plugin identity, parameter IDs, presets, 1x defaults and
+  saved-project compatibility. Runtime primitives now use the pinned DSP Lab
+  implementation, with exact source-parity checks under the tested compiler
+  settings. This is an MPC UI and shared-code maintenance release.
+
+Build, package, skin and native host checks are recorded with the release.
+The exact 1.2.0 candidate is user-verified on MPC XL (Gen2), OS 3.11.0.12,
+after installation, verification of all 76 installed files and an app restart.
+This covers the final UI acceptance after the touch, meter, popup and outline
+fixes. Gen1, measured process RAM and hardware CPU benchmarking remain unverified.
+[Release validation](measurements/releases/1.2.0/README.md).
 
 ## 1.1.0
 

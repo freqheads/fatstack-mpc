@@ -44,7 +44,7 @@ For MPC installation, copy the complete generated `FreqHeads - VST - Fatstack`
 folder into `VST2 Plugins` at the root of your USB/SD drive and follow the
 [user guide](USER_GUIDE.md#installation). Save projects before restarting the MPC app.
 
-The 1.1 release has functional verification on MPC XL (Gen2), OS 3.11.0.12.
+The 1.2 release has user-reported UI verification on MPC XL (Gen2), OS 3.11.0.12.
 Build/validator success does not establish Gen1 compatibility or reference
-sample equality on ARM hardware. [Release evidence](../measurements/releases/1.1.0/README.md)
+sample equality on ARM hardware. [Release evidence](../measurements/releases/1.2.0/README.md)
 records exactly which package was tested.

@@ -1,4 +1,4 @@
-# Fatstack 1.1
+# Fatstack 1.2
 
 Fatstack by FreqHeads is a stereo saturation and peak-compression effect. Shape the sound with Gain, Fatness and Color; blend with Mix and manage levels with Auto Gain and Output.
 
@@ -10,7 +10,7 @@ Version 1.1 improves Color, Gain, silence/wake behavior and host lifecycle handl
 
 Requires MPC OS 3.10.1+ with Enable Enhancements and External Plugin Support. The published 1.1.0 build is user-verified on MPC XL (Gen2), OS 3.11.0.12, on December 18, 2026. UI fit, 1× defaults, audio/controls, presets, both popups, Q-Links and save/reload passed. Gen1 is unverified. The preview is a composition of shipped assets, not a hardware capture. Original code is MIT licensed; third-party notices are included.
 
-Build in an isolated stage with `python3 scripts/build_mpc.py --sdk /path/to/mpc-plugin-builder-sdk`. The installed SDK folder is `FreqHeads - VST - Fatstack`. See [1.1 release record](../measurements/releases/1.1.0/README.md).
+Build in an isolated stage with `python3 scripts/build_mpc.py --sdk /path/to/mpc-plugin-builder-sdk`. The installed SDK folder is `FreqHeads - VST - Fatstack`. See [1.2 release record](../measurements/releases/1.2.0/README.md).
 
 ## Source layout
 
@@ -21,39 +21,38 @@ inputs and generated `skins/` / `Plugin Skins/` outputs keep their package layou
 
 ## UI image memory
 
-Gain, Fatness and Color share one static metal face and one small pointer image.
-Native `RotatingImage` controls rotate the pointer continuously, and non-interactive
-`HaloDisplay` arcs show each value. The active ring is solid yellow rather than
-the previous baked gradient/glow. Bipolar Gain overlays and all parameter bindings
-are preserved. The supplied previews illustrate the asset composition; they are
-not captures of the firmware renderer.
+Gain, Fatness and Color share a full-resolution metal face and pointer. The
+illuminated rings use 27 tightly cropped, native-size image tiles with all 65
+animation positions. The editable knob is drawn above its decorative images so
+those images cannot block touches.
 
-Output and the Mix popup use native `TrackAndThumb` sliders with static tracks
-and small moving caps; Mix reveals a narrow yellow fill image. Popup dimming
-uses a translucent component background rather than a full-screen texture.
-All four meter channels share native, read-only LED definitions. Conditional
-visibility preserves the former 65 display states, uneven dB scale, whole LED
-segments and per-channel clipping indication. Meter rectangles use native colour
-fills, so no meter textures are loaded. Popup panels and choice rows also use
-native fills and fixed text, with simpler square borders. Fixed captions avoid
-the firmware's empty external-plugin menu labels; transparent buttons retain the
-original full-size touch targets and selected-choice dismissal.
+Popup panels and selected-choice images match their screen dimensions. Orange
+wheel-focus borders use small, native-size edge images; Output's outline is 96
+pixels wide with a 2-pixel stroke, while its original 148-pixel touch area remains.
+No static artwork or ring tile is enlarged. Four meter channels share two
+1-pixel-wide filmstrips stretched horizontally; those files are unchanged from
+the user-confirmed working meter candidate and retain all normal/clipped states.
 
-Summing width × height × 4 for each distinct referenced image gives **3.87 MiB** (about **4.06 MB**),
-down from **51.79 MiB** (93%). The earlier shared-fader and native-knob
-checkpoints were **21.74 MiB** and **7.43 MiB** respectively. This estimates one decoded RGBA copy per image;
-it excludes host caches, rendering buffers, alignment and instance sharing.
-It is not an on-device memory measurement. Knob motion is native and continuous; no reduced-frame knob strip is used.
+The decoded-image estimate is **8.08 MiB (8.48 MB)** versus **51.79 MiB
+(54.30 MB)** in 1.1.0, an **84.4% reduction**. This estimates one RGBA copy per
+image path, excluding UI objects, buffers and host sharing. The smaller 4.06 MB
+and 4.78 MB prototypes had device rendering/touch problems; their receipts are
+retained alongside the current candidate in `docs/validation/`.
 
-The skin regression checks cover image sharing, the decoded-image budget,
-slider endpoints and travel, native knob assets/arcs, bindings, modal dismissal
-and existing meter/brand contracts. All 65 normal and clipped LED states reproduce
-the frozen decoded-pixel hashes of the previous filmstrips; this checks the
-layout and thresholds, not firmware execution of the visibility handles. On-device acceptance for this revision is still pending: check fader
-appearance, pointer endpoints/rotation, arc direction, touch/drag/Q-Link operation,
-both popups, meter transitions/independent clip flags, UI responsiveness and
-measured memory on the installed MPC firmware. Native meters instantiate more UI
-objects than filmstrips; the image estimate excludes that object overhead. The
-full-resolution background is unchanged and alone occupies 3.22 MB decoded, so a
-sub-2 MB image budget would also require changing it. The published 1.1 hardware validation applies to its
-original skin, not these later changes.
+Tests reconstruct all native-resolution ring frames and all 65 normal/clipped
+meter frames, check frozen pixel hashes, require 1:1 static imagery and verify
+that decorative widgets do not cover the knobs' editable surfaces. The exact
+1.2.0 candidate was installed, read back byte for byte and restarted on MPC XL
+(Gen2), OS 3.11.0.12. The user accepted the final UI on 2026-12-21.
+This is user-reported functional acceptance; actual process RAM and CPU usage
+were not benchmarked. The
+full-resolution background alone occupies 3.22 MB decoded.
+
+The level bars follow a 300 ms release envelope immediately after a peak. Only
+clip flags hold for 750 ms. Oversampling rows use the native radio Button's own
+selected/unselected images. Footer outlines include the labels as well as the
+values/toggle; label taps focus the control for the data wheel, while the value
+fields continue to open their popups.
+
+Footer focus outlines stop at the left edge of their label lettering; label taps
+continue to select the same data-wheel target.

@@ -1,4 +1,4 @@
-# Fatstack 1.1
+# Fatstack 1.2
 
 Make your leads bigger, your bass hit harder, and your drums demand attention. Fatstack adds body, punch, and attitude to put your sound front and center.
 
@@ -8,14 +8,19 @@ Fatstack adds weight, warmth, and punch to drums, bass, synths, and full mixes t
 - Oversampling: tap the value for a labeled popup containing 1×/2×/4×/8×; default 1×. The selected row is highlighted; picking any row, including that same row, closes the list. Tap outside to cancel.
 - Auto Gain: Off by default; matches bypass RMS rather than the louder processed level.
 - Mix: tap its value for a large horizontal slider with a live percentage; default 100% wet. It stays open during edits and closes about 400 ms after the last change, independently of host idle callbacks.
-- Meters: −60…+6 dBFS, 30 Hz. Only zero/positive cells turn red when clipping; 750 ms peak hold. Idle/wake recovery is retained.
-- Original identity, all 15 existing parameter IDs/order, factory programs and 32-frame latency remain stable. The Oversampling popup flag remains at 15; one non-automatable UI-only Mix popup flag is appended at index 16. Neither popup has a close-X control.
+- Meters: −60…+6 dBFS, 30 Hz. Only zero/positive cells turn red when clipping; 750 ms clip-indicator hold; level bars release independently. Idle/wake recovery is retained.
+- Plugin identity, all 17 parameter IDs/order, factory programs and 32-frame latency remain stable. Oversampling and Mix popup flags remain non-automatable at indices 15 and 16. Neither popup has a close-X control.
 
-The published 1.0.0 release packages the validated main DSP with the corrected Gain mapping and 1× defaults. Native and both ARM builds, sanitizer, state, meter and popup checks cover the release. The user verified that exact 1.0.0 build on MPC XL (Gen2), OS 3.11.0.12, on December 18, 2026: UI, 1× defaults, audio/controls, presets, popups, Q-Links and save/reload passed. Gen1 is unverified. Internal parity does not establish identity with a commercial plugin.
+Version 1.2 reduces the estimated decoded UI image cache from 54.30 MB to
+8.48 MB (84.4%) with shared artwork, rotating knobs, cropped full-resolution
+ring tiles, narrow meter strips and native-size popup artwork. The full-resolution background and meter scale remain. This is an
+asset-based estimate, not measured MPC process memory. The exact 1.2.0 UI candidate is user-verified on MPC XL (Gen2), OS 3.11.0.12.
+Gen1 and measured hardware performance remain unverified. Build and offline
+checks accompany the release.
 
 Requires MPC OS 3.10.1+, Enable Enhancements and External Plugin Support. Copy the complete plugin folder to VST2 Plugins on a drive, save the project, then restart the MPC app. Effect also runs as MPC Sample Knob FX on firmware 1.4.0+, with Dev Enhancements (Beta) and Custom Plug-In Support, installed through microSD SD Card Access. The Sample uses Fatness/Color/Gain; SHIFT Output/AutoGain/Mix and does not display this skin.
 
-MIT licensed. Full original, SDK/tooling MIT and BSD fastapprox notices ship in Content. Source: https://github.com/cjnolet/fatstack-mpc
+MIT licensed. Full original, SDK/tooling MIT and BSD fastapprox notices ship in Content. Source: https://github.com/freqheads/fatstack-mpc
 
 All seven factory presets select 1×. Saved projects retain their saved oversampling mode. Native animation filmstrips use 65 frames to stay below the OpenMPC texture-size limit.
 
