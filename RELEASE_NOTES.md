@@ -5,12 +5,13 @@ For comparison evidence, see [sound and validation](docs/RESEARCH.md).
 
 ## Unreleased
 
-- Reduce the MPC skin's estimated decoded image footprint from 51.8 to 7.4 MiB
-  with shared static knob faces, native rotating pointers/arcs, fader tracks/thumbs
-  and translucent popup backgrounds. Knobs move continuously; their active rings
-  use solid yellow rather than the former gradient/glow. Keep the existing
-  meter display. This is an asset-based estimate; on-device UI and memory
-  validation are pending.
+- Reduce the MPC skin's estimated decoded image footprint from 51.8 to 3.9 MiB
+  with shared knob artwork, native rotating pointers/arcs, fader tracks/thumbs,
+  LED meter segments and popup fills/text. The full-resolution background remains.
+  Knobs move continuously; active rings use solid yellow instead of the former
+  gradient/glow, and popup borders are simpler. All 65 normal/clipped meter
+  layouts match the former artwork. This is an asset-based estimate; firmware
+  rendering, responsiveness and actual memory validation are pending.
 
 ## 1.1.0
 

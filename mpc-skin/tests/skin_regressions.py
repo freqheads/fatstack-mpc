@@ -1,5 +1,6 @@
 """Check live FreqHeads controls, uncluttered touch targets and peak-meter geometry."""
 import json
+import hashlib
 from os import environ
 from pathlib import Path
 import numpy as np
@@ -69,64 +70,65 @@ for name, e in children.items():
     x,y,w,h = bounds(e)
     assert x>=0 and y>=0 and w>0 and h>0 and x+w<=1280 and y+h<=628, name
 
-# External VST2 native menu labels are blank on real MPC firmware. The fix
-# must contain actual captioned Buttons, not just a declared option list.
+# Fixed text remains visible independently of broken external-plugin MenuOverlay labels.
 os = children['Oversampling']
 osdef = defs[os['componentData']['type']]
 replacements = {x['key']: x['value'] for x in page['replacementStrings']}
-assert replacements['Parameter 4'] == ['1x', '2x', '4x', '8x']
+assert replacements['Parameter 4'] == ['1x','2x','4x','8x']
 assert replacements['Parameter 15'] == ['Closed','Open']
 assert not any(e['componentData']['type'] in ('ComboBox','MenuOverlay') for d in defs.values() for e in d['componentsData'])
-assert any(e['componentData']['data'].get('type')=='Value' for e in osdef['componentsData'])
-opener = osdef['componentsData'][-1]
+opener=osdef['componentsData'][-1]
 assert opener['componentData']['type']=='Button' and binding(opener)=={'Data':'Parameter 15'}
 assert opener['componentData']['data']['buttonId']==1 and opener['componentData']['data']['numButtonsInGroup']==2
-assert opener['bounds']['acceptsHWFocus']=='No'
-assert bounds(opener)[2:]==bounds(os)[2:]
-assert Image.open(skins/'popup-field.png').getchannel('A').getextrema()==(0,0)
+assert bounds(opener)[2:]==bounds(os)[2:] and opener['bounds']['acceptsHWFocus']=='No'
 assert any(a['onAction']=='Enter Pressed' and a['handler']=='Toggle Switch' and a['handleName']=='Parameter 15' for a in osdef['actions'])
-popup = children['Oversampling popup']
-assert root_entries[-2] is popup and root_entries[-1]['componentData']['name']=='Mix popup', 'Modals must be above every ordinary control'
+popup=children['Oversampling popup']
+assert root_entries[-2] is popup and root_entries[-1]['componentData']['name']=='Mix popup'
 assert popup['bounds']['showWhenDataModelInvalid']=='Hide'
 assert popup['bounds']['additionalInvalidatingHandles']==['IndexedEnabling/1/2/Parameter 15']
 assert binding(popup)=={'Data':'Parameter 4'} and bounds(popup)==(0,0,1280,628)
-items = defs[popup['componentData']['type']]['componentsData']
-backdrop = items[0]
+items=defs[popup['componentData']['type']]['componentsData']
+backdrop=items[0]
 assert backdrop['componentData']['type']=='Button' and bounds(backdrop)==(0,0,1280,628)
 assert binding(backdrop)=={'Data':'Parameter 15'}
 assert backdrop['componentData']['data']['buttonId']==0 and backdrop['componentData']['data']['numButtonsInGroup']==2
 rows=[e for e in items if e['componentData']['name'].startswith('choose ')]
 assert [e['componentData']['name'] for e in rows]==['choose 1x','choose 2x','choose 4x','choose 8x']
-assert [e['componentData']['data']['buttonId'] for e in rows]==[0,1,2,3]
-for e in rows:
-    assert e['componentData']['type']=='Button' and not binding(e), 'Rows must inherit the Oversampling binding'
-    assert e['componentData']['data']['numButtonsInGroup']==4 and e['bounds']['acceptsHWFocus']=='No'
-    for key in ('onImage','offImage'):
-        im=Image.open(skins/e['componentData']['data'][key]).convert('RGBA')
-        assert im.size==bounds(e)[2:]==(184,44)
-        pixels=np.asarray(im)
-        # The right-hand caption region must contain baked bright text.
-        assert np.count_nonzero((pixels[8:36,42:96,:3].min(axis=2)>220))>10 if key=='offImage' else np.count_nonzero((pixels[8:36,42:96,0]>220)&(pixels[8:36,42:96,1]>190))>10
-    for later in items[items.index(e)+1:]:
-        if later['componentData']['name']=='close selected '+e['componentData']['name'][7:]:
-            continue  # selected radio rows emit no event; a conditional close target is required
-        assert not intersects(bounds(e),bounds(later)), 'A later widget swallows a choice-row tap'
-assert not (skins/'popup-close.png').exists(), 'Close-X asset returned'
-assert len(items)==10 and all('close popup'!=e['componentData']['name'] for e in items)
 selected=[e for e in items if e['componentData']['name'].startswith('close selected ')]
-assert len(selected)==4
+assert len(items)==10 and len(selected)==4
 for index,(row,target) in enumerate(zip(rows,selected)):
+    assert not binding(row) and row['bounds']['acceptsHWFocus']=='No'
+    members=defs[row['componentData']['type']]['componentsData']
+    button=members[-1]
+    assert button['componentData']['type']=='Button' and not binding(button)
+    assert bounds(button)==(0,0,184,44)
+    data=button['componentData']['data']
+    assert data['buttonId']==index and data['numButtonsInGroup']==4
+    assert data['onImage']==data['offImage']=='touch-transparent.png'
+    caption=members[2]['componentData']['data']
+    assert caption['type']=='Text' and caption['text']==('1x','2x','4x','8x')[index]
+    highlight=members[-2]
+    assert highlight['bounds']['showWhenDataModelInvalid']=='Hide'
+    assert highlight['bounds']['additionalInvalidatingHandles']==[f'IndexedEnabling/{index}/4/Data']
+    hd=defs[highlight['componentData']['type']]
+    assert hd['ignoreMousePresses'] is True
+    assert hd['componentsData'][2]['componentData']['data']['text']==caption['text']
+    # The selected radio row's separate target still closes without changing the choice.
     assert bounds(target)==bounds(row) and binding(target)=={'Data':'Parameter 15'}
     assert target['componentData']['type']=='Button'
     assert target['componentData']['data']['buttonId']==0 and target['componentData']['data']['numButtonsInGroup']==2
-    assert target['bounds']['acceptsHWFocus']=='No' and target['bounds']['showWhenDataModelInvalid']=='Hide'
+    assert target['bounds']['showWhenDataModelInvalid']=='Hide'
     assert target['bounds']['additionalInvalidatingHandles']==[f'IndexedEnabling/{index}/4/Parameter 4']
-    for key in ('onImage','offImage'):
-        im=Image.open(skins/target['componentData']['data'][key])
-        assert im.size==bounds(target)[2:] and im.getchannel('A').getextrema()==(0,0)
-# All four choices have distinct static captions on both selected/unselected assets.
-for key in ('onImage','offImage'):
-    assert len({(skins/e['componentData']['data'][key]).read_bytes() for e in rows})==4
+    for later in items[items.index(row)+1:]:
+        if later is target:continue
+        assert not intersects(bounds(row),bounds(later)), 'A later widget swallows a choice-row tap'
+# Native panel decorations cannot intercept the full-sized popup controls.
+for name,captions in [('os panel',{'OVERSAMPLING'}),('mix panel',{'DRY / WET MIX','0% DRY','WET 100%'})]:
+    panel=defs[name]
+    assert panel['ignoreMousePresses'] is True
+    assert {e['componentData']['data']['text'] for e in panel['componentsData']
+            if e['componentData']['type']=='Label'}==captions
+    assert all(e['bounds']['acceptsHWFocus']=='No' for e in panel['componentsData'])
 
 auto = children['Auto Gain']
 assert auto['componentData']['type']=='Button'
@@ -216,12 +218,42 @@ for db in (-24,-18,-12,-6,0,6,12):
     assert abs(ys.mean()-(19+(1-(db+24)/36)*192))<=2
 assert binding(children['Output value'])==binding(output)
 
-# Red overlays are conditional on each channel's flag; they retain normal colors below zero.
-normal = np.asarray(Image.open(skins/'meter-live.png').convert('RGBA')).reshape(65,226,24,4)
-clipped = np.asarray(Image.open(skins/'meter-clip.png').convert('RGBA')).reshape(65,226,24,4)
-changed = np.any(normal!=clipped,axis=3)
-assert np.count_nonzero(changed)>100
-assert np.all(clipped[changed]==(255,35,25,255))
+# Reconstruct only Fatstack's native LED rectangles, not a general TUI renderer.
+# Frozen decoded-pixel hashes were acquired from the former 65-frame strips.
+def led_frames(definition):
+    d=defs[definition]
+    assert d['ignoreMousePresses'] is True and not d['actions']
+    colour=d['backgroundData']['unfocussed']['colour']
+    def rgba(text):
+        value=int(text,16)
+        return ((value>>16)&255,(value>>8)&255,value&255,(value>>24)&255)
+    result=[]
+    for frame in range(65):
+        image=Image.new('RGBA',(24,226),rgba(colour))
+        for e in d['componentsData']:
+            assert e['componentData']['type']=='Image' and e['bounds']['acceptsHWFocus']=='No'
+            data=e['componentData']['data']
+            assert data['image']=='' and data['imageType']=='Regular'
+            conditions=e['bounds'].get('additionalInvalidatingHandles',[])
+            if conditions:
+                assert len(conditions)==1 and e['bounds']['showWhenDataModelInvalid']=='Hide'
+                kind,first,last,steps,handle=conditions[0].split('/')
+                assert kind=='RangedEnabling' and steps=='65' and handle=='Data'
+                if not int(first)<=frame<=int(last):continue
+            x,y,w,h=bounds(e)
+            assert (x,w,h)==(1,22,5) and 0<=y<226
+            ImageDraw.Draw(image).rectangle((x,y,x+w-1,y+h-1),fill=rgba(data['colour']))
+        result.append(np.asarray(image))
+    return np.array(result)
+normal=led_frames('meter LEDs')
+overlay=led_frames('meter clips')
+clipped=normal.copy()
+mask=overlay[...,3]>0
+clipped[mask]=overlay[mask]
+assert hashlib.sha256(normal.tobytes()).hexdigest()=='8019ad6c8906f60fb349e4d9b213f489046870991bbbdfacff473855002030c0'
+assert hashlib.sha256(clipped.tobytes()).hexdigest()=='f90d96284f389090784164bb13d83e716b2d9a89fb9f1557a0df813833d98b4b'
+changed=np.any(normal!=clipped,axis=3)
+assert np.count_nonzero(changed)>100 and np.all(clipped[changed]==(255,35,25,255))
 assert np.array_equal(normal[:,34:],clipped[:,34:]), 'Clipping recolors cells below 0 dB'
 red_counts=[]
 for db in (0,1.5,3,6):
@@ -246,7 +278,7 @@ mix = defs[children['Mix']['componentData']['type']]
 assert mix['componentsData'][0]['componentData']['data']['type']=='Value'
 trigger=mix['componentsData'][-1]
 assert trigger['componentData']['type']=='Button' and binding(trigger)=={'Data':'Parameter 16'}
-assert Image.open(skins/'mix-popup-field.png').getchannel('A').getextrema()==(0,0)
+assert trigger['componentData']['data']['onImage']=='touch-transparent.png'
 assert replacements['Parameter 16']==['Closed','Open']
 assert any(a['onAction']=='Enter Pressed' and a['handler']=='Toggle Switch' and a['handleName']=='Parameter 16' for a in mix['actions'])
 mp=children['Mix popup']
@@ -283,16 +315,16 @@ for frame in range(frames):
     centres.append(xs.mean())
 assert np.all(np.diff(centres)>=0) and centres[-1]-centres[0]>345, 'Mix slider fails to span dry to wet'
 assert not any('close' in e['componentData']['name'].lower() for e in mc), 'A close-X widget returned to Mix'
-for name in ('value-box.png','output-value.png','mix-value.png'):
-    assert Image.open(skins/name).getchannel('A').getextrema()==(0,0)
-
 for name in ('oversampling popup','mix popup'):
     for side in ('focussed','unfocussed'):
         assert defs[name]['backgroundData'][side]['colour']=='9b000000'
     backdrop=defs[name]['componentsData'][0]['componentData']['data']
     assert backdrop['onImage']==backdrop['offImage']=='touch-transparent.png'
 assert Image.open(skins/'touch-transparent.png').size==(1,1)
-for obsolete in ('main-bi.png','main-uni.png','output-live.png','mix-popup-slider.png','popup-dim.png','mix-live.png'):
+assert Image.open(skins/'touch-transparent.png').getchannel('A').getextrema()==(0,0)
+for obsolete in ('main-bi.png','main-uni.png','output-live.png','mix-popup-slider.png','popup-dim.png','mix-live.png',
+                 'meter-live.png','meter-clip.png','popup-panel.png','mix-popup-panel.png',
+                 'popup-field.png','mix-popup-field.png','popup-selected-close.png'):
     assert not (skins/obsolete).exists(), obsolete
 refs=set()
 def image_refs(node):
@@ -305,7 +337,7 @@ image_refs(page)
 rgba_bytes=0
 for name in refs:
     with Image.open(skins/name) as image: rgba_bytes+=image.width*image.height*4
-assert rgba_bytes < 10_000_000, f'Decoded image budget exceeded: {rgba_bytes}'
+assert rgba_bytes < 4_100_000, f'Decoded image budget exceeded: {rgba_bytes}'
 print(f'Referenced image RGBA estimate: {rgba_bytes/1048576:.2f} MiB (host overhead excluded)')
 
 qlinks = json.loads((skins/'Q-Links.json').read_text())

@@ -14,9 +14,9 @@ ROOT = Path(__file__).resolve().parent
 PROJECT = ROOT / 'plugins/Fatstack'
 SKINS = PROJECT / 'skins'
 ARTWORK = ROOT / 'artwork-input/freqheads'
-# Meters retain their 65 endpoint-inclusive frames and remain below the
-# 16384-pixel texture limit. Knobs use native continuous rotation and arcs.
-FRAMES = 65
+# Retain the original 65 endpoint-inclusive meter states using native LED
+# visibility thresholds. No full-frame meter images are shipped.
+METER_STATES = 65
 CANVAS = (1280, 628)
 BACKGROUND = 'artwork-background.png'
 OUTPUT_MIN_DB, OUTPUT_MAX_DB = -24, 12
@@ -215,37 +215,51 @@ def mix_slider_frame(value):
     return image
 
 
-def menu_assets():
-    # Draw captions into native Button assets. MPC's native menu lookup is
-    # blank for external VST2 parameters, even with replacementStrings.
-    Image.new('RGBA', (1, 1)).save(SKINS/'touch-transparent.png')
-    Image.new('RGBA', OS_BOUNDS[2:]).save(SKINS/'popup-field.png')
-    Image.new('RGBA', MENU_ROW_SIZE).save(SKINS/'popup-selected-close.png')
-    panel = Image.new('RGBA', POPUP_SIZE)
-    draw = ImageDraw.Draw(panel)
-    draw.rounded_rectangle((1, 1, 202, 258), 15, fill=(19, 11, 27, 255), outline=(158, 88, 181, 255), width=2)
-    draw.text((15, 26), 'OVERSAMPLING', font=font(17), anchor='lm', fill='white')
-    panel.save(SKINS/'popup-panel.png')
-    (SKINS/'popup-close.png').unlink(missing_ok=True)
-    for choice in ('1x', '2x', '4x', '8x'):
-        for on in (False, True):
-            row = Image.new('RGBA', MENU_ROW_SIZE)
-            draw = ImageDraw.Draw(row)
-            draw.rounded_rectangle((1, 1, 182, 42), 9, fill=(69, 27, 84, 255) if on else (29, 17, 39, 255),
-                                   outline=YELLOW if on else (101, 57, 121, 255), width=2 if on else 1)
-            draw.text((45, 22), choice, font=font(24), anchor='lm', fill=YELLOW if on else 'white')
-            if on:
-                draw.line(((15, 22), (21, 28), (31, 15)), fill=YELLOW, width=3)
-            row.save(SKINS/(f'popup-{choice}-'+('on.png' if on else 'off.png')))
+def meter_leds(clipped=False):
+    """Extract exact LED colours/onset states from the original Fatstack scale.
 
-    Image.new('RGBA', MIX_BOUNDS[2:]).save(SKINS/'mix-popup-field.png')
-    panel = Image.new('RGBA', MIX_POPUP_SIZE)
-    draw = ImageDraw.Draw(panel)
-    draw.rounded_rectangle((1, 1, 418, 198), 16, fill=(19, 11, 27, 255), outline=(158, 88, 181, 255), width=2)
-    draw.text((24, 24), 'DRY / WET MIX', font=font(19), anchor='lm', fill='white')
-    draw.text((24, 172), '0% DRY', font=font(17), anchor='lm', fill=(218, 190, 228, 255))
-    draw.text((396, 172), 'WET 100%', font=font(17), anchor='rm', fill=(218, 190, 228, 255))
-    panel.save(SKINS/'mix-popup-panel.png')
+    RangedEnabling and the former filmstrip both quantise to 65 states. The
+    clipping overlay includes the always-red 0 dB cell while its flag is set.
+    """
+    frames = [meter_frame(i/(METER_STATES-1), clipped) for i in range(METER_STATES)]
+    for step in range(METER_BARS):
+        y = (METER_BARS-1-step)*METER_BAR_STEP+1
+        colour = frames[-1].getpixel((1, y))
+        if clipped and colour != RED:
+            continue  # normal LEDs remain visible beneath the red overlay
+        first = next(i for i, frame in enumerate(frames)
+                     if frame.getpixel((1, y)) == colour)
+        yield step, y, colour, first
+
+
+def popup_panel(mix=False):
+    """Illustrate the native flat panel and fixed captions for source previews."""
+    image = Image.new('RGBA', MIX_POPUP_SIZE if mix else POPUP_SIZE, (158, 88, 181, 255))
+    draw = ImageDraw.Draw(image)
+    draw.rectangle((2, 2, image.width-3, image.height-3), fill=(19, 11, 27, 255))
+    if mix:
+        draw.text((24, 24), 'DRY / WET MIX', font=font(19), anchor='lm', fill='white')
+        draw.text((24, 172), '0% DRY', font=font(17), anchor='lm', fill=(218, 190, 228, 255))
+        draw.text((396, 172), 'WET 100%', font=font(17), anchor='rm', fill=(218, 190, 228, 255))
+    else:
+        draw.text((15, 26), 'OVERSAMPLING', font=font(17), anchor='lm', fill='white')
+    return image
+
+
+def popup_choice(choice, on=False):
+    image = Image.new('RGBA', MENU_ROW_SIZE, YELLOW if on else (101, 57, 121, 255))
+    draw = ImageDraw.Draw(image)
+    inset = 2 if on else 1
+    draw.rectangle((inset, inset, 183-inset, 43-inset),
+                   fill=(69, 27, 84, 255) if on else (29, 17, 39, 255))
+    draw.text((45, 22), choice, font=font(24), anchor='lm', fill=YELLOW if on else 'white')
+    if on:
+        draw.text((14, 22), '*', font=font(24), anchor='lm', fill=YELLOW)
+    return image
+
+
+def menu_assets():
+    Image.new('RGBA', (1, 1)).save(SKINS/'touch-transparent.png')
     track = Image.new('RGBA', MIX_SLIDER_SIZE)
     ImageDraw.Draw(track).rounded_rectangle((12, 18, 360, 26), 4,
         fill=(47, 24, 61, 255), outline=(132, 77, 152, 255), width=1)
@@ -253,16 +267,7 @@ def menu_assets():
     reveal = Image.new('RGBA', MIX_SLIDER_SIZE)
     ImageDraw.Draw(reveal).rounded_rectangle((12, 20, 360, 24), 2, fill=YELLOW)
     reveal.save(SKINS/'mix-reveal.png')
-    # At maximum the cap covers the revealed track's endpoint completely.
     mix_slider_frame(1).crop((348, 5, 372, 39)).save(SKINS/'mix-thumb.png')
-
-
-def strip(name, render):
-    first = render(0)
-    sheet = Image.new('RGBA', (first.width, first.height*FRAMES))
-    for i in range(FRAMES):
-        sheet.paste(render(i/(FRAMES-1)), (0, i*first.height))
-    sheet.save(SKINS/name)
 
 
 def main():
@@ -288,8 +293,6 @@ def main():
     background.save(SKINS/BACKGROUND)
     knob_background().save(SKINS/'knob-body.png')
     knob_pointer().save(SKINS/'knob-pointer.png')
-    strip('meter-live.png', meter_frame)
-    strip('meter-clip.png', lambda value: meter_frame(value, True))
     output_track().save(SKINS/'output-track.png')
     cap = Image.new('RGBA', (OUTPUT_BOUNDS[2], OUTPUT_THUMB_HEIGHT))
     cap.alpha_composite(output_thumb(), (23, 0))
@@ -297,21 +300,21 @@ def main():
     meter_scale().save(SKINS/'meter-scale.png')
     for on in (False, True):
         auto_image(on).save(SKINS/('auto-on.png' if on else 'auto-off.png'))
-    # Transparent native layers reveal the reference's own pill housings.
-    for name, size in (('value-box.png', (157, 43)), ('mix-value.png', MIX_BOUNDS[2:]),
-                       ('output-value.png', (100, 32))):
-        Image.new('RGBA', size).save(SKINS/name)
     arrow = Image.new('RGBA', (28, 24))
     ImageDraw.Draw(arrow).polygon(((4, 7), (24, 7), (14, 19)), fill=YELLOW)
     arrow.save(SKINS/'down-arrow.png')
     menu_assets()
     # Remove obsolete live assets from the previous, unrelated layout.
     for name in ('os-panel.png', 'selector-bg.png', 'os-on.png', 'os-off.png', 'main-bi.png', 'main-uni.png', 'output-live.png',
-                 'mix-popup-slider.png', 'mix-live.png', 'popup-dim.png', 'control-bed.png', 'approved-content.png', 'output-header.png'):
+                 'mix-popup-slider.png', 'mix-live.png', 'popup-dim.png', 'control-bed.png', 'approved-content.png', 'output-header.png',
+                 'meter-live.png', 'meter-clip.png', 'popup-panel.png', 'mix-popup-panel.png',
+                 'popup-field.png', 'mix-popup-field.png', 'popup-selected-close.png',
+                 'value-box.png', 'output-value.png', 'mix-value.png'):
         (SKINS/name).unlink(missing_ok=True)
     for choice in ('1x', '2x', '4x', '8x'):
         for state in ('on', 'off'):
             (SKINS/f'os-{choice}-{state}.png').unlink(missing_ok=True)
+            (SKINS/f'popup-{choice}-{state}.png').unlink(missing_ok=True)
     definitions = []
     def define(name, value):
         definitions.append(obj(('key', name), ('value', value)))
@@ -320,6 +323,14 @@ def main():
         return ui.entry(name, kind, data, ' '.join(map(str, bounds)), focus, 'Show', 'Always', mapping)
     def image_entry(name, path, bounds):
         return entry(name, 'Image', obj(('version', 2), ('imageType', 'Regular'), ('colour', '0'), ('image', path)), bounds)
+    def fill_entry(name, colour, bounds):
+        return entry(name, 'Image', obj(('version', 2), ('imageType', 'Regular'),
+                     ('colour', colour), ('image', '')), bounds)
+    def text_entry(name, text, bounds, height, colour='ffffffff', justification='left verticallyCentred'):
+        return entry(name, 'Label', obj(('version', 1), ('textStyle', obj(('version', 1),
+            ('font', obj(('version', 1), ('name', 'Roboto'), ('style', 'Bold'), ('height', float(height)))),
+            ('colour', colour), ('justification', justification), ('case', 'Original'))),
+            ('type', 'Text'), ('handleName', 'Data'), ('text', text)), bounds)
     def slider_data(direction, thumb, reveal=''):
         return obj(('version', 4), ('sliderType', 'TrackAndThumb'),
                    ('direction', direction), ('thumbImage', thumb),
@@ -352,20 +363,30 @@ def main():
                    custom('value', 'value box', (44, 263, 157, 43), None)]
         define('main '+name, ui.component_definition(ui.control_actions('knob overlay bipolar' if bipolar else 'knob overlay'), members, '00000000'))
         children.append(custom(name, 'main '+name, (x, MAIN_Y, KNOB_SIZE, 310), parameter, 'Yes'))
+    # Read-only shared native meter definitions, instantiated independently per channel.
+    for clipped in (False, True):
+        leds = []
+        if not clipped:
+            for step in range(METER_BARS):
+                y = (METER_BARS-1-step)*METER_BAR_STEP+1
+                leds.append(fill_entry(f'dark LED {step}', 'ff191b16', (1, y, 22, 5)))
+        for step, y, colour, first in meter_leds(clipped):
+            data = obj(('version', 2), ('imageType', 'Regular'),
+                       ('colour', ''.join(f'{c:02x}' for c in (colour[3], *colour[:3]))), ('image', ''))
+            leds.append(ui.entry(f'lit LED {step}', 'Image', data, f'1 {y} 22 5',
+                        'No', 'Hide', 'Always', invalidating=[f'RangedEnabling/{first}/64/65/Data']))
+        define('meter clips' if clipped else 'meter LEDs', ui.component_definition(
+            [], leds, '00000000' if clipped else 'ff080908', ignore_mouse=True))
     for x, parameter in METERS:
-        for clipped in (False, True):
-            data = obj(('version', 2), ('imageType', 'FilmStrip'), ('colour', '0'),
-                       ('image', 'meter-clip.png' if clipped else 'meter-live.png'), ('numFrames', FRAMES), ('handleName', 'Data'))
-            if clipped:
-                children.append(ui.entry(f'clip meter {parameter}', 'Image', data, f'{x} {METER_Y} 24 226', 'No', 'Hide', 'Always',
-                                         [('Data', f'Parameter {parameter}')], invalidating=[f'IndexedEnabling/1/2/Parameter {parameter+4}']))
-            else:
-                children.append(entry(f'live meter {parameter}', 'Image', data, (x, METER_Y, *METER_SIZE), parameter))
+        children.append(custom(f'live meter {parameter}', 'meter LEDs', (x, METER_Y, *METER_SIZE), parameter))
+        children.append(ui.entry(f'clip meter {parameter}', 'meter clips', obj(('version', 1), ('handleName', 'Data')),
+            f'{x} {METER_Y} 24 226', 'No', 'Hide', 'Always', [('Data', f'Parameter {parameter}')],
+            invalidating=[f'IndexedEnabling/1/2/Parameter {parameter+4}']))
     for x in (31, 999):
         children.append(image_entry(f'meter scale {x}', 'meter-scale.png', (x, METER_Y-3, 43, 240)))
     # Labels precede the transparent Button so no label swallows a tap.
     os_members = [value_label((0, 0, 135, 59), 32), image_entry('arrow', 'down-arrow.png', (132, 18, 28, 24)),
-                  entry('open popup', 'Button', ui.button_data('popup-field.png', 'popup-field.png', 1, 2),
+                  entry('open popup', 'Button', ui.button_data('touch-transparent.png', 'touch-transparent.png', 1, 2),
                         (0, 0, *OS_BOUNDS[2:]), 15)]
     os_actions = [ui.action('Enter Pressed', 'Toggle Switch', 'Parameter 15', '')]
     define('oversampling menu', ui.component_definition(os_actions, os_members, '00000000'))
@@ -375,7 +396,7 @@ def main():
     define('mix control', ui.component_definition([
         ui.action('Enter Pressed', 'Toggle Switch', 'Parameter 16', '')], [
         value_label((0, 0, *MIX_BOUNDS[2:]), 31),
-        entry('open Mix popup', 'Button', ui.button_data('mix-popup-field.png', 'mix-popup-field.png', 1, 2),
+        entry('open Mix popup', 'Button', ui.button_data('touch-transparent.png', 'touch-transparent.png', 1, 2),
               (0, 0, *MIX_BOUNDS[2:]), 16)], '00000000'))
     children.append(custom('Mix', 'mix control', MIX_BOUNDS, 6, 'Yes'))
     # Native thumb travel is control height minus cap height: 230 - 38 = 192.
@@ -387,21 +408,48 @@ def main():
     children.append(custom('Output', 'output fader', OUTPUT_BOUNDS, 0, 'Yes'))
     define('output value', ui.component_definition([], [value_label((0, 0, 100, 32), 22)], '00000000'))
     children.append(custom('Output value', 'output value', (1133, 451, 100, 32), 0))
+    # Native fills and fixed Text labels avoid firmware's empty external-menu captions.
+    for mix in (False, True):
+        width, height = MIX_POPUP_SIZE if mix else POPUP_SIZE
+        members = [fill_entry('panel edge', 'ff9e58b5', (0, 0, width, height)),
+                   fill_entry('panel fill', 'ff130b1b', (2, 2, width-4, height-4))]
+        if mix:
+            members += [text_entry('heading', 'DRY / WET MIX', (24, 8, 372, 32), 19),
+                        text_entry('dry caption', '0% DRY', (24, 156, 160, 32), 17, 'ffdabee4'),
+                        text_entry('wet caption', 'WET 100%', (236, 156, 160, 32), 17,
+                                   'ffdabee4', 'right verticallyCentred')]
+        else:
+            members.append(text_entry('heading', 'OVERSAMPLING', (15, 10, 174, 32), 17))
+        define('mix panel' if mix else 'os panel', ui.component_definition([], members, '00000000', ignore_mouse=True))
+    for index, choice in enumerate(('1x', '2x', '4x', '8x')):
+        selected = [fill_entry('selected edge', 'ffffed00', (0, 0, 184, 44)),
+                    fill_entry('selected fill', 'ff451b54', (2, 2, 180, 40)),
+                    text_entry('selected caption', choice, (45, 0, 125, 44), 24, 'ffffed00'),
+                    text_entry('selected marker', '*', (14, 0, 24, 44), 24, 'ffffed00')]
+        define('selected '+choice, ui.component_definition([], selected, '00000000', ignore_mouse=True))
+        members = [fill_entry('row edge', 'ff653979', (0, 0, 184, 44)),
+                   fill_entry('row fill', 'ff1d1127', (1, 1, 182, 42)),
+                   text_entry('caption', choice, (45, 0, 125, 44), 24),
+                   ui.entry('selected', 'selected '+choice, obj(('version', 1), ('handleName', 'Data')),
+                       '0 0 184 44', 'No', 'Hide', 'Always',
+                       invalidating=[f'IndexedEnabling/{index}/4/Data']),
+                   entry('select choice', 'Button', ui.button_data('touch-transparent.png', 'touch-transparent.png', index, 4),
+                         (0, 0, 184, 44))]
+        define('os choice '+choice, ui.component_definition([], members, '00000000'))
     # A drawn, conditional modal is the hardware-proven alternative to the
     # empty native MenuOverlay. Only the appended UI-state parameter opens it.
     popup_members = [entry('dismiss outside', 'Button', ui.button_data('touch-transparent.png', 'touch-transparent.png', 0, 2),
                            (0, 0, *CANVAS), 15),
-                     image_entry('popup panel', 'popup-panel.png', (POPUP_X, POPUP_Y, *POPUP_SIZE))]
+                     custom('popup panel', 'os panel', (POPUP_X, POPUP_Y, *POPUP_SIZE), None)]
     for index, choice in enumerate(('1x', '2x', '4x', '8x')):
-        popup_members.append(entry('choose '+choice, 'Button',
-            ui.button_data(f'popup-{choice}-on.png', f'popup-{choice}-off.png', index, 4),
-            (POPUP_X+10, POPUP_Y+52+index*49, *MENU_ROW_SIZE)))
+        popup_members.append(custom('choose '+choice, 'os choice '+choice,
+            (POPUP_X+10, POPUP_Y+52+index*49, *MENU_ROW_SIZE), None))
     # Native radio Buttons emit nothing when the selected row is tapped again.
     # Only that row gets a transparent close target; other rows still select
     # the actual Oversampling parameter before the worker dismisses the menu.
     for index, choice in enumerate(('1x', '2x', '4x', '8x')):
         popup_members.append(ui.entry('close selected '+choice, 'Button',
-            ui.button_data('popup-selected-close.png', 'popup-selected-close.png', 0, 2),
+            ui.button_data('touch-transparent.png', 'touch-transparent.png', 0, 2),
             f'{POPUP_X+10} {POPUP_Y+52+index*49} {MENU_ROW_SIZE[0]} {MENU_ROW_SIZE[1]}',
             'No', 'Hide', 'Always', [('Data', 'Parameter 15')],
             invalidating=[f'IndexedEnabling/{index}/4/Parameter 4']))
@@ -411,7 +459,7 @@ def main():
                              invalidating=['IndexedEnabling/1/2/Parameter 15']))
     mix_popup_members = [entry('dismiss Mix outside', 'Button', ui.button_data('touch-transparent.png', 'touch-transparent.png', 0, 2),
                               (0, 0, *CANVAS), 16),
-                         image_entry('Mix popup panel', 'mix-popup-panel.png', (MIX_POPUP_X, MIX_POPUP_Y, *MIX_POPUP_SIZE)),
+                         custom('Mix popup panel', 'mix panel', (MIX_POPUP_X, MIX_POPUP_Y, *MIX_POPUP_SIZE), None),
                          value_label((MIX_POPUP_X+20, MIX_POPUP_Y+47, 380, 44), 34),
                          image_entry('Mix track', 'mix-track.png',
                                      (MIX_POPUP_X+24, MIX_POPUP_Y+100, *MIX_SLIDER_SIZE)),
@@ -460,14 +508,14 @@ def main():
     preview.save(ROOT/'skin-preview.png')
     menu_preview = preview.copy()
     menu_preview.alpha_composite(Image.new('RGBA', CANVAS, (0, 0, 0, 155)))
-    menu_preview.alpha_composite(Image.open(SKINS/'popup-panel.png'), (POPUP_X, POPUP_Y))
+    menu_preview.alpha_composite(popup_panel(), (POPUP_X, POPUP_Y))
     for index, choice in enumerate(('1x', '2x', '4x', '8x')):
-        menu_preview.alpha_composite(Image.open(SKINS/(f'popup-{choice}-'+('on.png' if index==0 else 'off.png'))),
+        menu_preview.alpha_composite(popup_choice(choice, index==0),
                                      (POPUP_X+10, POPUP_Y+52+index*49))
     menu_preview.save(ROOT/'oversampling-popup-preview.png')
     mix_preview = preview.copy()
     mix_preview.alpha_composite(Image.new('RGBA', CANVAS, (0, 0, 0, 155)))
-    mix_preview.alpha_composite(Image.open(SKINS/'mix-popup-panel.png'), (MIX_POPUP_X, MIX_POPUP_Y))
+    mix_preview.alpha_composite(popup_panel(True), (MIX_POPUP_X, MIX_POPUP_Y))
     mix_preview.alpha_composite(mix_slider_frame(.65), (MIX_POPUP_X+24, MIX_POPUP_Y+100))
     ImageDraw.Draw(mix_preview).text((MIX_POPUP_X+210, MIX_POPUP_Y+69), '65%', font=font(34), anchor='mm', fill=YELLOW)
     # Use the same example value in the main pill as the open slider.
