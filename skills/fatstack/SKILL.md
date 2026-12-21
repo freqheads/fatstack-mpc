@@ -83,7 +83,7 @@ index when adding a study. Keep generated audio and dense arrays out of Git.
 ## Prefer reusable DSP building blocks
 
 Before adding or changing runtime audio code, inspect DSP Lab's
-[runtime DSP API](https://github.com/freqheads/dsp-lab/blob/95b79a7993f613fc8de7bf5129b38e9eeb21dcbd/docs/RUNTIME_DSP.md).
+[runtime DSP API](https://github.com/freqheads/dsp-lab/blob/e7ed8b6bdfff04e5ea280a23a2f020f4bece1d47/docs/RUNTIME_DSP.md).
 Reuse a maintained block with explicit arguments for sample type, coefficients,
 thresholds, interpolation, smoothing cadence/settling, arithmetic policy and
 lookahead when those describe a genuine common mechanism. If a needed reusable
@@ -113,3 +113,8 @@ each consumer's settings and rationale in `docs/RUNTIME_DSP.md`. Keep shared
 headers a build dependency; compiled plugins require no Python or shared runtime
 installation. Follow the consumer's pinned build instructions and rebuild when
 that pin changes.
+
+Preserve numerical call boundaries when extracting inlined DSP. A standalone
+kernel can match while the complete engine differs under another compiler;
+compare both levels with production flags. A fixed-size shared plan can retain
+the original combined algorithm boundary when smaller helper calls cannot.
