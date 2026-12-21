@@ -4,7 +4,7 @@ Fatstack by FreqHeads is a stereo saturation and peak-compression effect. Shape 
 
 New instances and all seven factory presets use **1× oversampling**, Auto Gain Off and Mix 100%. Optional 2×, 4× and 8× modes remain available. Saved projects retain their explicit settings; factory presets preserve Output trim. Gain spans −36…+36 dB and Output spans −24…+12 dB.
 
-The 1280×628 page retains its layout and touch targets. Knob and meter filmstrips have 65 frames; every texture stays below 16384 pixels. Oversampling closes on any selection, including the current choice; Mix closes about 400 ms after edits stop. Outside taps dismiss either popup. All 17 parameter IDs, CnFs identity, Q-Links and 32-frame latency remain stable.
+The 1280×628 page retains its layout and touch targets. Meters retain 65 frames and knobs rotate continuously; every texture stays below 16384 pixels. Oversampling closes on any selection, including the current choice; Mix closes about 400 ms after edits stop. Outside taps dismiss either popup. All 17 parameter IDs, CnFs identity, Q-Links and 32-frame latency remain stable.
 
 Version 1.1 improves Color, Gain, silence/wake behavior and host lifecycle handling. The native 285-recording panel and 81 actual Mac VST3 recordings match the reference sample for sample. Panels overlap. A 384 kHz reference-instability case remains a mismatch; universal identity is unproven. See [comparison results](../measurements/binary100-refinement-2026-12-18/README.md) and the version-specific hardware records in tested.json.
 
@@ -21,21 +21,28 @@ inputs and generated `skins/` / `Plugin Skins/` outputs keep their package layou
 
 ## UI image memory
 
-The source skin shares one 65-frame knob strip across Gain, Fatness and Color.
+Gain, Fatness and Color share one static metal face and one small pointer image.
+Native `RotatingImage` controls rotate the pointer continuously, and non-interactive
+`HaloDisplay` arcs show each value. The active ring is solid yellow rather than
+the previous baked gradient/glow. Bipolar Gain overlays and all parameter bindings
+are preserved. The supplied previews illustrate the asset composition; they are
+not captures of the firmware renderer.
+
 Output and the Mix popup use native `TrackAndThumb` sliders with static tracks
 and small moving caps; Mix reveals a narrow yellow fill image. Popup dimming
 uses a translucent component background rather than a full-screen texture.
 All four meter channels share the normal and clipping strips, preserving their
 uneven dB scale, complete LED segments and overload indication.
 
-Summing width × height × 4 for each distinct referenced image gives **21.74 MiB**,
-down from **51.79 MiB** (58%). This estimates one decoded RGBA copy per image;
+Summing width × height × 4 for each distinct referenced image gives **7.43 MiB** (about **7.79 MB**),
+down from **51.79 MiB** (86%) and the intermediate **21.74 MiB** skin. This estimates one decoded RGBA copy per image;
 it excludes host caches, rendering buffers, alignment and instance sharing.
-It is not an on-device memory measurement. Knob animation retains all 65 frames.
+It is not an on-device memory measurement. Knob motion is native and continuous; no reduced-frame knob strip is used.
 
 The skin regression checks cover image sharing, the decoded-image budget,
-slider endpoints and travel, bindings, modal dismissal and existing meter/brand
-contracts. On-device acceptance for this revision is still pending: check fader
-appearance, touch/drag/Q-Link operation, both popups and measured memory on the
+slider endpoints and travel, native knob assets/arcs, bindings, modal dismissal
+and existing meter/brand contracts. On-device acceptance for this revision is still pending: check fader
+appearance, pointer endpoints/rotation, arc direction, touch/drag/Q-Link operation,
+both popups and measured memory on the
 installed MPC firmware. The published 1.1 hardware validation applies to its
 original skin, not these later changes.

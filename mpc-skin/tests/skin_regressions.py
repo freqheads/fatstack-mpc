@@ -136,31 +136,41 @@ for key in ('onImage','offImage'):
     assert Image.open(skins/button[key]).size==bounds(auto)[2:]
 assert (skins/button['onImage']).read_bytes() != (skins/button['offImage']).read_bytes()
 
-# Knobs have independently animated arcs/needles and the supplied dark metal face.
+# Native knobs share a static metal body and continuously rotated pointer.
 for name in ('FATNESS','COLOR','GAIN'):
     d = defs[children[name]['componentData']['type']]
-    k = d['componentsData'][0]
+    k, ring, label = d['componentsData']
     assert k['componentData']['type']=='Knob'
-    data = k['componentData']['data']
-    w,h = bounds(k)[2:]
-    sheet = Image.open(skins/data['filmStrip']).convert('RGBA')
-    assert sheet.size==(w,h*data['numFrames']) and data['numFrames']==65
-    frames = np.asarray(sheet).reshape(65,h,w,4)
-    assert frames[:,0,0,3].max()==0, 'Opaque knob square covers the panel'
-    yy,xx = np.mgrid[:h,:w]
-    radius = np.hypot(xx-w/2,yy-h/2)
-    ring = (radius>97)&(radius<117)
-    counts = [np.count_nonzero((f[...,0]>210)&(f[...,1]>150)&(f[...,2]<90)&ring) for f in frames[[0,32,64]]]
-    assert counts[0]<counts[1]<counts[2], 'LED ring does not track its parameter'
-    assert np.median(frames[0,h//2,80:100,:3])<110, 'Dark brushed-metal face is missing'
-    points=[]
-    for frame in (0,64):
-        ys,xs = np.where((frames[frame,:,:,:3]>245).all(axis=2)&(radius<82)&(radius>30))
-        assert len(xs)>15, 'White knob pointer missing'
-        points.append(xs.mean())
-    assert points[0]<w/2<points[1], 'Pointer does not move from minimum to maximum'
+    data=k['componentData']['data']
+    assert data['knobType']=='RotatingImage' and data['version']==4
+    assert data['foregroundImage']=='knob-pointer.png' and data['backgroundImage']=='knob-body.png'
+    assert data['imageScale']==1 and data['dragOrientation']=='Vertical'
+    assert bounds(k)==(0,0,244,244) and bounds(ring)==(10,10,224,224)
+    body=Image.open(skins/data['backgroundImage']).convert('RGBA')
+    pointer=Image.open(skins/data['foregroundImage']).convert('RGBA')
+    assert body.size==pointer.size==(244,244)
+    assert body.getpixel((0,0))[3]==0 and pointer.getpixel((0,0))[3]==0
+    # The native pointer's neutral image points upward; the engine rotates it +/-135 degrees.
+    white=(np.asarray(pointer)[...,:3]>245).all(axis=2)&(np.asarray(pointer)[...,3]>200)
+    ys,xs=np.where(white)
+    assert len(xs)>15 and abs(xs.mean()-122)<2 and ys.mean()<90
+    for angle in (135,-135):
+        image=np.asarray(pointer.rotate(angle,Image.Resampling.BICUBIC))
+        white=(image[...,:3]>245).all(axis=2)&(image[...,3]>200)
+        ys,xs=np.where(white)
+        assert len(xs)>10 and ys.mean()>122
+        assert xs.mean()<122 if angle>0 else xs.mean()>122
     for side in ('focussed','unfocussed'):
         assert d['backgroundData'][side]['colour'].startswith('00')
+    overlay='knob overlay bipolar' if name=='GAIN' else 'knob overlay'
+    assert any(a.get('additionalData')==overlay for a in d['actions'])
+ring=defs['knob ring']
+assert ring['ignoreMousePresses'] is True
+arc=ring['componentsData'][0]
+assert arc['componentData']['type']=='HaloDisplay' and arc['bounds']['acceptsHWFocus']=='No'
+arc=arc['componentData']['data']
+assert arc['style']=='Circular' and arc['arcMin']==-0.375 and arc['arcMax']==0.375
+assert arc['lineWidth']==12 and arc['lineColour']==arc['clipColour']=='ffffed00'
 
 # The reference has no extra OUTPUT title or fader number scale. Unnumbered
 # guide ticks share the OUT meter rows; the readout still shows actual gain.
@@ -276,16 +286,13 @@ assert not any('close' in e['componentData']['name'].lower() for e in mc), 'A cl
 for name in ('value-box.png','output-value.png','mix-value.png'):
     assert Image.open(skins/name).getchannel('A').getextrema()==(0,0)
 
-# Same image path across all knobs; overlays retain their distinct bipolar behavior.
-assert {defs['main '+name]['componentsData'][0]['componentData']['data']['filmStrip']
-        for name in ('GAIN','FATNESS','COLOR')}=={'main-uni.png'}
 for name in ('oversampling popup','mix popup'):
     for side in ('focussed','unfocussed'):
         assert defs[name]['backgroundData'][side]['colour']=='9b000000'
     backdrop=defs[name]['componentsData'][0]['componentData']['data']
     assert backdrop['onImage']==backdrop['offImage']=='touch-transparent.png'
 assert Image.open(skins/'touch-transparent.png').size==(1,1)
-for obsolete in ('main-bi.png','output-live.png','mix-popup-slider.png','popup-dim.png','mix-live.png'):
+for obsolete in ('main-bi.png','main-uni.png','output-live.png','mix-popup-slider.png','popup-dim.png','mix-live.png'):
     assert not (skins/obsolete).exists(), obsolete
 refs=set()
 def image_refs(node):
@@ -298,7 +305,7 @@ image_refs(page)
 rgba_bytes=0
 for name in refs:
     with Image.open(skins/name) as image: rgba_bytes+=image.width*image.height*4
-assert rgba_bytes < 23*1024*1024, f'Decoded image budget exceeded: {rgba_bytes}'
+assert rgba_bytes < 10_000_000, f'Decoded image budget exceeded: {rgba_bytes}'
 print(f'Referenced image RGBA estimate: {rgba_bytes/1048576:.2f} MiB (host overhead excluded)')
 
 qlinks = json.loads((skins/'Q-Links.json').read_text())
@@ -317,4 +324,4 @@ for row,percent in enumerate((0,25,50,75,100)):
     ImageDraw.Draw(crop).text((192,39),f'{percent}%',font=f,anchor='mm',fill='#ffed00')
     contact.alpha_composite(crop,(0,row*70))
 contact.save(Path(environ.get('TEST_AUDIO_DIR', str(root)))/'mix-regression-preview.png')
-print('PASS FreqHeads live controls, 4 captioned choices and live Mix slider, no close-X controls, dark-metal animated knobs, meter-aligned unnumbered fader marks, +6 dB peak-only red overlays, Q-Links and original branding')
+print('PASS FreqHeads live controls, 4 captioned choices and live Mix slider, no close-X controls, native rotating metal knobs, meter-aligned unnumbered fader marks, +6 dB peak-only red overlays, Q-Links and original branding')

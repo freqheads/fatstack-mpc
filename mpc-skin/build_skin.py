@@ -14,8 +14,8 @@ ROOT = Path(__file__).resolve().parent
 PROJECT = ROOT / 'plugins/Fatstack'
 SKINS = PROJECT / 'skins'
 ARTWORK = ROOT / 'artwork-input/freqheads'
-# 65 endpoint-inclusive frames preserve the center and keep every texture
-# below OpenMPC's 16384-pixel limit (largest: 244 * 65 = 15860).
+# Meters retain their 65 endpoint-inclusive frames and remain below the
+# 16384-pixel texture limit. Knobs use native continuous rotation and arcs.
 FRAMES = 65
 CANVAS = (1280, 628)
 BACKGROUND = 'artwork-background.png'
@@ -55,14 +55,13 @@ def knob_body():
     return source.crop((365, 110, 1163, 908)).resize((522, 522), Image.Resampling.LANCZOS)
 
 
-def knob_frame(value, bipolar=False):
-    """Imagegen metal face beneath native, parameter-driven LED arc and needle."""
+def knob_background():
+    """Shared static metal face and unlit purple ring."""
     # Supersample the native graphics to keep circles and diagonals smooth.
     scale = 3
     size = KNOB_SIZE*scale
     c = size/2
     image = Image.new('RGBA', (size, size))
-    end = 135+270*value
     glow = Image.new('RGBA', image.size)
     gd = ImageDraw.Draw(glow)
     gd.arc((c-111*scale, c-111*scale, c+111*scale, c+111*scale), 135, 405,
@@ -79,26 +78,36 @@ def knob_frame(value, bipolar=False):
         a = math.radians(angle)
         draw.line((c+101*scale*math.cos(a), c+101*scale*math.sin(a),
                    c+115*scale*math.cos(a), c+115*scale*math.sin(a)), fill=(23, 5, 31, 255), width=2*scale)
-    lit = Image.new('RGBA', image.size)
-    ImageDraw.Draw(lit).arc((c-112*scale, c-112*scale, c+112*scale, c+112*scale), 135, end,
-                           fill=(255, 186, 0, 220), width=12*scale)
-    image.alpha_composite(lit.filter(ImageFilter.GaussianBlur(3*scale)))
-    draw = ImageDraw.Draw(image)
-    for a in np.arange(135, max(135, end), .6):
-        fraction = min(1, max(0, (a-135)/120))
-        color = (255, round(65+183*fraction), round(236*(1-fraction)), 255)
-        arc(112, float(a), float(min(end, a+1.1)), color, 12)
     image.alpha_composite(knob_body(), (105, 105))
+    return image.resize((KNOB_SIZE, KNOB_SIZE), Image.Resampling.LANCZOS)
+
+
+def knob_pointer():
+    # Native RotatingImage rotates a pointer authored at twelve o'clock.
+    scale = 3
+    image = Image.new('RGBA', (KNOB_SIZE*scale, KNOB_SIZE*scale))
     draw = ImageDraw.Draw(image)
-    theta = math.radians(135+270*value)
-    start = (c+36*scale*math.cos(theta), c+36*scale*math.sin(theta))
-    stop = (c+79*scale*math.cos(theta), c+79*scale*math.sin(theta))
+    c = KNOB_SIZE*scale/2
+    start, stop = (c, c-36*scale), (c, c-79*scale)
     draw.line((start, stop), fill=(13, 12, 17, 240), width=9*scale)
     draw.line((start, stop), fill=(212, 211, 221, 255), width=6*scale)
     draw.line((start, stop), fill='white', width=3*scale)
     for x, y in (start, stop):
         draw.ellipse((x-2*scale, y-2*scale, x+2*scale, y+2*scale), fill='white')
     return image.resize((KNOB_SIZE, KNOB_SIZE), Image.Resampling.LANCZOS)
+
+
+def knob_frame(value, bipolar=False):
+    """Illustration of the native rotating pointer and single-colour HaloDisplay.
+
+    This asset composition is not a capture of the MPC's renderer.
+    """
+    image = knob_background()
+    image.alpha_composite(knob_pointer().rotate(135-270*value, Image.Resampling.BICUBIC))
+    if value > 0:
+        ImageDraw.Draw(image).arc((10, 10, 234, 234), 135, 135+270*value,
+                                 fill=YELLOW, width=12)
+    return image
 
 
 def meter_frame(value, clipped=False):
@@ -277,7 +286,8 @@ def main():
     for x, _, parameter, _ in MAIN_KNOBS:
         background.paste(captions[parameter], (x+30, 404))
     background.save(SKINS/BACKGROUND)
-    strip('main-uni.png', knob_frame)
+    knob_background().save(SKINS/'knob-body.png')
+    knob_pointer().save(SKINS/'knob-pointer.png')
     strip('meter-live.png', meter_frame)
     strip('meter-clip.png', lambda value: meter_frame(value, True))
     output_track().save(SKINS/'output-track.png')
@@ -296,7 +306,7 @@ def main():
     arrow.save(SKINS/'down-arrow.png')
     menu_assets()
     # Remove obsolete live assets from the previous, unrelated layout.
-    for name in ('os-panel.png', 'selector-bg.png', 'os-on.png', 'os-off.png', 'main-bi.png', 'output-live.png',
+    for name in ('os-panel.png', 'selector-bg.png', 'os-on.png', 'os-off.png', 'main-bi.png', 'main-uni.png', 'output-live.png',
                  'mix-popup-slider.png', 'mix-live.png', 'popup-dim.png', 'control-bed.png', 'approved-content.png', 'output-header.png'):
         (SKINS/name).unlink(missing_ok=True)
     for choice in ('1x', '2x', '4x', '8x'):
@@ -325,10 +335,20 @@ def main():
     for name, bipolar in (('knob overlay', False), ('knob overlay bipolar', True)):
         define(name, ui.overlay_component('KnobOverlay', ui.knob_overlay_data(bipolar), 'ff100b15'))
     define('value box', ui.component_definition([], [value_label((0, 0, 157, 43), 30)], '00000000'))
+    # A non-interactive wrapper keeps the decorative arc from swallowing knob gestures.
+    define('knob ring', ui.component_definition([], [
+        entry('native arc', 'HaloDisplay', obj(('version', 1), ('lineWidth', 12.0),
+              ('lineColour', 'ffffed00'), ('clipColour', 'ffffed00'),
+              ('style', 'Circular'), ('handleName', 'Data'),
+              ('arcMin', -0.375), ('arcMax', 0.375)), (0, 0, 224, 224))],
+        '00000000', ignore_mouse=True))
     children = []
     for x, name, parameter, bipolar in MAIN_KNOBS:
-        members = [entry('live knob', 'Knob', ui.knob_filmstrip_data('main-uni.png', FRAMES),
+        members = [entry('live knob', 'Knob', obj(('version', 4), ('knobType', 'RotatingImage'),
+                          ('foregroundImage', 'knob-pointer.png'), ('backgroundImage', 'knob-body.png'),
+                          ('imageScale', 1.0), ('dragOrientation', 'Vertical'), ('handleName', 'Data')),
                          (0, 0, KNOB_SIZE, KNOB_SIZE)),
+                   custom('ring', 'knob ring', (10, 10, 224, 224), None),
                    custom('value', 'value box', (44, 263, 157, 43), None)]
         define('main '+name, ui.component_definition(ui.control_actions('knob overlay bipolar' if bipolar else 'knob overlay'), members, '00000000'))
         children.append(custom(name, 'main '+name, (x, MAIN_Y, KNOB_SIZE, 310), parameter, 'Yes'))
