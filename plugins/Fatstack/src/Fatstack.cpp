@@ -4,6 +4,8 @@
 #pragma clang fp contract(off)
 #endif
 #include "mpc_plugin.h"
+#include <dsp_lab/runtime_filters.hpp>
+#include <dsp_lab/runtime_smoothing.hpp>
 #include "FastApproxMath.h"
 #include "DynamicsMath.h"
 #include "ColorFilter.h"
@@ -37,16 +39,16 @@ struct Biquad {
     double processColorFloat(double x,float bias) {
         const float input=static_cast<float>(x);
         volatile float current=input+bias;
-        float y=static_cast<float>(c.b0)*current;
-        y=std::fma(static_cast<float>(c.b1),static_cast<float>(x1),y);
-        y=std::fma(static_cast<float>(c.b2),static_cast<float>(x2),y);
-        y=std::fma(-static_cast<float>(c.a1),static_cast<float>(y1),y);
-        y=std::fma(-static_cast<float>(c.a2),static_cast<float>(y2),y);
+        // Shared arithmetic only: bias/history and failure reset stay local.
+        const float y=dsp_lab::runtime::biquadValue<dsp_lab::runtime::BiquadArithmetic::fused>(
+            float(current),float(c.b0),float(c.b1),float(c.b2),float(c.a1),float(c.a2),
+            float(x1),float(x2),float(y1),float(y2));
         if (!std::isfinite(y)) { reset(); return 0; }
         x2=x1;x1=input;y2=y1;y1=y;return y;
     }
     double process(double x) {
-        const double y = c.b0 * x + c.b1 * x1 + c.b2 * x2 - c.a1 * y1 - c.a2 * y2;
+        const double y = dsp_lab::runtime::biquadValue<dsp_lab::runtime::BiquadArithmetic::sequential>(
+            x,c.b0,c.b1,c.b2,c.a1,c.a2,x1,x2,y1,y2);
         x2 = x1; x1 = x; y2 = y1; y1 = y;
         return y;
     }
@@ -80,8 +82,9 @@ double processingRate(double rate) {
 }
 double db(double value) { return std::pow(10.0, value / 20); }
 float smoothFloat(float state, float target, float decay) {
-    const float next = std::fma(decay, state - target, target);
-    return next == state ? target : next; // Intentional stagnation detection.
+    // A fused decay with stagnation snapping is part of the measured model.
+    return dsp_lab::runtime::smooth<float,dsp_lab::runtime::SmoothingForm::fusedDecay,
+        dsp_lab::runtime::Settle::stagnation>(state,target,decay);
 }
 
 }

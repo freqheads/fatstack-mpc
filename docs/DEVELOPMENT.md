@@ -77,3 +77,7 @@ dense sample arrays or vendor binaries. Shared infrastructure belongs in
 [DSP Lab](DSP_LAB.md); Fatstack recipes, policies and tests stay here. Add a
 human-readable report to a dated study and update the catalog with
 `python scripts/index_research.py` after adding a campaign to `measurements/studies.json`.
+
+## Reusable runtime DSP
+
+See [runtime integration](RUNTIME_DSP.md) for shared blocks, per-plugin settings, build dependencies and the exact-output regression command. Prefer parameterized shared mechanisms before adding local copies. Sound-specific design and acceptance remain in this plugin.

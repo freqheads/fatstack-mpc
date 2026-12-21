@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Validate the built skin ABI, cached controls, legacy state, and sanitizers."""
+from dsp_lab.cpp import get_include
 import argparse
 import hashlib
 import json
@@ -70,7 +71,7 @@ def main():
     source_files += list((SKIN/'plugins/Fatstack/src').glob('*.h'))
     hashes = {str(file.relative_to(SKIN)): digest(file) for file in source_files}
     native_sha = digest(plugin)
-    common = ['clang++', '-std=c++17', '-O2', '-ffp-contract=off', '-fno-omit-frame-pointer',
+    common = ['clang++', '-std=c++17', '-I'+str(get_include()), '-O2', '-ffp-contract=off', '-fno-omit-frame-pointer',
               '-isystem', '/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1',
               '-I' + str(sdk / 'framework')]
     failure = None

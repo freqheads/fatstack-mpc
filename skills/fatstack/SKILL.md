@@ -33,7 +33,7 @@ primitives, host discovery/capture, process orchestration, audio I/O, temporary
 workspaces, generic metrics, experiment scheduling, provenance and validation
 utilities. Compose its existing APIs before writing new machinery.
 
-Keep Fatstack's DSP algorithms, named probe recipes, parameter mappings,
+Keep Fatstack's sound-specific DSP composition, named probe recipes, parameter mappings,
 comparison/acceptance policies, UI, state handling and plugin-specific tests in
 Fatstack. SDK/JUCE build tools remain the native compiler/packaging interfaces;
 DSP Lab is the shared experiment infrastructure, not a replacement plugin SDK.
@@ -79,3 +79,42 @@ Write for a human user or developer. Explain behavior and practical fixes in
 guides/release notes; keep worker journals, immutable metrics, hashes, rejected
 candidates and package-validation receipts in the research archive. Update its
 index when adding a study. Keep generated audio and dense arrays out of Git.
+
+## Prefer reusable DSP building blocks
+
+Before adding or changing runtime audio code, inspect DSP Lab's
+[runtime DSP API](https://github.com/freqheads/dsp-lab/blob/e7ed8b6bdfff04e5ea280a23a2f020f4bece1d47/docs/RUNTIME_DSP.md).
+Reuse a maintained block with explicit arguments for sample type, coefficients,
+thresholds, interpolation, smoothing cadence/settling, arithmetic policy and
+lookahead when those describe a genuine common mechanism. If a needed reusable
+mechanism is missing, extend and document DSP Lab, then integrate its immutable
+commit. Do not create plugin-local copies, sibling-source fallbacks or switches
+on plugin names in shared code.
+
+Keep signal-chain topology, sound-specific coefficient/transfer design, control
+mappings, tables, state/presets and acceptance policy in the plugin. Distinct
+algorithms can share low-level kernels without merging their behavior. Preserve
+Float/double precision, explicit FMA/grouping, approximations, denormal/nonfinite
+handling, update clocks, reset/warmup/tails, stereo linking and measured/reported
+latency. A generic replacement with similar controls is not a neutral refactor.
+
+For a behavior-preserving extraction, run the consumer's
+`tests/runtime_reuse.py` (and its SDK argument when required) against its frozen
+pre-extraction commit with the same compiler recipe. Require exact unfitted
+output for the declared same-platform cohort; include automation, reset, silence,
+tails, rate/block changes and opt-in profiles affected by the change. Run real
+wrapper/native tests too. State remaining host, ARM/device, CPU and listening
+limits; do not infer universal sound parity from one cohort.
+
+Document each shared API's signature, units, bounds/preconditions, arithmetic,
+state/reset, ownership, allocation/error behavior and latency in DSP Lab's
+runtime API reference, with a runnable example and behavioral checks. Document
+each consumer's settings and rationale in `docs/RUNTIME_DSP.md`. Keep shared
+headers a build dependency; compiled plugins require no Python or shared runtime
+installation. Follow the consumer's pinned build instructions and rebuild when
+that pin changes.
+
+Preserve numerical call boundaries when extracting inlined DSP. A standalone
+kernel can match while the complete engine differs under another compiler;
+compare both levels with production flags. A fixed-size shared plan can retain
+the original combined algorithm boundary when smaller helper calls cannot.

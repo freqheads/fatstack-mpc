@@ -1,0 +1,31 @@
+name: Runtime DSP source parity
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  parity:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install -r requirements-dsp-lab.txt
+      - uses: actions/checkout@v4
+        with:
+          repository: inmusic-software/mpc-plugin-builder-sdk
+          ref: c2a720c87dd68cec2d95fe0382099f9b279c3707
+          path: .runtime-sdk
+      # Keep the frozen pre-extraction source available even in shallow CI.
+      - run: git fetch --depth=1 origin ab6db95a98999dc1d80326140f81b7da0bc60861
+      - run: python tests/runtime_reuse.py --sdk .runtime-sdk --output build/runtime-reuse.json
+      # This second recipe catches accidental changes to contraction boundaries.
+      - run: python tests/runtime_reuse.py --sdk .runtime-sdk --fp-contract on --output build/runtime-reuse-other-fp.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: runtime-dsp-${{ matrix.os }}
+          path: build/runtime-reuse*.json
