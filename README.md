@@ -107,3 +107,5 @@ Shared capture, signal, audio I/O, metrics, temporary-storage and experiment
 mechanisms belong in DSP Lab; Fatstack-specific DSP, recipes, mappings and
 acceptance policies stay here. [Tooling setup](docs/DSP_LAB.md) describes the
 pinned dependency. Ordinary plugin users do not need DSP Lab or Python.
+
+Developer reference: [shared runtime DSP integration](docs/RUNTIME_DSP.md).

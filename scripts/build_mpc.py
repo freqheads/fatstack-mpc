@@ -22,7 +22,7 @@ def main():
                     ignore=shutil.ignore_patterns('build', 'dist', '__pycache__'))
     def run(*command):
         subprocess.run(list(map(str, command)), check=True)
-    run(sys.executable, sdk / 'tools/build.py', stage)
+    run(sys.executable, '-m', 'dsp_lab.cpp', sdk, stage)
     run(sys.executable, sdk / 'tools/validate.py', stage)
     extension = '.dylib' if sys.platform == 'darwin' else '.dll' if sys.platform == 'win32' else '.so'
     run(sys.executable, ROOT / 'mpc-skin/tests/meter_aware_host.py', '--sdk', sdk,

@@ -1,6 +1,20 @@
 cmake_minimum_required(VERSION 3.22)
 project(FatstackDesktop VERSION 1.1.0 LANGUAGES C CXX)
 
+
+# Runtime headers are a build dependency only; compiled plugins embed the code.
+# An explicit DSPLab_DIR/CMAKE_PREFIX_PATH supports a Python-free C++ install.
+find_package(DSPLab CONFIG QUIET)
+if(NOT DSPLab_FOUND)
+  find_package(Python3 COMPONENTS Interpreter REQUIRED)
+  execute_process(COMMAND "${Python3_EXECUTABLE}" -c "from dsp_lab.cpp import cmake_dir; print(cmake_dir())"
+    OUTPUT_VARIABLE _dsp_lab_cmake OUTPUT_STRIP_TRAILING_WHITESPACE RESULT_VARIABLE _dsp_lab_result)
+  if(NOT _dsp_lab_result EQUAL 0)
+    message(FATAL_ERROR "Install the pinned requirements-dsp-lab.txt or set DSPLab_DIR")
+  endif()
+  find_package(DSPLab CONFIG REQUIRED PATHS "${_dsp_lab_cmake}" NO_DEFAULT_PATH)
+endif()
+
 set(JUCE_DIR "" CACHE PATH "JUCE source checkout (tested with 8.0.12)")
 set(MPC_SDK_DIR "" CACHE PATH "MPC Plugin SDK source checkout")
 if(NOT EXISTS "${JUCE_DIR}/CMakeLists.txt" OR NOT EXISTS "${MPC_SDK_DIR}/framework/mpc_plugin.h")
@@ -29,7 +43,7 @@ if(CMAKE_CXX_COMPILER_ID MATCHES "Clang|GNU")
 endif()
 target_compile_definitions(FATSTACK PUBLIC
     JUCE_WEB_BROWSER=0 JUCE_USE_CURL=0 JUCE_VST3_CAN_REPLACE_VST2=0)
-target_link_libraries(FATSTACK PRIVATE juce::juce_audio_utils
+target_link_libraries(FATSTACK PRIVATE DSPLab::runtime juce::juce_audio_utils
     PUBLIC juce::juce_recommended_config_flags juce::juce_recommended_warning_flags)
 
 juce_add_console_app(FatstackValidate PRODUCT_NAME "FatstackValidate")
@@ -60,7 +74,7 @@ if(CMAKE_CXX_COMPILER_ID MATCHES "Clang|GNU")
 endif()
 target_compile_definitions(FatstackGainStateTest PRIVATE
     JUCE_WEB_BROWSER=0 JUCE_USE_CURL=0 JUCE_VST3_CAN_REPLACE_VST2=0)
-target_link_libraries(FatstackGainStateTest PRIVATE juce::juce_audio_utils)
+target_link_libraries(FatstackGainStateTest PRIVATE DSPLab::runtime juce::juce_audio_utils)
 
 # JUCE creates moduleinfo.json after its initial signature check. Include that
 # final generated resource in the local ad-hoc signature.

@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Run recorded sanitizer/parity checks for a synchronized skin/core snapshot."""
+from dsp_lab.cpp import get_include
 import argparse
 import hashlib
 import json
@@ -66,7 +67,7 @@ def main():
                 sources = [str(SKIN / 'tests' / (name + '.cpp'))]
                 if name == 'core_parity':
                     sources.append(str(SKIN / 'tests/canonical_bridge.cpp'))
-                commands.append(['clang++', '-std=c++17', '-O2', '-ffp-contract=off',
+                commands.append(['clang++', '-std=c++17', '-I'+str(get_include()), '-O2', '-ffp-contract=off',
                                  '-fsanitize=address,undefined', '-fno-omit-frame-pointer',
                                  '-isystem', '/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1',
                                  '-I' + str(args.sdk.resolve() / 'framework'), *sources, '-o', str(binary)])

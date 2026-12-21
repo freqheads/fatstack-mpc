@@ -6,6 +6,7 @@ renders audio after loading a state, so live meter values must then change.
 Only the eight named non-automatable monitors and transient popup states are exempt; all seven controls
 retain the original round-trip check. The original SDK is never modified.
 """
+from dsp_lab.cpp import get_include
 import argparse
 from pathlib import Path
 import subprocess
@@ -43,6 +44,6 @@ with tempfile.TemporaryDirectory(prefix='fatstack-meter-host-') as folder:
     temporary=Path(folder)
     copy=temporary/'host.cpp';copy.write_text(source)
     binary=temporary/'host'
-    subprocess.run([str(args.python),'-m','ziglang','c++','-std=c++17','-O2','-I'+str(args.sdk.resolve()/'framework'),str(copy),'-o',str(binary)],check=True)
+    subprocess.run([str(args.python),'-m','ziglang','c++','-std=c++17', '-I'+str(get_include()),'-O2','-I'+str(args.sdk.resolve()/'framework'),str(copy),'-o',str(binary)],check=True)
     subprocess.run([sys.executable,str(root.parents[1]/'scripts/check_host_audio.py'),
                     '--host',str(binary),'--plugin',str(args.plugin.resolve())],check=True)

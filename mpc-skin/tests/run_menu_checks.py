@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Verify actual native/sanitized menu-state lifecycle and unchanged approved audio."""
+from dsp_lab.cpp import get_include
 import argparse
 import hashlib
 import json
@@ -22,7 +23,7 @@ def run(name,command,expected=0,error=None):
     records.append({'check':name,'command':[str(s) for s in command],'exit_code':r.returncode,'expected_exit_code':expected,'required_error':error,'status':'PASS' if good else 'FAIL'})
     print(name,records[-1]['status'],flush=True)
     if not good:raise RuntimeError(name+' failed')
-common=['clang++','-std=c++17','-O2','-ffp-contract=off','-fno-omit-frame-pointer','-isystem','/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1','-I'+str(a.sdk.resolve()/'framework')]
+common=['clang++','-std=c++17', '-I'+str(get_include()),'-O2','-ffp-contract=off','-fno-omit-frame-pointer','-isystem','/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1','-I'+str(a.sdk.resolve()/'framework')]
 failure=None
 try:
     with tempfile.TemporaryDirectory(prefix='fatstack-menu-checks-') as temp:
