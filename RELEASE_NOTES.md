@@ -3,6 +3,14 @@
 These notes summarize changes that matter when using or developing Fatstack.
 For comparison evidence, see [sound and validation](docs/RESEARCH.md).
 
+## Unreleased
+
+- Reduce the MPC skin's estimated decoded image footprint from 51.8 to 21.7 MiB
+  by sharing knob artwork, using native fader tracks/thumbs and drawing popup
+  dimming as a translucent background. Keep all 65 knob frames and the existing
+  meter display. This is an asset-based estimate; on-device UI and memory
+  validation are pending.
+
 ## 1.1.0
 
 Fatstack is very close sonically to Sausage Fattener. The final qualification

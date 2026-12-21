@@ -166,13 +166,24 @@ for name in ('FATNESS','COLOR','GAIN'):
 # guide ticks share the OUT meter rows; the readout still shows actual gain.
 assert 'Output header' not in children and not (skins/'output-header.png').exists()
 output = children['Output']
-assert output['componentData']['type']=='Knob'
-data = output['componentData']['data']
-assert data['knobType']=='FilmStrip' and data.get('dragOrientation','Vertical')=='Vertical'
+assert output['componentData']['type']=='output fader'
+od = defs['output fader']['componentsData']
+assert len(od)==2 and bounds(od[0])==bounds(od[1])==(0,0,148,230)
+assert od[1]['componentData']['type']=='Slider'
+data = od[1]['componentData']['data']
+assert data['sliderType']=='TrackAndThumb' and data['direction']=='Vertical'
+assert data['thumbTrackVisible'] is False and data['revealedImage']==''
 ox,oy,ow,oh = bounds(output)
-sheet = Image.open(skins/data['filmStrip']).convert('RGBA')
-assert sheet.size==(ow,oh*65)
-frames = np.asarray(sheet).reshape(65,oh,ow,4)
+track=Image.open(skins/'output-track.png').convert('RGBA')
+thumb=Image.open(skins/data['thumbImage']).convert('RGBA')
+assert track.size==(ow,oh)==(148,230) and thumb.size==(148,38)
+# Native slider travel matches the original 192-pixel rail; preserve the full touch target.
+frames=[]
+for index in range(65):
+    frame=track.copy()
+    frame.alpha_composite(thumb,(0,round((1-index/64)*(oh-thumb.height))))
+    frames.append(np.asarray(frame))
+frames=np.array(frames)
 assert frames[...,3].min()==0, 'Output backing hides the artwork'
 positions=[]
 for frame in (0,64):
@@ -232,17 +243,29 @@ mp=children['Mix popup']
 assert binding(mp)=={'Data':'Parameter 6'}
 assert mp['bounds']['showWhenDataModelInvalid']=='Hide' and mp['bounds']['additionalInvalidatingHandles']==['IndexedEnabling/1/2/Parameter 16']
 mc=defs[mp['componentData']['type']]['componentsData']
-assert len(mc)==4 and binding(mc[0])=={'Data':'Parameter 16'}
+assert len(mc)==5 and binding(mc[0])=={'Data':'Parameter 16'}
 assert mc[0]['componentData']['type']=='Button' and mc[0]['componentData']['data']['buttonId']==0
 slider=mc[-1]
-assert slider['componentData']['name']=='Mix slider' and slider['componentData']['type']=='Knob' and not binding(slider)
-assert slider['componentData']['data']['dragOrientation']=='Horizontal'
-assert mc[-2]['componentData']['data']['type']=='Value' and not intersects(bounds(mc[-2]),bounds(slider)), 'Mix value swallows slider touches'
+assert slider['componentData']['name']=='Mix slider' and slider['componentData']['type']=='Slider' and not binding(slider)
+assert slider['componentData']['data']['direction']=='Horizontal'
+assert slider['componentData']['data']['sliderType']=='TrackAndThumb'
+assert mc[2]['componentData']['data']['type']=='Value' and not intersects(bounds(mc[2]),bounds(slider)), 'Mix value swallows slider touches'
 sw,sh=bounds(slider)[2:]
-frames=slider['componentData']['data']['numFrames']
-image=Image.open(skins/slider['componentData']['data']['filmStrip']).convert('RGBA')
-assert image.size==(sw,sh*frames)==(372,44*65)
-pixels=np.asarray(image).reshape(frames,sh,sw,4)
+data=slider['componentData']['data']
+assert data['thumbTrackVisible'] is False and data['revealType']=='Normal'
+track=Image.open(skins/'mix-track.png').convert('RGBA')
+reveal=Image.open(skins/data['revealedImage']).convert('RGBA')
+thumb=Image.open(skins/data['thumbImage']).convert('RGBA')
+assert track.size==reveal.size==(sw,sh)==(372,44) and thumb.size==(24,34)
+frames=65
+pixels=[]
+for index in range(frames):
+    left=round(index/64*(sw-thumb.width))
+    frame=track.copy()
+    frame.alpha_composite(reveal.crop((0,0,left+thumb.width//2,sh)),(0,0))
+    frame.alpha_composite(thumb,(left,(sh-thumb.height)//2))
+    pixels.append(np.asarray(frame))
+pixels=np.array(pixels)
 centres=[]
 for frame in range(frames):
     ys,xs=np.where((pixels[frame,:,:,:3]==(255,237,0)).all(axis=2)&(np.indices((sh,sw))[0]>=11)&(np.indices((sh,sw))[0]<=18))
@@ -252,6 +275,31 @@ assert np.all(np.diff(centres)>=0) and centres[-1]-centres[0]>345, 'Mix slider f
 assert not any('close' in e['componentData']['name'].lower() for e in mc), 'A close-X widget returned to Mix'
 for name in ('value-box.png','output-value.png','mix-value.png'):
     assert Image.open(skins/name).getchannel('A').getextrema()==(0,0)
+
+# Same image path across all knobs; overlays retain their distinct bipolar behavior.
+assert {defs['main '+name]['componentsData'][0]['componentData']['data']['filmStrip']
+        for name in ('GAIN','FATNESS','COLOR')}=={'main-uni.png'}
+for name in ('oversampling popup','mix popup'):
+    for side in ('focussed','unfocussed'):
+        assert defs[name]['backgroundData'][side]['colour']=='9b000000'
+    backdrop=defs[name]['componentsData'][0]['componentData']['data']
+    assert backdrop['onImage']==backdrop['offImage']=='touch-transparent.png'
+assert Image.open(skins/'touch-transparent.png').size==(1,1)
+for obsolete in ('main-bi.png','output-live.png','mix-popup-slider.png','popup-dim.png','mix-live.png'):
+    assert not (skins/obsolete).exists(), obsolete
+refs=set()
+def image_refs(node):
+    if isinstance(node,dict):
+        for value in node.values(): image_refs(value)
+    elif isinstance(node,list):
+        for value in node: image_refs(value)
+    elif isinstance(node,str) and node.endswith('.png'): refs.add(node)
+image_refs(page)
+rgba_bytes=0
+for name in refs:
+    with Image.open(skins/name) as image: rgba_bytes+=image.width*image.height*4
+assert rgba_bytes < 23*1024*1024, f'Decoded image budget exceeded: {rgba_bytes}'
+print(f'Referenced image RGBA estimate: {rgba_bytes/1048576:.2f} MiB (host overhead excluded)')
 
 qlinks = json.loads((skins/'Q-Links.json').read_text())
 mapping = qlinks['Screen Mode Q-Links']['map'][0]
