@@ -22,3 +22,13 @@ and universal equality are unverified. Historical negative-control fixtures were
 removed during cleanup; that suite was not rerun. No new commercial-reference
 recordings were made. Mac signing is ad-hoc; binary reproducibility is not claimed.
 See the [release notes](RELEASE.md) for user-facing changes and installation.
+
+## Device verification after publication
+
+The user tested the exact published 1.3.0 SDK archive on MPC XL (Gen2), OS
+3.11.0.12, on 2026-12-22 and reported “It works.” The official SDK updated the
+plugin, verified all 71 file sizes and restarted the MPC app successfully.
+[Device receipt](DEVICE-VERIFICATION.json) records the archive hash and scope.
+This is normal-use smoke acceptance; no new detailed save/reload checklist,
+Gen1 test or device uninstall test is inferred. Published ZIPs and the release
+tag are unchanged. The original publication-time validation above is retained.

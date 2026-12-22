@@ -16,7 +16,7 @@ Use it when a sound feels thin, soft or too polite: build body and punch with Fa
 
 On MPC, **Mix** blends the effect with your original signal, **Auto Gain** helps balance the level, and **Output** sets the final volume. **Oversampling** helps reduce unwanted high-frequency artifacts when you push the effect harder. It starts at 1×; 2×, 4×, and 8× are optional.
 
-Version 1.2.0 is user-verified on MPC XL (Gen2), MPC OS 3.11.0.12, including the updated UI. The earlier 1.1.0 check also covered audio, controls, presets, popups, Q-Links and project save/reload. Gen1 hardware remains unverified. [Release validation](measurements/releases/1.2.0/README.md).
+Version 1.3.0 is user-verified on MPC XL (Gen2), MPC OS 3.11.0.12, after installing the exact published package and restarting the app. This is a user-reported normal-use smoke test. Earlier releases retain their more detailed checklists; Gen1 hardware remains unverified. [Device verification](measurements/releases/1.3.0/DEVICE-VERIFICATION.json).
 
 ## Get Fatstack
 
