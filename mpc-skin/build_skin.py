@@ -312,7 +312,7 @@ def main():
     import gen_ui as ui
     obj = ui.obj
     SKINS.mkdir(parents=True, exist_ok=True)
-    for pattern in ('pixel-*.png', 'knob-ring-tile-*.png'):
+    for pattern in ('pixel-*.png', 'focus-background-*.png', 'knob-ring-tile-*.png'):
         for generated in SKINS.glob(pattern):
             generated.unlink()
     (SKINS/'knob-ring.png').unlink(missing_ok=True)
@@ -341,10 +341,14 @@ def main():
         auto_image(on).save(SKINS/('auto-on.png' if on else 'auto-off.png'))
     arrow = Image.new('RGBA', (28, 24))
     ImageDraw.Draw(arrow).polygon(((4, 7), (24, 7), (14, 19)), fill=YELLOW)
-    arrow.save(SKINS/'down-arrow.png')
+    # The control that receives the tap also paints its arrow. A separate
+    # Image below a transparent Button depends on that Button painting nothing.
+    opener = Image.new('RGBA', OS_BOUNDS[2:])
+    opener.alpha_composite(arrow, (132, 18))
+    opener.save(SKINS/'oversampling-open.png')
     menu_assets()
     # Remove obsolete live assets from the previous, unrelated layout.
-    for name in ('os-panel.png', 'selector-bg.png', 'os-on.png', 'os-off.png', 'main-bi.png', 'main-uni.png', 'output-live.png',
+    for name in ('down-arrow.png', 'os-panel.png', 'selector-bg.png', 'os-on.png', 'os-off.png', 'main-bi.png', 'main-uni.png', 'output-live.png',
                  'mix-popup-slider.png', 'mix-live.png', 'popup-dim.png', 'control-bed.png', 'approved-content.png', 'output-header.png',
                  'meter-live.png', 'meter-clip.png',
                  'popup-field.png', 'mix-popup-field.png', 'popup-selected-close.png',
@@ -361,23 +365,21 @@ def main():
     def define(name, value):
         if name in focus_sizes:
             width, height = focus_sizes[name]
-            # Use image-backed borders and the common HW-focus visibility rule.
-            # Output's visual outline is narrower; its original touch area is unchanged.
+            # Draw the border as the focus owner's native background, rather
+            # than conditional child images below the editable widgets.
+            # Output keeps its full touch area and narrower visual outline.
             left = 5 if name == 'output fader' else 0
             thickness = 2 if name == 'output fader' else 3
-            edges = [(left+1, 1, width-2, thickness),
-                     (left+1, height-1-thickness, width-2, thickness),
-                     (left+1, 1, thickness, height-2),
-                     (left+width-1-thickness, 1, thickness, height-2)]
-            markers = []
-            for index, rect in enumerate(edges):
-                marker = fill_entry(f'wheel focus edge {index}', FOCUS_COLOUR, rect)
-                for key, value_ in marker:
-                    if key == 'bounds':
-                        value_[:] = [(k, 'WhenFocussed' if k == 'whenVisible' else v) for k, v in value_]
-                markers.append(marker)
-            members = next(v for k, v in value if k == 'componentsData')
-            members[0:0] = markers
+            canvas_width = OUTPUT_BOUNDS[2] if name == 'output fader' else width
+            path = f'focus-background-{canvas_width}x{height}-{left}-{width}-{thickness}.png'
+            if not (SKINS/path).exists():
+                frame = Image.new('RGBA', (canvas_width, height))
+                ImageDraw.Draw(frame).rectangle((left+1, 1, left+width-2, height-2),
+                    outline=(255, 178, 0, 255), width=thickness)
+                frame.save(SKINS/path)
+            background = next(v for k, v in value if k == 'backgroundData')
+            focussed = next(v for k, v in background if k == 'focussed')
+            focussed[:] = [('version', 1), ('colour', '00000000'), ('image', path)]
             actions = next(v for k, v in value if k == 'actions')
             if not any(('onAction', 'Mouse Down') in a and ('handler', 'Q-Link') in a for a in actions):
                 actions.insert(0, ui.action('Mouse Down', 'Q-Link', 'Data', ''))
@@ -395,11 +397,11 @@ def main():
             Image.new('RGBA', (width, height), ((value >> 16) & 255, (value >> 8) & 255,
                                               value & 255, (value >> 24) & 255)).save(SKINS/path)
         return image_entry(name, path, bounds)
-    def text_entry(name, text, bounds, height, colour='ffffffff', justification='left verticallyCentred'):
+    def text_entry(name, text, bounds, height, colour='ffffffff', justification='left verticallyCentred', handle='Data'):
         return entry(name, 'Label', obj(('version', 1), ('textStyle', obj(('version', 1),
             ('font', obj(('version', 1), ('name', 'Roboto'), ('style', 'Bold'), ('height', float(height)))),
             ('colour', colour), ('justification', justification), ('case', 'Original'))),
-            ('type', 'Text'), ('handleName', 'Data'), ('text', text)), bounds)
+            ('type', 'Text'), ('handleName', handle), ('text', text)), bounds)
     def slider_data(direction, thumb, reveal=''):
         return obj(('version', 4), ('sliderType', 'TrackAndThumb'),
                    ('direction', direction), ('thumbImage', thumb),
@@ -422,7 +424,10 @@ def main():
               ('colour', '0'), ('image', name), ('numFrames', METER_STATES),
               ('handleName', 'Data')), rect) for i, (name, rect) in enumerate(ring_tiles)],
         '00000000', ignore_mouse=True))
-    children = []
+    # Temporary, image-independent identifier for the hardware diagnostic build.
+    # This confirms that the MPC is displaying this JSON, not an older skin.
+    children = [text_entry('UI test build marker', 'UI CHECK', (1190, 8, 80, 22), 14,
+        'ffaaaaaa', 'right verticallyCentred', handle='Invalid')]
     for x, name, parameter, bipolar in MAIN_KNOBS:
         members = [image_entry('metal face', 'knob-body.png', (0, 0, KNOB_SIZE, KNOB_SIZE)),
                    custom('ring', 'knob ring', (0, 0, KNOB_SIZE, KNOB_SIZE), None),
@@ -451,8 +456,8 @@ def main():
         children.append(image_entry(f'meter scale {x}', 'meter-scale.png', (x, METER_Y-3, 43, 240)))
     # Labels precede the transparent Button so no label swallows a tap.
     os_offset = OS_BOUNDS[0]-OS_GROUP_BOUNDS[0]
-    os_members = [value_label((os_offset, 0, 135, 59), 32), image_entry('arrow', 'down-arrow.png', (os_offset+132, 18, 28, 24)),
-                  entry('open popup', 'Button', ui.button_data('touch-transparent.png', 'touch-transparent.png', 1, 2),
+    os_members = [value_label((os_offset, 0, 135, 59), 32),
+                  entry('open popup', 'Button', ui.button_data('oversampling-open.png', 'oversampling-open.png', 1, 2),
                         (os_offset, 0, *OS_BOUNDS[2:]), 15)]
     os_actions = [ui.action('Enter Pressed', 'Toggle Switch', 'Parameter 15', '')]
     define('oversampling menu', ui.component_definition(os_actions, os_members, '00000000'))
@@ -494,11 +499,12 @@ def main():
             ui.button_data(f'popup-{choice}-on.png', f'popup-{choice}-off.png', index, 4),
             (POPUP_X+10, POPUP_Y+52+index*49, *MENU_ROW_SIZE)))
     # Native radio Buttons emit nothing when the selected row is tapped again.
-    # Only that row gets a transparent close target; other rows still select
-    # the actual Oversampling parameter before the worker dismisses the menu.
+    # The selected row's close target paints its own selected appearance in
+    # both button states, so it cannot cover the selection it represents.
+    # Other rows still select Oversampling before the worker closes the menu.
     for index, choice in enumerate(('1x', '2x', '4x', '8x')):
         popup_members.append(ui.entry('close selected '+choice, 'Button',
-            ui.button_data('touch-transparent.png', 'touch-transparent.png', 0, 2),
+            ui.button_data(f'popup-{choice}-on.png', f'popup-{choice}-on.png', 0, 2),
             f'{POPUP_X+10} {POPUP_Y+52+index*49} {MENU_ROW_SIZE[0]} {MENU_ROW_SIZE[1]}',
             'No', 'Hide', 'Always', [('Data', 'Parameter 15')],
             invalidating=[f'IndexedEnabling/{index}/4/Parameter 4']))

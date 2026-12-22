@@ -26,14 +26,14 @@ illuminated rings use 27 tightly cropped, native-size image tiles with all 65
 animation positions. The editable knob is drawn above its decorative images so
 those images cannot block touches.
 
-Popup panels and selected-choice images match their screen dimensions. Orange
-wheel-focus borders use small, native-size edge images; Output's outline is 96
+Popup panels and selected-choice images match their screen dimensions. In the
+released 1.2.0 skin, orange wheel-focus borders use small, native-size edge images; Output's outline is 96
 pixels wide with a 2-pixel stroke, while its original 148-pixel touch area remains.
 No static artwork or ring tile is enlarged. Four meter channels share two
 1-pixel-wide filmstrips stretched horizontally; those files are unchanged from
 the user-confirmed working meter candidate and retain all normal/clipped states.
 
-The decoded-image estimate is **8.08 MiB (8.48 MB)** versus **51.79 MiB
+The released 1.2.0 decoded-image estimate is **8.08 MiB (8.48 MB)** versus **51.79 MiB
 (54.30 MB)** in 1.1.0, an **84.4% reduction**. This estimates one RGBA copy per
 image path, excluding UI objects, buffers and host sharing. The smaller 4.06 MB
 and 4.78 MB prototypes had device rendering/touch problems; their receipts are
@@ -56,3 +56,18 @@ fields continue to open their popups.
 
 Footer focus outlines stop at the left edge of their label lettering; label taps
 continue to select the same data-wheel target.
+
+## Indicator-rendering candidate
+
+The unreleased UI candidate draws borders through each control's native focused
+background. The oversampling opener paints its own arrow, and the selected
+popup row's close button paints the selected-row image in both button states.
+This removes separate indicator images beneath interactive controls. Control
+bounds, Q-Links, parameter IDs and audio binaries are unchanged.
+
+The full-size focus backgrounds preserve the released border pixels and share
+one image across all three main knobs. Estimated decoded image storage is
+9,191,856 bytes (9.19 MB), up from 8.48 MB. A small `UI CHECK` label identifies
+this diagnostic skin on the device. Source/pixel checks and SDK validation pass;
+hardware rendering remains unverified. The earlier image-renaming and packaging
+trials did not fix the reported device issue and are not accepted fixes.
