@@ -22,7 +22,7 @@
 
 The UI fixes were user-verified on MPC XL, OS 3.11.0.12, in the preceding
 1.2-version CMSIS candidate. The diagnostic badge is absent from 1.3.0.
-Exact 1.3.0 device acceptance is pending; ARM32 hardware remains unverified.
+The exact 1.3.0 package has no new device acceptance; ARM32 hardware remains unverified.
 Native SDK host checks and universal Mac VST3 validation pass. The benchmark
 and finite comparison cohorts do not establish universal sound equality or
 loaded-project CPU savings. [Release validation](measurements/releases/1.3.0/README.md).
@@ -39,4 +39,4 @@ armv7 for Gen1, aarch64 for Gen2.
 Mac: unzip the universal VST3 into `~/Library/Audio/Plug-Ins/VST3/` and rescan
 your DAW. macOS 11+, Apple Silicon or Intel. Ad-hoc signed, not notarized.
 The desktop-source ZIP includes pinned JUCE, SDK and DSP Lab sources/licences.
-Verify downloads against SHA256SUMS. This draft awaits exact device acceptance.
+Verify downloads against SHA256SUMS. Published without a new exact-candidate device check; prior device evidence is scoped above.

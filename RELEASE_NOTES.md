@@ -26,7 +26,7 @@ For comparison evidence, see [sound and validation](docs/RESEARCH.md).
 
 The UI fixes were user-verified on MPC XL, OS 3.11.0.12, in the preceding
 1.2-version CMSIS candidate. The diagnostic badge is absent from 1.3.0.
-Exact 1.3.0 device acceptance is pending; ARM32 hardware remains unverified.
+The exact 1.3.0 package has no new device acceptance; ARM32 hardware remains unverified.
 Native SDK host checks and universal Mac VST3 validation pass. The benchmark
 and finite comparison cohorts do not establish universal sound equality or
 loaded-project CPU savings. [Release validation](measurements/releases/1.3.0/README.md).

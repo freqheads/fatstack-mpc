@@ -1,6 +1,6 @@
-# Fatstack 1.3 release candidate
+# Fatstack 1.3 release record
 
-This candidate restores the accepted control-owned selection indicators, enables
+Version 1.3.0 restores the accepted control-owned selection indicators, enables
 CMSIS f64 oversampling on ARM64 MPC and updates the product description. ARM32
 retains the existing FIR; 1× remains the default. Identity, presets and latency
 are preserved. Changes are described separately from the product description.
@@ -15,7 +15,7 @@ All seven current core groups, the 18-check native host, both Mac architectures,
 scratch installer tests pass. Installer tests supply the provided firmware and
 mount test inputs because macOS lacks MPC firmware files and Linux /proc/mounts.
 
-Exact 1.3 device acceptance is pending. Earlier UI acceptance used 1.2-version
+Published at the user’s request without a new exact-1.3 device check. Earlier UI acceptance used 1.2-version
 metadata and a diagnostic label, and is not relabelled as a 1.3 test. Prior MPC
 standalone CPU results are not whole-project CPU measurements. Gen1 hardware
 and universal equality are unverified. Historical negative-control fixtures were
