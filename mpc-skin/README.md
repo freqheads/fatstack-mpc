@@ -26,14 +26,14 @@ illuminated rings use 27 tightly cropped, native-size image tiles with all 65
 animation positions. The editable knob is drawn above its decorative images so
 those images cannot block touches.
 
-Popup panels and selected-choice images match their screen dimensions. Orange
-wheel-focus borders use small, native-size edge images; Output's outline is 96
+Popup panels and selected-choice images match their screen dimensions. In the
+released 1.2.0 skin, orange wheel-focus borders use small, native-size edge images; Output's outline is 96
 pixels wide with a 2-pixel stroke, while its original 148-pixel touch area remains.
 No static artwork or ring tile is enlarged. Four meter channels share two
 1-pixel-wide filmstrips stretched horizontally; those files are unchanged from
 the user-confirmed working meter candidate and retain all normal/clipped states.
 
-The decoded-image estimate is **8.08 MiB (8.48 MB)** versus **51.79 MiB
+The released 1.2.0 decoded-image estimate is **8.08 MiB (8.48 MB)** versus **51.79 MiB
 (54.30 MB)** in 1.1.0, an **84.4% reduction**. This estimates one RGBA copy per
 image path, excluding UI objects, buffers and host sharing. The smaller 4.06 MB
 and 4.78 MB prototypes had device rendering/touch problems; their receipts are
@@ -49,10 +49,27 @@ were not benchmarked. The
 full-resolution background alone occupies 3.22 MB decoded.
 
 The level bars follow a 300 ms release envelope immediately after a peak. Only
-clip flags hold for 750 ms. Oversampling rows use the native radio Button's own
-selected/unselected images. Footer outlines include the labels as well as the
+clip flags hold for 750 ms. Native radio buttons choose oversampling, while the
+selected row's close target paints its selected appearance. Footer outlines include the labels as well as the
 values/toggle; label taps focus the control for the data wheel, while the value
 fields continue to open their popups.
 
 Footer focus outlines stop at the left edge of their label lettering; label taps
 continue to select the same data-wheel target.
+
+## Selection indicators
+
+The current source draws borders through each control's native focused
+background. The oversampling opener paints its own arrow, and the selected
+popup row's close button paints the selected-row image in both button states.
+This removes separate indicator images beneath interactive controls. Control
+bounds, Q-Links, parameter IDs and audio binaries are unchanged.
+
+The full-size focus backgrounds preserve the released border pixels and share
+one image across all three main knobs. Estimated decoded image storage is
+9,191,856 bytes (9.19 MB), up from the released 1.2.0 estimate of 8.48 MB.
+The user accepted the indicators on MPC XL, OS 3.11.0.12, with the CMSIS test
+binary after installation, readback verification and an app restart. The temporary
+diagnostic badge was removed before merging; the rendering changes are otherwise
+identical. See the [verification record](../docs/validation/ui-indicators-verified.json)
+for the tested build and scope.

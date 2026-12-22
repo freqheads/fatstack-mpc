@@ -80,6 +80,13 @@ assert not any(e['componentData']['type'] in ('ComboBox','MenuOverlay') for d in
 opener=osdef['componentsData'][-1]
 assert opener['componentData']['type']=='Button' and binding(opener)=={'Data':'Parameter 15'}
 assert opener['componentData']['data']['buttonId']==1 and opener['componentData']['data']['numButtonsInGroup']==2
+opener_data=opener['componentData']['data']
+assert opener_data['onImage']==opener_data['offImage']=='oversampling-open.png'
+with Image.open(skins/'oversampling-open.png') as image:
+    assert image.size==(184,59)
+    alpha=np.asarray(image.convert('RGBA'))[...,3]
+    assert alpha[18:42,132:160].max()==255 and not alpha[:,:132].any()
+assert not any(e['componentData']['name']=='arrow' for e in osdef['componentsData'])
 assert bounds(os)==(94,535,416,59) and bounds(opener)==(232,0,184,59)
 assert opener['bounds']['acceptsHWFocus']=='No'
 assert any(a['onAction']=='Enter Pressed' and a['handler']=='Toggle Switch' and a['handleName']=='Parameter 15' for a in osdef['actions'])
@@ -113,6 +120,8 @@ for index,(row,target) in enumerate(zip(rows,selected)):
     assert bounds(target)==bounds(row) and binding(target)=={'Data':'Parameter 15'}
     assert target['componentData']['type']=='Button'
     assert target['componentData']['data']['buttonId']==0 and target['componentData']['data']['numButtonsInGroup']==2
+    selected_data=target['componentData']['data']
+    assert selected_data['onImage']==selected_data['offImage']==data['onImage'], 'The topmost selected-row target must paint the highlight itself'
     assert target['bounds']['showWhenDataModelInvalid']=='Hide'
     assert target['bounds']['additionalInvalidatingHandles']==[f'IndexedEnabling/{index}/4/Parameter 4']
     for later in items[items.index(row)+1:]:
@@ -204,8 +213,9 @@ for name,expected,child_name,expected_child in [
     assert bounds(target)==expected_child
     # A label tap hits the parent (selects the wheel target) without hitting the popup/toggle.
     assert expected_child[0]>40 and not intersects((40,expected[3]//2,1,1),bounds(target))
-    edges=[e for e in d['componentsData'] if e['componentData']['name'].startswith('wheel focus edge ')]
-    assert max(bounds(e)[0]+bounds(e)[2] for e in edges)==expected[2]-1
+    frame=Image.open(skins/d['backgroundData']['focussed']['image']).convert('RGBA')
+    assert frame.size==expected[2:]
+    assert frame.getchannel('A').getbbox()==(1,1,expected[2]-1,expected[3]-1)
     assert any(a['onAction']=='Mouse Down' and a['handler']=='Q-Link' and a['handleName']=='Data'
                for a in d['actions'])
 
@@ -364,22 +374,27 @@ for obsolete in ('main-bi.png','main-uni.png','output-live.png','mix-popup-slide
                  'meter-live.png','meter-clip.png',
                  'popup-field.png','mix-popup-field.png','popup-selected-close.png','knob-ring.png'):
     assert not (skins/obsolete).exists(), obsolete
-# Every editable wheel target uses the native focus state, with no extra parameter.
+# The focus owner paints its own native background, with no extra parameter
+# or focus-gated child images underneath the controls.
 focus_defs={children[n]['componentData']['type'] for n in controls}|{'mix popup slider'}
 for name in focus_defs:
     definition=defs[name]
-    markers=[e for e in definition['componentsData'] if e['componentData']['name'].startswith('wheel focus edge ')]
-    assert len(markers)==4 and definition['componentsData'][:4]==markers
-    for marker in markers:
-        assert marker['bounds']['whenVisible']=='WhenFocussed' and marker['bounds']['acceptsHWFocus']=='No'
-        assert not binding(marker) and marker['componentData']['type']=='Image'
-        data=marker['componentData']['data']
-        assert data['imageType']=='Regular' and data['image']
-        pixel=Image.open(skins/data['image']).convert('RGBA')
-        assert pixel.size==bounds(marker)[2:] and pixel.getextrema()==((255,255),(178,178),(0,0),(255,255))
+    assert not any(e['componentData']['name'].startswith('wheel focus edge ') for e in definition['componentsData'])
+    bg=definition['backgroundData']
+    assert bg['unfocussed']['image']=='' and bg['focussed']['image']
+    frame=Image.open(skins/bg['focussed']['image']).convert('RGBA')
+    width,height=frame.size
+    expected=np.zeros((height,width),dtype=bool)
+    left,right,stroke=(6,99,2) if name=='output fader' else (1,width-2,3)
+    expected[1:1+stroke,left:right+1]=True
+    expected[height-1-stroke:height-1,left:right+1]=True
+    expected[1:height-1,left:left+stroke]=True
+    expected[1:height-1,right+1-stroke:right+1]=True
+    pixels=np.asarray(frame)
+    assert np.array_equal(pixels[...,3]>0,expected), name+' outline geometry changed'
+    assert (pixels[expected]==(255,178,0,255)).all(), name+' outline colour changed'
     if name=='output fader':
-        assert max(bounds(e)[0]+bounds(e)[2] for e in markers)==100
-        assert bounds(markers[0])[3]==2 and bounds(markers[-1])[2]==2
+        assert frame.size==(148,230) and frame.getchannel('A').getbbox()==(6,1,100,229)
         assert bounds(children['Output'])==(1130,218,148,230), 'Outline change must not shrink the touch target'
     assert any(a['onAction']=='Mouse Down' and a['handler']=='Q-Link' and a['handleName']=='Data'
                for a in definition['actions']), f'{name} does not select its bound wheel target'
@@ -405,7 +420,7 @@ image_refs(page)
 rgba_bytes=0
 for name in refs:
     with Image.open(skins/name) as image: rgba_bytes+=image.width*image.height*4
-assert rgba_bytes < 8_600_000, f'Decoded image budget exceeded: {rgba_bytes}'
+assert rgba_bytes < 9_300_000, f'Decoded image budget exceeded: {rgba_bytes}'
 print(f'Referenced image RGBA estimate: {rgba_bytes/1048576:.2f} MiB (host overhead excluded)')
 
 qlinks = json.loads((skins/'Q-Links.json').read_text())
@@ -423,10 +438,9 @@ for name,value_left in [('Oversampling',326),('Auto Gain',783),('Mix',1062)]:
     white=(crop.min(axis=2)>80)&((crop.max(axis=2)-crop.min(axis=2))<25)
     ys,xs=np.where(white)
     label_left=gx+int(xs.min())
-    marker=next(e for e in defs[group['componentData']['type']]['componentsData']
-                if e['componentData']['name']=='wheel focus edge 2')
-    mx,my,mw,mh=bounds(marker)
-    assert gx+mx+mw==label_left, f'{name} outline does not meet the label edge'
+    frame=Image.open(skins/defs[group['componentData']['type']]['backgroundData']['focussed']['image']).convert('RGBA')
+    first=np.flatnonzero(np.asarray(frame)[10,:,3]>0)
+    assert gx+int(first.min())+3==label_left, f'{name} outline does not meet the label edge'
 
 reference = Image.open(root/'artwork-input/freqheads/user-reference.png').convert('RGBA').resize((1280,628),Image.Resampling.LANCZOS)
 assert np.array_equal(np.asarray(reference)[:185],np.asarray(background)[:185]), 'Supplied header/brand artwork changed'
