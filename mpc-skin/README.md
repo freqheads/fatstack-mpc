@@ -49,17 +49,17 @@ were not benchmarked. The
 full-resolution background alone occupies 3.22 MB decoded.
 
 The level bars follow a 300 ms release envelope immediately after a peak. Only
-clip flags hold for 750 ms. Oversampling rows use the native radio Button's own
-selected/unselected images. Footer outlines include the labels as well as the
+clip flags hold for 750 ms. Native radio buttons choose oversampling, while the
+selected row's close target paints its selected appearance. Footer outlines include the labels as well as the
 values/toggle; label taps focus the control for the data wheel, while the value
 fields continue to open their popups.
 
 Footer focus outlines stop at the left edge of their label lettering; label taps
 continue to select the same data-wheel target.
 
-## Indicator-rendering candidate
+## Selection indicators
 
-The unreleased UI candidate draws borders through each control's native focused
+The current source draws borders through each control's native focused
 background. The oversampling opener paints its own arrow, and the selected
 popup row's close button paints the selected-row image in both button states.
 This removes separate indicator images beneath interactive controls. Control
@@ -67,7 +67,9 @@ bounds, Q-Links, parameter IDs and audio binaries are unchanged.
 
 The full-size focus backgrounds preserve the released border pixels and share
 one image across all three main knobs. Estimated decoded image storage is
-9,191,856 bytes (9.19 MB), up from 8.48 MB. A small `UI CHECK` label identifies
-this diagnostic skin on the device. Source/pixel checks and SDK validation pass;
-hardware rendering remains unverified. The earlier image-renaming and packaging
-trials did not fix the reported device issue and are not accepted fixes.
+9,191,856 bytes (9.19 MB), up from the released 1.2.0 estimate of 8.48 MB.
+The user accepted the indicators on MPC XL, OS 3.11.0.12, with the CMSIS test
+binary after installation, readback verification and an app restart. The temporary
+diagnostic badge was removed before merging; the rendering changes are otherwise
+identical. See the [verification record](../docs/validation/ui-indicators-verified.json)
+for the tested build and scope.

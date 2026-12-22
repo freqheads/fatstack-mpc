@@ -397,11 +397,11 @@ def main():
             Image.new('RGBA', (width, height), ((value >> 16) & 255, (value >> 8) & 255,
                                               value & 255, (value >> 24) & 255)).save(SKINS/path)
         return image_entry(name, path, bounds)
-    def text_entry(name, text, bounds, height, colour='ffffffff', justification='left verticallyCentred', handle='Data'):
+    def text_entry(name, text, bounds, height, colour='ffffffff', justification='left verticallyCentred'):
         return entry(name, 'Label', obj(('version', 1), ('textStyle', obj(('version', 1),
             ('font', obj(('version', 1), ('name', 'Roboto'), ('style', 'Bold'), ('height', float(height)))),
             ('colour', colour), ('justification', justification), ('case', 'Original'))),
-            ('type', 'Text'), ('handleName', handle), ('text', text)), bounds)
+            ('type', 'Text'), ('handleName', 'Data'), ('text', text)), bounds)
     def slider_data(direction, thumb, reveal=''):
         return obj(('version', 4), ('sliderType', 'TrackAndThumb'),
                    ('direction', direction), ('thumbImage', thumb),
@@ -424,10 +424,7 @@ def main():
               ('colour', '0'), ('image', name), ('numFrames', METER_STATES),
               ('handleName', 'Data')), rect) for i, (name, rect) in enumerate(ring_tiles)],
         '00000000', ignore_mouse=True))
-    # Temporary, image-independent identifier for the hardware diagnostic build.
-    # This confirms that the MPC is displaying this JSON, not an older skin.
-    children = [text_entry('UI test build marker', 'UI CHECK', (1190, 8, 80, 22), 14,
-        'ffaaaaaa', 'right verticallyCentred', handle='Invalid')]
+    children = []
     for x, name, parameter, bipolar in MAIN_KNOBS:
         members = [image_entry('metal face', 'knob-body.png', (0, 0, KNOB_SIZE, KNOB_SIZE)),
                    custom('ring', 'knob ring', (0, 0, KNOB_SIZE, KNOB_SIZE), None),

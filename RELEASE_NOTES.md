@@ -3,6 +3,21 @@
 These notes summarize changes that matter when using or developing Fatstack.
 For comparison evidence, see [sound and validation](docs/RESEARCH.md).
 
+## Unreleased
+
+- Restore selected-parameter outlines through each control's native focused
+  background, preserving the orange border pixels, narrow Output outline and
+  footer label fit.
+- Draw the oversampling arrow in its popup button and the selected-row highlight
+  in its close target, so interactive widgets paint their own indicators.
+- Keep the existing audio, parameter IDs, Q-Links and touch bounds. Estimated
+  decoded UI image storage is 9.19 MB versus 8.48 MB in 1.2.0, using shared,
+  native-size focus backgrounds.
+
+The UI was user-verified on MPC XL, OS 3.11.0.12, with the CMSIS test binary.
+The temporary diagnostic badge was removed before merging. This does not change
+the default FIR backend or publish a new plugin release.
+
 ## 1.2.0
 
 - Shrink the estimated MPC UI image cache from **54.30 MB to 8.48 MB**
