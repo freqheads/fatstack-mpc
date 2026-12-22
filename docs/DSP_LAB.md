@@ -77,3 +77,8 @@ generated package skin folders retain their native layout.
 ## Reusable runtime DSP
 
 See [runtime integration](RUNTIME_DSP.md) for shared blocks, per-plugin settings, build dependencies and the exact-output regression command. Prefer parameterized shared mechanisms before adding local copies. Sound-specific design and acceptance remain in this plugin.
+
+For the 1.3 MPC build, the pinned DSP Lab also supplies CMSIS source compilation
+and `run_mpc_build(target_flags=...)`. This routes each architecture's external
+objects and flags independently, without editing the SDK. The default release
+policy is documented in [BUILD.md](BUILD.md); desktop does not use CMSIS.

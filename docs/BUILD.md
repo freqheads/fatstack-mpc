@@ -18,8 +18,16 @@ cd fatstack-mpc
 Install the [pinned Python tools](DSP_LAB.md) in a virtual environment, then:
 
 ```sh
-python scripts/build_mpc.py --sdk ../mpc-plugin-builder-sdk
+git clone https://github.com/ARM-software/CMSIS-DSP.git ../CMSIS-DSP
+git -C ../CMSIS-DSP checkout 6c27d38bd524ad829e20b2f95d6e792bea6b9b52
+python scripts/build_mpc.py --sdk ../mpc-plugin-builder-sdk --cmsis ../CMSIS-DSP
 ```
+
+The 1.3 release uses CMSIS f64 on ARM64 and the existing FIR on ARM32.
+Omitting `--cmsis` selects the existing FIR on every target, for comparison.
+The CMSIS source must be a Git checkout at the exact revision above. The runner
+uses the SDK Zig compiler and writes `build/fir-backends.json` with the policy
+and C build commands. It does not modify the SDK.
 
 The runner stages the release project in a new `build-mpc/Fatstack` directory,
 builds and validates it, and runs the meter-aware native host. Choose a fresh

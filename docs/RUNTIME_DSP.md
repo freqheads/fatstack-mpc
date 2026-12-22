@@ -41,12 +41,16 @@ retain their distinct policies.
 
 Recorded local results and scope: [runtime-reuse.json](validation/runtime-reuse.json).
 
-## Optional FIR optimization experiment
+## MPC oversampling backend
 
-The [CMSIS/FIR study](../experiments/cmsis-oversampling/README.md) evaluates two
-compile-only backends for the MPC oversampling wrapper. The default remains the
-released circular FIR, and the production DSP Lab pin is unchanged. The study
-has its own immutable experimental dependency pin. Its [results](../experiments/cmsis-oversampling/REPORT.md)
-record exact-output cohorts, actual MPC XL timing, memory costs and remaining
-app-host/target qualification limits. Generic FIR, polyphase, CMSIS build and
-timing primitives live in DSP Lab; Fatstack retains coefficients and acceptance.
+The 1.3 release recipe selects CMSIS-DSP f64 on ARM64 (and the native validation
+host), with the existing circular FIR on ARM32. A build without `--cmsis` keeps
+the circular FIR on all targets. 1× bypasses the FIR in both builds. The generic
+FIR, CMSIS compilation and per-target SDK flag routing live in DSP Lab; Fatstack
+retains coefficients, topology and acceptance policy. See [build instructions](BUILD.md).
+
+The [CMSIS/FIR study](../experiments/cmsis-oversampling/README.md) and its
+[results](../experiments/cmsis-oversampling/REPORT.md) retain the original
+experimental pin, exact-output cohorts, actual MPC XL standalone timing and
+memory costs. The [1.3 release record](../measurements/releases/1.3.0/README.md)
+distinguishes those experiments from checks of the actual release artifacts.

@@ -1,4 +1,4 @@
-# Fatstack 1.2
+# Fatstack 1.3
 
 Fatstack by FreqHeads is a stereo saturation and peak-compression effect. Shape the sound with Gain, Fatness and Color; blend with Mix and manage levels with Auto Gain and Output.
 

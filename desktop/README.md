@@ -4,6 +4,10 @@ This VST3 wraps `plugins/Fatstack/src/Fatstack.cpp` directly. The MPC DSP, param
 
 Dependencies: JUCE 8.0.12 (commit `29396c22c93392d6738e021b83196283d6e4d850`), MPC Plugin SDK (commit `c2a720c87dd68cec2d95fe0382099f9b279c3707`), CMake >= 3.22, Ninja, and Apple's command-line tools. JUCE is available under AGPLv3 or a commercial JUCE licence; see JUCE's `LICENSE.md`. The shared DSP also adapts BSD-3-Clause fastapprox math, with the complete notice packaged under VST3 `Contents/Resources/Content/THIRD_PARTY_NOTICES.txt` and MPC `Content/THIRD_PARTY_NOTICES.txt`. The desktop wrapper does not change the MPC build or its dependencies.
 
+Install the pinned Python dependency from `requirements-dsp-lab.txt` first,
+using the same interpreter that CMake discovers. Desktop uses the canonical core
+and does not require CMSIS-DSP.
+
 From the repository root, with CMake and Ninja on PATH:
 
 ```sh

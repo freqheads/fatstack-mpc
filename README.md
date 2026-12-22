@@ -1,14 +1,12 @@
 # Fatstack: Harmonic Fattener for MPC and VST3
 
-Add weight, warmth, and punch to drums, bass, synths, and full mixes. Fatstack by FreqHeads combines saturation, compression, and tone shaping in a straightforward stereo effect for MPC hardware and macOS VST3.
+Make drums hit harder, give bass more weight, and push synths to the front of the mix. Fatstack is a Sausage Fattener-like saturation and compression effect that takes you from subtle density to bold, gritty distortion with just a few controls.
+
+Use it when a sound feels thin, soft or too polite: build body and punch with Fatness, dial in brightness and bite with Color, and push Gain for more attitude. On MPC, blend with Mix and use Auto Gain and Output to compare the character at a sensible level.
 
 ![Fatstack MPC interface preview](mpc-skin/skin-preview.png)
 
-*MPC 1.2 interface preview composed from the shipped artwork.*
-
-**New in 1.2:** estimated decoded UI image memory drops from **54.30 MB to
-8.48 MB (84.4%)**, while keeping the full-resolution background and existing
-meter scale. [Release notes](RELEASE_NOTES.md).
+*Interface preview composed from the plugin artwork.*
 
 ## Shape your sound
 
@@ -23,7 +21,7 @@ Version 1.2.0 is user-verified on MPC XL (Gen2), MPC OS 3.11.0.12, including the
 ## Get Fatstack
 
 - **MPC:** [Download the MPC plugin](https://github.com/freqheads/fatstack-mpc/releases).
-- **macOS VST3:** [Download the universal Mac VST3](https://github.com/freqheads/fatstack-mpc/releases/tag/fatstack-mpc-v1.2.0) or [build from source](desktop/README.md).
+- **macOS VST3:** [Download the universal Mac VST3](https://github.com/freqheads/fatstack-mpc/releases/tag/fatstack-mpc-v1.3.0) or [build from source](desktop/README.md).
 
 ### Install on MPC
 

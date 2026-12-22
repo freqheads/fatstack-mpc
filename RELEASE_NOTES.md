@@ -3,7 +3,7 @@
 These notes summarize changes that matter when using or developing Fatstack.
 For comparison evidence, see [sound and validation](docs/RESEARCH.md).
 
-## Unreleased
+## 1.3.0
 
 - Restore selected-parameter outlines through each control's native focused
   background, preserving the orange border pixels, narrow Output outline and
@@ -14,9 +14,22 @@ For comparison evidence, see [sound and validation](docs/RESEARCH.md).
   decoded UI image storage is 9.19 MB versus 8.48 MB in 1.2.0, using shared,
   native-size focus backgrounds.
 
-The UI was user-verified on MPC XL, OS 3.11.0.12, with the CMSIS test binary.
-The temporary diagnostic badge was removed before merging. This does not change
-the default FIR backend or publish a new plugin release.
+- Enable the CMSIS-DSP f64 FIR backend for ARM64 MPC oversampling, retaining
+  the existing backend on ARM32. The measured MPC XL standalone benchmark used
+  21.8–24.4% less processing time at 2×–8×; this is not an MPC app CPU-meter
+  result. The default remains 1×, which bypasses this FIR work.
+- Preserve the sound, parameter IDs, presets, saved-project choices and latency.
+  The actual native release build matched the frozen comparison cohort exactly:
+  160 cases and 3,932,160 Float words, with zero unequal words.
+- Update the product description to explain the musical uses of Fatness, Color,
+  Mix and level matching. Changes and validation remain in these release notes.
+
+The UI fixes were user-verified on MPC XL, OS 3.11.0.12, in the preceding
+1.2-version CMSIS candidate. The diagnostic badge is absent from 1.3.0.
+Exact 1.3.0 device acceptance is pending; ARM32 hardware remains unverified.
+Native SDK host checks and universal Mac VST3 validation pass. The benchmark
+and finite comparison cohorts do not establish universal sound equality or
+loaded-project CPU savings. [Release validation](measurements/releases/1.3.0/README.md).
 
 ## 1.2.0
 
