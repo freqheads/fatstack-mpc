@@ -1,0 +1,50 @@
+{
+  "objective": "Evaluate strict-FP CMSIS f64 and an order-preserving block FIR for Fatstack oversampling without changing the default released backend",
+  "cmsis_revision": "6c27d38bd524ad829e20b2f95d6e792bea6b9b52",
+  "baseline_fatstack_commit": "8f9905d11f3e336118757c56b58e68e54447d4ae",
+  "backends": {
+    "0": "released circular FIR",
+    "1": "DSP Lab newest-first block FIR",
+    "2": "CMSIS-DSP f64 FIR/decimator"
+  },
+  "arithmetic": "O2, no fast math, ffp-contract=off for all builds; no gain/alignment fitting or precision reduction",
+  "correctness": "Default and order-preserving backend require sample-for-sample Float identity. CMSIS differences are retained as measurements and cannot be called behavior preserving when nonzero. No listening acceptance threshold is inferred.",
+  "functional_cases": {
+    "sample_rates": [
+      8000,
+      44100,
+      48000,
+      96000,
+      192000
+    ],
+    "blocks": [
+      1,
+      37,
+      128,
+      511
+    ],
+    "initial_oversampling": [
+      1,
+      2,
+      4,
+      8
+    ],
+    "frames_per_case": 12288,
+    "events": [
+      "controls",
+      "program",
+      "mode crossfades",
+      "rate notification",
+      "capacity growth",
+      "reset",
+      "silence/tails",
+      "in-place"
+    ]
+  },
+  "latency": "All variants must retain declared MPC latency of 32 frames; FIR phase-0 alignment is tested independently with asymmetric impulse coefficients",
+  "performance": "Serial balanced-order runs, identical buffers, warmup, repeated timing distributions; report host CPU/compiler and callback deadline separately. No desktop-to-MPC speed inference.",
+  "memory": "Report added FIR state and conversion workspace after prepare and after capacity growth; no process memory total inferred from buffer sizes",
+  "adoption": "Keep production backend 0 unless an explicit subsequent decision accepts correctness, hardware timing and memory results",
+  "cmsis_bug_guard": "Abort investigation for nonfinite output or max absolute error above 1e-4; this is a phase/implementation bug guard, NOT an audibility or adoption threshold. Behavior-preserving acceptance still requires zero unequal Float words.",
+  "fir_chunking": "Use fixed chunks of at most 64 base-rate frames for FIR conversion only, retaining one unchanged nonlinear core.process call per original render block. Bounds extra scratch independently of callback size."
+}

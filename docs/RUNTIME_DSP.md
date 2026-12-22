@@ -40,3 +40,13 @@ possible; explicitly fused decay and separately rounded gain/filter kernels
 retain their distinct policies.
 
 Recorded local results and scope: [runtime-reuse.json](validation/runtime-reuse.json).
+
+## Optional FIR optimization experiment
+
+The [CMSIS/FIR study](../experiments/cmsis-oversampling/README.md) evaluates two
+compile-only backends for the MPC oversampling wrapper. The default remains the
+released circular FIR, and the production DSP Lab pin is unchanged. The study
+has its own immutable experimental dependency pin. Its [results](../experiments/cmsis-oversampling/REPORT.md)
+record exact-output cohorts, actual MPC XL timing, memory costs and remaining
+app-host/target qualification limits. Generic FIR, polyphase, CMSIS build and
+timing primitives live in DSP Lab; Fatstack retains coefficients and acceptance.

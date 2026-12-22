@@ -1,0 +1,74 @@
+{
+  "objective": "same-platform exact unfitted comparison against frozen Fatstack, not a new commercial reference comparison",
+  "dsp_lab_commit": "3bdbb541d845dd3f1a33e23776d425d62d633486",
+  "fatstack_baseline": "8f9905d11f3e336118757c56b58e68e54447d4ae",
+  "cmsis_commit": "6c27d38bd524ad829e20b2f95d6e792bea6b9b52",
+  "native_environment": {
+    "platform": "macOS-26.7.3-arm64-arm-64bit-Mach-O",
+    "machine": "arm64",
+    "compiler": "Apple clang version 21.0.0 (clang-2100.3.34.2)\nTarget: arm64-apple-darwin25.6.0\nThread model: posix\nInstalledDir: /Library/Developer/CommandLineTools/usr/bin\n"
+  },
+  "native_host_sha256": "cf12313e3a7fda5d0d6362d72dc58da2974f9cbc959d20403ff8f6cb2b909222",
+  "native_host_source_sha256": "0d1469f470c63d4430006a54ba15021b9216106467310266a8a40f1a92073202",
+  "arm_host_source_sha256": "d61fc7d25d59604a61cfbc8579c5f02dfb2bc8afd1e62bac436c0dc88480b19d",
+  "native_host_difference": "Native timing host predates Linux-only alarm(600); all library source, runtime headers and frozen header hashes match the published-pin build.",
+  "checks": {
+    "dsp_lab_unittest": {
+      "tests": 93,
+      "result": "PASS"
+    },
+    "fatstack_unittest": {
+      "tests": 6,
+      "result": "PASS"
+    },
+    "cmake_ctest": {
+      "tests": 6,
+      "result": "PASS"
+    },
+    "native_comparison": {
+      "cases": 160,
+      "words_per_candidate": 3932160,
+      "unequal_per_candidate": 0
+    },
+    "mpc_comparison": {
+      "cases": 160,
+      "words_per_candidate": 3932160,
+      "unequal_per_candidate": 0
+    },
+    "fully_sanitized_plugin_comparison": {
+      "cases": 160,
+      "words_per_candidate": 3932160,
+      "unequal_per_candidate": 0
+    },
+    "fully_sanitized_fir_kernels_and_adapters": "PASS ASan/UBSan; all four CMSIS C objects instrumented",
+    "fresh_published_git_pin_build_and_comparison": "PASS",
+    "wheel_sdist_build": "PASS",
+    "clean_wheel_portable_consumer": "PASS; no CMSIS or Python analysis dependencies required",
+    "cmake_installed_header_consumer": "PASS",
+    "no_tracked_audio_or_dense_arrays": "PASS"
+  },
+  "initial_device_attempt": {
+    "result": "did not execute host",
+    "reason": "firmware has no timeout command",
+    "resolution": "bounded runner uses alarm(600), original temporary folder removed"
+  },
+  "device_cleanup": "both temporary benchmark folders removed; no plugin installation or app restart",
+  "memory_scope": "77744 bytes counts coefficient/history/sample vector capacity; excludes phase-kernel objects, allocator overhead and existing Float workspace; not total process memory",
+  "device_cpu_topology": {
+    "A55_cores": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "A76_cores": [
+      4,
+      5,
+      6,
+      7
+    ],
+    "A55_cpuinfo_max_khz": 1800000,
+    "A76_cpuinfo_max_khz": 2400000,
+    "affinity": "unchanged; benchmark runs under normal Linux scheduler; no per-cluster speed claim"
+  }
+}
