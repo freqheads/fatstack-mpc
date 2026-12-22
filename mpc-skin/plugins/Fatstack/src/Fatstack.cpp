@@ -7,6 +7,18 @@
 #include <thread>
 #include <vector>
 
+// Experimental build-only selection. The released/default path stays 0.
+#ifndef FATSTACK_FIR_BACKEND
+#define FATSTACK_FIR_BACKEND 0
+#endif
+#if FATSTACK_FIR_BACKEND == 1
+#include <dsp_lab/runtime_fir.hpp>
+#elif FATSTACK_FIR_BACKEND == 2
+#include <dsp_lab/runtime_cmsis_fir.hpp>
+#elif FATSTACK_FIR_BACKEND != 0
+#error Unsupported FATSTACK_FIR_BACKEND
+#endif
+
 // The oversampling wrapper owns its FIR constant independently of the core.
 namespace { constexpr double pi = 3.14159265358979323846; }
 
@@ -25,6 +37,36 @@ class FatstackSkin final : public mpc::Plugin {
         std::vector<double> taps;
         size_t inputCursor = 0, highCursor = 0;
         int factor = 1;
+#if FATSTACK_FIR_BACKEND != 0
+#if FATSTACK_FIR_BACKEND == 2
+        using FirKernel = dsp_lab::runtime::CmsisFirF64;
+#else
+        using FirKernel = dsp_lab::runtime::FirF64;
+#endif
+        std::array<dsp_lab::runtime::PolyphaseFirF64<FirKernel>,2> upFilters;
+        std::array<FirKernel,2> downFilters;
+        std::array<std::vector<double>,2> baseDouble, highDouble;
+        static constexpr int firChunk=64;
+        void configureExperimentalFirs(int) {
+            if(factor==1)return;
+            constexpr int frames=firChunk;
+            auto interpolationTaps=taps;
+            // Powers-of-two scaling retains the released product's precision.
+            for(auto& tap:interpolationTaps)tap*=factor;
+            for(int channel=0;channel<2;++channel) {
+                upFilters[channel].configure(interpolationTaps,unsigned(factor),std::size_t(frames));
+                downFilters[channel].configure(taps,std::size_t(frames*factor),unsigned(factor));
+                baseDouble[channel].resize(std::size_t(frames));
+                highDouble[channel].resize(std::size_t(frames*factor));
+            }
+        }
+        std::size_t firScratchBytes() const {
+            std::size_t bytes=0;
+            for(int c=0;c<2;++c)bytes+=upFilters[c].storageBytes()+downFilters[c].storageBytes()
+                +(baseDouble[c].capacity()+highDouble[c].capacity())*sizeof(double);
+            return bytes;
+        }
+#endif
         void prepare(double rate, int frames, int selectedFactor) {
             factor = selectedFactor;
             for (auto& values : upsampled) values.resize(static_cast<size_t>(frames * maximumFactor));
@@ -39,14 +81,22 @@ class FatstackSkin final : public mpc::Plugin {
                 taps[i] = sinc * window; total += taps[i];
             }
             for (auto& tap : taps) tap /= total;
+#if FATSTACK_FIR_BACKEND != 0
+            configureExperimentalFirs(frames);
+#endif
             core.prepare(rate * factor, frames * factor);
             reset();
         }
         void resizeScratch(int frames) {
             for (auto& values : upsampled) values.resize(static_cast<size_t>(frames * maximumFactor));
+            // FIR kernels use fixed small chunks, independently of callback capacity.
+
         }
         void publicRateNotify(double rate) { core.publicRateNotify(rate * factor); }
         void reset() {
+#if FATSTACK_FIR_BACKEND != 0
+            if(factor>1)for(int c=0;c<2;++c){upFilters[c].reset();downFilters[c].reset();}
+#endif
             core.reset(); inputCursor = highCursor = 0;
             for (auto& v : inputHistory) v.fill(0);
             for (auto& v : directDelay) v.fill(0);
@@ -56,6 +106,22 @@ class FatstackSkin final : public mpc::Plugin {
             core.set(0, 0); core.set(1, fatness); core.set(2, color); core.setNormalised(3, gain);
         }
         void render(const float* const* inputs, int channels, int offset, int count, float* const* output) {
+#if FATSTACK_FIR_BACKEND != 0
+            if(factor>1) {
+                for(int channel=0;channel<2;++channel)for(int begin=0;begin<count;begin+=firChunk) {
+                    const int chunk=std::min(firChunk,count-begin);
+                    for(int n=0;n<chunk;++n) {
+                        float sample=inputs[channel<channels?channel:0][offset+begin+n];
+                        if(!std::isfinite(sample))sample=0;
+                        baseDouble[channel][std::size_t(n)]=sample;
+                    }
+                    upFilters[channel].process(baseDouble[channel].data(),highDouble[channel].data(),std::size_t(chunk));
+                    for(int n=0;n<chunk*factor;++n)upsampled[channel][std::size_t(begin*factor+n)]=static_cast<float>(highDouble[channel][std::size_t(n)]);
+                }
+                inputCursor+=std::size_t(count);
+            } else
+#endif
+            {
             for (int n = 0; n < count; ++n) {
                 for (int channel = 0; channel < 2; ++channel) {
                     float sample = inputs[channel < channels ? channel : 0][offset + n];
@@ -73,12 +139,25 @@ class FatstackSkin final : public mpc::Plugin {
                 }
                 ++inputCursor;
             }
+            }
             const float* in[2] = {upsampled[0].data(), upsampled[1].data()};
             float* out[2] = {upsampled[0].data(), upsampled[1].data()};
             mpc::ProcessContext context;
             context.inputs = in; context.outputs = out; context.numInputs = context.numOutputs = 2;
             context.numFrames = count * factor;
             core.process(context);
+#if FATSTACK_FIR_BACKEND != 0
+            if(factor>1) {
+                for(int channel=0;channel<2;++channel)for(int begin=0;begin<count;begin+=firChunk) {
+                    const int chunk=std::min(firChunk,count-begin);
+                    for(int n=0;n<chunk*factor;++n)highDouble[channel][std::size_t(n)]=upsampled[channel][std::size_t(begin*factor+n)];
+                    downFilters[channel].process(highDouble[channel].data(),baseDouble[channel].data(),std::size_t(chunk*factor));
+                    for(int n=0;n<chunk;++n)output[channel][begin+n]=static_cast<float>(baseDouble[channel][std::size_t(n)]);
+                }
+                highCursor+=std::size_t(count*factor);
+                return;
+            }
+#endif
             for (int n = 0; n < count; ++n) {
                 for (int phase = 0; phase < factor; ++phase) {
                     for (int channel = 0; channel < 2; ++channel) {
@@ -146,6 +225,15 @@ public:
         addProgram("Warm Vocals", {0, 20, 35, 0, 0, 0, 100, -60, -60, -60, -60, 0, 0, 0, 0});
         addProgram("Master Glue", {0, 12, 50, 0, 0, 0, 100, -60, -60, -60, -60, 0, 0, 0, 0});
     }
+#ifdef FATSTACK_FIR_BENCHMARK
+    std::size_t benchmarkFirScratchBytes() const {
+        std::size_t bytes=0;
+#if FATSTACK_FIR_BACKEND != 0
+        for(const auto& engine:engines)bytes+=engine.firScratchBytes();
+#endif
+        return bytes;
+    }
+#endif
     ~FatstackSkin() override { stopPopupWorker(); }
     void startPopupWorker() {
         if (popupWorker.joinable() || !host_ || !effect_) return;
@@ -575,3 +663,10 @@ VstIntPtr fatstackSkinDispatcher(AEffect* effect, VstInt32 opcode, VstInt32 inde
     }
 MPC_PLUGIN_ENTRY(FatstackSkin)
 
+
+#ifdef FATSTACK_FIR_BENCHMARK
+extern "C" __attribute__((visibility("default"))) std::size_t FatstackFIRStorageBytes(AEffect* effect) {
+    auto* plugin=static_cast<FatstackSkin*>(mpc::detail::self(effect));
+    return plugin?plugin->benchmarkFirScratchBytes():0;
+}
+#endif

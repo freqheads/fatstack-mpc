@@ -31,6 +31,12 @@ Read [the current sound summary](../docs/RESEARCH.md) first. This table is chron
 
 ## Release records and evidence availability
 
+The later [optional FIR/CMSIS study](../experiments/cmsis-oversampling/REPORT.md)
+preserves exact output against frozen Fatstack in its native/MPC cohort and
+measures 21.8–24.4% less processing time at 2×–8× on an MPC XL. It is opt-in
+research, with additional buffer memory and app-host qualification still open;
+it is not a new Sausage Fattener comparison or a change to the released backend.
+
 [1.1 validation](releases/1.1.0/README.md) · [1.0 validation](releases/1.0.0/README.md) · [OpenMPC history](releases/openmpc/README.md) · [Documentation provenance](documentation-history/README.md) · [Local-only lifecycle-round recovery note](session-history/2026-12-17-lifecycle.md)
 
 No recordings were rendered, rescored or listened to when generating this index. Catalog file sizes/counts describe retained checkout files, not capture coverage. Machine evidence keeps original paths and hashes. See [archive guidance](README.md) for missing-audio and overlapping-panel limits.
