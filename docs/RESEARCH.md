@@ -110,3 +110,11 @@ It preserves 384 native audio/routing comparisons and 256 MPC renders exactly.
 A 48 kHz CPU pilot finds small savings (about 0.2–1.3% on three profiles), with
 quiet bass effectively unchanged. It does not resolve the larger controller
 overhead or change production defaults.
+
+A direct [4×-ceiling MPC study](../experiments/oversampling-fourfold-cost/README.md)
+measures 1.42–1.73× released-1× CPU, or 42–73% extra. Compared directly with
+the same adaptive candidate at an 8× ceiling, 4× saves 12–14% on driven/quiet-to-hot
+material, 26–29% on quiet bass and about 6% on silence/wake. This gives 4× a real
+performance benefit. No boolean UI is implemented: automatic selection between
+intermediate factors needs separate validation. The user explicitly waives old
+oversampling-setting compatibility for this specific redesign.
