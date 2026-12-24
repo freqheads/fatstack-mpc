@@ -1,0 +1,11 @@
+--- a/host.cpp
++++ b/host.cpp
+@@ -33,7 +33,7 @@
+   e=entry(callback);require(e&&e->numParams==17&&e->numPrograms==7,"Wrong Fatstack schema");
+   e->dispatcher(e,effOpen,0,0,nullptr,0);e->dispatcher(e,effOpen,0,0,nullptr,0);
+   e->dispatcher(e,effSetSampleRate,0,0,nullptr,float(rate));e->dispatcher(e,effSetBlockSize,0,block,nullptr,0);
+-  controls();e->setParameter(e,4,float(mode)/3);e->setParameter(e,5,0);e->setParameter(e,6,1);
++  e->setParameter(e,0,1.f);controls();e->setParameter(e,4,float(mode)/3);e->setParameter(e,5,0);e->setParameter(e,6,1);
+   e->dispatcher(e,effMainsChanged,0,1,nullptr,0);require(e->initialDelay==32,"Unexpected latency");
+   for(auto& a:audio)a.resize(block);
+   for(int n=0;n<256;++n)window[n]=float(.5-.5*std::cos(6.283185307179586*n/255));

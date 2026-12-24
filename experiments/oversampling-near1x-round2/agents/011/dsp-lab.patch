@@ -1,0 +1,36 @@
+--- a/src/dsp_lab/include/dsp_lab/runtime_fir_f32.hpp
++++ b/src/dsp_lab/include/dsp_lab/runtime_fir_f32.hpp
+@@ -39,6 +39,20 @@
+     }
+     void reset() noexcept {std::fill(state_.begin(),state_.end(),0.);}
+     std::size_t storageBytes() const noexcept {return (coeffs_.capacity()+state_.capacity())*sizeof(float);}
++    // Fast path only if every retained history word equals the explicit input.
++    // False leaves state/output untouched; caller then uses process().
++    bool processSteadyConstant(float value,float* output,std::size_t count) noexcept {
++        if(coeffs_.empty() || count>maximum_ || count%stride_)return false;
++        if(!count)return true;
++        if(!output)return false;
++        const auto history=coeffs_.size()-1;
++        for(std::size_t k=0;k<history;++k)if(std::memcmp(&state_[k],&value,sizeof(float)))return false;
++        float result=0;
++        for(std::size_t k=0;k<coeffs_.size();++k)result+=value*coeffs_[k];
++        std::fill_n(output,count/stride_,result);
++        std::fill_n(state_.data(),history,value);
++        return true;
++    }
+     bool process(const float* input,float* output,std::size_t count) noexcept {
+         if(coeffs_.empty() || count>maximum_ || count%stride_)return false;
+         if(!count)return true;
+--- /dev/null
++++ b/docs/api/steady_constant_fir.md
+@@ -0,0 +1,2 @@
++# FirF32::processSteadyConstant(value, output, count)
++Private API extending001. Caller certifies all count incoming samples equal value bitwise; count/high-rate samples, output count/stride. False leaves state/output untouched. True advances complete history and produces same newest-first Float MAC as process under strict contraction-off, including signed-zero eligibility. No allocation/latency; configure/reset/reserve inherited. Require finite constant (adapter uses only exact ±1 clip endpoints); nonfinite API inputs unqualified. Example: after a constant history, try this call; false falls back to process(actualBlock,...). Checking only current block is unsafe. The wrapper still upsamples/clips, so there is no assumed interpolation plateau or skipped detector cost. API rescans history, evaluates one exact MAC, fills output and retained history. No CPU benefit claimed.
+--- /dev/null
++++ b/tests/cpp/steady_constant.cpp
+@@ -0,0 +1,5 @@
++#include <dsp_lab/runtime_fir_f32.hpp>
++#include <cstdio>
++#include <cassert>
++#include <cmath>
++int main(){unsigned checks=0,hits=0,negative=0;for(unsigned stride:{1u,2u,4u,8u})for(int taps:{1,3,33,257}){std::vector<float> c(taps);for(int k=0;k<taps;++k)c[k]=float(std::sin(k*.79)/(k+1));dsp_lab::runtime::FirF32 a,b;a.configure(c,512,stride);b.configure(c,512,stride);std::vector<float> x(512),y(512),z(512);for(int turn=0;turn<64;++turn){float value=turn<20?1.f:turn<40?-1.f:turn<50?0.f:1.f;std::fill(x.begin(),x.end(),value);auto n=std::size_t((turn%8+1)*stride);a.process(x.data(),y.data(),n);bool hit=b.processSteadyConstant(value,z.data(),n);if(!hit)b.process(x.data(),z.data(),n);else++hits;assert(!std::memcmp(y.data(),z.data(),n/stride*sizeof(float)));++checks;if(turn==0&&taps>1){float wrong=0;for(float v:c)wrong+=value*v;if(wrong!=y[0])++negative;}if(turn==31){a.reserve(1024);b.reserve(1024);}if(turn==47){a.reset();b.reset();}}}printf("{\"cases\":%u,\"shortcut_hits\":%u,\"unsafe_no_history_negative_controls\":%u}\n",checks,hits,negative);}

@@ -1,0 +1,26 @@
+--- /dev/null
++++ b/src/dsp_lab/include/dsp_lab/runtime_callback_envelope.hpp
+@@ -0,0 +1,23 @@
++#pragma once
++#include <algorithm>
++#include <cmath>
++#include <cstddef>
++namespace dsp_lab::runtime {
++// PRIVATE proposal: causal conservative bound for a single callback.
++// begin() receives extrema of at least the entire retained dependency history.
++// observe() receives ONLY already-computed current chunk values before routing.
++// positive finite normalized knee; finite inputs; l1 >= every upsampler phase L1.
++// No allocation, output, latency, prediction, smoothing, or state handover.
++// False return selects conservative route. true is only a linearity eligibility
++// bound; the caller still owns hold time, roundoff margin and replay eligibility.
++class CallbackEnvelope {
++ double peak_=0; float knee_=1; bool valid_=false;
++public:
++ void begin(double peak,float knee) noexcept {peak_=peak;knee_=knee;valid_=std::isfinite(peak)&&peak>=0&&std::isfinite(knee)&&knee>0&&knee<=1;}
++ void observe(const double* l,const double* r,const float* k,std::size_t n) noexcept {
++  for(std::size_t i=0;i<n;++i){valid_=valid_&&std::isfinite(l[i])&&std::isfinite(r[i])&&std::isfinite(k[i])&&k[i]>0&&k[i]<=1;
++   peak_=std::max(peak_,std::max(std::abs(l[i]),std::abs(r[i])));knee_=std::min(knee_,k[i]);}
++ }
++ bool eligible(double l1,double margin=.98)const noexcept {return valid_&&std::isfinite(l1)&&l1>=1&&std::isfinite(margin)&&margin>0&&margin<=1&&peak_*l1<double(knee_)*margin;}
++};
++}

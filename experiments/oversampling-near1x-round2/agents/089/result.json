@@ -1,0 +1,440 @@
+{
+  "worker_id": "089",
+  "question": "Prepare native full-callback released1x/current fixed1/2/4/8 direct comparisons",
+  "kind": "audit",
+  "status": "validated_adapter_CPU_pending",
+  "method": "Existing CPU CLI quality-only identity and actual invalid-library/stale-output/quiet-guard negative controls; existing ABI builds baseline command matrix, never executes benchmark",
+  "commands": [
+    {
+      "command": [
+        "/private/tmp/fatstack-1.3-release-venv/bin/python",
+        "/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/fatstack-mpc/experiments/oversampling-near1x-round2/coordinator/cpu.py",
+        "--candidate",
+        "fixed=/private/tmp/fatstack-stable-island-final/island.dylib",
+        "--quality-only",
+        "--output",
+        "/private/tmp/fatstack-r2-089/identity",
+        "--workloads",
+        "busy_transients",
+        "--blocks",
+        "128",
+        "511",
+        "--ceilings",
+        "1x",
+        "2x",
+        "4x",
+        "8x"
+      ],
+      "returncode": 0,
+      "stderr": ""
+    },
+    {
+      "command": [
+        "/private/tmp/fatstack-1.3-release-venv/bin/python",
+        "/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/fatstack-mpc/experiments/oversampling-near1x-round2/coordinator/cpu.py",
+        "--candidate",
+        "invalid=/bin/ls",
+        "--quality-only",
+        "--output",
+        "/private/tmp/fatstack-r2-089/bad-library",
+        "--workloads",
+        "busy_transients",
+        "--blocks",
+        "128"
+      ],
+      "returncode": 1,
+      "stderr": "Missing entry\nTraceback (most recent call last):\n  File \"/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/fatstack-mpc/experiments/oversampling-near1x-round2/coordinator/cpu.py\", line 141, in <module>\n    main()\n    ~~~~^^\n  File \"/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/fatstack-mpc/experiments/oversampling-near1x-round2/coordinator/cpu.py\", line 90, in main\n    y, trace = study.render(SimpleNamespace(output=current, plugin=binary),\n               ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n                           x, 48000, block, controls, ceiling)\n                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/fatstack-mpc/experiments/adaptive-oversampling/run_study.py\", line 53, in render\n    y=render_float32(command(args,'render',rate,block,controls,policy,events,len(x))+[str(trace)],x)\n  File \"/private/tmp/fatstack-1.3-release-venv/lib/python3.13/site-packages/dsp_lab/hosts.py\", line 23, in render_float32\n    raw = subprocess.run([str(arg) for arg in command], input=source.astype('<f4').tobytes(),\n          ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n                         stdout=subprocess.PIPE, check=True).stdout\n                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/homebrew/Cellar/python@3.13/3.13.5/Frameworks/Python.framework/Versions/3.13/lib/python3.13/subprocess.py\", line 577, in run\n    raise CalledProcessError(retcode, process.args,\n                             output=stdout, stderr=stderr)\nsubprocess.CalledProcessError: Command '['/private/tmp/fatstack-stable-island-final/host', 'render', '/bin/ls', '48000', '128', '65', '60', '0', '3', '0', '72013', '1', '/private/var/folders/9c/br0hh9tn2wx7drvspng5pv5r0000gp/T/plugin-audio-test-tx2n8e1p/selection.json']' returned non-zero exit status 1.\n"
+    },
+    {
+      "command": [
+        "/private/tmp/fatstack-1.3-release-venv/bin/python",
+        "/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/fatstack-mpc/experiments/oversampling-near1x-round2/coordinator/cpu.py",
+        "--candidate",
+        "invalid=/bin/ls",
+        "--quality-only",
+        "--output",
+        "/private/tmp/fatstack-r2-089/bad-library",
+        "--workloads",
+        "busy_transients",
+        "--blocks",
+        "128"
+      ],
+      "returncode": 2,
+      "stderr": "usage: Fatstack second-round CPU matrix using shared timing and retained ABI recipes.\n       [-h] --candidate CANDIDATE --output OUTPUT\n       [--workloads {quiet_bass,busy_transients,quiet_to_hot,silence_wake,mono_hot} [{quiet_bass,busy_transients,quiet_to_hot,silence_wake,mono_hot} ...]]\n       [--blocks BLOCKS [BLOCKS ...]]\n       [--ceilings {1x,2x,4x,8x} [{1x,2x,4x,8x} ...]]\n       [--baselines {released1x,1x,2x,4x,8x} [{released1x,1x,2x,4x,8x} ...]]\n       [--pairs PAIRS] [--phase {interim,final}] [--quiet-window-confirmed]\n       [--quality-only]\nFatstack second-round CPU matrix using shared timing and retained ABI recipes.: error: output must be a new directory; old records are preserved\n"
+    },
+    {
+      "command": [
+        "/private/tmp/fatstack-1.3-release-venv/bin/python",
+        "/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/fatstack-mpc/experiments/oversampling-near1x-round2/coordinator/cpu.py",
+        "--candidate",
+        "fixed=/private/tmp/fatstack-stable-island-final/island.dylib",
+        "--output",
+        "/private/tmp/fatstack-r2-089/must-not-run"
+      ],
+      "returncode": 2,
+      "stderr": "usage: Fatstack second-round CPU matrix using shared timing and retained ABI recipes.\n       [-h] --candidate CANDIDATE --output OUTPUT\n       [--workloads {quiet_bass,busy_transients,quiet_to_hot,silence_wake,mono_hot} [{quiet_bass,busy_transients,quiet_to_hot,silence_wake,mono_hot} ...]]\n       [--blocks BLOCKS [BLOCKS ...]]\n       [--ceilings {1x,2x,4x,8x} [{1x,2x,4x,8x} ...]]\n       [--baselines {released1x,1x,2x,4x,8x} [{released1x,1x,2x,4x,8x} ...]]\n       [--pairs PAIRS] [--phase {interim,final}] [--quiet-window-confirmed]\n       [--quality-only]\nFatstack second-round CPU matrix using shared timing and retained ABI recipes.: error: CPU timing requires a coordinator-confirmed quiet window\n"
+    }
+  ],
+  "source_hashes": {
+    "runner": "1c2d148e5031c41c9ac5e7778be0dcea21f02d06cba498fc44c3d7fa19babda0",
+    "fixture": "ec18e1578829245f745a6f4e49d365246c2791732d2a1640cde23992510cfcde",
+    "audit": "e8fdbce0e4d7d02804706e7eacf6e5000ee0bd3488fa0c08ca03915877c486d5",
+    "frozen_plan": "faa60fad2ca1d23ecd4c4718b12c50a5cbb5fb9edc188f28296f582fa74f0fb1"
+  },
+  "binary_hashes": {
+    "fixed": {
+      "path": "/private/tmp/fatstack-stable-island-final/island.dylib",
+      "sha256": "4bb9b07cdfd85aacacdea7d19c01ee84d7bce826ee1414eabd3327e886e83d2b"
+    },
+    "host": {
+      "path": "/private/tmp/fatstack-stable-island-final/host",
+      "sha256": "96b89d983891b4f42b6ad57ce93356dd270fcea614be4c58cf5fdcb45f19ae3b"
+    },
+    "released": {
+      "path": "/private/tmp/fatstack-1.3.0/Fatstack/build/native/fatstack.dylib",
+      "sha256": "fb7e2e86915b2444e9af16d3e766a6b6238e6807fe4b9b7e5640f1ac178a55e2"
+    }
+  },
+  "scalarresults": {
+    "identity_cases": 8,
+    "identity_metrics": [
+      {
+        "original_frames": 72013,
+        "compared_frames": 72013,
+        "candidate_offset_frames": 0,
+        "sample_rate": 48000,
+        "reference": {
+          "rms_dbfs": -9.831936248276985,
+          "peak_dbfs": -0.10000879658587648,
+          "dc_per_channel": [
+            -0.0003188118280377239,
+            0.0002517245302442461
+          ],
+          "clipped_samples": 0,
+          "silent": false
+        },
+        "candidate": {
+          "rms_dbfs": -9.831936248276985,
+          "peak_dbfs": -0.10000879658587648,
+          "dc_per_channel": [
+            -0.0003188118280377239,
+            0.0002517245302442461
+          ],
+          "clipped_samples": 0,
+          "silent": false
+        },
+        "residual_rms_dbfs": -240.0,
+        "snr_db": 230.16806375172303,
+        "correlation": 1.0,
+        "level_delta_db": 0.0,
+        "envelope_rmse": 0.0,
+        "spectral_magnitude_rmse_db": 0.0,
+        "normalization": "none",
+        "status": "measurement_only_not_a_compatibility_verdict",
+        "residual_peak_dbfs": -240.0,
+        "worst_10ms_residual_rms_dbfs": -240.0,
+        "unequal_float_words": 0,
+        "float_words": 144026,
+        "screen_pass": true
+      },
+      {
+        "original_frames": 72013,
+        "compared_frames": 72013,
+        "candidate_offset_frames": 0,
+        "sample_rate": 48000,
+        "reference": {
+          "rms_dbfs": -9.96013077847728,
+          "peak_dbfs": 2.9944067978489346,
+          "dc_per_channel": [
+            -3.816867683781311e-05,
+            0.00021908704366069287
+          ],
+          "clipped_samples": 3220,
+          "silent": false
+        },
+        "candidate": {
+          "rms_dbfs": -9.96013077847728,
+          "peak_dbfs": 2.9944067978489346,
+          "dc_per_channel": [
+            -3.816867683781311e-05,
+            0.00021908704366069287
+          ],
+          "clipped_samples": 3220,
+          "silent": false
+        },
+        "residual_rms_dbfs": -240.0,
+        "snr_db": 230.03986922152274,
+        "correlation": 1.0,
+        "level_delta_db": 0.0,
+        "envelope_rmse": 0.0,
+        "spectral_magnitude_rmse_db": 0.0,
+        "normalization": "none",
+        "status": "measurement_only_not_a_compatibility_verdict",
+        "residual_peak_dbfs": -240.0,
+        "worst_10ms_residual_rms_dbfs": -240.0,
+        "unequal_float_words": 0,
+        "float_words": 144026,
+        "screen_pass": true
+      },
+      {
+        "original_frames": 72013,
+        "compared_frames": 72013,
+        "candidate_offset_frames": 0,
+        "sample_rate": 48000,
+        "reference": {
+          "rms_dbfs": -9.961825805648202,
+          "peak_dbfs": 3.2322697784295173,
+          "dc_per_channel": [
+            -1.99057103600353e-05,
+            0.0002257059095427394
+          ],
+          "clipped_samples": 3241,
+          "silent": false
+        },
+        "candidate": {
+          "rms_dbfs": -9.961825805648202,
+          "peak_dbfs": 3.2322697784295173,
+          "dc_per_channel": [
+            -1.99057103600353e-05,
+            0.0002257059095427394
+          ],
+          "clipped_samples": 3241,
+          "silent": false
+        },
+        "residual_rms_dbfs": -240.0,
+        "snr_db": 230.0381741943518,
+        "correlation": 1.0,
+        "level_delta_db": 0.0,
+        "envelope_rmse": 0.0,
+        "spectral_magnitude_rmse_db": 0.0,
+        "normalization": "none",
+        "status": "measurement_only_not_a_compatibility_verdict",
+        "residual_peak_dbfs": -240.0,
+        "worst_10ms_residual_rms_dbfs": -240.0,
+        "unequal_float_words": 0,
+        "float_words": 144026,
+        "screen_pass": true
+      },
+      {
+        "original_frames": 72013,
+        "compared_frames": 72013,
+        "candidate_offset_frames": 0,
+        "sample_rate": 48000,
+        "reference": {
+          "rms_dbfs": -9.962123284438704,
+          "peak_dbfs": 3.1562236786149658,
+          "dc_per_channel": [
+            -9.990384569391608e-06,
+            0.00022462327615357935
+          ],
+          "clipped_samples": 3238,
+          "silent": false
+        },
+        "candidate": {
+          "rms_dbfs": -9.962123284438704,
+          "peak_dbfs": 3.1562236786149658,
+          "dc_per_channel": [
+            -9.990384569391608e-06,
+            0.00022462327615357935
+          ],
+          "clipped_samples": 3238,
+          "silent": false
+        },
+        "residual_rms_dbfs": -240.0,
+        "snr_db": 230.03787671556128,
+        "correlation": 1.0,
+        "level_delta_db": 0.0,
+        "envelope_rmse": 0.0,
+        "spectral_magnitude_rmse_db": 0.0,
+        "normalization": "none",
+        "status": "measurement_only_not_a_compatibility_verdict",
+        "residual_peak_dbfs": -240.0,
+        "worst_10ms_residual_rms_dbfs": -240.0,
+        "unequal_float_words": 0,
+        "float_words": 144026,
+        "screen_pass": true
+      },
+      {
+        "original_frames": 72013,
+        "compared_frames": 72013,
+        "candidate_offset_frames": 0,
+        "sample_rate": 48000,
+        "reference": {
+          "rms_dbfs": -9.831994057238724,
+          "peak_dbfs": -0.10000879658587648,
+          "dc_per_channel": [
+            -0.0003186757967341691,
+            0.0002516426029615104
+          ],
+          "clipped_samples": 0,
+          "silent": false
+        },
+        "candidate": {
+          "rms_dbfs": -9.831994057238724,
+          "peak_dbfs": -0.10000879658587648,
+          "dc_per_channel": [
+            -0.0003186757967341691,
+            0.0002516426029615104
+          ],
+          "clipped_samples": 0,
+          "silent": false
+        },
+        "residual_rms_dbfs": -240.0,
+        "snr_db": 230.16800594276128,
+        "correlation": 1.0,
+        "level_delta_db": 0.0,
+        "envelope_rmse": 0.0,
+        "spectral_magnitude_rmse_db": 0.0,
+        "normalization": "none",
+        "status": "measurement_only_not_a_compatibility_verdict",
+        "residual_peak_dbfs": -240.0,
+        "worst_10ms_residual_rms_dbfs": -240.0,
+        "unequal_float_words": 0,
+        "float_words": 144026,
+        "screen_pass": true
+      },
+      {
+        "original_frames": 72013,
+        "compared_frames": 72013,
+        "candidate_offset_frames": 0,
+        "sample_rate": 48000,
+        "reference": {
+          "rms_dbfs": -9.960200039932417,
+          "peak_dbfs": 2.9944097318751153,
+          "dc_per_channel": [
+            -3.8058115023886785e-05,
+            0.00021901470609009266
+          ],
+          "clipped_samples": 3219,
+          "silent": false
+        },
+        "candidate": {
+          "rms_dbfs": -9.960200039932417,
+          "peak_dbfs": 2.9944097318751153,
+          "dc_per_channel": [
+            -3.8058115023886785e-05,
+            0.00021901470609009266
+          ],
+          "clipped_samples": 3219,
+          "silent": false
+        },
+        "residual_rms_dbfs": -240.0,
+        "snr_db": 230.0397999600676,
+        "correlation": 1.0,
+        "level_delta_db": 0.0,
+        "envelope_rmse": 0.0,
+        "spectral_magnitude_rmse_db": 0.0,
+        "normalization": "none",
+        "status": "measurement_only_not_a_compatibility_verdict",
+        "residual_peak_dbfs": -240.0,
+        "worst_10ms_residual_rms_dbfs": -240.0,
+        "unequal_float_words": 0,
+        "float_words": 144026,
+        "screen_pass": true
+      },
+      {
+        "original_frames": 72013,
+        "compared_frames": 72013,
+        "candidate_offset_frames": 0,
+        "sample_rate": 48000,
+        "reference": {
+          "rms_dbfs": -9.96189508062089,
+          "peak_dbfs": 3.2322733468895164,
+          "dc_per_channel": [
+            -1.977204010472633e-05,
+            0.00022563202946912497
+          ],
+          "clipped_samples": 3240,
+          "silent": false
+        },
+        "candidate": {
+          "rms_dbfs": -9.96189508062089,
+          "peak_dbfs": 3.2322733468895164,
+          "dc_per_channel": [
+            -1.977204010472633e-05,
+            0.00022563202946912497
+          ],
+          "clipped_samples": 3240,
+          "silent": false
+        },
+        "residual_rms_dbfs": -240.0,
+        "snr_db": 230.03810491937912,
+        "correlation": 1.0,
+        "level_delta_db": 0.0,
+        "envelope_rmse": 0.0,
+        "spectral_magnitude_rmse_db": 0.0,
+        "normalization": "none",
+        "status": "measurement_only_not_a_compatibility_verdict",
+        "residual_peak_dbfs": -240.0,
+        "worst_10ms_residual_rms_dbfs": -240.0,
+        "unequal_float_words": 0,
+        "float_words": 144026,
+        "screen_pass": true
+      },
+      {
+        "original_frames": 72013,
+        "compared_frames": 72013,
+        "candidate_offset_frames": 0,
+        "sample_rate": 48000,
+        "reference": {
+          "rms_dbfs": -9.962193376814888,
+          "peak_dbfs": 3.156225118550941,
+          "dc_per_channel": [
+            -9.863767445494886e-06,
+            0.00022454782447312027
+          ],
+          "clipped_samples": 3238,
+          "silent": false
+        },
+        "candidate": {
+          "rms_dbfs": -9.962193376814888,
+          "peak_dbfs": 3.156225118550941,
+          "dc_per_channel": [
+            -9.863767445494886e-06,
+            0.00022454782447312027
+          ],
+          "clipped_samples": 3238,
+          "silent": false
+        },
+        "residual_rms_dbfs": -240.0,
+        "snr_db": 230.03780662318513,
+        "correlation": 1.0,
+        "level_delta_db": 0.0,
+        "envelope_rmse": 0.0,
+        "spectral_magnitude_rmse_db": 0.0,
+        "normalization": "none",
+        "status": "measurement_only_not_a_compatibility_verdict",
+        "residual_peak_dbfs": -240.0,
+        "worst_10ms_residual_rms_dbfs": -240.0,
+        "unequal_float_words": 0,
+        "float_words": 144026,
+        "screen_pass": true
+      }
+    ],
+    "negative_failure": {
+      "status": "failed",
+      "stage": "quality",
+      "exception_type": "CalledProcessError",
+      "message": "Command '['/private/tmp/fatstack-stable-island-final/host', 'render', '/bin/ls', '48000', '128', '65', '60', '0', '3', '0', '72013', '1', '/private/var/folders/9c/br0hh9tn2wx7drvspng5pv5r0000gp/T/plugin-audio-test-tx2n8e1p/selection.json']' returned non-zero exit status 1.",
+      "stderr": null,
+      "quality_cases_complete": 0,
+      "cpu_comparisons_complete": 0
+    },
+    "failure_receipt_preserved": true,
+    "baseline_commands_prepared": 50,
+    "timing_calls_executed": 0,
+    "frozen_tournament_baselines": [
+      "released1x"
+    ]
+  },
+  "conclusion": "Full-callback render adapter valid; guards reject actual invalid library, stale output and unscheduled CPU. Runner supports all five requested baselines, but frozen tournament plan requests released1x only: fixed1/2/4/8 remain pending final explicit comparison runs.",
+  "limits": [
+    "Native macOS complete cold synthetic stereo renders only; not hardware/listening evidence.",
+    "Identity validates wiring, not independent fidelity.",
+    "No CPU observations collected; all prepared benchmark argv are unexecuted.",
+    "No changed DSP candidate; no generic infrastructure added."
+  ],
+  "runnable_candidate_path": null,
+  "prepared_commands": "/private/tmp/fatstack-r2-089/baseline-commands.json",
+  "prepared_commands_sha256": "3693f05e8f48d33fd85e541ab19468104857c0b9931a19b9332c1846f206577d"
+}

@@ -1,0 +1,68 @@
+--- /dev/null
++++ b/src/dsp_lab/include/dsp_lab/runtime_knee_interval.hpp
+@@ -0,0 +1,24 @@
++#pragma once
++#include <algorithm>
++#include <cmath>
++#include <limits>
++namespace dsp_lab::runtime {
++// Bound max(0,(absInput-knee)/(1-knee)) on a RECTANGLE of finite inputs.
++// Inputs: max abs signal >=0, 0<=kneeMin<=kneeMax<=1. Invalid => infinity.
++// Upward numerator / downward positive denominator includes Float endpoints;
++// assumes normal IEEE round-to-nearest, no FTZ/fast-math changes by this API.
++// k=1 branch is excluded conservatively unless every input is below kneeMin.
++inline float kneeArgumentUpper(float absMax,float kneeMin,float kneeMax) noexcept {
++ const float inf=std::numeric_limits<float>::infinity();
++ if(!std::isfinite(absMax)||!std::isfinite(kneeMin)||!std::isfinite(kneeMax)||absMax<0||kneeMin<0||kneeMax>1||kneeMin>kneeMax)return inf;
++ if(absMax<kneeMin)return 0.f;
++ const float numerator=std::nextafter(absMax-kneeMin,inf);
++ const float denominator=std::nextafter(1.f-kneeMax,-inf);
++ if(!(denominator>0))return inf;
++ return std::nextafter(numerator/denominator,inf);
++}
++inline float tanhLocalPolynomial(float z) noexcept {
++ const float q=z*z;
++ return z*(1.f+q*(-1.f/3.f+q*(2.f/15.f-q*(17.f/315.f))));
++}
++}
+--- /dev/null
++++ b/tests/cpp/knee_interval.cpp
+@@ -0,0 +1,8 @@
++#include <dsp_lab/runtime_knee_interval.hpp>
++#include <cassert>
++#include <cmath>
++#include <limits>
++int main(){using dsp_lab::runtime::kneeArgumentUpper;unsigned n=0;
++ for(int a=0;a<201;++a)for(int l=0;l<100;++l)for(int d=0;d<4;++d){float x=a*.01f,lo=l*.01f,hi=std::min(.999f,lo+d*.007f),bound=kneeArgumentUpper(x,lo,hi);for(int j=0;j<=8;++j){float k=float(double(lo)+(double(hi)-lo)*j/8);float z=std::max(0.f,(x-k)/(1-k));assert(z<=bound);++n;}}
++ assert(std::isinf(kneeArgumentUpper(1,0,1)));assert(std::isinf(kneeArgumentUpper(1,.8f,.2f)));return n==0;
++}
+--- /dev/null
++++ b/API.md
+@@ -0,0 +1,27 @@
++# Private runtime knee interval proposal
++
++`float dsp_lab::runtime::kneeArgumentUpper(float absMax, float kneeMin, float kneeMax) noexcept`
++
++Inputs are finite dimensionless values in the same units as normalized softClip:
++`absMax>=0`, `0<=kneeMin<=kneeMax<=1`. They must bound ALL applicable signal
++samples and phase knee metadata, including support/history needed by the caller.
++Returns an upper bound on the nonnegative normalized argument. Invalid ranges
++return positive infinity, which makes finite-domain eligibility fail safely.
++A knee=1 hard-clamp branch is conservatively excluded unless every signal is
++strictly below the entire knee interval. The rectangle is deliberately loose.
++
++The numerator rounds outward upward, denominator downward, and quotient upward
++using nextafter. IEEE round-to-nearest finite Float operations are assumed;
++this API does not alter FP environment, contraction, denormals or cadence.
++No allocations, state, ownership, exceptions, hidden latency or I/O occur.
++
++`tanhLocalPolynomial(z)` evaluates the local odd degree7 Taylor with ordinary
++Float operations. The CALLER must ensure `abs(z)<=.25`; it does not silently
++add a fallback. The real analytic remainder reference is worker013; full Float
++and libm error is not universally certified by this proposal.
++
++Example: `kneeArgumentUpper(.91f,.89f,.90f)<=.25f` may admit every bounded phase;
++passing `.99f` as a stale fixed knee instead cannot certify a later `.1f` knee.
++
++The contract executable checks 723,600 interior/end-point combinations. Consumer
++code owns metadata timing, resampler support, topology and acceptance thresholds.

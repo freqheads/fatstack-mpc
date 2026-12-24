@@ -1,0 +1,72 @@
+--- a/Fatstack.cpp
++++ b/Fatstack.cpp
+@@ -369,6 +369,17 @@
+         return 1; // Returning zero tells the host to stop the idle timer.
+     }
+     bool adaptiveGraph=true, pendingAdaptive=true;
++    bool adaptivePrepared=false, legacyPrepared=false;
++    void prepareGraph(bool adaptive) {
++        if(adaptive && !adaptivePrepared) {
++            commonCore.prepare(sampleRate,capacity);
++            commonCore.setLimiterObserver(&FatstackLimiterIsland::observe,&island);
++            island.prepare(capacity,sampleRate);adaptivePrepared=true;
++        } else if(!adaptive && !legacyPrepared) {
++            for(size_t i=0;i<engines.size();++i)engines[i].prepare(sampleRate,capacity,1<<i);
++            legacyPrepared=true;
++        }
++    }
+     void saveExtraState(std::vector<uint8_t>& out) override {
+         out={'F','S','A','C',1,uint8_t(pendingAdaptive)};
+     }
+@@ -388,30 +399,30 @@
+         uint32_t extra=0;if(!u32(extra)||extra!=n-p)return false;
+         bool next=false;
+         if(extra){if(extra!=6||std::memcmp(d+p,"FSAC",4)||d[p+4]!=1||d[p+5]>1)return false;next=d[p+5]!=0;}
+-        pendingAdaptive=next;return true;
++        if(lifecyclePrepared())prepareGraph(next);pendingAdaptive=next;return true;
+     }
+     bool lifecyclePrepared() const { return capacity > 0; }
+     void deferSdkPrepare() { sdkPrepareHandled = true; }
+     void publicRateNotify(double rate) {
+         if (!lifecyclePrepared()) return;
+         updateRateConstants(rate);
+-if(adaptiveGraph) {
++if(adaptivePrepared) {
+         commonCore.publicRateNotify(sampleRate);
+         island.rateChanged(sampleRate);
+ }
+ {
+-        for (auto& engine : engines) engine.publicRateNotify(sampleRate);
++        if(legacyPrepared)for (auto& engine : engines) engine.publicRateNotify(sampleRate);
+ }
+ 
+     }
+     void reserveBlock(int maxFrames) {
+         const int requested = std::max(512, maxFrames);
+         if (requested <= capacity) return;
+-if(adaptiveGraph) {
++if(adaptivePrepared) {
+         island.reserve(requested);
+ }
+ {
+-        for (auto& engine : engines) engine.resizeScratch(requested);
++        if(legacyPrepared)for (auto& engine : engines) engine.resizeScratch(requested);
+ }
+ 
+         for (auto& values : wet) values.resize(static_cast<size_t>(requested));
+@@ -429,14 +440,7 @@
+         }
+         sampleRate = std::isfinite(rate) ? std::clamp(rate, 8000.0, 384000.0) : 44100;
+         capacity = std::max(512, maxFrames);
+-{
+-        commonCore.prepare(sampleRate,capacity);
+-        commonCore.setLimiterObserver(&FatstackLimiterIsland::observe,&island);
+-        island.prepare(capacity,sampleRate);
+-}
+-{
+-        for (size_t i = 0; i < engines.size(); ++i) engines[i].prepare(sampleRate, capacity, 1 << i);
+-}
++prepareGraph(pendingAdaptive);
+ 
+         for (auto& v : wet) v.resize(static_cast<size_t>(capacity));
+         for (auto& v : oldWet) v.resize(static_cast<size_t>(capacity));

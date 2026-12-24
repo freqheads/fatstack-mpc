@@ -1,0 +1,5 @@
+#include <vector>
+#include <cassert>
+#include <cmath>
+extern "C" void render(const float*,double*,double*,double*,double*,double*,int,float,double,double,unsigned long long*);
+int main(){for(int caseNo=0;caseNo<8;++caseNo){int n=1024;std::vector<float>x(n);for(int i=0;i<n;++i)x[i]=i<127?0:float(sin(i*.177)*(caseNo*.3));if(caseNo==7)x[313]=8;std::vector<double>a(n),b(n),c(n),d(n),e(n);unsigned long long counts[4]={};render(x.data(),a.data(),b.data(),c.data(),d.data(),e.data(),n,.7f,4.,.001,counts);assert(counts[1]==0);for(int i=0;i<n;++i)assert(abs(a[i]-c[i])<=.001);for(int k:{1,37,511}){std::vector<double>aa(k),bb(k),cc(k),dd(k),ee(k);unsigned long long co[4]={};render(x.data(),aa.data(),bb.data(),cc.data(),dd.data(),ee.data(),k,.7f,4.,.001,co);for(int i=0;i<k;++i){assert(a[i]==aa[i]);assert(b[i]==bb[i]);assert(c[i]==cc[i]);assert(d[i]==dd[i]);}}}}

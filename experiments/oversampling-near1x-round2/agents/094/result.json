@@ -1,0 +1,2206 @@
+{
+  "worker_id": "094",
+  "question": "Core/resampling/tanh operation attribution and compiled boundaries",
+  "kind": "audit",
+  "status": "completed",
+  "method": "Actual existing native ARM64 Mach-O disassembly using DSP Lab run_case; static call-site inspection, no execution/timing/SDK invocation. Five full-wrapper artifacts inspected.",
+  "commands": [
+    [
+      "/private/tmp/fatstack-1.3-release-venv/bin/python",
+      "/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/fatstack-mpc/experiments/oversampling-near1x-round2/agents/094/audit.py"
+    ],
+    [
+      "/usr/bin/otool",
+      "-tvV",
+      "<each recorded binary>"
+    ]
+  ],
+  "input_hashes": {},
+  "scalar_results": [
+    {
+      "candidate": "cmsis",
+      "binary": "/private/tmp/fatstack-r2-composed/cmsis-lut-plateau/auto.dylib",
+      "hashes": {
+        "/private/tmp/fatstack-r2-composed/cmsis-lut-plateau/auto.dylib": "e450b8aa7a14b74cf146f2bfbacdfaa07289aeca7bd4406ec4fd0a3a05cff0bd",
+        "/private/tmp/fatstack-r2-composed/cmsis-lut-plateau/src/Fatstack.cpp": "5b40f03ff06117a4b43772cbf16e2f63dee05733d95d5e60f0ba37dd0a75fa73",
+        "/private/tmp/fatstack-r2-composed/cmsis-lut-plateau/src/LimiterIsland.h": "e6357556d4973f10cb096d0e332944d3b3879d1c2252ed029ed63ffe379b489d",
+        "/private/tmp/fatstack-r2-composed/cmsis-lut-plateau/src/FatstackCore.h": "b4f2027310147e15bc85f22a7738cab1ff80fd36ffc2a8f22aec53a88fb01c25"
+      },
+      "relevant_symbols": [
+        "__ZN21FatstackLimiterIslandD1Ev",
+        "__ZN12FatstackCoreD1Ev",
+        "__ZN12FatstackCoreC2Ev",
+        "__ZN12FatstackCoreD0Ev",
+        "__ZN12FatstackCore7prepareEdi",
+        "__ZN12FatstackCore5resetEv",
+        "__ZN12FatstackCore7processERN3mpc14ProcessContextE",
+        "__ZN12FatstackCore16publicRateNotifyEd",
+        "__ZNSt3__15arrayIN21FatstackLimiterIsland4PathELm6EEC2Ev",
+        "__ZN21FatstackLimiterIsland4PathD2Ev",
+        "__ZN21FatstackLimiterIsland7observeEPvPKdS2_PKfS4_S4_S2_bbi",
+        "__ZN21FatstackLimiterIsland7prepareEid",
+        "__ZN21FatstackLimiterIsland7captureEPKdS1_PKfS3_S3_S1_bbi",
+        "__ZN21FatstackLimiterIsland9automaticEPKdS1_PKfi",
+        "__ZN21FatstackLimiterIsland4Path6renderERKNSt3__15arrayINS_5FrameELm128EEEyi",
+        "__ZN21FatstackLimiterIsland4Path5resetEv",
+        "__ZN21FatstackLimiterIsland4Path9configureEi",
+        "__ZN21FatstackLimiterIsland5resetEi",
+        "_arm_fir_f64",
+        "_arm_fir_init_f64",
+        "_arm_fir_decimate_f64",
+        "_arm_fir_decimate_init_f64",
+        "_arm_fir_f32",
+        "_arm_fir_init_f32",
+        "_arm_fir_decimate_f32",
+        "_arm_fir_decimate_init_f32"
+      ],
+      "call_sites": [
+        {
+          "owner": "__ZN12FatstackSkinC2Ev",
+          "instruction": "000000000000412c\tbl\t__ZN12FatstackCoreC2Ev"
+        },
+        {
+          "owner": "__ZN12FatstackSkinC2Ev",
+          "instruction": "00000000000041c0\tbl\t__ZNSt3__15arrayIN21FatstackLimiterIsland4PathELm6EEC2Ev"
+        },
+        {
+          "owner": "__ZN12FatstackSkinC2Ev",
+          "instruction": "000000000000589c\tbl\t__ZN21FatstackLimiterIslandD1Ev"
+        },
+        {
+          "owner": "__ZN21FatstackLimiterIslandD1Ev",
+          "instruction": "0000000000005c80\tbl\t__ZN21FatstackLimiterIsland4PathD2Ev"
+        },
+        {
+          "owner": "__ZN21FatstackLimiterIslandD1Ev",
+          "instruction": "0000000000005c8c\tbl\t__ZN21FatstackLimiterIsland4PathD2Ev"
+        },
+        {
+          "owner": "__ZN21FatstackLimiterIslandD1Ev",
+          "instruction": "0000000000005c98\tbl\t__ZN21FatstackLimiterIsland4PathD2Ev"
+        },
+        {
+          "owner": "__ZN21FatstackLimiterIslandD1Ev",
+          "instruction": "0000000000005ca4\tbl\t__ZN21FatstackLimiterIsland4PathD2Ev"
+        },
+        {
+          "owner": "__ZN21FatstackLimiterIslandD1Ev",
+          "instruction": "0000000000005cb0\tbl\t__ZN21FatstackLimiterIsland4PathD2Ev"
+        },
+        {
+          "owner": "__ZN21FatstackLimiterIslandD1Ev",
+          "instruction": "0000000000005cb8\tbl\t__ZN21FatstackLimiterIsland4PathD2Ev"
+        },
+        {
+          "owner": "__ZN12FatstackSkin7prepareEdi",
+          "instruction": "0000000000006010\tbl\t__ZN12FatstackCore16publicRateNotifyEd"
+        },
+        {
+          "owner": "__ZN12FatstackSkin7prepareEdi",
+          "instruction": "0000000000006030\tbl\t__ZN21FatstackLimiterIsland7prepareEid"
+        },
+        {
+          "owner": "__ZN12FatstackSkin5resetEv",
+          "instruction": "0000000000006550\tbl\t__ZN12FatstackCore5resetEv"
+        },
+        {
+          "owner": "__ZN12FatstackSkin5resetEv",
+          "instruction": "00000000000065a4\tbl\t__ZN21FatstackLimiterIsland5resetEi"
+        },
+        {
+          "owner": "__ZN12FatstackSkin7processERN3mpc14ProcessContextE",
+          "instruction": "0000000000006dbc\tbl\t__ZN21FatstackLimiterIsland4Path5resetEv"
+        },
+        {
+          "owner": "__ZN12FatstackSkin7processERN3mpc14ProcessContextE",
+          "instruction": "0000000000006e10\tbl\t__ZN21FatstackLimiterIsland4Path6renderERKNSt3__15arrayINS_5FrameELm128EEEyi"
+        },
+        {
+          "owner": "__ZN12FatstackSkin7processERN3mpc14ProcessContextE",
+          "instruction": "00000000000070f8\tbl\t__ZN12FatstackCore7processERN3mpc14ProcessContextE"
+        },
+        {
+          "owner": "__ZN12FatstackCore7prepareEdi",
+          "instruction": "00000000000086e8\tb\t__ZN12FatstackCore16publicRateNotifyEd"
+        },
+        {
+          "owner": "__ZN12FatstackCore7processERN3mpc14ProcessContextE",
+          "instruction": "000000000000adc0\tbl\t0x14a54 ; symbol stub for: _tanhf"
+        },
+        {
+          "owner": "__ZN12FatstackCore7processERN3mpc14ProcessContextE",
+          "instruction": "000000000000aeb4\tbl\t0x14a54 ; symbol stub for: _tanhf"
+        },
+        {
+          "owner": "__ZNSt3__15arrayIN12FatstackSkin6EngineELm4EEC2Ev",
+          "instruction": "000000000000c42c\tbl\t__ZN12FatstackCoreC2Ev"
+        },
+        {
+          "owner": "__ZNSt3__15arrayIN12FatstackSkin6EngineELm4EEC2Ev",
+          "instruction": "000000000000c4f0\tbl\t__ZN12FatstackCoreC2Ev"
+        },
+        {
+          "owner": "__ZNSt3__15arrayIN12FatstackSkin6EngineELm4EEC2Ev",
+          "instruction": "000000000000c5b4\tbl\t__ZN12FatstackCoreC2Ev"
+        },
+        {
+          "owner": "__ZNSt3__15arrayIN12FatstackSkin6EngineELm4EEC2Ev",
+          "instruction": "000000000000c67c\tbl\t__ZN12FatstackCoreC2Ev"
+        },
+        {
+          "owner": "__ZN12FatstackSkinD2Ev",
+          "instruction": "000000000000d570\tbl\t__ZN21FatstackLimiterIsland4PathD2Ev"
+        },
+        {
+          "owner": "__ZN12FatstackSkinD2Ev",
+          "instruction": "000000000000d57c\tbl\t__ZN21FatstackLimiterIsland4PathD2Ev"
+        },
+        {
+          "owner": "__ZN12FatstackSkinD2Ev",
+          "instruction": "000000000000d588\tbl\t__ZN21FatstackLimiterIsland4PathD2Ev"
+        },
+        {
+          "owner": "__ZN12FatstackSkinD2Ev",
+          "instruction": "000000000000d594\tbl\t__ZN21FatstackLimiterIsland4PathD2Ev"
+        },
+        {
+          "owner": "__ZN12FatstackSkinD2Ev",
+          "instruction": "000000000000d5a0\tbl\t__ZN21FatstackLimiterIsland4PathD2Ev"
+        },
+        {
+          "owner": "__ZN12FatstackSkinD2Ev",
+          "instruction": "000000000000d5ac\tbl\t__ZN21FatstackLimiterIsland4PathD2Ev"
+        },
+        {
+          "owner": "__ZN12FatstackSkin16publicRateNotifyEd",
+          "instruction": "000000000000d720\tbl\t__ZN12FatstackCore16publicRateNotifyEd"
+        },
+        {
+          "owner": "__ZN12FatstackSkin16publicRateNotifyEd",
+          "instruction": "000000000000d748\tbl\t__ZN12FatstackCore16publicRateNotifyEd"
+        },
+        {
+          "owner": "__ZN12FatstackSkin16publicRateNotifyEd",
+          "instruction": "000000000000d768\tbl\t__ZN12FatstackCore16publicRateNotifyEd"
+        },
+        {
+          "owner": "__ZN12FatstackSkin16publicRateNotifyEd",
+          "instruction": "000000000000d788\tbl\t__ZN12FatstackCore16publicRateNotifyEd"
+        },
+        {
+          "owner": "__ZN12FatstackSkin16publicRateNotifyEd",
+          "instruction": "000000000000d7c0\tb\t__ZN12FatstackCore16publicRateNotifyEd"
+        },
+        {
+          "owner": "__ZN21FatstackLimiterIsland7observeEPvPKdS2_PKfS4_S4_S2_bbi",
+          "instruction": "000000000000d924\tb\t__ZN21FatstackLimiterIsland7captureEPKdS1_PKfS3_S3_S1_bbi"
+        },
+        {
+          "owner": "__ZN21FatstackLimiterIsland7prepareEid",
+          "instruction": "000000000000d970\tbl\t__ZN21FatstackLimiterIsland4Path9configureEi"
+        },
+        {
+          "owner": "__ZN21FatstackLimiterIsland7prepareEid",
+          "instruction": "000000000000d998\tbl\t__ZN21FatstackLimiterIsland4Path9configureEi"
+        },
+        {
+          "owner": "__ZN21FatstackLimiterIsland7prepareEid",
+          "instruction": "000000000000d9c0\tbl\t__ZN21FatstackLimiterIsland4Path9configureEi"
+        },
+        {
+          "owner": "__ZN21FatstackLimiterIsland7prepareEid",
+          "instruction": "000000000000d9ec\tbl\t__ZN21FatstackLimiterIsland4Path9configureEi"
+        },
+        {
+          "owner": "__ZN21FatstackLimiterIsland7prepareEid",
+          "instruction": "000000000000da14\tbl\t__ZN21FatstackLimiterIsland4Path9configureEi"
+        },
+        {
+          "owner": "__ZN21FatstackLimiterIsland7prepareEid",
+          "instruction": "000000000000da3c\tbl\t__ZN21FatstackLimiterIsland4Path9configureEi"
+        },
+        {
+          "owner": "__ZN21FatstackLimiterIsland7prepareEid",
+          "instruction": "000000000000da90\tb\t__ZN21FatstackLimiterIsland5resetEi"
+        },
+        {
+          "owner": "__ZN12FatstackSkin6Engine7prepareEdii",
+          "instruction": "000000000000de54\tbl\t__ZN12FatstackCore16publicRateNotifyEd"
+        },
+        {
+          "owner": "__ZN21FatstackLimiterIsland7captureEPKdS1_PKfS3_S3_S1_bbi",
+          "instruction": "000000000000dfe4\tbl\t__ZN21FatstackLimiterIsland9automaticEPKdS1_PKfi"
+        },
+        {
+          "owner": "__ZN21FatstackLimiterIsland7captureEPKdS1_PKfS3_S3_S1_bbi",
+          "instruction": "000000000000e034\tbl\t__ZN21FatstackLimiterIsland4Path5resetEv"
+        },
+        {
+          "owner": "__ZN21FatstackLimiterIsland7captureEPKdS1_PKfS3_S3_S1_bbi",
+          "instruction": "000000000000e070\tbl\t__ZN21FatstackLimiterIsland4Path6renderERKNSt3__15arrayINS_5FrameELm128EEEyi"
+        },
+        {
+          "owner": "__ZN21FatstackLimiterIsland7captureEPKdS1_PKfS3_S3_S1_bbi",
+          "instruction": "000000000000e138\tbl\t__ZN21FatstackLimiterIsland4Path6renderERKNSt3__15arrayINS_5FrameELm128EEEyi"
+        },
+        {
+          "owner": "__ZN21FatstackLimiterIsland7captureEPKdS1_PKfS3_S3_S1_bbi",
+          "instruction": "000000000000e174\tbl\t__ZN21FatstackLimiterIsland4Path6renderERKNSt3__15arrayINS_5FrameELm128EEEyi"
+        },
+        {
+          "owner": "__ZN21FatstackLimiterIsland9automaticEPKdS1_PKfi",
+          "instruction": "000000000000e764\tbl\t__ZN21FatstackLimiterIsland4Path5resetEv"
+        },
+        {
+          "owner": "__ZN21FatstackLimiterIsland9automaticEPKdS1_PKfi",
+          "instruction": "000000000000e79c\tbl\t__ZN21FatstackLimiterIsland4Path6renderERKNSt3__15arrayINS_5FrameELm128EEEyi"
+        },
+        {
+          "owner": "__ZN21FatstackLimiterIsland4Path6renderERKNSt3__15arrayINS_5FrameELm128EEEyi",
+          "instruction": "000000000000e8e4\tbl\t_arm_fir_decimate_f32"
+        },
+        {
+          "owner": "__ZN21FatstackLimiterIsland4Path6renderERKNSt3__15arrayINS_5FrameELm128EEEyi",
+          "instruction": "000000000000ea68\tbl\t_arm_fir_f32"
+        },
+        {
+          "owner": "__ZN21FatstackLimiterIsland4Path6renderERKNSt3__15arrayINS_5FrameELm128EEEyi",
+          "instruction": "000000000000ea90\tbl\t__ZN7dsp_lab7runtime15PolyphaseFirF32INS0_11CmsisFirF32EE7processEPKfPfm"
+        },
+        {
+          "owner": "__ZN21FatstackLimiterIsland4Path6renderERKNSt3__15arrayINS_5FrameELm128EEEyi",
+          "instruction": "000000000000ec58\tbl\t0x14a54 ; symbol stub for: _tanhf"
+        },
+        {
+          "owner": "__ZN21FatstackLimiterIsland4Path6renderERKNSt3__15arrayINS_5FrameELm128EEEyi",
+          "instruction": "000000000000ecd4\tbl\t_arm_fir_f32"
+        },
+        {
+          "owner": "__ZN21FatstackLimiterIsland4Path6renderERKNSt3__15arrayINS_5FrameELm128EEEyi",
+          "instruction": "000000000000ece4\tbl\t_arm_fir_decimate_f32"
+        },
+        {
+          "owner": "__ZN7dsp_lab7runtime15PolyphaseFirF32INS0_11CmsisFirF32EE7processEPKfPfm",
+          "instruction": "000000000000ef6c\tbl\t_arm_fir_f32"
+        },
+        {
+          "owner": "__ZN7dsp_lab7runtime15PolyphaseFirF32INS0_11CmsisFirF32EE7processEPKfPfm",
+          "instruction": "000000000000ef78\tbl\t_arm_fir_decimate_f32"
+        },
+        {
+          "owner": "__ZN21FatstackLimiterIsland5resetEi",
+          "instruction": "000000000000f838\tbl\t__ZN21FatstackLimiterIsland4Path5resetEv"
+        },
+        {
+          "owner": "__ZN21FatstackLimiterIsland5resetEi",
+          "instruction": "000000000000f844\tbl\t__ZN21FatstackLimiterIsland4Path5resetEv"
+        },
+        {
+          "owner": "__ZN21FatstackLimiterIsland5resetEi",
+          "instruction": "000000000000f850\tbl\t__ZN21FatstackLimiterIsland4Path5resetEv"
+        },
+        {
+          "owner": "__ZN21FatstackLimiterIsland5resetEi",
+          "instruction": "000000000000f85c\tbl\t__ZN21FatstackLimiterIsland4Path5resetEv"
+        },
+        {
+          "owner": "__ZN21FatstackLimiterIsland5resetEi",
+          "instruction": "000000000000f868\tbl\t__ZN21FatstackLimiterIsland4Path5resetEv"
+        },
+        {
+          "owner": "__ZN21FatstackLimiterIsland5resetEi",
+          "instruction": "000000000000f888\tb\t__ZN21FatstackLimiterIsland4Path5resetEv"
+        },
+        {
+          "owner": "__ZN7dsp_lab7runtime11CmsisFirF329configureERKNSt3__16vectorIfNS2_9allocatorIfEEEEmj",
+          "instruction": "000000000000f974\tbl\t_arm_fir_init_f32"
+        },
+        {
+          "owner": "__ZN7dsp_lab7runtime11CmsisFirF329configureERKNSt3__16vectorIfNS2_9allocatorIfEEEEmj",
+          "instruction": "000000000000f994\tbl\t_arm_fir_decimate_init_f32"
+        },
+        {
+          "owner": "__ZN12FatstackSkin6Engine5resetEv",
+          "instruction": "0000000000010bc4\tbl\t__ZN12FatstackCore5resetEv"
+        },
+        {
+          "owner": "__ZN7dsp_lab7runtime11CmsisFirF649configureERKNSt3__16vectorIdNS2_9allocatorIdEEEEmj",
+          "instruction": "00000000000110a4\tbl\t_arm_fir_init_f64"
+        },
+        {
+          "owner": "__ZN7dsp_lab7runtime11CmsisFirF649configureERKNSt3__16vectorIdNS2_9allocatorIdEEEEmj",
+          "instruction": "00000000000110c4\tbl\t_arm_fir_decimate_init_f64"
+        },
+        {
+          "owner": "__ZN12FatstackSkin6Engine6renderEPKPKfiiiPKPf",
+          "instruction": "0000000000011d14\tbl\t__ZN7dsp_lab7runtime15PolyphaseFirF64INS0_11CmsisFirF64EE7processEPKdPdm"
+        },
+        {
+          "owner": "__ZN12FatstackSkin6Engine6renderEPKPKfiiiPKPf",
+          "instruction": "000000000001211c\tbl\t__ZN7dsp_lab7runtime15PolyphaseFirF64INS0_11CmsisFirF64EE7processEPKdPdm"
+        },
+        {
+          "owner": "__ZN12FatstackSkin6Engine6renderEPKPKfiiiPKPf",
+          "instruction": "00000000000122c8\tbl\t__ZN12FatstackCore7processERN3mpc14ProcessContextE"
+        },
+        {
+          "owner": "__ZN12FatstackSkin6Engine6renderEPKPKfiiiPKPf",
+          "instruction": "0000000000012640\tbl\t_arm_fir_f64"
+        },
+        {
+          "owner": "__ZN12FatstackSkin6Engine6renderEPKPKfiiiPKPf",
+          "instruction": "000000000001264c\tbl\t_arm_fir_decimate_f64"
+        },
+        {
+          "owner": "__ZN7dsp_lab7runtime15PolyphaseFirF64INS0_11CmsisFirF64EE7processEPKdPdm",
+          "instruction": "00000000000128a8\tbl\t_arm_fir_f64"
+        },
+        {
+          "owner": "__ZN7dsp_lab7runtime15PolyphaseFirF64INS0_11CmsisFirF64EE7processEPKdPdm",
+          "instruction": "00000000000128b4\tbl\t_arm_fir_decimate_f64"
+        },
+        {
+          "owner": "___cxx_global_var_init",
+          "instruction": "00000000000134f4\tbl\t0x14a48 ; symbol stub for: _tanh"
+        },
+        {
+          "owner": "___cxx_global_var_init",
+          "instruction": "0000000000013500\tbl\t0x14a48 ; symbol stub for: _tanh"
+        },
+        {
+          "owner": "___cxx_global_var_init",
+          "instruction": "0000000000013518\tbl\t0x14a48 ; symbol stub for: _tanh"
+        },
+        {
+          "owner": "___cxx_global_var_init",
+          "instruction": "0000000000013524\tbl\t0x14a48 ; symbol stub for: _tanh"
+        },
+        {
+          "owner": "___cxx_global_var_init",
+          "instruction": "0000000000013598\tbl\t0x14a48 ; symbol stub for: _tanh"
+        }
+      ],
+      "raw_disassembly_sha256": "1f39db5dd38e8112a6b3316913b39bb044019e7ac3d0c72f64ed7cf546330e55",
+      "static_fp_instruction_sites": {
+        "__ZN12FatstackCore7processERN3mpc14ProcessContextE": {
+          "fmov scalar": 181,
+          "fmul scalar": 49,
+          "fcvt scalar": 67,
+          "fcmp scalar": 112,
+          "fcsel scalar": 83,
+          "fadd scalar": 45,
+          "fmadd scalar": 33,
+          "fdiv scalar": 20,
+          "fcvtzs scalar": 9,
+          "fsub scalar": 39,
+          "fcvtzu scalar": 16,
+          "fabs scalar": 46,
+          "fsub.2s scalar": 1,
+          "fmla.2s scalar": 1,
+          "fcmeq.2s scalar": 1,
+          "fmaxnm scalar": 1,
+          "fmsub scalar": 3,
+          "fmul.2d scalar": 9,
+          "fcvtn SIMD": 9,
+          "fadd.4s scalar": 2,
+          "fcvtl SIMD": 3,
+          "fcvtl2 SIMD": 1,
+          "fccmp scalar": 1
+        },
+        "__ZN21FatstackLimiterIsland4Path6renderERKNSt3__15arrayINS_5FrameELm128EEEyi": {
+          "fmov scalar": 8,
+          "fcvtn SIMD": 1,
+          "fcvtn2 SIMD": 1,
+          "fcvt scalar": 4,
+          "fsub scalar": 8,
+          "fcmp scalar": 8,
+          "fcsel scalar": 7,
+          "fmul scalar": 8,
+          "fdiv scalar": 2,
+          "fadd scalar": 9,
+          "fabs scalar": 2,
+          "fcvtzu scalar": 1,
+          "fmadd scalar": 1
+        }
+      },
+      "summary": {
+        "core_tanhf_call_sites": 2,
+        "path_tanhf_call_sites": 1,
+        "separate_softclip_symbols": []
+      }
+    },
+    {
+      "candidate": "uniform",
+      "binary": "/private/tmp/fatstack-r2-uniform-clip/auto.dylib",
+      "hashes": {
+        "/private/tmp/fatstack-r2-uniform-clip/auto.dylib": "e1da83b97beef0281d7294a34454e5a821aa860666aad971d891f51534e388d0",
+        "/private/tmp/fatstack-r2-uniform-clip/src/Fatstack.cpp": "344286b728e1f9aebf8052fe2aa409a8d4b487c219e8a2affa475a17c8322fda",
+        "/private/tmp/fatstack-r2-uniform-clip/src/LimiterIsland.h": "3f6f246376d3e9215f9e313d81919fb4c8732fafc95292c99357f3ed04b69ea1",
+        "/private/tmp/fatstack-r2-uniform-clip/src/FatstackCore.h": "925b484d977dcbaacc066df04aa8c300fb16a58538b9e94975d5c3290ab243f9"
+      },
+      "relevant_symbols": [
+        "__ZN21FatstackLimiterIslandD1Ev",
+        "__ZN12FatstackCoreD1Ev",
+        "__ZN12FatstackCoreC2Ev",
+        "__ZN12FatstackCoreD0Ev",
+        "__ZN12FatstackCore7prepareEdi",
+        "__ZN12FatstackCore5resetEv",
+        "__ZN12FatstackCore7processERN3mpc14ProcessContextE",
+        "__ZN12FatstackCore16publicRateNotifyEd",
+        "__ZNSt3__15arrayIN21FatstackLimiterIsland4PathELm6EEC2Ev",
+        "__ZN21FatstackLimiterIsland4PathD2Ev",
+        "__ZN21FatstackLimiterIsland7observeEPvPKdS2_PKfS4_S4_S2_bbi",
+        "__ZN21FatstackLimiterIsland7prepareEid",
+        "__ZN21FatstackLimiterIsland7captureEPKdS1_PKfS3_S3_S1_bbi",
+        "__ZN21FatstackLimiterIsland9automaticEPKdS1_PKfi",
+        "__ZN21FatstackLimiterIsland4Path6renderERKNSt3__15arrayINS_5FrameELm128EEEyi",
+        "__ZNK21FatstackLimiterIsland5valueEiiiy",
+        "__ZN21FatstackLimiterIsland4Path5resetEv",
+        "__ZN21FatstackLimiterIsland4Path9configureEi",
+        "__ZN21FatstackLimiterIsland5resetEi",
+        "_arm_fir_f64",
+        "_arm_fir_init_f64",
+        "_arm_fir_decimate_f64",
+        "_arm_fir_decimate_init_f64",
+        "_arm_fir_f32",
+        "_arm_fir_init_f32",
+        "_arm_fir_decimate_f32",
+        "_arm_fir_decimate_init_f32"
+      ],
+      "call_sites": [
+        {
+          "owner": "__ZN12FatstackSkinC2Ev",
+          "instruction": "0000000000004124\tbl\t__ZN12FatstackCoreC2Ev"
+        },
+        {
+          "owner": "__ZN12FatstackSkinC2Ev",
+          "instruction": "00000000000041b8\tbl\t__ZNSt3__15arrayIN21FatstackLimiterIsland4PathELm6EEC2Ev"
+        },
+        {
+          "owner": "__ZN12FatstackSkinC2Ev",
+          "instruction": "0000000000005894\tbl\t__ZN21FatstackLimiterIslandD1Ev"
+        },
+        {
+          "owner": "__ZN21FatstackLimiterIslandD1Ev",
+          "instruction": "0000000000005c78\tbl\t__ZN21FatstackLimiterIsland4PathD2Ev"
+        },
+        {
+          "owner": "__ZN21FatstackLimiterIslandD1Ev",
+          "instruction": "0000000000005c84\tbl\t__ZN21FatstackLimiterIsland4PathD2Ev"
+        },
+        {
+          "owner": "__ZN21FatstackLimiterIslandD1Ev",
+          "instruction": "0000000000005c90\tbl\t__ZN21FatstackLimiterIsland4PathD2Ev"
+        },
+        {
+          "owner": "__ZN21FatstackLimiterIslandD1Ev",
+          "instruction": "0000000000005c9c\tbl\t__ZN21FatstackLimiterIsland4PathD2Ev"
+        },
+        {
+          "owner": "__ZN21FatstackLimiterIslandD1Ev",
+          "instruction": "0000000000005ca8\tbl\t__ZN21FatstackLimiterIsland4PathD2Ev"
+        },
+        {
+          "owner": "__ZN21FatstackLimiterIslandD1Ev",
+          "instruction": "0000000000005cb0\tbl\t__ZN21FatstackLimiterIsland4PathD2Ev"
+        },
+        {
+          "owner": "__ZN12FatstackSkin7prepareEdi",
+          "instruction": "0000000000006008\tbl\t__ZN12FatstackCore16publicRateNotifyEd"
+        },
+        {
+          "owner": "__ZN12FatstackSkin7prepareEdi",
+          "instruction": "0000000000006028\tbl\t__ZN21FatstackLimiterIsland7prepareEid"
+        },
+        {
+          "owner": "__ZN12FatstackSkin5resetEv",
+          "instruction": "0000000000006548\tbl\t__ZN12FatstackCore5resetEv"
+        },
+        {
+          "owner": "__ZN12FatstackSkin5resetEv",
+          "instruction": "000000000000659c\tbl\t__ZN21FatstackLimiterIsland5resetEi"
+        },
+        {
+          "owner": "__ZN12FatstackSkin7processERN3mpc14ProcessContextE",
+          "instruction": "0000000000006dbc\tbl\t__ZN21FatstackLimiterIsland4Path5resetEv"
+        },
+        {
+          "owner": "__ZN12FatstackSkin7processERN3mpc14ProcessContextE",
+          "instruction": "0000000000006e14\tbl\t__ZN21FatstackLimiterIsland4Path6renderERKNSt3__15arrayINS_5FrameELm128EEEyi"
+        },
+        {
+          "owner": "__ZN12FatstackSkin7processERN3mpc14ProcessContextE",
+          "instruction": "0000000000007008\tbl\t__ZN12FatstackCore7processERN3mpc14ProcessContextE"
+        },
+        {
+          "owner": "__ZN12FatstackCore7prepareEdi",
+          "instruction": "00000000000086dc\tb\t__ZN12FatstackCore16publicRateNotifyEd"
+        },
+        {
+          "owner": "__ZN12FatstackCore7processERN3mpc14ProcessContextE",
+          "instruction": "000000000000ad9c\tbl\t0x154e4 ; symbol stub for: _tanhf"
+        },
+        {
+          "owner": "__ZN12FatstackCore7processERN3mpc14ProcessContextE",
+          "instruction": "000000000000aebc\tbl\t0x154e4 ; symbol stub for: _tanhf"
+        },
+        {
+          "owner": "__ZNSt3__15arrayIN12FatstackSkin6EngineELm4EEC2Ev",
+          "instruction": "000000000000c474\tbl\t__ZN12FatstackCoreC2Ev"
+        },
+        {
+          "owner": "__ZNSt3__15arrayIN12FatstackSkin6EngineELm4EEC2Ev",
+          "instruction": "000000000000c538\tbl\t__ZN12FatstackCoreC2Ev"
+        },
+        {
+          "owner": "__ZNSt3__15arrayIN12FatstackSkin6EngineELm4EEC2Ev",
+          "instruction": "000000000000c5fc\tbl\t__ZN12FatstackCoreC2Ev"
+        },
+        {
+          "owner": "__ZNSt3__15arrayIN12FatstackSkin6EngineELm4EEC2Ev",
+          "instruction": "000000000000c6c4\tbl\t__ZN12FatstackCoreC2Ev"
+        },
+        {
+          "owner": "__ZN12FatstackSkinD2Ev",
+          "instruction": "000000000000d5b8\tbl\t__ZN21FatstackLimiterIsland4PathD2Ev"
+        },
+        {
+          "owner": "__ZN12FatstackSkinD2Ev",
+          "instruction": "000000000000d5c4\tbl\t__ZN21FatstackLimiterIsland4PathD2Ev"
+        },
+        {
+          "owner": "__ZN12FatstackSkinD2Ev",
+          "instruction": "000000000000d5d0\tbl\t__ZN21FatstackLimiterIsland4PathD2Ev"
+        },
+        {
+          "owner": "__ZN12FatstackSkinD2Ev",
+          "instruction": "000000000000d5dc\tbl\t__ZN21FatstackLimiterIsland4PathD2Ev"
+        },
+        {
+          "owner": "__ZN12FatstackSkinD2Ev",
+          "instruction": "000000000000d5e8\tbl\t__ZN21FatstackLimiterIsland4PathD2Ev"
+        },
+        {
+          "owner": "__ZN12FatstackSkinD2Ev",
+          "instruction": "000000000000d5f4\tbl\t__ZN21FatstackLimiterIsland4PathD2Ev"
+        },
+        {
+          "owner": "__ZN12FatstackSkin16publicRateNotifyEd",
+          "instruction": "000000000000d768\tbl\t__ZN12FatstackCore16publicRateNotifyEd"
+        },
+        {
+          "owner": "__ZN12FatstackSkin16publicRateNotifyEd",
+          "instruction": "000000000000d790\tbl\t__ZN12FatstackCore16publicRateNotifyEd"
+        },
+        {
+          "owner": "__ZN12FatstackSkin16publicRateNotifyEd",
+          "instruction": "000000000000d7b0\tbl\t__ZN12FatstackCore16publicRateNotifyEd"
+        },
+        {
+          "owner": "__ZN12FatstackSkin16publicRateNotifyEd",
+          "instruction": "000000000000d7d0\tbl\t__ZN12FatstackCore16publicRateNotifyEd"
+        },
+        {
+          "owner": "__ZN12FatstackSkin16publicRateNotifyEd",
+          "instruction": "000000000000d808\tb\t__ZN12FatstackCore16publicRateNotifyEd"
+        },
+        {
+          "owner": "__ZN21FatstackLimiterIsland7observeEPvPKdS2_PKfS4_S4_S2_bbi",
+          "instruction": "000000000000d96c\tb\t__ZN21FatstackLimiterIsland7captureEPKdS1_PKfS3_S3_S1_bbi"
+        },
+        {
+          "owner": "__ZN21FatstackLimiterIsland7prepareEid",
+          "instruction": "000000000000d9b8\tbl\t__ZN21FatstackLimiterIsland4Path9configureEi"
+        },
+        {
+          "owner": "__ZN21FatstackLimiterIsland7prepareEid",
+          "instruction": "000000000000d9e0\tbl\t__ZN21FatstackLimiterIsland4Path9configureEi"
+        },
+        {
+          "owner": "__ZN21FatstackLimiterIsland7prepareEid",
+          "instruction": "000000000000da08\tbl\t__ZN21FatstackLimiterIsland4Path9configureEi"
+        },
+        {
+          "owner": "__ZN21FatstackLimiterIsland7prepareEid",
+          "instruction": "000000000000da34\tbl\t__ZN21FatstackLimiterIsland4Path9configureEi"
+        },
+        {
+          "owner": "__ZN21FatstackLimiterIsland7prepareEid",
+          "instruction": "000000000000da5c\tbl\t__ZN21FatstackLimiterIsland4Path9configureEi"
+        },
+        {
+          "owner": "__ZN21FatstackLimiterIsland7prepareEid",
+          "instruction": "000000000000da84\tbl\t__ZN21FatstackLimiterIsland4Path9configureEi"
+        },
+        {
+          "owner": "__ZN21FatstackLimiterIsland7prepareEid",
+          "instruction": "000000000000dad8\tb\t__ZN21FatstackLimiterIsland5resetEi"
+        },
+        {
+          "owner": "__ZN12FatstackSkin6Engine7prepareEdii",
+          "instruction": "000000000000de9c\tbl\t__ZN12FatstackCore16publicRateNotifyEd"
+        },
+        {
+          "owner": "__ZN21FatstackLimiterIsland7captureEPKdS1_PKfS3_S3_S1_bbi",
+          "instruction": "000000000000e038\tbl\t__ZN21FatstackLimiterIsland9automaticEPKdS1_PKfi"
+        },
+        {
+          "owner": "__ZN21FatstackLimiterIsland7captureEPKdS1_PKfS3_S3_S1_bbi",
+          "instruction": "000000000000e08c\tbl\t__ZN21FatstackLimiterIsland4Path5resetEv"
+        },
+        {
+          "owner": "__ZN21FatstackLimiterIsland7captureEPKdS1_PKfS3_S3_S1_bbi",
+          "instruction": "000000000000e0c8\tbl\t__ZN21FatstackLimiterIsland4Path6renderERKNSt3__15arrayINS_5FrameELm128EEEyi"
+        },
+        {
+          "owner": "__ZN21FatstackLimiterIsland7captureEPKdS1_PKfS3_S3_S1_bbi",
+          "instruction": "000000000000e194\tbl\t__ZN21FatstackLimiterIsland4Path6renderERKNSt3__15arrayINS_5FrameELm128EEEyi"
+        },
+        {
+          "owner": "__ZN21FatstackLimiterIsland7captureEPKdS1_PKfS3_S3_S1_bbi",
+          "instruction": "000000000000e1d4\tbl\t__ZN21FatstackLimiterIsland4Path6renderERKNSt3__15arrayINS_5FrameELm128EEEyi"
+        },
+        {
+          "owner": "__ZN21FatstackLimiterIsland7captureEPKdS1_PKfS3_S3_S1_bbi",
+          "instruction": "000000000000e238\tbl\t__ZNK21FatstackLimiterIsland5valueEiiiy"
+        },
+        {
+          "owner": "__ZN21FatstackLimiterIsland7captureEPKdS1_PKfS3_S3_S1_bbi",
+          "instruction": "000000000000e25c\tbl\t__ZNK21FatstackLimiterIsland5valueEiiiy"
+        },
+        {
+          "owner": "__ZN21FatstackLimiterIsland7captureEPKdS1_PKfS3_S3_S1_bbi",
+          "instruction": "000000000000e29c\tbl\t__ZNK21FatstackLimiterIsland5valueEiiiy"
+        },
+        {
+          "owner": "__ZN21FatstackLimiterIsland7captureEPKdS1_PKfS3_S3_S1_bbi",
+          "instruction": "000000000000e2c0\tbl\t__ZNK21FatstackLimiterIsland5valueEiiiy"
+        },
+        {
+          "owner": "__ZN21FatstackLimiterIsland9automaticEPKdS1_PKfi",
+          "instruction": "000000000000e690\tbl\t__ZN21FatstackLimiterIsland4Path5resetEv"
+        },
+        {
+          "owner": "__ZN21FatstackLimiterIsland9automaticEPKdS1_PKfi",
+          "instruction": "000000000000e6c8\tbl\t__ZN21FatstackLimiterIsland4Path6renderERKNSt3__15arrayINS_5FrameELm128EEEyi"
+        },
+        {
+          "owner": "__ZN21FatstackLimiterIsland4Path6renderERKNSt3__15arrayINS_5FrameELm128EEEyi",
+          "instruction": "000000000000eb40\tbl\t_arm_fir_decimate_f32"
+        },
+        {
+          "owner": "__ZN21FatstackLimiterIsland4Path6renderERKNSt3__15arrayINS_5FrameELm128EEEyi",
+          "instruction": "000000000000edb4\tbl\t_arm_fir_f32"
+        },
+        {
+          "owner": "__ZN21FatstackLimiterIsland4Path6renderERKNSt3__15arrayINS_5FrameELm128EEEyi",
+          "instruction": "000000000000edd4\tbl\t__ZN7dsp_lab7runtime15PolyphaseFirF32INS0_11CmsisFirF32EE7processEPKfPfm"
+        },
+        {
+          "owner": "__ZN21FatstackLimiterIsland4Path6renderERKNSt3__15arrayINS_5FrameELm128EEEyi",
+          "instruction": "000000000000f0c4\tbl\t0x154e4 ; symbol stub for: _tanhf"
+        },
+        {
+          "owner": "__ZN21FatstackLimiterIsland4Path6renderERKNSt3__15arrayINS_5FrameELm128EEEyi",
+          "instruction": "000000000000f404\tbl\t_arm_fir_f32"
+        },
+        {
+          "owner": "__ZN21FatstackLimiterIsland4Path6renderERKNSt3__15arrayINS_5FrameELm128EEEyi",
+          "instruction": "000000000000f41c\tbl\t_arm_fir_decimate_f32"
+        },
+        {
+          "owner": "__ZNK21FatstackLimiterIsland5valueEiiiy",
+          "instruction": "000000000000f5b8\tbl\t0x154e4 ; symbol stub for: _tanhf"
+        },
+        {
+          "owner": "__ZN7dsp_lab7runtime15PolyphaseFirF32INS0_11CmsisFirF32EE7processEPKfPfm",
+          "instruction": "000000000000f9fc\tbl\t_arm_fir_f32"
+        },
+        {
+          "owner": "__ZN7dsp_lab7runtime15PolyphaseFirF32INS0_11CmsisFirF32EE7processEPKfPfm",
+          "instruction": "000000000000fa08\tbl\t_arm_fir_decimate_f32"
+        },
+        {
+          "owner": "__ZN21FatstackLimiterIsland5resetEi",
+          "instruction": "00000000000102c8\tbl\t__ZN21FatstackLimiterIsland4Path5resetEv"
+        },
+        {
+          "owner": "__ZN21FatstackLimiterIsland5resetEi",
+          "instruction": "00000000000102d4\tbl\t__ZN21FatstackLimiterIsland4Path5resetEv"
+        },
+        {
+          "owner": "__ZN21FatstackLimiterIsland5resetEi",
+          "instruction": "00000000000102e0\tbl\t__ZN21FatstackLimiterIsland4Path5resetEv"
+        },
+        {
+          "owner": "__ZN21FatstackLimiterIsland5resetEi",
+          "instruction": "00000000000102ec\tbl\t__ZN21FatstackLimiterIsland4Path5resetEv"
+        },
+        {
+          "owner": "__ZN21FatstackLimiterIsland5resetEi",
+          "instruction": "00000000000102f8\tbl\t__ZN21FatstackLimiterIsland4Path5resetEv"
+        },
+        {
+          "owner": "__ZN21FatstackLimiterIsland5resetEi",
+          "instruction": "0000000000010318\tb\t__ZN21FatstackLimiterIsland4Path5resetEv"
+        },
+        {
+          "owner": "__ZN7dsp_lab7runtime11CmsisFirF329configureERKNSt3__16vectorIfNS2_9allocatorIfEEEEmj",
+          "instruction": "0000000000010404\tbl\t_arm_fir_init_f32"
+        },
+        {
+          "owner": "__ZN7dsp_lab7runtime11CmsisFirF329configureERKNSt3__16vectorIfNS2_9allocatorIfEEEEmj",
+          "instruction": "0000000000010424\tbl\t_arm_fir_decimate_init_f32"
+        },
+        {
+          "owner": "__ZN12FatstackSkin6Engine5resetEv",
+          "instruction": "0000000000011654\tbl\t__ZN12FatstackCore5resetEv"
+        },
+        {
+          "owner": "__ZN7dsp_lab7runtime11CmsisFirF649configureERKNSt3__16vectorIdNS2_9allocatorIdEEEEmj",
+          "instruction": "0000000000011b34\tbl\t_arm_fir_init_f64"
+        },
+        {
+          "owner": "__ZN7dsp_lab7runtime11CmsisFirF649configureERKNSt3__16vectorIdNS2_9allocatorIdEEEEmj",
+          "instruction": "0000000000011b54\tbl\t_arm_fir_decimate_init_f64"
+        },
+        {
+          "owner": "__ZN12FatstackSkin6Engine6renderEPKPKfiiiPKPf",
+          "instruction": "00000000000127a4\tbl\t__ZN7dsp_lab7runtime15PolyphaseFirF64INS0_11CmsisFirF64EE7processEPKdPdm"
+        },
+        {
+          "owner": "__ZN12FatstackSkin6Engine6renderEPKPKfiiiPKPf",
+          "instruction": "0000000000012bac\tbl\t__ZN7dsp_lab7runtime15PolyphaseFirF64INS0_11CmsisFirF64EE7processEPKdPdm"
+        },
+        {
+          "owner": "__ZN12FatstackSkin6Engine6renderEPKPKfiiiPKPf",
+          "instruction": "0000000000012d58\tbl\t__ZN12FatstackCore7processERN3mpc14ProcessContextE"
+        },
+        {
+          "owner": "__ZN12FatstackSkin6Engine6renderEPKPKfiiiPKPf",
+          "instruction": "00000000000130d0\tbl\t_arm_fir_f64"
+        },
+        {
+          "owner": "__ZN12FatstackSkin6Engine6renderEPKPKfiiiPKPf",
+          "instruction": "00000000000130dc\tbl\t_arm_fir_decimate_f64"
+        },
+        {
+          "owner": "__ZN7dsp_lab7runtime15PolyphaseFirF64INS0_11CmsisFirF64EE7processEPKdPdm",
+          "instruction": "0000000000013338\tbl\t_arm_fir_f64"
+        },
+        {
+          "owner": "__ZN7dsp_lab7runtime15PolyphaseFirF64INS0_11CmsisFirF64EE7processEPKdPdm",
+          "instruction": "0000000000013344\tbl\t_arm_fir_decimate_f64"
+        },
+        {
+          "owner": "___cxx_global_var_init",
+          "instruction": "0000000000013f84\tbl\t0x154d8 ; symbol stub for: _tanh"
+        },
+        {
+          "owner": "___cxx_global_var_init",
+          "instruction": "0000000000013f90\tbl\t0x154d8 ; symbol stub for: _tanh"
+        },
+        {
+          "owner": "___cxx_global_var_init",
+          "instruction": "0000000000013fa8\tbl\t0x154d8 ; symbol stub for: _tanh"
+        },
+        {
+          "owner": "___cxx_global_var_init",
+          "instruction": "0000000000013fb4\tbl\t0x154d8 ; symbol stub for: _tanh"
+        },
+        {
+          "owner": "___cxx_global_var_init",
+          "instruction": "0000000000014028\tbl\t0x154d8 ; symbol stub for: _tanh"
+        }
+      ],
+      "raw_disassembly_sha256": "1ce14a04f871950a75ce9e328e81a181baecb8cda68d3e92490c01c91c682d19",
+      "static_fp_instruction_sites": {
+        "__ZN12FatstackCore7processERN3mpc14ProcessContextE": {
+          "fmov scalar": 185,
+          "fmul scalar": 49,
+          "fcvt scalar": 67,
+          "fcmp scalar": 114,
+          "fcsel scalar": 83,
+          "fadd scalar": 45,
+          "fmadd scalar": 33,
+          "fdiv scalar": 20,
+          "fcvtzs scalar": 9,
+          "fsub scalar": 39,
+          "fcvtzu scalar": 16,
+          "fabs scalar": 48,
+          "fsub.2s scalar": 1,
+          "fmla.2s scalar": 1,
+          "fcmeq.2s scalar": 1,
+          "fmaxnm scalar": 1,
+          "fmsub scalar": 3,
+          "fmul.2d scalar": 9,
+          "fcvtn SIMD": 9,
+          "fadd.4s scalar": 2,
+          "fcvtl SIMD": 3,
+          "fcvtl2 SIMD": 1,
+          "fccmp scalar": 1
+        },
+        "__ZN21FatstackLimiterIsland4Path6renderERKNSt3__15arrayINS_5FrameELm128EEEyi": {
+          "fmov scalar": 25,
+          "fcmp scalar": 23,
+          "fcvt scalar": 6,
+          "fsub scalar": 11,
+          "fmul.2d scalar": 2,
+          "fdiv.2d scalar": 2,
+          "fadd.2d scalar": 2,
+          "fcvtn SIMD": 2,
+          "fcvtn2 SIMD": 2,
+          "fmul scalar": 11,
+          "fdiv scalar": 6,
+          "fadd scalar": 13,
+          "fcsel scalar": 13,
+          "fmadd scalar": 10,
+          "fmov.4s scalar": 5,
+          "fsub.4s scalar": 2,
+          "fdiv.4s scalar": 8,
+          "fmax.4s scalar": 1,
+          "fmin.4s scalar": 1,
+          "fmul.4s scalar": 6,
+          "fadd.4s scalar": 6,
+          "fmla.4s scalar": 16,
+          "fcmgt.4s scalar": 7,
+          "fcmge.4s scalar": 2,
+          "fcmeq.4s scalar": 3,
+          "fabs.4s scalar": 4,
+          "fmaxv.4s scalar": 1,
+          "fminv.4s scalar": 1,
+          "fabs scalar": 4,
+          "fcvtzu scalar": 1,
+          "fccmp scalar": 1
+        }
+      },
+      "summary": {
+        "core_tanhf_call_sites": 2,
+        "path_tanhf_call_sites": 1,
+        "separate_softclip_symbols": []
+      }
+    },
+    {
+      "candidate": "bounded",
+      "binary": "/private/tmp/fatstack-r2-bounded-proxy/auto.dylib",
+      "hashes": {
+        "/private/tmp/fatstack-r2-bounded-proxy/auto.dylib": "19f472426f9be9a920610aa23aba2ba75fceefb0073a849a988b20675d94f8e6",
+        "/private/tmp/fatstack-r2-bounded-proxy/src/Fatstack.cpp": "344286b728e1f9aebf8052fe2aa409a8d4b487c219e8a2affa475a17c8322fda",
+        "/private/tmp/fatstack-r2-bounded-proxy/src/LimiterIsland.h": "0f710f4367f88c4138ea1056e3e6653a35211cf52038fe68ec7520c519d269e8",
+        "/private/tmp/fatstack-r2-bounded-proxy/src/FatstackCore.h": "925b484d977dcbaacc066df04aa8c300fb16a58538b9e94975d5c3290ab243f9"
+      },
+      "relevant_symbols": [
+        "__ZN21FatstackLimiterIslandD1Ev",
+        "__ZN12FatstackCoreD1Ev",
+        "__ZN12FatstackCoreC2Ev",
+        "__ZN12FatstackCoreD0Ev",
+        "__ZN12FatstackCore7prepareEdi",
+        "__ZN12FatstackCore5resetEv",
+        "__ZN12FatstackCore7processERN3mpc14ProcessContextE",
+        "__ZN12FatstackCore16publicRateNotifyEd",
+        "__ZNSt3__15arrayIN21FatstackLimiterIsland4PathELm6EEC2Ev",
+        "__ZN21FatstackLimiterIsland4PathD2Ev",
+        "__ZN21FatstackLimiterIsland7observeEPvPKdS2_PKfS4_S4_S2_bbi",
+        "__ZN21FatstackLimiterIsland7prepareEid",
+        "__ZN21FatstackLimiterIsland7captureEPKdS1_PKfS3_S3_S1_bbi",
+        "__ZN21FatstackLimiterIsland9automaticEPKdS1_PKfi",
+        "__ZN21FatstackLimiterIsland4Path6renderERKNSt3__15arrayINS_5FrameELm128EEEyi",
+        "__ZNK21FatstackLimiterIsland5valueEiiiy",
+        "__ZN21FatstackLimiterIsland4Path5resetEv",
+        "__ZN21FatstackLimiterIsland4Path9configureEi",
+        "__ZN21FatstackLimiterIsland5resetEi",
+        "_arm_fir_f64",
+        "_arm_fir_init_f64",
+        "_arm_fir_decimate_f64",
+        "_arm_fir_decimate_init_f64",
+        "_arm_fir_f32",
+        "_arm_fir_init_f32",
+        "_arm_fir_decimate_f32",
+        "_arm_fir_decimate_init_f32"
+      ],
+      "call_sites": [
+        {
+          "owner": "__ZN12FatstackSkinC2Ev",
+          "instruction": "0000000000004124\tbl\t__ZN12FatstackCoreC2Ev"
+        },
+        {
+          "owner": "__ZN12FatstackSkinC2Ev",
+          "instruction": "00000000000041b8\tbl\t__ZNSt3__15arrayIN21FatstackLimiterIsland4PathELm6EEC2Ev"
+        },
+        {
+          "owner": "__ZN12FatstackSkinC2Ev",
+          "instruction": "0000000000005894\tbl\t__ZN21FatstackLimiterIslandD1Ev"
+        },
+        {
+          "owner": "__ZN21FatstackLimiterIslandD1Ev",
+          "instruction": "0000000000005c78\tbl\t__ZN21FatstackLimiterIsland4PathD2Ev"
+        },
+        {
+          "owner": "__ZN21FatstackLimiterIslandD1Ev",
+          "instruction": "0000000000005c84\tbl\t__ZN21FatstackLimiterIsland4PathD2Ev"
+        },
+        {
+          "owner": "__ZN21FatstackLimiterIslandD1Ev",
+          "instruction": "0000000000005c90\tbl\t__ZN21FatstackLimiterIsland4PathD2Ev"
+        },
+        {
+          "owner": "__ZN21FatstackLimiterIslandD1Ev",
+          "instruction": "0000000000005c9c\tbl\t__ZN21FatstackLimiterIsland4PathD2Ev"
+        },
+        {
+          "owner": "__ZN21FatstackLimiterIslandD1Ev",
+          "instruction": "0000000000005ca8\tbl\t__ZN21FatstackLimiterIsland4PathD2Ev"
+        },
+        {
+          "owner": "__ZN21FatstackLimiterIslandD1Ev",
+          "instruction": "0000000000005cb0\tbl\t__ZN21FatstackLimiterIsland4PathD2Ev"
+        },
+        {
+          "owner": "__ZN12FatstackSkin7prepareEdi",
+          "instruction": "0000000000006008\tbl\t__ZN12FatstackCore16publicRateNotifyEd"
+        },
+        {
+          "owner": "__ZN12FatstackSkin7prepareEdi",
+          "instruction": "0000000000006028\tbl\t__ZN21FatstackLimiterIsland7prepareEid"
+        },
+        {
+          "owner": "__ZN12FatstackSkin5resetEv",
+          "instruction": "0000000000006548\tbl\t__ZN12FatstackCore5resetEv"
+        },
+        {
+          "owner": "__ZN12FatstackSkin5resetEv",
+          "instruction": "000000000000659c\tbl\t__ZN21FatstackLimiterIsland5resetEi"
+        },
+        {
+          "owner": "__ZN12FatstackSkin7processERN3mpc14ProcessContextE",
+          "instruction": "0000000000006dbc\tbl\t__ZN21FatstackLimiterIsland4Path5resetEv"
+        },
+        {
+          "owner": "__ZN12FatstackSkin7processERN3mpc14ProcessContextE",
+          "instruction": "0000000000006e14\tbl\t__ZN21FatstackLimiterIsland4Path6renderERKNSt3__15arrayINS_5FrameELm128EEEyi"
+        },
+        {
+          "owner": "__ZN12FatstackSkin7processERN3mpc14ProcessContextE",
+          "instruction": "0000000000007008\tbl\t__ZN12FatstackCore7processERN3mpc14ProcessContextE"
+        },
+        {
+          "owner": "__ZN12FatstackCore7prepareEdi",
+          "instruction": "00000000000086dc\tb\t__ZN12FatstackCore16publicRateNotifyEd"
+        },
+        {
+          "owner": "__ZN12FatstackCore7processERN3mpc14ProcessContextE",
+          "instruction": "000000000000ad9c\tbl\t0x154a0 ; symbol stub for: _tanhf"
+        },
+        {
+          "owner": "__ZN12FatstackCore7processERN3mpc14ProcessContextE",
+          "instruction": "000000000000aebc\tbl\t0x154a0 ; symbol stub for: _tanhf"
+        },
+        {
+          "owner": "__ZNSt3__15arrayIN12FatstackSkin6EngineELm4EEC2Ev",
+          "instruction": "000000000000c474\tbl\t__ZN12FatstackCoreC2Ev"
+        },
+        {
+          "owner": "__ZNSt3__15arrayIN12FatstackSkin6EngineELm4EEC2Ev",
+          "instruction": "000000000000c538\tbl\t__ZN12FatstackCoreC2Ev"
+        },
+        {
+          "owner": "__ZNSt3__15arrayIN12FatstackSkin6EngineELm4EEC2Ev",
+          "instruction": "000000000000c5fc\tbl\t__ZN12FatstackCoreC2Ev"
+        },
+        {
+          "owner": "__ZNSt3__15arrayIN12FatstackSkin6EngineELm4EEC2Ev",
+          "instruction": "000000000000c6c4\tbl\t__ZN12FatstackCoreC2Ev"
+        },
+        {
+          "owner": "__ZN12FatstackSkinD2Ev",
+          "instruction": "000000000000d5b8\tbl\t__ZN21FatstackLimiterIsland4PathD2Ev"
+        },
+        {
+          "owner": "__ZN12FatstackSkinD2Ev",
+          "instruction": "000000000000d5c4\tbl\t__ZN21FatstackLimiterIsland4PathD2Ev"
+        },
+        {
+          "owner": "__ZN12FatstackSkinD2Ev",
+          "instruction": "000000000000d5d0\tbl\t__ZN21FatstackLimiterIsland4PathD2Ev"
+        },
+        {
+          "owner": "__ZN12FatstackSkinD2Ev",
+          "instruction": "000000000000d5dc\tbl\t__ZN21FatstackLimiterIsland4PathD2Ev"
+        },
+        {
+          "owner": "__ZN12FatstackSkinD2Ev",
+          "instruction": "000000000000d5e8\tbl\t__ZN21FatstackLimiterIsland4PathD2Ev"
+        },
+        {
+          "owner": "__ZN12FatstackSkinD2Ev",
+          "instruction": "000000000000d5f4\tbl\t__ZN21FatstackLimiterIsland4PathD2Ev"
+        },
+        {
+          "owner": "__ZN12FatstackSkin16publicRateNotifyEd",
+          "instruction": "000000000000d768\tbl\t__ZN12FatstackCore16publicRateNotifyEd"
+        },
+        {
+          "owner": "__ZN12FatstackSkin16publicRateNotifyEd",
+          "instruction": "000000000000d790\tbl\t__ZN12FatstackCore16publicRateNotifyEd"
+        },
+        {
+          "owner": "__ZN12FatstackSkin16publicRateNotifyEd",
+          "instruction": "000000000000d7b0\tbl\t__ZN12FatstackCore16publicRateNotifyEd"
+        },
+        {
+          "owner": "__ZN12FatstackSkin16publicRateNotifyEd",
+          "instruction": "000000000000d7d0\tbl\t__ZN12FatstackCore16publicRateNotifyEd"
+        },
+        {
+          "owner": "__ZN12FatstackSkin16publicRateNotifyEd",
+          "instruction": "000000000000d808\tb\t__ZN12FatstackCore16publicRateNotifyEd"
+        },
+        {
+          "owner": "__ZN21FatstackLimiterIsland7observeEPvPKdS2_PKfS4_S4_S2_bbi",
+          "instruction": "000000000000d96c\tb\t__ZN21FatstackLimiterIsland7captureEPKdS1_PKfS3_S3_S1_bbi"
+        },
+        {
+          "owner": "__ZN21FatstackLimiterIsland7prepareEid",
+          "instruction": "000000000000d9b8\tbl\t__ZN21FatstackLimiterIsland4Path9configureEi"
+        },
+        {
+          "owner": "__ZN21FatstackLimiterIsland7prepareEid",
+          "instruction": "000000000000d9e0\tbl\t__ZN21FatstackLimiterIsland4Path9configureEi"
+        },
+        {
+          "owner": "__ZN21FatstackLimiterIsland7prepareEid",
+          "instruction": "000000000000da08\tbl\t__ZN21FatstackLimiterIsland4Path9configureEi"
+        },
+        {
+          "owner": "__ZN21FatstackLimiterIsland7prepareEid",
+          "instruction": "000000000000da34\tbl\t__ZN21FatstackLimiterIsland4Path9configureEi"
+        },
+        {
+          "owner": "__ZN21FatstackLimiterIsland7prepareEid",
+          "instruction": "000000000000da5c\tbl\t__ZN21FatstackLimiterIsland4Path9configureEi"
+        },
+        {
+          "owner": "__ZN21FatstackLimiterIsland7prepareEid",
+          "instruction": "000000000000da84\tbl\t__ZN21FatstackLimiterIsland4Path9configureEi"
+        },
+        {
+          "owner": "__ZN21FatstackLimiterIsland7prepareEid",
+          "instruction": "000000000000dad8\tb\t__ZN21FatstackLimiterIsland5resetEi"
+        },
+        {
+          "owner": "__ZN12FatstackSkin6Engine7prepareEdii",
+          "instruction": "000000000000de9c\tbl\t__ZN12FatstackCore16publicRateNotifyEd"
+        },
+        {
+          "owner": "__ZN21FatstackLimiterIsland7captureEPKdS1_PKfS3_S3_S1_bbi",
+          "instruction": "000000000000e038\tbl\t__ZN21FatstackLimiterIsland9automaticEPKdS1_PKfi"
+        },
+        {
+          "owner": "__ZN21FatstackLimiterIsland7captureEPKdS1_PKfS3_S3_S1_bbi",
+          "instruction": "000000000000e08c\tbl\t__ZN21FatstackLimiterIsland4Path5resetEv"
+        },
+        {
+          "owner": "__ZN21FatstackLimiterIsland7captureEPKdS1_PKfS3_S3_S1_bbi",
+          "instruction": "000000000000e0c8\tbl\t__ZN21FatstackLimiterIsland4Path6renderERKNSt3__15arrayINS_5FrameELm128EEEyi"
+        },
+        {
+          "owner": "__ZN21FatstackLimiterIsland7captureEPKdS1_PKfS3_S3_S1_bbi",
+          "instruction": "000000000000e194\tbl\t__ZN21FatstackLimiterIsland4Path6renderERKNSt3__15arrayINS_5FrameELm128EEEyi"
+        },
+        {
+          "owner": "__ZN21FatstackLimiterIsland7captureEPKdS1_PKfS3_S3_S1_bbi",
+          "instruction": "000000000000e1d4\tbl\t__ZN21FatstackLimiterIsland4Path6renderERKNSt3__15arrayINS_5FrameELm128EEEyi"
+        },
+        {
+          "owner": "__ZN21FatstackLimiterIsland7captureEPKdS1_PKfS3_S3_S1_bbi",
+          "instruction": "000000000000e238\tbl\t__ZNK21FatstackLimiterIsland5valueEiiiy"
+        },
+        {
+          "owner": "__ZN21FatstackLimiterIsland7captureEPKdS1_PKfS3_S3_S1_bbi",
+          "instruction": "000000000000e25c\tbl\t__ZNK21FatstackLimiterIsland5valueEiiiy"
+        },
+        {
+          "owner": "__ZN21FatstackLimiterIsland7captureEPKdS1_PKfS3_S3_S1_bbi",
+          "instruction": "000000000000e29c\tbl\t__ZNK21FatstackLimiterIsland5valueEiiiy"
+        },
+        {
+          "owner": "__ZN21FatstackLimiterIsland7captureEPKdS1_PKfS3_S3_S1_bbi",
+          "instruction": "000000000000e2c0\tbl\t__ZNK21FatstackLimiterIsland5valueEiiiy"
+        },
+        {
+          "owner": "__ZN21FatstackLimiterIsland9automaticEPKdS1_PKfi",
+          "instruction": "000000000000e690\tbl\t__ZN21FatstackLimiterIsland4Path5resetEv"
+        },
+        {
+          "owner": "__ZN21FatstackLimiterIsland9automaticEPKdS1_PKfi",
+          "instruction": "000000000000e6c8\tbl\t__ZN21FatstackLimiterIsland4Path6renderERKNSt3__15arrayINS_5FrameELm128EEEyi"
+        },
+        {
+          "owner": "__ZN21FatstackLimiterIsland4Path6renderERKNSt3__15arrayINS_5FrameELm128EEEyi",
+          "instruction": "000000000000eb38\tbl\t_arm_fir_decimate_f32"
+        },
+        {
+          "owner": "__ZN21FatstackLimiterIsland4Path6renderERKNSt3__15arrayINS_5FrameELm128EEEyi",
+          "instruction": "000000000000edac\tbl\t_arm_fir_f32"
+        },
+        {
+          "owner": "__ZN21FatstackLimiterIsland4Path6renderERKNSt3__15arrayINS_5FrameELm128EEEyi",
+          "instruction": "000000000000edcc\tbl\t__ZN7dsp_lab7runtime15PolyphaseFirF32INS0_11CmsisFirF32EE7processEPKfPfm"
+        },
+        {
+          "owner": "__ZN21FatstackLimiterIsland4Path6renderERKNSt3__15arrayINS_5FrameELm128EEEyi",
+          "instruction": "000000000000f0a8\tbl\t0x154a0 ; symbol stub for: _tanhf"
+        },
+        {
+          "owner": "__ZN21FatstackLimiterIsland4Path6renderERKNSt3__15arrayINS_5FrameELm128EEEyi",
+          "instruction": "000000000000f3c4\tbl\t_arm_fir_f32"
+        },
+        {
+          "owner": "__ZN21FatstackLimiterIsland4Path6renderERKNSt3__15arrayINS_5FrameELm128EEEyi",
+          "instruction": "000000000000f3dc\tbl\t_arm_fir_decimate_f32"
+        },
+        {
+          "owner": "__ZNK21FatstackLimiterIsland5valueEiiiy",
+          "instruction": "000000000000f574\tbl\t0x154a0 ; symbol stub for: _tanhf"
+        },
+        {
+          "owner": "__ZN7dsp_lab7runtime15PolyphaseFirF32INS0_11CmsisFirF32EE7processEPKfPfm",
+          "instruction": "000000000000f9b8\tbl\t_arm_fir_f32"
+        },
+        {
+          "owner": "__ZN7dsp_lab7runtime15PolyphaseFirF32INS0_11CmsisFirF32EE7processEPKfPfm",
+          "instruction": "000000000000f9c4\tbl\t_arm_fir_decimate_f32"
+        },
+        {
+          "owner": "__ZN21FatstackLimiterIsland5resetEi",
+          "instruction": "0000000000010284\tbl\t__ZN21FatstackLimiterIsland4Path5resetEv"
+        },
+        {
+          "owner": "__ZN21FatstackLimiterIsland5resetEi",
+          "instruction": "0000000000010290\tbl\t__ZN21FatstackLimiterIsland4Path5resetEv"
+        },
+        {
+          "owner": "__ZN21FatstackLimiterIsland5resetEi",
+          "instruction": "000000000001029c\tbl\t__ZN21FatstackLimiterIsland4Path5resetEv"
+        },
+        {
+          "owner": "__ZN21FatstackLimiterIsland5resetEi",
+          "instruction": "00000000000102a8\tbl\t__ZN21FatstackLimiterIsland4Path5resetEv"
+        },
+        {
+          "owner": "__ZN21FatstackLimiterIsland5resetEi",
+          "instruction": "00000000000102b4\tbl\t__ZN21FatstackLimiterIsland4Path5resetEv"
+        },
+        {
+          "owner": "__ZN21FatstackLimiterIsland5resetEi",
+          "instruction": "00000000000102d4\tb\t__ZN21FatstackLimiterIsland4Path5resetEv"
+        },
+        {
+          "owner": "__ZN7dsp_lab7runtime11CmsisFirF329configureERKNSt3__16vectorIfNS2_9allocatorIfEEEEmj",
+          "instruction": "00000000000103c0\tbl\t_arm_fir_init_f32"
+        },
+        {
+          "owner": "__ZN7dsp_lab7runtime11CmsisFirF329configureERKNSt3__16vectorIfNS2_9allocatorIfEEEEmj",
+          "instruction": "00000000000103e0\tbl\t_arm_fir_decimate_init_f32"
+        },
+        {
+          "owner": "__ZN12FatstackSkin6Engine5resetEv",
+          "instruction": "0000000000011610\tbl\t__ZN12FatstackCore5resetEv"
+        },
+        {
+          "owner": "__ZN7dsp_lab7runtime11CmsisFirF649configureERKNSt3__16vectorIdNS2_9allocatorIdEEEEmj",
+          "instruction": "0000000000011af0\tbl\t_arm_fir_init_f64"
+        },
+        {
+          "owner": "__ZN7dsp_lab7runtime11CmsisFirF649configureERKNSt3__16vectorIdNS2_9allocatorIdEEEEmj",
+          "instruction": "0000000000011b10\tbl\t_arm_fir_decimate_init_f64"
+        },
+        {
+          "owner": "__ZN12FatstackSkin6Engine6renderEPKPKfiiiPKPf",
+          "instruction": "0000000000012760\tbl\t__ZN7dsp_lab7runtime15PolyphaseFirF64INS0_11CmsisFirF64EE7processEPKdPdm"
+        },
+        {
+          "owner": "__ZN12FatstackSkin6Engine6renderEPKPKfiiiPKPf",
+          "instruction": "0000000000012b68\tbl\t__ZN7dsp_lab7runtime15PolyphaseFirF64INS0_11CmsisFirF64EE7processEPKdPdm"
+        },
+        {
+          "owner": "__ZN12FatstackSkin6Engine6renderEPKPKfiiiPKPf",
+          "instruction": "0000000000012d14\tbl\t__ZN12FatstackCore7processERN3mpc14ProcessContextE"
+        },
+        {
+          "owner": "__ZN12FatstackSkin6Engine6renderEPKPKfiiiPKPf",
+          "instruction": "000000000001308c\tbl\t_arm_fir_f64"
+        },
+        {
+          "owner": "__ZN12FatstackSkin6Engine6renderEPKPKfiiiPKPf",
+          "instruction": "0000000000013098\tbl\t_arm_fir_decimate_f64"
+        },
+        {
+          "owner": "__ZN7dsp_lab7runtime15PolyphaseFirF64INS0_11CmsisFirF64EE7processEPKdPdm",
+          "instruction": "00000000000132f4\tbl\t_arm_fir_f64"
+        },
+        {
+          "owner": "__ZN7dsp_lab7runtime15PolyphaseFirF64INS0_11CmsisFirF64EE7processEPKdPdm",
+          "instruction": "0000000000013300\tbl\t_arm_fir_decimate_f64"
+        },
+        {
+          "owner": "___cxx_global_var_init",
+          "instruction": "0000000000013f40\tbl\t0x15494 ; symbol stub for: _tanh"
+        },
+        {
+          "owner": "___cxx_global_var_init",
+          "instruction": "0000000000013f4c\tbl\t0x15494 ; symbol stub for: _tanh"
+        },
+        {
+          "owner": "___cxx_global_var_init",
+          "instruction": "0000000000013f64\tbl\t0x15494 ; symbol stub for: _tanh"
+        },
+        {
+          "owner": "___cxx_global_var_init",
+          "instruction": "0000000000013f70\tbl\t0x15494 ; symbol stub for: _tanh"
+        },
+        {
+          "owner": "___cxx_global_var_init",
+          "instruction": "0000000000013fe4\tbl\t0x15494 ; symbol stub for: _tanh"
+        }
+      ],
+      "raw_disassembly_sha256": "92d2b9bddfd5fa73b4362fe6fb608bedbf98aedc13e71c4a22b64c01c4d324c9",
+      "static_fp_instruction_sites": {
+        "__ZN12FatstackCore7processERN3mpc14ProcessContextE": {
+          "fmov scalar": 185,
+          "fmul scalar": 49,
+          "fcvt scalar": 67,
+          "fcmp scalar": 114,
+          "fcsel scalar": 83,
+          "fadd scalar": 45,
+          "fmadd scalar": 33,
+          "fdiv scalar": 20,
+          "fcvtzs scalar": 9,
+          "fsub scalar": 39,
+          "fcvtzu scalar": 16,
+          "fabs scalar": 48,
+          "fsub.2s scalar": 1,
+          "fmla.2s scalar": 1,
+          "fcmeq.2s scalar": 1,
+          "fmaxnm scalar": 1,
+          "fmsub scalar": 3,
+          "fmul.2d scalar": 9,
+          "fcvtn SIMD": 9,
+          "fadd.4s scalar": 2,
+          "fcvtl SIMD": 3,
+          "fcvtl2 SIMD": 1,
+          "fccmp scalar": 1
+        },
+        "__ZN21FatstackLimiterIsland4Path6renderERKNSt3__15arrayINS_5FrameELm128EEEyi": {
+          "fmov scalar": 23,
+          "fcmp scalar": 21,
+          "fcvt scalar": 6,
+          "fsub scalar": 11,
+          "fmul.2d scalar": 2,
+          "fdiv.2d scalar": 2,
+          "fadd.2d scalar": 2,
+          "fcvtn SIMD": 2,
+          "fcvtn2 SIMD": 2,
+          "fmul scalar": 11,
+          "fdiv scalar": 6,
+          "fadd scalar": 12,
+          "fcsel scalar": 13,
+          "fmov.4s scalar": 5,
+          "fcmeq.4s scalar": 3,
+          "fabs.4s scalar": 4,
+          "fcmgt.4s scalar": 7,
+          "fsub.4s scalar": 2,
+          "fdiv.4s scalar": 8,
+          "fmax.4s scalar": 1,
+          "fmin.4s scalar": 1,
+          "fmul.4s scalar": 6,
+          "fadd.4s scalar": 6,
+          "fmla.4s scalar": 16,
+          "fcmge.4s scalar": 2,
+          "fabs scalar": 4,
+          "fcvtzu scalar": 1,
+          "fmadd scalar": 9,
+          "fccmp scalar": 1
+        }
+      },
+      "summary": {
+        "core_tanhf_call_sites": 2,
+        "path_tanhf_call_sites": 1,
+        "separate_softclip_symbols": []
+      }
+    },
+    {
+      "candidate": "043",
+      "binary": "/private/tmp/fatstack-r2-043/auto.dylib",
+      "hashes": {
+        "/private/tmp/fatstack-r2-043/auto.dylib": "d5d097ee75d007068e43c1cd2cc1652150902d1fd88780df10539519daeaed20",
+        "/private/tmp/fatstack-r2-043/src/Fatstack.cpp": "5b40f03ff06117a4b43772cbf16e2f63dee05733d95d5e60f0ba37dd0a75fa73",
+        "/private/tmp/fatstack-r2-043/src/LimiterIsland.h": "8d2c0a6a284a74d7c7c460987bbf86606c252e57ecf19cedae94bb904d7b9499",
+        "/private/tmp/fatstack-r2-043/src/FatstackCore.h": "b4f2027310147e15bc85f22a7738cab1ff80fd36ffc2a8f22aec53a88fb01c25"
+      },
+      "relevant_symbols": [
+        "__ZN21FatstackLimiterIslandD1Ev",
+        "__ZN12FatstackCoreD1Ev",
+        "__ZN12FatstackCoreC2Ev",
+        "__ZN12FatstackCoreD0Ev",
+        "__ZN12FatstackCore7prepareEdi",
+        "__ZN12FatstackCore5resetEv",
+        "__ZN12FatstackCore7processERN3mpc14ProcessContextE",
+        "__ZN12FatstackCore16publicRateNotifyEd",
+        "__ZNSt3__15arrayIN21FatstackLimiterIsland4PathELm6EEC2Ev",
+        "__ZN21FatstackLimiterIsland4PathD2Ev",
+        "__ZN21FatstackLimiterIsland7observeEPvPKdS2_PKfS4_S4_S2_bbi",
+        "__ZN21FatstackLimiterIsland7prepareEid",
+        "__ZN21FatstackLimiterIsland7captureEPKdS1_PKfS3_S3_S1_bbi",
+        "__ZN21FatstackLimiterIsland9automaticEPKdS1_PKfi",
+        "__ZN21FatstackLimiterIsland4Path6renderERKNSt3__15arrayINS_5FrameELm128EEEyi",
+        "__ZN21FatstackLimiterIsland4Path5resetEv",
+        "__ZN21FatstackLimiterIsland4Path9configureEi",
+        "__ZN21FatstackLimiterIsland5resetEi",
+        "_arm_fir_f64",
+        "_arm_fir_init_f64",
+        "_arm_fir_decimate_f64",
+        "_arm_fir_decimate_init_f64",
+        "_arm_fir_f32",
+        "_arm_fir_init_f32",
+        "_arm_fir_decimate_f32",
+        "_arm_fir_decimate_init_f32"
+      ],
+      "call_sites": [
+        {
+          "owner": "__ZN12FatstackSkinC2Ev",
+          "instruction": "0000000000004114\tbl\t__ZN12FatstackCoreC2Ev"
+        },
+        {
+          "owner": "__ZN12FatstackSkinC2Ev",
+          "instruction": "00000000000041a8\tbl\t__ZNSt3__15arrayIN21FatstackLimiterIsland4PathELm6EEC2Ev"
+        },
+        {
+          "owner": "__ZN12FatstackSkinC2Ev",
+          "instruction": "0000000000005884\tbl\t__ZN21FatstackLimiterIslandD1Ev"
+        },
+        {
+          "owner": "__ZN21FatstackLimiterIslandD1Ev",
+          "instruction": "0000000000005c68\tbl\t__ZN21FatstackLimiterIsland4PathD2Ev"
+        },
+        {
+          "owner": "__ZN21FatstackLimiterIslandD1Ev",
+          "instruction": "0000000000005c74\tbl\t__ZN21FatstackLimiterIsland4PathD2Ev"
+        },
+        {
+          "owner": "__ZN21FatstackLimiterIslandD1Ev",
+          "instruction": "0000000000005c80\tbl\t__ZN21FatstackLimiterIsland4PathD2Ev"
+        },
+        {
+          "owner": "__ZN21FatstackLimiterIslandD1Ev",
+          "instruction": "0000000000005c8c\tbl\t__ZN21FatstackLimiterIsland4PathD2Ev"
+        },
+        {
+          "owner": "__ZN21FatstackLimiterIslandD1Ev",
+          "instruction": "0000000000005c98\tbl\t__ZN21FatstackLimiterIsland4PathD2Ev"
+        },
+        {
+          "owner": "__ZN21FatstackLimiterIslandD1Ev",
+          "instruction": "0000000000005ca0\tbl\t__ZN21FatstackLimiterIsland4PathD2Ev"
+        },
+        {
+          "owner": "__ZN12FatstackSkin7prepareEdi",
+          "instruction": "0000000000005ff8\tbl\t__ZN12FatstackCore16publicRateNotifyEd"
+        },
+        {
+          "owner": "__ZN12FatstackSkin7prepareEdi",
+          "instruction": "0000000000006018\tbl\t__ZN21FatstackLimiterIsland7prepareEid"
+        },
+        {
+          "owner": "__ZN12FatstackSkin5resetEv",
+          "instruction": "0000000000006538\tbl\t__ZN12FatstackCore5resetEv"
+        },
+        {
+          "owner": "__ZN12FatstackSkin5resetEv",
+          "instruction": "000000000000658c\tbl\t__ZN21FatstackLimiterIsland5resetEi"
+        },
+        {
+          "owner": "__ZN12FatstackSkin7processERN3mpc14ProcessContextE",
+          "instruction": "0000000000006da4\tbl\t__ZN21FatstackLimiterIsland4Path5resetEv"
+        },
+        {
+          "owner": "__ZN12FatstackSkin7processERN3mpc14ProcessContextE",
+          "instruction": "0000000000006df8\tbl\t__ZN21FatstackLimiterIsland4Path6renderERKNSt3__15arrayINS_5FrameELm128EEEyi"
+        },
+        {
+          "owner": "__ZN12FatstackSkin7processERN3mpc14ProcessContextE",
+          "instruction": "00000000000070e0\tbl\t__ZN12FatstackCore7processERN3mpc14ProcessContextE"
+        },
+        {
+          "owner": "__ZN12FatstackCore7prepareEdi",
+          "instruction": "00000000000086d0\tb\t__ZN12FatstackCore16publicRateNotifyEd"
+        },
+        {
+          "owner": "__ZN12FatstackCore7processERN3mpc14ProcessContextE",
+          "instruction": "000000000000ada8\tbl\t0x15088 ; symbol stub for: _tanhf"
+        },
+        {
+          "owner": "__ZN12FatstackCore7processERN3mpc14ProcessContextE",
+          "instruction": "000000000000ae9c\tbl\t0x15088 ; symbol stub for: _tanhf"
+        },
+        {
+          "owner": "__ZNSt3__15arrayIN12FatstackSkin6EngineELm4EEC2Ev",
+          "instruction": "000000000000c414\tbl\t__ZN12FatstackCoreC2Ev"
+        },
+        {
+          "owner": "__ZNSt3__15arrayIN12FatstackSkin6EngineELm4EEC2Ev",
+          "instruction": "000000000000c4d8\tbl\t__ZN12FatstackCoreC2Ev"
+        },
+        {
+          "owner": "__ZNSt3__15arrayIN12FatstackSkin6EngineELm4EEC2Ev",
+          "instruction": "000000000000c59c\tbl\t__ZN12FatstackCoreC2Ev"
+        },
+        {
+          "owner": "__ZNSt3__15arrayIN12FatstackSkin6EngineELm4EEC2Ev",
+          "instruction": "000000000000c664\tbl\t__ZN12FatstackCoreC2Ev"
+        },
+        {
+          "owner": "__ZN12FatstackSkinD2Ev",
+          "instruction": "000000000000d558\tbl\t__ZN21FatstackLimiterIsland4PathD2Ev"
+        },
+        {
+          "owner": "__ZN12FatstackSkinD2Ev",
+          "instruction": "000000000000d564\tbl\t__ZN21FatstackLimiterIsland4PathD2Ev"
+        },
+        {
+          "owner": "__ZN12FatstackSkinD2Ev",
+          "instruction": "000000000000d570\tbl\t__ZN21FatstackLimiterIsland4PathD2Ev"
+        },
+        {
+          "owner": "__ZN12FatstackSkinD2Ev",
+          "instruction": "000000000000d57c\tbl\t__ZN21FatstackLimiterIsland4PathD2Ev"
+        },
+        {
+          "owner": "__ZN12FatstackSkinD2Ev",
+          "instruction": "000000000000d588\tbl\t__ZN21FatstackLimiterIsland4PathD2Ev"
+        },
+        {
+          "owner": "__ZN12FatstackSkinD2Ev",
+          "instruction": "000000000000d594\tbl\t__ZN21FatstackLimiterIsland4PathD2Ev"
+        },
+        {
+          "owner": "__ZN12FatstackSkin16publicRateNotifyEd",
+          "instruction": "000000000000d708\tbl\t__ZN12FatstackCore16publicRateNotifyEd"
+        },
+        {
+          "owner": "__ZN12FatstackSkin16publicRateNotifyEd",
+          "instruction": "000000000000d730\tbl\t__ZN12FatstackCore16publicRateNotifyEd"
+        },
+        {
+          "owner": "__ZN12FatstackSkin16publicRateNotifyEd",
+          "instruction": "000000000000d750\tbl\t__ZN12FatstackCore16publicRateNotifyEd"
+        },
+        {
+          "owner": "__ZN12FatstackSkin16publicRateNotifyEd",
+          "instruction": "000000000000d770\tbl\t__ZN12FatstackCore16publicRateNotifyEd"
+        },
+        {
+          "owner": "__ZN12FatstackSkin16publicRateNotifyEd",
+          "instruction": "000000000000d7a8\tb\t__ZN12FatstackCore16publicRateNotifyEd"
+        },
+        {
+          "owner": "__ZN21FatstackLimiterIsland7observeEPvPKdS2_PKfS4_S4_S2_bbi",
+          "instruction": "000000000000d90c\tb\t__ZN21FatstackLimiterIsland7captureEPKdS1_PKfS3_S3_S1_bbi"
+        },
+        {
+          "owner": "__ZN21FatstackLimiterIsland7prepareEid",
+          "instruction": "000000000000d958\tbl\t__ZN21FatstackLimiterIsland4Path9configureEi"
+        },
+        {
+          "owner": "__ZN21FatstackLimiterIsland7prepareEid",
+          "instruction": "000000000000d980\tbl\t__ZN21FatstackLimiterIsland4Path9configureEi"
+        },
+        {
+          "owner": "__ZN21FatstackLimiterIsland7prepareEid",
+          "instruction": "000000000000d9a8\tbl\t__ZN21FatstackLimiterIsland4Path9configureEi"
+        },
+        {
+          "owner": "__ZN21FatstackLimiterIsland7prepareEid",
+          "instruction": "000000000000d9d4\tbl\t__ZN21FatstackLimiterIsland4Path9configureEi"
+        },
+        {
+          "owner": "__ZN21FatstackLimiterIsland7prepareEid",
+          "instruction": "000000000000d9fc\tbl\t__ZN21FatstackLimiterIsland4Path9configureEi"
+        },
+        {
+          "owner": "__ZN21FatstackLimiterIsland7prepareEid",
+          "instruction": "000000000000da24\tbl\t__ZN21FatstackLimiterIsland4Path9configureEi"
+        },
+        {
+          "owner": "__ZN21FatstackLimiterIsland7prepareEid",
+          "instruction": "000000000000da78\tb\t__ZN21FatstackLimiterIsland5resetEi"
+        },
+        {
+          "owner": "__ZN12FatstackSkin6Engine7prepareEdii",
+          "instruction": "000000000000de3c\tbl\t__ZN12FatstackCore16publicRateNotifyEd"
+        },
+        {
+          "owner": "__ZN21FatstackLimiterIsland7captureEPKdS1_PKfS3_S3_S1_bbi",
+          "instruction": "000000000000dfcc\tbl\t__ZN21FatstackLimiterIsland9automaticEPKdS1_PKfi"
+        },
+        {
+          "owner": "__ZN21FatstackLimiterIsland7captureEPKdS1_PKfS3_S3_S1_bbi",
+          "instruction": "000000000000e01c\tbl\t__ZN21FatstackLimiterIsland4Path5resetEv"
+        },
+        {
+          "owner": "__ZN21FatstackLimiterIsland7captureEPKdS1_PKfS3_S3_S1_bbi",
+          "instruction": "000000000000e058\tbl\t__ZN21FatstackLimiterIsland4Path6renderERKNSt3__15arrayINS_5FrameELm128EEEyi"
+        },
+        {
+          "owner": "__ZN21FatstackLimiterIsland7captureEPKdS1_PKfS3_S3_S1_bbi",
+          "instruction": "000000000000e120\tbl\t__ZN21FatstackLimiterIsland4Path6renderERKNSt3__15arrayINS_5FrameELm128EEEyi"
+        },
+        {
+          "owner": "__ZN21FatstackLimiterIsland7captureEPKdS1_PKfS3_S3_S1_bbi",
+          "instruction": "000000000000e15c\tbl\t__ZN21FatstackLimiterIsland4Path6renderERKNSt3__15arrayINS_5FrameELm128EEEyi"
+        },
+        {
+          "owner": "__ZN21FatstackLimiterIsland9automaticEPKdS1_PKfi",
+          "instruction": "000000000000e74c\tbl\t__ZN21FatstackLimiterIsland4Path5resetEv"
+        },
+        {
+          "owner": "__ZN21FatstackLimiterIsland9automaticEPKdS1_PKfi",
+          "instruction": "000000000000e784\tbl\t__ZN21FatstackLimiterIsland4Path6renderERKNSt3__15arrayINS_5FrameELm128EEEyi"
+        },
+        {
+          "owner": "__ZN21FatstackLimiterIsland4Path6renderERKNSt3__15arrayINS_5FrameELm128EEEyi",
+          "instruction": "000000000000eb60\tbl\t_arm_fir_decimate_f32"
+        },
+        {
+          "owner": "__ZN21FatstackLimiterIsland4Path6renderERKNSt3__15arrayINS_5FrameELm128EEEyi",
+          "instruction": "000000000000ece8\tbl\t_arm_fir_f32"
+        },
+        {
+          "owner": "__ZN21FatstackLimiterIsland4Path6renderERKNSt3__15arrayINS_5FrameELm128EEEyi",
+          "instruction": "000000000000ed08\tbl\t__ZN7dsp_lab7runtime15PolyphaseFirF32INS0_11CmsisFirF32EE7processEPKfPfm"
+        },
+        {
+          "owner": "__ZN21FatstackLimiterIsland4Path6renderERKNSt3__15arrayINS_5FrameELm128EEEyi",
+          "instruction": "000000000000efe4\tbl\t0x15088 ; symbol stub for: _tanhf"
+        },
+        {
+          "owner": "__ZN21FatstackLimiterIsland4Path6renderERKNSt3__15arrayINS_5FrameELm128EEEyi",
+          "instruction": "000000000000f300\tbl\t_arm_fir_f32"
+        },
+        {
+          "owner": "__ZN21FatstackLimiterIsland4Path6renderERKNSt3__15arrayINS_5FrameELm128EEEyi",
+          "instruction": "000000000000f314\tbl\t_arm_fir_decimate_f32"
+        },
+        {
+          "owner": "__ZN7dsp_lab7runtime15PolyphaseFirF32INS0_11CmsisFirF32EE7processEPKfPfm",
+          "instruction": "000000000000f5a0\tbl\t_arm_fir_f32"
+        },
+        {
+          "owner": "__ZN7dsp_lab7runtime15PolyphaseFirF32INS0_11CmsisFirF32EE7processEPKfPfm",
+          "instruction": "000000000000f5ac\tbl\t_arm_fir_decimate_f32"
+        },
+        {
+          "owner": "__ZN21FatstackLimiterIsland5resetEi",
+          "instruction": "000000000000fe6c\tbl\t__ZN21FatstackLimiterIsland4Path5resetEv"
+        },
+        {
+          "owner": "__ZN21FatstackLimiterIsland5resetEi",
+          "instruction": "000000000000fe78\tbl\t__ZN21FatstackLimiterIsland4Path5resetEv"
+        },
+        {
+          "owner": "__ZN21FatstackLimiterIsland5resetEi",
+          "instruction": "000000000000fe84\tbl\t__ZN21FatstackLimiterIsland4Path5resetEv"
+        },
+        {
+          "owner": "__ZN21FatstackLimiterIsland5resetEi",
+          "instruction": "000000000000fe90\tbl\t__ZN21FatstackLimiterIsland4Path5resetEv"
+        },
+        {
+          "owner": "__ZN21FatstackLimiterIsland5resetEi",
+          "instruction": "000000000000fe9c\tbl\t__ZN21FatstackLimiterIsland4Path5resetEv"
+        },
+        {
+          "owner": "__ZN21FatstackLimiterIsland5resetEi",
+          "instruction": "000000000000febc\tb\t__ZN21FatstackLimiterIsland4Path5resetEv"
+        },
+        {
+          "owner": "__ZN7dsp_lab7runtime11CmsisFirF329configureERKNSt3__16vectorIfNS2_9allocatorIfEEEEmj",
+          "instruction": "000000000000ffa8\tbl\t_arm_fir_init_f32"
+        },
+        {
+          "owner": "__ZN7dsp_lab7runtime11CmsisFirF329configureERKNSt3__16vectorIfNS2_9allocatorIfEEEEmj",
+          "instruction": "000000000000ffc8\tbl\t_arm_fir_decimate_init_f32"
+        },
+        {
+          "owner": "__ZN12FatstackSkin6Engine5resetEv",
+          "instruction": "00000000000111f8\tbl\t__ZN12FatstackCore5resetEv"
+        },
+        {
+          "owner": "__ZN7dsp_lab7runtime11CmsisFirF649configureERKNSt3__16vectorIdNS2_9allocatorIdEEEEmj",
+          "instruction": "00000000000116d8\tbl\t_arm_fir_init_f64"
+        },
+        {
+          "owner": "__ZN7dsp_lab7runtime11CmsisFirF649configureERKNSt3__16vectorIdNS2_9allocatorIdEEEEmj",
+          "instruction": "00000000000116f8\tbl\t_arm_fir_decimate_init_f64"
+        },
+        {
+          "owner": "__ZN12FatstackSkin6Engine6renderEPKPKfiiiPKPf",
+          "instruction": "0000000000012348\tbl\t__ZN7dsp_lab7runtime15PolyphaseFirF64INS0_11CmsisFirF64EE7processEPKdPdm"
+        },
+        {
+          "owner": "__ZN12FatstackSkin6Engine6renderEPKPKfiiiPKPf",
+          "instruction": "0000000000012750\tbl\t__ZN7dsp_lab7runtime15PolyphaseFirF64INS0_11CmsisFirF64EE7processEPKdPdm"
+        },
+        {
+          "owner": "__ZN12FatstackSkin6Engine6renderEPKPKfiiiPKPf",
+          "instruction": "00000000000128fc\tbl\t__ZN12FatstackCore7processERN3mpc14ProcessContextE"
+        },
+        {
+          "owner": "__ZN12FatstackSkin6Engine6renderEPKPKfiiiPKPf",
+          "instruction": "0000000000012c74\tbl\t_arm_fir_f64"
+        },
+        {
+          "owner": "__ZN12FatstackSkin6Engine6renderEPKPKfiiiPKPf",
+          "instruction": "0000000000012c80\tbl\t_arm_fir_decimate_f64"
+        },
+        {
+          "owner": "__ZN7dsp_lab7runtime15PolyphaseFirF64INS0_11CmsisFirF64EE7processEPKdPdm",
+          "instruction": "0000000000012edc\tbl\t_arm_fir_f64"
+        },
+        {
+          "owner": "__ZN7dsp_lab7runtime15PolyphaseFirF64INS0_11CmsisFirF64EE7processEPKdPdm",
+          "instruction": "0000000000012ee8\tbl\t_arm_fir_decimate_f64"
+        },
+        {
+          "owner": "___cxx_global_var_init",
+          "instruction": "0000000000013b28\tbl\t0x1507c ; symbol stub for: _tanh"
+        },
+        {
+          "owner": "___cxx_global_var_init",
+          "instruction": "0000000000013b34\tbl\t0x1507c ; symbol stub for: _tanh"
+        },
+        {
+          "owner": "___cxx_global_var_init",
+          "instruction": "0000000000013b4c\tbl\t0x1507c ; symbol stub for: _tanh"
+        },
+        {
+          "owner": "___cxx_global_var_init",
+          "instruction": "0000000000013b58\tbl\t0x1507c ; symbol stub for: _tanh"
+        },
+        {
+          "owner": "___cxx_global_var_init",
+          "instruction": "0000000000013bcc\tbl\t0x1507c ; symbol stub for: _tanh"
+        }
+      ],
+      "raw_disassembly_sha256": "f12f3e96a41de93a9d8642fa4a1ee6e699653b4901ed85c761256ade2e686f9b",
+      "static_fp_instruction_sites": {
+        "__ZN12FatstackCore7processERN3mpc14ProcessContextE": {
+          "fmov scalar": 181,
+          "fmul scalar": 49,
+          "fcvt scalar": 67,
+          "fcmp scalar": 112,
+          "fcsel scalar": 83,
+          "fadd scalar": 45,
+          "fmadd scalar": 33,
+          "fdiv scalar": 20,
+          "fcvtzs scalar": 9,
+          "fsub scalar": 39,
+          "fcvtzu scalar": 16,
+          "fabs scalar": 46,
+          "fsub.2s scalar": 1,
+          "fmla.2s scalar": 1,
+          "fcmeq.2s scalar": 1,
+          "fmaxnm scalar": 1,
+          "fmsub scalar": 3,
+          "fmul.2d scalar": 9,
+          "fcvtn SIMD": 9,
+          "fadd.4s scalar": 2,
+          "fcvtl SIMD": 3,
+          "fcvtl2 SIMD": 1,
+          "fccmp scalar": 1
+        },
+        "__ZN21FatstackLimiterIsland4Path6renderERKNSt3__15arrayINS_5FrameELm128EEEyi": {
+          "fmov scalar": 21,
+          "fcmp scalar": 21,
+          "fcvt scalar": 4,
+          "fsub scalar": 11,
+          "fmul.2d scalar": 2,
+          "fdiv.2d scalar": 2,
+          "fadd.2d scalar": 2,
+          "fcvtn SIMD": 2,
+          "fcvtn2 SIMD": 2,
+          "fmul scalar": 11,
+          "fdiv scalar": 6,
+          "fadd scalar": 12,
+          "fcsel scalar": 13,
+          "fmov.4s scalar": 5,
+          "fcmeq.4s scalar": 3,
+          "fabs.4s scalar": 4,
+          "fcmgt.4s scalar": 7,
+          "fsub.4s scalar": 2,
+          "fdiv.4s scalar": 8,
+          "fmax.4s scalar": 1,
+          "fmin.4s scalar": 1,
+          "fmul.4s scalar": 6,
+          "fadd.4s scalar": 6,
+          "fmla.4s scalar": 16,
+          "fcmge.4s scalar": 2,
+          "fabs scalar": 4,
+          "fcvtzu scalar": 1,
+          "fmadd scalar": 9,
+          "fccmp scalar": 1
+        }
+      },
+      "summary": {
+        "core_tanhf_call_sites": 2,
+        "path_tanhf_call_sites": 1,
+        "separate_softclip_symbols": []
+      }
+    },
+    {
+      "candidate": "041",
+      "binary": "/private/tmp/fatstack-r2-041/auto.dylib",
+      "hashes": {
+        "/private/tmp/fatstack-r2-041/auto.dylib": "e856e7ec1011931d1d3d33a55d72f7f4a58df0b7909951d4f43ad4e80d3dc109",
+        "/private/tmp/fatstack-r2-041/src/Fatstack.cpp": "344286b728e1f9aebf8052fe2aa409a8d4b487c219e8a2affa475a17c8322fda",
+        "/private/tmp/fatstack-r2-041/src/LimiterIsland.h": "45293f84b75c84983badf45615ef59bd1ce24594e36bb4ded581a1c23a25ef6b",
+        "/private/tmp/fatstack-r2-041/src/FatstackCore.h": "b4f2027310147e15bc85f22a7738cab1ff80fd36ffc2a8f22aec53a88fb01c25"
+      },
+      "relevant_symbols": [
+        "__ZN21FatstackLimiterIslandD1Ev",
+        "__ZN12FatstackCoreD1Ev",
+        "__ZN12FatstackCoreC2Ev",
+        "__ZN12FatstackCoreD0Ev",
+        "__ZN12FatstackCore7prepareEdi",
+        "__ZN12FatstackCore5resetEv",
+        "__ZN12FatstackCore7processERN3mpc14ProcessContextE",
+        "__ZN12FatstackCore16publicRateNotifyEd",
+        "__ZNSt3__15arrayIN21FatstackLimiterIsland4PathELm6EEC2Ev",
+        "__ZN21FatstackLimiterIsland4PathD2Ev",
+        "__ZN21FatstackLimiterIsland7observeEPvPKdS2_PKfS4_S4_S2_bbi",
+        "__ZN21FatstackLimiterIsland7prepareEid",
+        "__ZN21FatstackLimiterIsland7captureEPKdS1_PKfS3_S3_S1_bbi",
+        "__ZN21FatstackLimiterIsland9automaticEPKdS1_PKfi",
+        "__ZN21FatstackLimiterIsland4Path6renderERKNSt3__15arrayINS_5FrameELm128EEEyi",
+        "__ZN21FatstackLimiterIsland4Path5resetEv",
+        "__ZN21FatstackLimiterIsland4Path9configureEi",
+        "__ZN21FatstackLimiterIsland5resetEi",
+        "_arm_fir_f64",
+        "_arm_fir_init_f64",
+        "_arm_fir_decimate_f64",
+        "_arm_fir_decimate_init_f64",
+        "_arm_fir_f32",
+        "_arm_fir_init_f32",
+        "_arm_fir_decimate_f32",
+        "_arm_fir_decimate_init_f32"
+      ],
+      "call_sites": [
+        {
+          "owner": "__ZN12FatstackSkinC2Ev",
+          "instruction": "0000000000004114\tbl\t__ZN12FatstackCoreC2Ev"
+        },
+        {
+          "owner": "__ZN12FatstackSkinC2Ev",
+          "instruction": "00000000000041a8\tbl\t__ZNSt3__15arrayIN21FatstackLimiterIsland4PathELm6EEC2Ev"
+        },
+        {
+          "owner": "__ZN12FatstackSkinC2Ev",
+          "instruction": "0000000000005884\tbl\t__ZN21FatstackLimiterIslandD1Ev"
+        },
+        {
+          "owner": "__ZN21FatstackLimiterIslandD1Ev",
+          "instruction": "0000000000005c68\tbl\t__ZN21FatstackLimiterIsland4PathD2Ev"
+        },
+        {
+          "owner": "__ZN21FatstackLimiterIslandD1Ev",
+          "instruction": "0000000000005c74\tbl\t__ZN21FatstackLimiterIsland4PathD2Ev"
+        },
+        {
+          "owner": "__ZN21FatstackLimiterIslandD1Ev",
+          "instruction": "0000000000005c80\tbl\t__ZN21FatstackLimiterIsland4PathD2Ev"
+        },
+        {
+          "owner": "__ZN21FatstackLimiterIslandD1Ev",
+          "instruction": "0000000000005c8c\tbl\t__ZN21FatstackLimiterIsland4PathD2Ev"
+        },
+        {
+          "owner": "__ZN21FatstackLimiterIslandD1Ev",
+          "instruction": "0000000000005c98\tbl\t__ZN21FatstackLimiterIsland4PathD2Ev"
+        },
+        {
+          "owner": "__ZN21FatstackLimiterIslandD1Ev",
+          "instruction": "0000000000005ca0\tbl\t__ZN21FatstackLimiterIsland4PathD2Ev"
+        },
+        {
+          "owner": "__ZN12FatstackSkin7prepareEdi",
+          "instruction": "0000000000005ff8\tbl\t__ZN12FatstackCore16publicRateNotifyEd"
+        },
+        {
+          "owner": "__ZN12FatstackSkin7prepareEdi",
+          "instruction": "0000000000006018\tbl\t__ZN21FatstackLimiterIsland7prepareEid"
+        },
+        {
+          "owner": "__ZN12FatstackSkin5resetEv",
+          "instruction": "0000000000006538\tbl\t__ZN12FatstackCore5resetEv"
+        },
+        {
+          "owner": "__ZN12FatstackSkin5resetEv",
+          "instruction": "000000000000658c\tbl\t__ZN21FatstackLimiterIsland5resetEi"
+        },
+        {
+          "owner": "__ZN12FatstackSkin7processERN3mpc14ProcessContextE",
+          "instruction": "0000000000006dac\tbl\t__ZN21FatstackLimiterIsland4Path5resetEv"
+        },
+        {
+          "owner": "__ZN12FatstackSkin7processERN3mpc14ProcessContextE",
+          "instruction": "0000000000006e04\tbl\t__ZN21FatstackLimiterIsland4Path6renderERKNSt3__15arrayINS_5FrameELm128EEEyi"
+        },
+        {
+          "owner": "__ZN12FatstackSkin7processERN3mpc14ProcessContextE",
+          "instruction": "0000000000006ff8\tbl\t__ZN12FatstackCore7processERN3mpc14ProcessContextE"
+        },
+        {
+          "owner": "__ZN12FatstackCore7prepareEdi",
+          "instruction": "00000000000086cc\tb\t__ZN12FatstackCore16publicRateNotifyEd"
+        },
+        {
+          "owner": "__ZN12FatstackCore7processERN3mpc14ProcessContextE",
+          "instruction": "000000000000ada4\tbl\t0x15360 ; symbol stub for: _tanhf"
+        },
+        {
+          "owner": "__ZN12FatstackCore7processERN3mpc14ProcessContextE",
+          "instruction": "000000000000ae98\tbl\t0x15360 ; symbol stub for: _tanhf"
+        },
+        {
+          "owner": "__ZNSt3__15arrayIN12FatstackSkin6EngineELm4EEC2Ev",
+          "instruction": "000000000000c3f8\tbl\t__ZN12FatstackCoreC2Ev"
+        },
+        {
+          "owner": "__ZNSt3__15arrayIN12FatstackSkin6EngineELm4EEC2Ev",
+          "instruction": "000000000000c4bc\tbl\t__ZN12FatstackCoreC2Ev"
+        },
+        {
+          "owner": "__ZNSt3__15arrayIN12FatstackSkin6EngineELm4EEC2Ev",
+          "instruction": "000000000000c580\tbl\t__ZN12FatstackCoreC2Ev"
+        },
+        {
+          "owner": "__ZNSt3__15arrayIN12FatstackSkin6EngineELm4EEC2Ev",
+          "instruction": "000000000000c648\tbl\t__ZN12FatstackCoreC2Ev"
+        },
+        {
+          "owner": "__ZN12FatstackSkinD2Ev",
+          "instruction": "000000000000d53c\tbl\t__ZN21FatstackLimiterIsland4PathD2Ev"
+        },
+        {
+          "owner": "__ZN12FatstackSkinD2Ev",
+          "instruction": "000000000000d548\tbl\t__ZN21FatstackLimiterIsland4PathD2Ev"
+        },
+        {
+          "owner": "__ZN12FatstackSkinD2Ev",
+          "instruction": "000000000000d554\tbl\t__ZN21FatstackLimiterIsland4PathD2Ev"
+        },
+        {
+          "owner": "__ZN12FatstackSkinD2Ev",
+          "instruction": "000000000000d560\tbl\t__ZN21FatstackLimiterIsland4PathD2Ev"
+        },
+        {
+          "owner": "__ZN12FatstackSkinD2Ev",
+          "instruction": "000000000000d56c\tbl\t__ZN21FatstackLimiterIsland4PathD2Ev"
+        },
+        {
+          "owner": "__ZN12FatstackSkinD2Ev",
+          "instruction": "000000000000d578\tbl\t__ZN21FatstackLimiterIsland4PathD2Ev"
+        },
+        {
+          "owner": "__ZN12FatstackSkin16publicRateNotifyEd",
+          "instruction": "000000000000d6ec\tbl\t__ZN12FatstackCore16publicRateNotifyEd"
+        },
+        {
+          "owner": "__ZN12FatstackSkin16publicRateNotifyEd",
+          "instruction": "000000000000d714\tbl\t__ZN12FatstackCore16publicRateNotifyEd"
+        },
+        {
+          "owner": "__ZN12FatstackSkin16publicRateNotifyEd",
+          "instruction": "000000000000d734\tbl\t__ZN12FatstackCore16publicRateNotifyEd"
+        },
+        {
+          "owner": "__ZN12FatstackSkin16publicRateNotifyEd",
+          "instruction": "000000000000d754\tbl\t__ZN12FatstackCore16publicRateNotifyEd"
+        },
+        {
+          "owner": "__ZN12FatstackSkin16publicRateNotifyEd",
+          "instruction": "000000000000d78c\tb\t__ZN12FatstackCore16publicRateNotifyEd"
+        },
+        {
+          "owner": "__ZN21FatstackLimiterIsland7observeEPvPKdS2_PKfS4_S4_S2_bbi",
+          "instruction": "000000000000d8f0\tb\t__ZN21FatstackLimiterIsland7captureEPKdS1_PKfS3_S3_S1_bbi"
+        },
+        {
+          "owner": "__ZN21FatstackLimiterIsland7prepareEid",
+          "instruction": "000000000000d93c\tbl\t__ZN21FatstackLimiterIsland4Path9configureEi"
+        },
+        {
+          "owner": "__ZN21FatstackLimiterIsland7prepareEid",
+          "instruction": "000000000000d964\tbl\t__ZN21FatstackLimiterIsland4Path9configureEi"
+        },
+        {
+          "owner": "__ZN21FatstackLimiterIsland7prepareEid",
+          "instruction": "000000000000d98c\tbl\t__ZN21FatstackLimiterIsland4Path9configureEi"
+        },
+        {
+          "owner": "__ZN21FatstackLimiterIsland7prepareEid",
+          "instruction": "000000000000d9b8\tbl\t__ZN21FatstackLimiterIsland4Path9configureEi"
+        },
+        {
+          "owner": "__ZN21FatstackLimiterIsland7prepareEid",
+          "instruction": "000000000000d9e0\tbl\t__ZN21FatstackLimiterIsland4Path9configureEi"
+        },
+        {
+          "owner": "__ZN21FatstackLimiterIsland7prepareEid",
+          "instruction": "000000000000da08\tbl\t__ZN21FatstackLimiterIsland4Path9configureEi"
+        },
+        {
+          "owner": "__ZN21FatstackLimiterIsland7prepareEid",
+          "instruction": "000000000000da5c\tb\t__ZN21FatstackLimiterIsland5resetEi"
+        },
+        {
+          "owner": "__ZN12FatstackSkin6Engine7prepareEdii",
+          "instruction": "000000000000de20\tbl\t__ZN12FatstackCore16publicRateNotifyEd"
+        },
+        {
+          "owner": "__ZN21FatstackLimiterIsland7captureEPKdS1_PKfS3_S3_S1_bbi",
+          "instruction": "000000000000dfb0\tbl\t__ZN21FatstackLimiterIsland9automaticEPKdS1_PKfi"
+        },
+        {
+          "owner": "__ZN21FatstackLimiterIsland7captureEPKdS1_PKfS3_S3_S1_bbi",
+          "instruction": "000000000000e004\tbl\t__ZN21FatstackLimiterIsland4Path5resetEv"
+        },
+        {
+          "owner": "__ZN21FatstackLimiterIsland7captureEPKdS1_PKfS3_S3_S1_bbi",
+          "instruction": "000000000000e040\tbl\t__ZN21FatstackLimiterIsland4Path6renderERKNSt3__15arrayINS_5FrameELm128EEEyi"
+        },
+        {
+          "owner": "__ZN21FatstackLimiterIsland7captureEPKdS1_PKfS3_S3_S1_bbi",
+          "instruction": "000000000000e10c\tbl\t__ZN21FatstackLimiterIsland4Path6renderERKNSt3__15arrayINS_5FrameELm128EEEyi"
+        },
+        {
+          "owner": "__ZN21FatstackLimiterIsland7captureEPKdS1_PKfS3_S3_S1_bbi",
+          "instruction": "000000000000e14c\tbl\t__ZN21FatstackLimiterIsland4Path6renderERKNSt3__15arrayINS_5FrameELm128EEEyi"
+        },
+        {
+          "owner": "__ZN21FatstackLimiterIsland9automaticEPKdS1_PKfi",
+          "instruction": "000000000000e740\tbl\t__ZN21FatstackLimiterIsland4Path5resetEv"
+        },
+        {
+          "owner": "__ZN21FatstackLimiterIsland9automaticEPKdS1_PKfi",
+          "instruction": "000000000000e778\tbl\t__ZN21FatstackLimiterIsland4Path6renderERKNSt3__15arrayINS_5FrameELm128EEEyi"
+        },
+        {
+          "owner": "__ZN21FatstackLimiterIsland4Path6renderERKNSt3__15arrayINS_5FrameELm128EEEyi",
+          "instruction": "000000000000ebe8\tbl\t_arm_fir_decimate_f32"
+        },
+        {
+          "owner": "__ZN21FatstackLimiterIsland4Path6renderERKNSt3__15arrayINS_5FrameELm128EEEyi",
+          "instruction": "000000000000ee5c\tbl\t_arm_fir_f32"
+        },
+        {
+          "owner": "__ZN21FatstackLimiterIsland4Path6renderERKNSt3__15arrayINS_5FrameELm128EEEyi",
+          "instruction": "000000000000ee7c\tbl\t__ZN7dsp_lab7runtime15PolyphaseFirF32INS0_11CmsisFirF32EE7processEPKfPfm"
+        },
+        {
+          "owner": "__ZN21FatstackLimiterIsland4Path6renderERKNSt3__15arrayINS_5FrameELm128EEEyi",
+          "instruction": "000000000000f158\tbl\t0x15360 ; symbol stub for: _tanhf"
+        },
+        {
+          "owner": "__ZN21FatstackLimiterIsland4Path6renderERKNSt3__15arrayINS_5FrameELm128EEEyi",
+          "instruction": "000000000000f474\tbl\t_arm_fir_f32"
+        },
+        {
+          "owner": "__ZN21FatstackLimiterIsland4Path6renderERKNSt3__15arrayINS_5FrameELm128EEEyi",
+          "instruction": "000000000000f48c\tbl\t_arm_fir_decimate_f32"
+        },
+        {
+          "owner": "__ZN7dsp_lab7runtime15PolyphaseFirF32INS0_11CmsisFirF32EE7processEPKfPfm",
+          "instruction": "000000000000f878\tbl\t_arm_fir_f32"
+        },
+        {
+          "owner": "__ZN7dsp_lab7runtime15PolyphaseFirF32INS0_11CmsisFirF32EE7processEPKfPfm",
+          "instruction": "000000000000f884\tbl\t_arm_fir_decimate_f32"
+        },
+        {
+          "owner": "__ZN21FatstackLimiterIsland5resetEi",
+          "instruction": "0000000000010144\tbl\t__ZN21FatstackLimiterIsland4Path5resetEv"
+        },
+        {
+          "owner": "__ZN21FatstackLimiterIsland5resetEi",
+          "instruction": "0000000000010150\tbl\t__ZN21FatstackLimiterIsland4Path5resetEv"
+        },
+        {
+          "owner": "__ZN21FatstackLimiterIsland5resetEi",
+          "instruction": "000000000001015c\tbl\t__ZN21FatstackLimiterIsland4Path5resetEv"
+        },
+        {
+          "owner": "__ZN21FatstackLimiterIsland5resetEi",
+          "instruction": "0000000000010168\tbl\t__ZN21FatstackLimiterIsland4Path5resetEv"
+        },
+        {
+          "owner": "__ZN21FatstackLimiterIsland5resetEi",
+          "instruction": "0000000000010174\tbl\t__ZN21FatstackLimiterIsland4Path5resetEv"
+        },
+        {
+          "owner": "__ZN21FatstackLimiterIsland5resetEi",
+          "instruction": "0000000000010194\tb\t__ZN21FatstackLimiterIsland4Path5resetEv"
+        },
+        {
+          "owner": "__ZN7dsp_lab7runtime11CmsisFirF329configureERKNSt3__16vectorIfNS2_9allocatorIfEEEEmj",
+          "instruction": "0000000000010280\tbl\t_arm_fir_init_f32"
+        },
+        {
+          "owner": "__ZN7dsp_lab7runtime11CmsisFirF329configureERKNSt3__16vectorIfNS2_9allocatorIfEEEEmj",
+          "instruction": "00000000000102a0\tbl\t_arm_fir_decimate_init_f32"
+        },
+        {
+          "owner": "__ZN12FatstackSkin6Engine5resetEv",
+          "instruction": "00000000000114d0\tbl\t__ZN12FatstackCore5resetEv"
+        },
+        {
+          "owner": "__ZN7dsp_lab7runtime11CmsisFirF649configureERKNSt3__16vectorIdNS2_9allocatorIdEEEEmj",
+          "instruction": "00000000000119b0\tbl\t_arm_fir_init_f64"
+        },
+        {
+          "owner": "__ZN7dsp_lab7runtime11CmsisFirF649configureERKNSt3__16vectorIdNS2_9allocatorIdEEEEmj",
+          "instruction": "00000000000119d0\tbl\t_arm_fir_decimate_init_f64"
+        },
+        {
+          "owner": "__ZN12FatstackSkin6Engine6renderEPKPKfiiiPKPf",
+          "instruction": "0000000000012620\tbl\t__ZN7dsp_lab7runtime15PolyphaseFirF64INS0_11CmsisFirF64EE7processEPKdPdm"
+        },
+        {
+          "owner": "__ZN12FatstackSkin6Engine6renderEPKPKfiiiPKPf",
+          "instruction": "0000000000012a28\tbl\t__ZN7dsp_lab7runtime15PolyphaseFirF64INS0_11CmsisFirF64EE7processEPKdPdm"
+        },
+        {
+          "owner": "__ZN12FatstackSkin6Engine6renderEPKPKfiiiPKPf",
+          "instruction": "0000000000012bd4\tbl\t__ZN12FatstackCore7processERN3mpc14ProcessContextE"
+        },
+        {
+          "owner": "__ZN12FatstackSkin6Engine6renderEPKPKfiiiPKPf",
+          "instruction": "0000000000012f4c\tbl\t_arm_fir_f64"
+        },
+        {
+          "owner": "__ZN12FatstackSkin6Engine6renderEPKPKfiiiPKPf",
+          "instruction": "0000000000012f58\tbl\t_arm_fir_decimate_f64"
+        },
+        {
+          "owner": "__ZN7dsp_lab7runtime15PolyphaseFirF64INS0_11CmsisFirF64EE7processEPKdPdm",
+          "instruction": "00000000000131b4\tbl\t_arm_fir_f64"
+        },
+        {
+          "owner": "__ZN7dsp_lab7runtime15PolyphaseFirF64INS0_11CmsisFirF64EE7processEPKdPdm",
+          "instruction": "00000000000131c0\tbl\t_arm_fir_decimate_f64"
+        },
+        {
+          "owner": "___cxx_global_var_init",
+          "instruction": "0000000000013e00\tbl\t0x15354 ; symbol stub for: _tanh"
+        },
+        {
+          "owner": "___cxx_global_var_init",
+          "instruction": "0000000000013e0c\tbl\t0x15354 ; symbol stub for: _tanh"
+        },
+        {
+          "owner": "___cxx_global_var_init",
+          "instruction": "0000000000013e24\tbl\t0x15354 ; symbol stub for: _tanh"
+        },
+        {
+          "owner": "___cxx_global_var_init",
+          "instruction": "0000000000013e30\tbl\t0x15354 ; symbol stub for: _tanh"
+        },
+        {
+          "owner": "___cxx_global_var_init",
+          "instruction": "0000000000013ea4\tbl\t0x15354 ; symbol stub for: _tanh"
+        }
+      ],
+      "raw_disassembly_sha256": "879d1eb887265b9f675b6fd8eb9e7308e0bcfb48625e2fc881cd110f20f01be8",
+      "static_fp_instruction_sites": {
+        "__ZN12FatstackCore7processERN3mpc14ProcessContextE": {
+          "fmov scalar": 181,
+          "fmul scalar": 49,
+          "fcvt scalar": 67,
+          "fcmp scalar": 112,
+          "fcsel scalar": 83,
+          "fadd scalar": 45,
+          "fmadd scalar": 33,
+          "fdiv scalar": 20,
+          "fcvtzs scalar": 9,
+          "fsub scalar": 39,
+          "fcvtzu scalar": 16,
+          "fabs scalar": 46,
+          "fsub.2s scalar": 1,
+          "fmla.2s scalar": 1,
+          "fcmeq.2s scalar": 1,
+          "fmaxnm scalar": 1,
+          "fmsub scalar": 3,
+          "fmul.2d scalar": 9,
+          "fcvtn SIMD": 9,
+          "fadd.4s scalar": 2,
+          "fcvtl SIMD": 3,
+          "fcvtl2 SIMD": 1,
+          "fccmp scalar": 1
+        },
+        "__ZN21FatstackLimiterIsland4Path6renderERKNSt3__15arrayINS_5FrameELm128EEEyi": {
+          "fmov scalar": 23,
+          "fcmp scalar": 21,
+          "fcvt scalar": 6,
+          "fsub scalar": 11,
+          "fmul.2d scalar": 2,
+          "fdiv.2d scalar": 2,
+          "fadd.2d scalar": 2,
+          "fcvtn SIMD": 2,
+          "fcvtn2 SIMD": 2,
+          "fmul scalar": 11,
+          "fdiv scalar": 6,
+          "fadd scalar": 12,
+          "fcsel scalar": 13,
+          "fmov.4s scalar": 5,
+          "fcmeq.4s scalar": 3,
+          "fabs.4s scalar": 4,
+          "fcmgt.4s scalar": 7,
+          "fsub.4s scalar": 2,
+          "fdiv.4s scalar": 8,
+          "fmax.4s scalar": 1,
+          "fmin.4s scalar": 1,
+          "fmul.4s scalar": 6,
+          "fadd.4s scalar": 6,
+          "fmla.4s scalar": 16,
+          "fcmge.4s scalar": 2,
+          "fabs scalar": 4,
+          "fcvtzu scalar": 1,
+          "fmadd scalar": 9,
+          "fccmp scalar": 1
+        }
+      },
+      "summary": {
+        "core_tanhf_call_sites": 2,
+        "path_tanhf_call_sites": 1,
+        "separate_softclip_symbols": []
+      }
+    }
+  ],
+  "limits": [
+    "Static sites are not dynamic operation counts or CPU shares. Inlining, tail calls and branch eligibility affect attribution.",
+    "No performance projection, quality test, hardware execution, source mutation or new candidate.",
+    "Binaries include legacy full-core and modern limiter-only branches; image-wide tanh presence does not imply adaptive-path tanh use."
+  ],
+  "conclusion": "Actual native compiled boundaries separate legacy Float64 full-core resampling, adaptive Float32 island FIR, common base-rate core, and startup LUT construction. All five binaries retain conditional tanhf sites in commonCore and Path::render. Static FP instruction sites retained without CPU extrapolation.",
+  "attribution": [
+    "Compiled commonCore process retains two tanhf call sites in every candidate. These remain conditional; bounded-proxy source substitutes a signed unit result instead of unused legacy clipping when observer/input eligibility holds, so static presence does not establish expensive calls are taken.",
+    "Each Path::render retains one tanhf fallback call site; LUT/reduced approximations must not be described as removing all library tanhf from the binary.",
+    "Every adaptive Path::render calls shared Float32 CMSIS FIR/decimator plus a separate shared PolyphaseFirF32::process boundary. Legacy Engine::render independently retains Float64 FIR and whole FatstackCore boundaries.",
+    "Replay/warm and capture independently call Path::render. Selected mode-frame counts alone omit render work, while call-site counts provide no dynamic weighting.",
+    "Double tanh calls are in cxx_global_var_init (LUT initialization), outside audio processing."
+  ],
+  "failures": [
+    "llvm-objdump unavailable; used native /usr/bin/otool successfully.",
+    "No dynamic call counters or operation-frequency attribution; static audit only."
+  ]
+}

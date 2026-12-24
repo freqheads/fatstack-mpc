@@ -1,0 +1,11 @@
+--- a/worker049/LimiterIsland.h
++++ b/neon-std/LimiterIsland.h
+@@ -91,7 +91,7 @@
+         safeFrames=linear?safeFrames+std::uint64_t(count):0;
+         requested=linear&&safeFrames>=std::uint64_t(sampleRate*.25)?ceiling+3:ceiling;
+         if(!linear&&mode>=4){
+-            // The old path was permitted only while provably linear. Resume8x
++            // The old path was permitted only while provably linear. Resume the selected nonlinear ceiling
+             // before processing this whole input chunk, rather than fading its
+             // nonlinear onset through a lower factor for512 frames.
+             const bool highPathIsLive=remaining&&previous==ceiling;

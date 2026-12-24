@@ -1,0 +1,29 @@
+--- a/worker049/LimiterIsland.h
++++ b/neon-lut/LimiterIsland.h
+@@ -1,6 +1,8 @@
+ // Experimental Fatstack-specific routing around shared DSP Lab FIR kernels.
+ #pragma once
+ #include <dsp_lab/runtime_fir_f32.hpp>
++#include <dsp_lab/runtime_tanh_lut.hpp>
++inline const dsp_lab::runtime::CubicTanhLut<512,false> fatstackIslandTanhTable;
+ #include <array>
+ #include <vector>
+ #include <algorithm>
+@@ -53,7 +55,7 @@
+                         const float x=float(hi[n*factor+phase]);
+                         // Interpolation can ring before the base-rate activity gate wakes.
+                         // The memoryless clip must therefore always bound its own input.
+-                        hi[n*factor+phase]=fatstackDynamics::softClip(x,knee);
++                        hi[n*factor+phase]=dsp_lab::runtime::softClipWithTanh(x,knee,fatstackIslandTanhTable);
+                     }
+                 }
+                 down[c].process(hi.data(),output[c].data(),std::size_t(count*factor));
+@@ -91,7 +93,7 @@
+         safeFrames=linear?safeFrames+std::uint64_t(count):0;
+         requested=linear&&safeFrames>=std::uint64_t(sampleRate*.25)?ceiling+3:ceiling;
+         if(!linear&&mode>=4){
+-            // The old path was permitted only while provably linear. Resume8x
++            // The old path was permitted only while provably linear. Resume the selected nonlinear ceiling
+             // before processing this whole input chunk, rather than fading its
+             // nonlinear onset through a lower factor for512 frames.
+             const bool highPathIsLive=remaining&&previous==ceiling;

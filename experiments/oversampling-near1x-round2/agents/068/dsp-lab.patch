@@ -1,0 +1,15 @@
+--- /dev/null
++++ b/src/dsp_lab/include/dsp_lab/finite_diagnostic.hpp
+@@ -0,0 +1,8 @@
++#pragma once
++#include <cmath>
++#include <cstdlib>
++#include <cstddef>
++namespace dsp_lab { namespace diagnostic {
++// Diagnostic-only strict checkpoint. Abort, never sanitize or change FP flags.
++template<class T> inline void requireFinite(const T* x,std::size_t n) {for(std::size_t i=0;i<n;++i)if(!std::isfinite(x[i]))std::abort();}
++}}
+--- /dev/null
++++ b/docs/api/finite_diagnostic.md
+@@ -0,0 +1 @@
++requireFinite<T>(const T* samples,size_t count): diagnostic-only read-only finite checkpoint. Finite samples and signed zeros unchanged; no ownership/allocation/latency/FP-policy changes. Null allowed only for count0; otherwise readable range required. NaN/Inf abort process, never sanitize. Not a production limiter. Actual integrated upsample/preclip/postclip/downsample/capture checkpoints exercised by068; library full suite/package tests not run.

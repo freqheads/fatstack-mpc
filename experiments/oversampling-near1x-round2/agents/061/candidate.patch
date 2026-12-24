@@ -1,0 +1,58 @@
+--- a/LimiterIsland.h
++++ b/LimiterIsland.h
+@@ -6,6 +6,7 @@
+ #include <dsp_lab/runtime_softclip_block.hpp>
+ #include <cstring>
+ #include <array>
++#include <dsp_lab/runtime_ring_columns.hpp>
+ #include <vector>
+ #include <algorithm>
+ #include <cmath>
+@@ -19,6 +20,20 @@
+         float knee=.9f;
+         double gain=1;
+         bool active=false,post=false;
++    };
++    struct History {
++        dsp_lab::runtime::RingColumns<128,double,double,float,float,float,double,bool,bool> data;
++        History(){data.column<4>().fill(.9f);data.column<5>().fill(1.);}
++        Frame operator[](std::size_t i)const {
++            Frame f;f.input[0]=data.column<0>()[i];f.input[1]=data.column<1>()[i];
++            f.legacy[0]=data.column<2>()[i];f.legacy[1]=data.column<3>()[i];
++            f.knee=data.column<4>()[i];f.gain=data.column<5>()[i];
++            f.active=data.column<6>()[i];f.post=data.column<7>()[i];return f;
++        }
++        void capture(std::size_t start,const double* l,const double* r,const float* k,const float* ll,const float* lr,const double* g,bool a,bool p,std::size_t n){
++            data.write<0>(start,l,n);data.write<1>(start,r,n);data.write<2>(start,ll,n);data.write<3>(start,lr,n);
++            data.write<4>(start,k,n);data.write<5>(start,g,n);data.fill<6>(start,a,n);data.fill<7>(start,p,n);
++        }
+     };
+     struct Path {
+         int factor=2;bool linearOnly=false;bool equalSinceReset=true;std::uint64_t sharedFrames=0;
+@@ -43,7 +58,7 @@
+             for(int c=0;c<2;++c){up[c].configure(up32,unsigned(f),64);down[c].configure(down32,std::size_t(64*f),unsigned(f));}
+         }
+         void reset(){equalSinceReset=true;sharedFrames=0;for(int c=0;c<2;++c){up[c].reset();down[c].reset();fused[c].reset();}}
+-        void render(const std::array<Frame,128>& history,std::uint64_t start,int count) {
++        void render(const History& history,std::uint64_t start,int count) {
+             // Both channels use the same knee timeline. Keep the original
+             // double expression for ramps; finite positive constants cast exactly.
+             const float firstKnee=history[(start-16)&127].knee;
+@@ -82,7 +97,7 @@
+             }
+         }
+     };
+-    std::array<Frame,128> history{};
++    History history{};
+     std::array<Path,6> paths;
+     std::array<std::vector<float>,2> output;
+     std::uint64_t cursor=0,epochStart=0;
+@@ -166,7 +181,7 @@
+ #endif
+         change();
+         selectedFrames[std::size_t(mode>3?mode-3:mode)]+=std::uint64_t(count);
+-        for(int n=0;n<count;++n){auto& f=history[(cursor+std::uint64_t(n))&127];f.input[0]=left[n];f.input[1]=right[n];f.legacy[0]=legacyL[n];f.legacy[1]=legacyR[n];f.knee=knees[n];f.gain=gains[n];f.active=active;f.post=post;}
++        history.capture(cursor&127,left,right,knees,legacyL,legacyR,gains,active,post,count);
+ #ifdef FATSTACK_ISLAND_SHADOW
+         for(auto& path:paths)path.render(history,cursor,count);
+ #else

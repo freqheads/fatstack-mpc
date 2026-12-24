@@ -1,0 +1,14 @@
+--- /dev/null
++++ b/tests/test_experimental_minimum_phase.py
+@@ -0,0 +1,11 @@
++import unittest
++import numpy as np
++from dsp_lab.experimental_minimum_phase import minimum_phase_fir
++class MinimumPhaseContracts(unittest.TestCase):
++ def test_shape_dc(self):
++  for n in [65,129,257]:
++   x=np.hanning(n);y=minimum_phase_fir(x)
++   self.assertEqual(len(x),len(y));self.assertTrue(np.isfinite(y).all());self.assertAlmostEqual(x.sum(),y.sum(),places=10)
++ def test_invalid(self):
++  for x in [[1,2],[0,0,0],[1,np.nan,1]]:
++   with self.assertRaises(ValueError):minimum_phase_fir(x)

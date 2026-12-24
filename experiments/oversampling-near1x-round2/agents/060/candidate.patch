@@ -1,0 +1,31 @@
+--- a/LimiterIsland.h
++++ b/LimiterIsland.h
+@@ -149,6 +149,8 @@
+     void begin(int selected){const int next=std::clamp(selected,0,3);if(next!=ceiling){ceiling=requested=next;safeFrames=0;warm(next);mode=previous=next;remaining=0;++switches;}writeOffset=0;}
+     bool routeWithinCeiling()const{return (mode==0||((mode-1)%3+1)<=ceiling)&&(!remaining||previous==0||((previous-1)%3+1)<=ceiling);}
+     int currentRoute()const{return mode;}
++    // Borrow until next render/reset/reserve; caller reads only completed frames.
++    float* outputData(int channel) noexcept {return output[std::size_t(channel)].data();}
+     void copy(float*const* destination,int count)const {for(int c=0;c<2;++c)std::copy(output[c].data(),output[c].data()+count,destination[c]);}
+     static void observe(void* state,const double* left,const double* right,const float* knees,
+                         const float* legacyL,const float* legacyR,const double* gains,bool active,bool post,int count){
+--- a/Fatstack.cpp
++++ b/Fatstack.cpp
+@@ -489,6 +489,7 @@
+         for (int offset = 0; offset < context.numFrames; offset += capacity) {
+             const int count = std::min(capacity, context.numFrames - offset);
+ if(adaptiveGraph) {
++            mainOutput[0]=wet[0].data();mainOutput[1]=wet[1].data();
+             island.begin(desired);
+             // Match the released1x wrapper's finite-input boundary before the
+             // core adds its callback-local floor. Reuse prepared scratch only.
+@@ -499,7 +500,8 @@
+             const float* baseInputs[2]={oldWet[0].data(),oldWet[1].data()};
+             mpc::ProcessContext baseContext;baseContext.inputs=baseInputs;baseContext.outputs=mainOutput;
+             baseContext.numInputs=baseContext.numOutputs=2;baseContext.numFrames=count;
+-            commonCore.process(baseContext);island.copy(mainOutput,count);
++            commonCore.process(baseContext);
++            mainOutput[0]=island.outputData(0);mainOutput[1]=island.outputData(1);
+ } else {
+             engines[static_cast<size_t>(activeMode)].render(context.inputs, context.numInputs, offset, count, mainOutput);
+             if (transition > 0) engines[static_cast<size_t>(previousMode)].render(context.inputs, context.numInputs, offset, count, priorOutput);

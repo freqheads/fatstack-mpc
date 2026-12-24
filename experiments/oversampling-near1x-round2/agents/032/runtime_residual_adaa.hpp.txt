@@ -1,0 +1,17 @@
+#pragma once
+#include <cmath>
+namespace dsp_lab::runtime {
+inline double stableLogCosh(double x) noexcept { x=std::abs(x);return x+std::log1p(std::exp(-2*x))-std::log(2.0); }
+// Finite bounded inputs; callable primitive differentiates to residual. No allocation.
+class ResidualAdaaFirstOrder {
+ double previous_=0;
+ public:
+ void reset(double previous=0) noexcept {previous_=previous;}
+ template<class Residual,class Primitive>
+ double process(double x,Residual residual,Primitive primitive,bool alignLinear) noexcept {
+  const double p=previous_,dx=x-p;previous_=x;
+  const double r=std::abs(dx)<=1e-8*(1+std::abs(x)+std::abs(p)) ? residual(.5*(x+p)) : (primitive(x)-primitive(p))/dx;
+  return (alignLinear?.5*(x+p):x)+r;
+ }
+};
+}

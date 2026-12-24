@@ -1,0 +1,31 @@
+--- /dev/null
++++ b/src/dsp_lab/periodic_metadata.py
+@@ -0,0 +1,10 @@
++import numpy as np
++def periodic_linear_upsample(values,factor):
++    """Finite real1D metadata, positive integer factor; last wraps to first.
++    Returns owned Float32 lengthN*factor. Offline periodic boundary, no state,
++    allocations allowed; interpolation uses Float64 coordinates then Float32 cast.
++    Not a causal product adapter or a bandlimited interpolation claim.
++    """
++    a=np.asarray(values,dtype=np.float32)
++    if a.ndim!=1 or not len(a) or not np.isfinite(a).all() or factor<1 or int(factor)!=factor: raise ValueError('finite nonempty1D and integer factor required')
++    return np.interp(np.arange(len(a)*factor)/factor,np.arange(len(a)+1),np.r_[a,a[0]]).astype(np.float32)
+--- /dev/null
++++ b/tests/test_periodic_metadata.py
+@@ -0,0 +1,15 @@
++from pathlib import Path
++import importlib.util
++import numpy as np
++p=Path(__file__).parent/'src/dsp_lab/periodic_metadata.py'
++s=importlib.util.spec_from_file_location('periodic_metadata',p);m=importlib.util.module_from_spec(s);s.loader.exec_module(m)
++count=0
++for f in [1,2,4,8]:
++ a=np.array([0,1,-1,0],dtype=np.float32)
++ assert np.array_equal(m.periodic_linear_upsample(a,f)[::f],a);count+=1
++ assert np.array_equal(m.periodic_linear_upsample(np.ones(4,dtype=np.float32),f),np.ones(4*f,dtype=np.float32));count+=1
++for a,f in [(np.array([]),2),(np.array([np.nan]),2),(np.array([1]),0),(np.array([1]),1.5)]:
++ try:m.periodic_linear_upsample(a,f);raise AssertionError('accepted invalid')
++ except ValueError:count+=1
++assert count==12
++print('12 periodic metadata contracts pass')

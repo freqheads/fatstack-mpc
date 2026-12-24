@@ -1,0 +1,14 @@
+--- /dev/null
++++ b/src/dsp_lab/near_constant.py
+@@ -0,0 +1,11 @@
++"""Experimental finite-support steady-period error certificate (float64 FIR model)."""
++import numpy as np
++def steady_period(taps, period):
++    """Newest-first FIR output for indefinitely repeated finite period; no state mutation."""
++    taps=np.asarray(taps,dtype=float); p=np.asarray(period,dtype=float)
++    if not len(p) or not np.all(np.isfinite(taps)) or not np.all(np.isfinite(p)): raise ValueError('finite nonempty period required')
++    return np.array([sum(h*p[(phase-k)%len(p)] for k,h in enumerate(taps)) for phase in range(len(p))])
++def deviation_bound(up_phase_l1, down_l1, input_radius, nonlinear_lipschitz=1.):
++    """Real-arithmetic absolute bound; requires FULL composed FIR support and stationary controls. No Float rounding allowance supplied."""
++    if min(up_phase_l1,down_l1,input_radius,nonlinear_lipschitz)<0: raise ValueError('negative bound')
++    return up_phase_l1*down_l1*input_radius*nonlinear_lipschitz

@@ -1,0 +1,20 @@
+--- a/LimiterIsland.h
++++ b/LimiterIsland.h
+@@ -3,6 +3,7 @@
+ #include <dsp_lab/runtime_cmsis_fir_f32.hpp>
+ #include <dsp_lab/runtime_tanh_lut.hpp>
+ inline const dsp_lab::runtime::CubicTanhLut<512,true> fatstackIslandTanhTable;
++#include <dsp_lab/runtime_softclip_block.hpp>
+ #include <array>
+ #include <vector>
+ #include <algorithm>
+@@ -61,8 +62,7 @@
+                 if(linearOnly){fused[c].process(in.data(),output[c].data(),std::size_t(count));continue;}
+                 up[c].process(in.data(),hi.data(),std::size_t(count));
+                 if(constantKnee){
+-                    for(int p=0;p<count*factor;++p)
+-                        hi[p]=dsp_lab::runtime::softClipWithTanh(hi[p],firstKnee,fatstackIslandTanhTable);
++                    dsp_lab::runtime::softClipReducedBlock(hi.data(),std::size_t(count*factor),firstKnee);
+                 }else{
+                     for(int p=0;p<count*factor;++p)
+                         hi[p]=dsp_lab::runtime::softClipWithTanh(hi[p],phaseKnees[p],fatstackIslandTanhTable);

@@ -1,0 +1,28 @@
+--- a/LimiterIsland.h
++++ b/LimiterIsland.h
+@@ -1,6 +1,7 @@
+ // Experimental Fatstack-specific routing around shared DSP Lab FIR kernels.
+ #pragma once
+ #include <dsp_lab/runtime_fir_f32.hpp>
++#include <dsp_lab/runtime_tanh_rational.hpp>
+ #include <array>
+ #include <vector>
+ #include <algorithm>
+@@ -50,7 +51,16 @@
+                         const float x=float(hi[n*factor+phase]);
+                         // Interpolation can ring before the base-rate activity gate wakes.
+                         // The memoryless clip must therefore always bound its own input.
+-                        hi[n*factor+phase]=fatstackDynamics::softClip(x,knee);
++                        float bounded=dsp_lab::runtime::finiteSaturate(x);
++                        float k=std::isfinite(knee)?std::clamp(knee,0.f,1.f):1.f;
++                        float value=bounded;
++                        if(!(std::abs(bounded)<k)){
++                            float span=1.f-k;
++                            if(!(span>0.f)) value=std::clamp(bounded,-1.f,1.f);
++                            else {float above=(std::abs(bounded)-k)/span;
++                                value=std::copysign(std::fma(dsp_lab::runtime::tanhRationalBounded(above),span,k),bounded);}
++                        }
++                        hi[n*factor+phase]=value;
+                     }
+                 }
+                 down[c].process(hi.data(),output[c].data(),std::size_t(count*factor));

@@ -1,0 +1,238 @@
+{
+  "worker_id": "053",
+  "question": "Compressor gain residual approximation and upstream alias diagnostic",
+  "kind": "experiment",
+  "status": "bounded_isolated_experiment",
+  "method": "Native AppleARM64 production Float fastapprox reduction/envelope, guarded degree4 real-power residual over ratio1..1.125. Complete stereo startup/attacks/tails; no clipping stage. Independent periodic Fourier64/128 instantaneous-level transfer diagnostic is explicitly secondary and not actual slow-envelope plugin alias.",
+  "commands": [
+    [
+      "clang++",
+      "-std=c++17",
+      "-O2",
+      "-ffp-contract=off",
+      "-fno-fast-math",
+      "-isystem",
+      "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1",
+      "-I/private/tmp/fatstack-r2-053/dsp-lab/src/dsp_lab/include",
+      "-I/private/tmp/fatstack-1.3-release-venv/lib/python3.13/site-packages/dsp_lab/include",
+      "-I/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/fatstack-mpc/plugins/Fatstack/src",
+      "-shared",
+      "-dynamiclib",
+      "/private/tmp/fatstack-r2-053/probe.cpp",
+      "-o",
+      "/private/tmp/fatstack-r2-053/probe.dylib"
+    ],
+    [
+      "clang++",
+      "-std=c++17",
+      "-O2",
+      "-ffp-contract=off",
+      "-fno-fast-math",
+      "-isystem",
+      "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1",
+      "-I/private/tmp/fatstack-r2-053/dsp-lab/src/dsp_lab/include",
+      "-I/private/tmp/fatstack-1.3-release-venv/lib/python3.13/site-packages/dsp_lab/include",
+      "-I/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/fatstack-mpc/plugins/Fatstack/src",
+      "/private/tmp/fatstack-r2-053/contracts.cpp",
+      "-o",
+      "/private/tmp/fatstack-r2-053/contracts"
+    ],
+    [
+      "clang++",
+      "-std=c++17",
+      "-O2",
+      "-ffp-contract=off",
+      "-fno-fast-math",
+      "-isystem",
+      "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1",
+      "-I/private/tmp/fatstack-r2-053/dsp-lab/src/dsp_lab/include",
+      "-I/private/tmp/fatstack-1.3-release-venv/lib/python3.13/site-packages/dsp_lab/include",
+      "-I/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/fatstack-mpc/plugins/Fatstack/src",
+      "-fsanitize=address,undefined",
+      "/private/tmp/fatstack-r2-053/contracts.cpp",
+      "-o",
+      "/private/tmp/fatstack-r2-053/contracts-san"
+    ],
+    "/private/tmp/fatstack-1.3-release-venv/bin/python /Users/cnolet/Documents/New project 2/fatstack-cmsis-study/fatstack-mpc/experiments/oversampling-near1x-round2/agents/053/run.py"
+  ],
+  "hashes": {
+    "source": "111532c1b9b0c3df72f31ae5b5f3598710998f0891c7a7a27f6acdfedc8044aa",
+    "binary": "c3560acb3a1b86b360e78ddc165042d3dca68f14a0f3aa851bd16cfaf9c33a26",
+    "recipe": "2e1226110481ddac3ff8da6e881dd8055aefbacc0873b819aa9b6bd582591125",
+    "plan": "5930f53b2def66fab285535801c4819d21ffae3efc4eadbcb168a6ab708d8f48",
+    "shared_header": "45481adbd2eb8095ee0fd13c903c24bcea6a5d783c2e9024c1ef1cd933ec2aa0",
+    "production_dynamics": "5ca0d6d057df572a40987dbf359a223ebfece3d969f6c5c31985912872242da3",
+    "fastapprox": "045045860b5fbb610c57577b8781e4450ddf5c80eace18657dce2f45b2df6ed4",
+    "raw_records": "be7428f04a12db99803c22f7fd5a5174b1bfdaa2a141b55cd826c1dbb1926b5d"
+  },
+  "scalar_results": {
+    "primary_records": [
+      {
+        "name": "near_threshold",
+        "metrics": {
+          "original_frames": 16384,
+          "compared_frames": 16384,
+          "candidate_offset_frames": 0,
+          "sample_rate": 44100,
+          "reference": {
+            "rms_dbfs": -18.229964916713076,
+            "peak_dbfs": -10.349827428934159,
+            "dc_per_channel": [
+              -5.0096408813260496e-05,
+              -3.236396878492087e-05
+            ],
+            "clipped_samples": 0,
+            "silent": false
+          },
+          "candidate": {
+            "rms_dbfs": -18.22997494568745,
+            "peak_dbfs": -10.349943332712243,
+            "dc_per_channel": [
+              -5.009576852899045e-05,
+              -3.2364725484512746e-05
+            ],
+            "clipped_samples": 0,
+            "silent": false
+          },
+          "residual_rms_dbfs": -121.70884268509747,
+          "snr_db": 103.4788777683844,
+          "correlation": 1.000000000000622,
+          "level_delta_db": -1.0028974372744415e-05,
+          "envelope_rmse": 5.155719122740265e-07,
+          "spectral_magnitude_rmse_db": 4.288516760710423e-05,
+          "normalization": "none",
+          "status": "measurement_only_not_a_compatibility_verdict",
+          "residual_peak_dbfs": -96.58787005732395,
+          "worst_10ms_residual_rms_dbfs": -108.37859220654033,
+          "unequal_float_words": 656,
+          "float_words": 32768,
+          "screen_pass": true
+        },
+        "input_sha256": "d7d3cbab263a4c0072e184b55c5f7ae0c6688c035ee1834a880c07203aa6f097"
+      },
+      {
+        "name": "hot_modulated",
+        "metrics": {
+          "original_frames": 16384,
+          "compared_frames": 16384,
+          "candidate_offset_frames": 0,
+          "sample_rate": 44100,
+          "reference": {
+            "rms_dbfs": -16.275280965047642,
+            "peak_dbfs": -4.160834751514439,
+            "dc_per_channel": [
+              9.02952888282016e-06,
+              1.255559254786931e-06
+            ],
+            "clipped_samples": 0,
+            "silent": false
+          },
+          "candidate": {
+            "rms_dbfs": -16.275282650934816,
+            "peak_dbfs": -4.161128980983307,
+            "dc_per_channel": [
+              9.030183719005436e-06,
+              1.2556465662783012e-06
+            ],
+            "clipped_samples": 0,
+            "silent": false
+          },
+          "residual_rms_dbfs": -128.5145508930162,
+          "snr_db": 112.23926992796856,
+          "correlation": 1.0000000000000124,
+          "level_delta_db": -1.6858871738634207e-06,
+          "envelope_rmse": 8.55655954978829e-08,
+          "spectral_magnitude_rmse_db": 1.0939077843023263e-05,
+          "normalization": "none",
+          "status": "measurement_only_not_a_compatibility_verdict",
+          "residual_peak_dbfs": -91.29607391731398,
+          "worst_10ms_residual_rms_dbfs": -112.81473722396414,
+          "unequal_float_words": 22,
+          "float_words": 32768,
+          "screen_pass": true
+        },
+        "input_sha256": "3a0141422de7d8df8e28f8a6f6f68526c8b7be3b77c847221c3ac36c057a5c75"
+      },
+      {
+        "name": "high_frequency",
+        "metrics": {
+          "original_frames": 16384,
+          "compared_frames": 16384,
+          "candidate_offset_frames": 0,
+          "sample_rate": 44100,
+          "reference": {
+            "rms_dbfs": -17.961409253197484,
+            "peak_dbfs": -10.156384006678774,
+            "dc_per_channel": [
+              -3.191770701960195e-06,
+              2.4264850253530312e-06
+            ],
+            "clipped_samples": 0,
+            "silent": false
+          },
+          "candidate": {
+            "rms_dbfs": -17.96141334735904,
+            "peak_dbfs": -10.156384006678774,
+            "dc_per_channel": [
+              -3.1921927075018175e-06,
+              2.4262358238047455e-06
+            ],
+            "clipped_samples": 0,
+            "silent": false
+          },
+          "residual_rms_dbfs": -125.38236700761763,
+          "snr_db": 107.42095775442013,
+          "correlation": 1.0000000000001086,
+          "level_delta_db": -4.094161557333109e-06,
+          "envelope_rmse": 2.621617909426277e-07,
+          "spectral_magnitude_rmse_db": 2.8010609252001162e-05,
+          "normalization": "none",
+          "status": "measurement_only_not_a_compatibility_verdict",
+          "residual_peak_dbfs": -97.03615785930884,
+          "worst_10ms_residual_rms_dbfs": -109.6825536017148,
+          "unequal_float_words": 198,
+          "float_words": 32768,
+          "screen_pass": true
+        },
+        "input_sha256": "81174fb74f83ca4fd37405ca0f3aefcb7635f82b269c4919d4c231368968f6d7"
+      }
+    ],
+    "primitive": {
+      "points": 1000001,
+      "max_error_vs_production": 5.2034854888916016e-05,
+      "max_error_vs_ideal_power": 2.149429740272435e-05,
+      "production_vs_ideal_max": 5.397175698718115e-05,
+      "real_remainder_bound_at_endpoint": 2.4100364685058596e-05,
+      "gain_at_threshold_production": 1.0,
+      "gain_at_threshold_surrogate": 1.0,
+      "unguarded_ratio5_gain_production": 0.2349252700805664,
+      "unguarded_ratio5_gain_surrogate": 164.4783935546875,
+      "max_error_ratio": 1.0712623596191406
+    },
+    "secondary_alias": {
+      "diagnostic": "Instantaneous rectified level; NOT actual Fatstack envelope/control topology",
+      "direct1x_vs_periodic_ideal128_rms_dbfs": -46.021663115066886,
+      "surrogate1x_vs_periodic_ideal128_rms_dbfs": -46.0235613198315,
+      "reference64_vs128_rms_dbfs": -121.10893880576936,
+      "frequency_hz": 7998.046875,
+      "amplitude": 0.24,
+      "threshold": 0.2
+    },
+    "generic_contracts": 10002,
+    "contracts_sanitized": true
+  },
+  "conclusion": "Local real-power residual is not a transparent replacement for the production approximate log/exp gain law. Upstream nonlinear gain can generate aliasing before the final clipper, which final clipper oversampling cannot undo. This diagnostic does not quantify complete-plugin alias reduction or cost.",
+  "limits": [
+    "Isolated compressor topology, not SDK wrapper, adaptive ceilings,32frame delay,state or full-core integration.",
+    "Primary envelope uses existing44100 decay policy, fixedthreshold=.2 and supplied stereo linked peak; actual plugin threshold/makeup/filter/control composition not included.",
+    "Secondary periodic reference uses instantaneous level, not actual slow envelope; it establishes gain-curve alias potential only. No continuous-time or full-plugin oracle.",
+    "Fourth-order real-power remainder excludes Float arithmetic and production fastapprox mismatch. Guard boundaries can introduce discontinuity.",
+    "No CPU clocks, hardware, listening or universal quality claim."
+  ],
+  "candidate_path": "/private/tmp/fatstack-r2-053/probe.dylib",
+  "toolchain": {
+    "package": "freqheads-dsp-lab",
+    "version": "1.2.0.dev6",
+    "source_commit": "a88aeb1fca6d05d12e6ce8818a9e3cb279d9127a"
+  }
+}

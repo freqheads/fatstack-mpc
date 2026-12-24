@@ -1,0 +1,35 @@
+--- /dev/null
++++ b/src/dsp_lab/include/dsp_lab/runtime_cascade_f32.hpp
+@@ -0,0 +1,21 @@
++#pragma once
++#include <dsp_lab/runtime_fir_f32.hpp>
++#include <array>
++#include <vector>
++namespace dsp_lab::runtime {
++class Cascade3F32 {
++ std::array<PolyphaseFirF32<FirF32>,3> up;
++ std::array<FirF32,3> down;
++ std::array<float,512> a{},b{};
++public:
++ void configure(const std::array<std::vector<float>,3>& taps) {
++  for(unsigned s=0;s<3;++s){auto u=taps[s];for(auto&v:u)v*=2;up[s].configure(u,2,64u<<s);down[s].configure(taps[s],128u<<s,2);}
++ }
++ void reset(){for(auto&v:up)v.reset();for(auto&v:down)v.reset();}
++ template<class Curve> bool process(const float* x,float*y,unsigned n,Curve curve){
++  if(!n||n>64||!x||!y)return false;
++  up[0].process(x,a.data(),n);up[1].process(a.data(),b.data(),2*n);up[2].process(b.data(),a.data(),4*n);
++  for(unsigned i=0;i<8*n;++i)a[i]=curve(a[i]);
++  down[2].process(a.data(),b.data(),8*n);down[1].process(b.data(),a.data(),4*n);down[0].process(a.data(),y,2*n);return true;
++ }
++};}
+--- /dev/null
++++ b/docs/api/runtime_cascade_f32.md
+@@ -0,0 +1,2 @@
++# Cascade3F32 proposal
++configure(array<vector<float>,3>) copies causal lowpass stages; caller coefficients supply units/scaling/delay. Three2xup and three2xdown stages, curve callback at8x. Float separateMAC follows001; no FMA policy change. configure may allocate/throw; process noallocation, supports1..64inputframes, disjointinput/output; invalidnull/count returnsfalse. reset clearsallhistory. Instanceowns state/scratch; notthreadsafe. Latency is sum((Li-1)/2**(i+1))baseframes roundtrip. Example stages33/33/65 =>32frames. Curve mustnotthrow/allocate; finiteinput/curveoutput callerprecondition. No universal response/alias guarantee. Float32 dependency001 retained separately.
+--- /dev/null
++++ b/tests/cpp/cascade_f32.cpp
+@@ -0,0 +1,3 @@
++#include <dsp_lab/runtime_cascade_f32.hpp>
++#include <cassert>
++int main(){using namespace dsp_lab::runtime;Cascade3F32 a,b;std::array<std::vector<float>,3> taps{{{.25f,.5f,.25f},{.25f,.5f,.25f},{.25f,.5f,.25f}}};a.configure(taps);b.configure(taps);float x[64],y[64],z[64];for(int i=0;i<64;++i)x[i]=float(i%7)/10;auto identity=[](float v){return v;};assert(!a.process(x,y,0,identity));assert(!a.process(x,y,65,identity));assert(!a.process(nullptr,y,1,identity));assert(a.process(x,y,64,identity));for(int i=0;i<64;++i)assert(b.process(x+i,z+i,1,identity));for(int i=0;i<64;++i)assert(y[i]==z[i]);a.reset();assert(a.process(x,z,64,identity));for(int i=0;i<64;++i)assert(y[i]==z[i]);}

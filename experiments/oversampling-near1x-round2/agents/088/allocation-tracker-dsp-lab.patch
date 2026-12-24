@@ -1,0 +1,109 @@
+--- /dev/null
++++ b/docs/api/allocation_tracker.md
+@@ -0,0 +1,36 @@
++# Requested C++ allocation bookkeeping (proposal)
++
++`dsp_lab::diagnostics::RequestedAllocationTracker<Capacity>` is a fixed-capacity,
++single-threaded diagnostic ledger. It tracks requested bytes, not resident memory,
++allocator rounding, headers, stack, globals or allocations not registered by the
++caller. Include `<dsp_lab/allocation_tracker.hpp>`; C++17, standard library only.
++
++The caller owns pointers and allocation/deallocation hooks. `allocate(pointer,
++bytes)` records one live non-null pointer; zero requested bytes are permitted.
++Null/duplicate pointers, full capacity or size/counter overflow return false and
++leave state unchanged. `release(pointer)` forgets a live record and returns true;
++unknown/null pointers return false. Neither method frees or dereferences a pointer.
++Pointer reuse after release is supported. Capacity must be positive.
++
++`liveBytes()` and `peakBytes()` return requested live/peak byte counts.
++`allocationCount()` counts successful registrations since construction.
++`resetPeak()` sets the peak to the current live byte count; it preserves live
++records and cumulative allocation count. Construction starts with no records.
++There is no heap allocation, locking, exception or I/O; operations take O(Capacity)
++time and storage is O(Capacity). This is diagnostic instrumentation, with no
++production real-time performance guarantee. It is not thread-safe; a concurrent
++host needs a separately validated tracking design. Global new hooks must cover
++the allocation forms being studied; this class does not install such hooks.
++
++```cpp
++int owned_elsewhere;
++dsp_lab::diagnostics::RequestedAllocationTracker<16> ledger;
++bool registered=ledger.allocate(&owned_elsewhere,sizeof owned_elsewhere);
++if(registered) ledger.release(&owned_elsewhere);
++```
++
++Run `clang++ -std=c++17 -Isrc/dsp_lab/include tests/cpp/allocation_tracker.cpp -o
++/tmp/allocation-tracker-test` and the resulting executable. Contracts cover
++duplicate/null/unknown pointers, capacity exhaustion, pointer reuse, zero-byte
++requests, byte-count overflow and peak reset. This proposal still needs shared
++suite/package/API-index integration and a published pin before consumer promotion.
+--- /dev/null
++++ b/src/dsp_lab/include/dsp_lab/allocation_tracker.hpp
+@@ -0,0 +1,41 @@
++#pragma once
++#include <array>
++#include <cstddef>
++#include <limits>
++
++namespace dsp_lab::diagnostics {
++// Single-threaded diagnostic bookkeeping. Does not allocate or own pointers.
++template<std::size_t Capacity> class RequestedAllocationTracker {
++    static_assert(Capacity > 0, "Positive tracker capacity required");
++    struct Slot { const void* pointer=nullptr; std::size_t bytes=0; };
++    std::array<Slot,Capacity> slots_{};
++    std::size_t live_=0,peak_=0,count_=0;
++public:
++    constexpr RequestedAllocationTracker() noexcept = default;
++    // Null, duplicate, capacity exhaustion or counter overflow: false, no mutation.
++    bool allocate(const void* pointer,std::size_t bytes) noexcept {
++        if(!pointer || bytes>std::numeric_limits<std::size_t>::max()-live_
++            || count_==std::numeric_limits<std::size_t>::max()) return false;
++        std::size_t empty=Capacity;
++        for(std::size_t i=0;i<Capacity;++i){
++            if(slots_[i].pointer==pointer)return false;
++            if(!slots_[i].pointer && empty==Capacity)empty=i;
++        }
++        if(empty==Capacity)return false;
++        slots_[empty]={pointer,bytes};live_+=bytes;
++        if(live_>peak_)peak_=live_;
++        ++count_;return true;
++    }
++    bool release(const void* pointer) noexcept {
++        if(!pointer)return false;
++        for(auto& slot:slots_)if(slot.pointer==pointer){
++            live_-=slot.bytes;slot={};return true;
++        }
++        return false;
++    }
++    void resetPeak() noexcept {peak_=live_;}
++    std::size_t liveBytes() const noexcept {return live_;}
++    std::size_t peakBytes() const noexcept {return peak_;}
++    std::size_t allocationCount() const noexcept {return count_;}
++};
++}
+--- /dev/null
++++ b/tests/cpp/allocation_tracker.cpp
+@@ -0,0 +1,23 @@
++#include <dsp_lab/allocation_tracker.hpp>
++#include <cassert>
++#include <limits>
++int main(){
++    dsp_lab::diagnostics::RequestedAllocationTracker<2> t;
++    int a=0,b=0,c=0;
++    assert(t.liveBytes()==0&&t.peakBytes()==0&&t.allocationCount()==0);
++    assert(!t.allocate(nullptr,8));
++    assert(t.allocate(&a,8)&&t.allocate(&b,16));
++    assert(t.liveBytes()==24&&t.peakBytes()==24&&t.allocationCount()==2);
++    assert(!t.allocate(&a,1)&&!t.allocate(&c,1));
++    assert(t.liveBytes()==24&&t.allocationCount()==2);
++    assert(!t.release(nullptr)&&!t.release(&c));
++    assert(t.release(&a)&&!t.release(&a));
++    assert(t.liveBytes()==16&&t.peakBytes()==24);
++    t.resetPeak();assert(t.peakBytes()==16);
++    assert(t.allocate(&c,0)&&t.allocationCount()==3&&t.liveBytes()==16);
++    assert(t.release(&c)&&t.release(&b)&&t.liveBytes()==0);
++    assert(t.allocate(&a,std::numeric_limits<std::size_t>::max()));
++    assert(!t.allocate(&b,1));assert(t.liveBytes()==std::numeric_limits<std::size_t>::max());
++    assert(t.release(&a)&&t.allocate(&b,1)&&t.release(&b));
++    assert(t.allocationCount()==5&&t.liveBytes()==0);
++}

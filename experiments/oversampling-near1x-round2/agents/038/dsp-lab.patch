@@ -1,0 +1,44 @@
+--- /dev/null
++++ b/src/dsp_lab/include/dsp_lab/runtime_tanh_lut.hpp
+@@ -0,0 +1,28 @@
++#pragma once
++#include <array>
++#include <cmath>
++#include <algorithm>
++#include <dsp_lab/runtime_dynamics.hpp>
++namespace dsp_lab::runtime {
++// Hermite interpolation of tanh on [0,10]; odd extension. No allocation.
++// Construct outside processing; nonfinite and outside-domain inputs use std::tanh.
++template<unsigned N=512> class CubicTanhLut {
++    static_assert(N>0); std::array<float,N+1> value{},slope{};
++public:
++    CubicTanhLut() noexcept { for(unsigned i=0;i<=N;++i){double t=std::tanh(double(i)*10./N);value[i]=float(t);slope[i]=float((1.-t*t)*10./N);} }
++    float operator()(float input) const noexcept {
++        float x=std::abs(input);if(!(x<10.f))return std::tanh(input);
++        float pos=x*(float(N)/10.f);unsigned i=std::min(unsigned(pos),N-1);float t=pos-float(i);
++        float a=value[i], b=value[i+1],c=slope[i],d=slope[i+1];
++        float y=((2.f*a-2.f*b+c+d)*t+(-3.f*a+3.f*b-2.f*c-d))*t*t+c*t+a;
++        return std::copysign(y,input);
++    }
++};
++template<class Tanh> inline float softClipWithTanh(float input,float knee,const Tanh& tanh) noexcept {
++    input=finiteSaturate(input);knee=std::isfinite(knee)?std::clamp(knee,0.f,1.f):1.f;
++    if(std::abs(input)<knee)return input;float span=1.f-knee;
++    if(!(span>0.f))return std::clamp(input,-1.f,1.f);
++    float above=(std::abs(input)-knee)/span;
++    return std::copysign(std::fma(tanh(above),span,knee),input);
++}
++}
+--- /dev/null
++++ b/docs/api/runtime_tanh_lut.md
+@@ -0,0 +1,2 @@
++# CubicTanhLut<N=512> proposal
++Float input/output, dimensionless tanh argument. Constructor initializes N+1 values and per-cell slopes using double std::tanh, so construct outside processing. operator() is const, nonallocating, stateless, zero-latency, odd; finite abs(x)<10 uses Float Hermite evaluation with caller contraction policy. Other inputs use std::tanh. Storage is 2*(N+1)*sizeof(float), ownership internal. No reset required. No universal error proof: bounded native tests report observed error only. softClipWithTanh(input,knee,evaluator) preserves existing finiteSaturate and knee sanitization, span/scaling and explicit Float fma; evaluator must accept nonnegative dimensionless arguments, no allocation/throws. Example: CubicTanhLut<> table; float y=softClipWithTanh(1.f,.9f,table). Table generation/platform arithmetic require consumer acceptance.
+--- /dev/null
++++ b/tests/cpp/tanh_lut.cpp
+@@ -0,0 +1,5 @@
++#include <dsp_lab/runtime_tanh_lut.hpp>
++#include <cstdio>
++#include <cassert>
++#include <limits>
++int main(){dsp_lab::runtime::CubicTanhLut<> t;double primitive=0,clip=0;unsigned long long nonexact=0;for(int i=-1000000;i<=1000000;++i){float x=float(i)*.00002f;primitive=std::max(primitive,double(std::abs(t(x)-std::tanh(x))));for(float k:{0.f,.1f,.9f,.999f,1.f}){float a=dsp_lab::runtime::softClip(x,k),b=dsp_lab::runtime::softClipWithTanh(x,k,t);clip=std::max(clip,double(std::abs(a-b)));if(a!=b)++nonexact;assert(std::isfinite(b));}}for(float x:{0.f,-0.f,std::numeric_limits<float>::infinity(),-std::numeric_limits<float>::infinity(),std::numeric_limits<float>::quiet_NaN()}){float a=dsp_lab::runtime::softClip(x,.9f),b=dsp_lab::runtime::softClipWithTanh(x,.9f,t);assert(a==b);}printf("{\"primitive_max_abs_error\":%.17g,\"softclip_max_abs_error\":%.17g,\"softclip_nonexact\":%llu}\n",primitive,clip,nonexact);}

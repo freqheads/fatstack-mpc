@@ -1,0 +1,46 @@
+--- /dev/null
++++ b/src/dsp_lab/include/dsp_lab/runtime_tanh_reduced.hpp
+@@ -0,0 +1,18 @@
++#pragma once
++#include <cmath>
++namespace dsp_lab::runtime {
++// Dimensionless signed input; caller retains the sound-specific knee mapping.
++inline float tanhReducedFloat(float x) noexcept {
++ if (std::isnan(x)) return x;
++ const float a=std::abs(x);
++ if (a<0x1p-12f) return x; // preserve tiny/subnormal signed words
++ if (a>=10.f) return std::copysign(1.f,x);
++ const float q=a*.25f,z=q*q;
++ const float numerator=std::fma(z,std::fma(z,378.f+z,17325.f),135135.f);
++ const float denominator=std::fma(z,std::fma(z,std::fma(28.f,z,3150.f),62370.f),135135.f);
++ float t=q*numerator/denominator;
++ t=(2.f*t)/std::fma(t,t,1.f);
++ t=(2.f*t)/std::fma(t,t,1.f);
++ return std::copysign(t,x);
++}
++}
+--- /dev/null
++++ b/docs/api/runtime_tanh_reduced.md
+@@ -0,0 +1,2 @@
++# Reduced-range Float tanh experiment
++`tanhReducedFloat(float x) noexcept`: dimensionless signed Float -> Float. For |x|<2^-12 return x preserving tiny/subnormal/signedzero; NaN returns originalNaN, infinity and |x|>=10 return signed1. Otherwise a/4 feeds Pade7/6 and two double-angle reconstructions. Explicit std::fma in rational/double-angle denominator, other multiplies/divides separately rounded. No state/allocation/latency. Caller supplies sound-specific knee and finite-input containment. No std::tanh fallback in processing. Constants mathematical Pade coefficients; no copied external code. Error measurements are sampled native-only, not formal all-domain bounds. Plateaus require platform qualification (010/016), ARM32 not established. Example tanhReducedFloat(0.f)==0.f. Full package/suite not accepted.
+--- /dev/null
++++ b/tests/cpp/rational.cpp
+@@ -0,0 +1,3 @@
++#include <dsp_lab/runtime_tanh_reduced.hpp>
++#include <cstdio>
++int main(){float worst=0,where=0;unsigned neq=0;for(unsigned i=0;i<=1000000;++i){float x=20.f*i/1000000.f-10.f;float a=dsp_lab::runtime::tanhReducedFloat(x),b=std::tanh(x);float e=std::abs(a-b);if(e>worst){worst=e;where=x;}neq+=a!=b;}printf("%.12g %.9g %u\n",worst,where,neq);}
+--- /dev/null
++++ b/tests/cpp/reduced_contracts.cpp
+@@ -0,0 +1,11 @@
++#include <dsp_lab/runtime_tanh_reduced.hpp>
++#include <cassert>
++#include <initializer_list>
++#include <algorithm>
++#include <cstdint>
++#include <cstring>
++#include <cstdio>
++#include <limits>
++float fromBits(uint32_t b){float x;std::memcpy(&x,&b,4);return x;}
++uint32_t bits(float x){uint32_t b;std::memcpy(&b,&x,4);return b;}
++int main(){unsigned directed=0;for(uint32_t b:{0u,1u,2u,0x007fffffu,0x00800000u,0x33800000u,0x397fffffu})for(uint32_t sign:{0u,0x80000000u}){float x=fromBits(b|sign);assert(bits(dsp_lab::runtime::tanhReducedFloat(x))==bits(x));assert(bits(std::tanh(x))==bits(x));++directed;}for(float x:{10.f,11.f,16.f,1e10f,std::numeric_limits<float>::max(),std::numeric_limits<float>::infinity()})for(float sign:{-1.f,1.f}){assert(dsp_lab::runtime::tanhReducedFloat(sign*x)==sign);assert(std::tanh(sign*x)==sign);++directed;}assert(std::isnan(dsp_lab::runtime::tanhReducedFloat(std::numeric_limits<float>::quiet_NaN())));++directed;float maxe=0;uint32_t rng=37;unsigned finite=0;for(unsigned i=0;i<1000000;++i){rng=rng*1664525u+1013904223u;float x=fromBits(rng);if(!std::isfinite(x))continue;float y=dsp_lab::runtime::tanhReducedFloat(x);assert(std::isfinite(y)&&std::abs(y)<=1.f);maxe=std::max(maxe,std::abs(y-std::tanh(x)));++finite;}printf("%u %u %.12g\n",directed,finite,maxe);}

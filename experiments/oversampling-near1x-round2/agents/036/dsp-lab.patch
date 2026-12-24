@@ -1,0 +1,24 @@
+--- /dev/null
++++ b/src/dsp_lab/include/dsp_lab/runtime_tanh_rational.hpp
+@@ -0,0 +1,10 @@
++#pragma once
++#include <cmath>
++namespace dsp_lab::runtime {
++// Positive argument only; rational on[0,3], library fallback elsewhere.
++inline float tanhRationalBounded(float x) noexcept {
++ if (!(x>=0.f && x<=3.f)) return std::tanh(x);
++ const float z=x*x;
++ return x*(135135.f+z*(17325.f+z*(378.f+z)))/(135135.f+z*(62370.f+z*(3150.f+28.f*z)));
++}
++}
+--- /dev/null
++++ b/docs/api/runtime_tanh_rational.md
+@@ -0,0 +1,2 @@
++# Bounded rational tanh experiment
++`tanhRationalBounded(float x) noexcept` evaluates a fixed7/6 Pade rational on dimensionless nonnegative[0,3], std::tanh fallback otherwise. No state/allocation/latency; caller controls compiler contraction. Finite/nonfinite fallback follows libm. Coefficient origin: standard tanh Pade7/6 coefficients, public mathematical constants; no external code copied. This measured primitive error is not a rigorous interval proof, minimax claim, or hardware acceptance. Example: assert(tanhRationalBounded(0.f)==0.f). Full shared suite/package acceptance not claimed.
+--- /dev/null
++++ b/tests/cpp/rational.cpp
+@@ -0,0 +1,3 @@
++#include <dsp_lab/runtime_tanh_rational.hpp>
++#include <cstdio>
++int main(){float worst=0,where=0;unsigned neq=0;for(unsigned i=0;i<=1000000;++i){float x=3.f*i/1000000.f;float a=dsp_lab::runtime::tanhRationalBounded(x),b=std::tanh(x);float e=std::abs(a-b);if(e>worst){worst=e;where=x;}neq+=a!=b;}printf("%.12g %.9g %u\n",worst,where,neq);}

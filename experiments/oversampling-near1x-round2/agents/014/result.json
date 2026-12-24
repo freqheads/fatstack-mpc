@@ -1,0 +1,139 @@
+{
+  "worker_id": "014",
+  "question": "Local tanh polynomial residual plus bandlimit remainder as lower-factor gate; history counterexamples",
+  "kind": "experiment",
+  "status": "isolated_gate_tested_no_promotion",
+  "method": "Actual001Float32up/down FIR2xvs8x, actualsharedsoftClipknee.9. Sixcomplete2048sample startup/steady/step/impulse/alternatingrecords. Uses013degree7real+IEEEprimitivebound5.414964e-7 only when EVERY retained highrate argument<=.25. Trianglebound explicitly adds linearresponse mismatch, bothdecimatorL1 residualsuprema and conservative2e-4 numerical allowance. No unsupported bandlimit assumption; no currentinput-only gate accepted.",
+  "commands": [
+    [
+      "clang++",
+      "-std=c++17",
+      "-O2",
+      "-ffp-contract=off",
+      "-fno-fast-math",
+      "-isystem",
+      "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1",
+      "-I/private/tmp/fatstack-r2-014/dsp-lab/src/dsp_lab/include",
+      "-I/private/tmp/fatstack-r2-001/dsp-lab/src/dsp_lab/include",
+      "-I/private/tmp/fatstack-1.3-release-venv/lib/python3.13/site-packages/dsp_lab/include",
+      "/private/tmp/fatstack-r2-014/probe.cpp",
+      "-o",
+      "/private/tmp/fatstack-r2-014/probe"
+    ],
+    [
+      "/private/tmp/fatstack-r2-014/probe"
+    ],
+    [
+      "clang++",
+      "-fsanitize=address,undefined",
+      "-std=c++17",
+      "-O2",
+      "-ffp-contract=off",
+      "-fno-fast-math",
+      "-isystem",
+      "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1",
+      "-I/private/tmp/fatstack-r2-014/dsp-lab/src/dsp_lab/include",
+      "-I/private/tmp/fatstack-r2-001/dsp-lab/src/dsp_lab/include",
+      "-I/private/tmp/fatstack-1.3-release-venv/lib/python3.13/site-packages/dsp_lab/include",
+      "/private/tmp/fatstack-r2-014/probe.cpp",
+      "-o",
+      "/private/tmp/fatstack-r2-014/probe-san"
+    ],
+    [
+      "/private/tmp/fatstack-r2-014/probe-san"
+    ]
+  ],
+  "scalar_results": {
+    "records": 6,
+    "valid_complete_domain_records": 1,
+    "violations": 0,
+    "current_only_false_safe_frames": 2181,
+    "history_rejections": 234
+  },
+  "cases": [
+    {
+      "pattern": 0,
+      "domain_valid": true,
+      "max_argument": 0,
+      "actual_peak_difference": 1.41561e-07,
+      "linear_difference": 1.41561e-07,
+      "bound": 0.0002,
+      "bound_holds": true,
+      "current_only_false_safe_frames": 0,
+      "history_rejections_after_current_guard": 0
+    },
+    {
+      "pattern": 1,
+      "domain_valid": false,
+      "max_argument": 1.38781,
+      "actual_peak_difference": 0.000499215,
+      "linear_difference": 5.96046e-07,
+      "bound": null,
+      "bound_holds": true,
+      "current_only_false_safe_frames": 2021,
+      "history_rejections_after_current_guard": 40
+    },
+    {
+      "pattern": 2,
+      "domain_valid": false,
+      "max_argument": 81.3288,
+      "actual_peak_difference": 0.0223119,
+      "linear_difference": 6.67572e-06,
+      "bound": null,
+      "bound_holds": true,
+      "current_only_false_safe_frames": 33,
+      "history_rejections_after_current_guard": 49
+    },
+    {
+      "pattern": 3,
+      "domain_valid": false,
+      "max_argument": 64.6005,
+      "actual_peak_difference": 0.132506,
+      "linear_difference": 1.47568e-06,
+      "bound": null,
+      "bound_holds": true,
+      "current_only_false_safe_frames": 37,
+      "history_rejections_after_current_guard": 36
+    },
+    {
+      "pattern": 4,
+      "domain_valid": false,
+      "max_argument": 81.3288,
+      "actual_peak_difference": 0.0596688,
+      "linear_difference": 5.72205e-06,
+      "bound": null,
+      "bound_holds": true,
+      "current_only_false_safe_frames": 37,
+      "history_rejections_after_current_guard": 57
+    },
+    {
+      "pattern": 5,
+      "domain_valid": false,
+      "max_argument": 68.0539,
+      "actual_peak_difference": 0.127124,
+      "linear_difference": 3.09944e-06,
+      "bound": null,
+      "bound_holds": true,
+      "current_only_false_safe_frames": 53,
+      "history_rejections_after_current_guard": 52
+    }
+  ],
+  "hashes": {
+    "recipe": "4689fbcd83e5cfcfdaafe74e5e0438ca1e4a8c6c5e72b800c5071c2c23953c2d",
+    "source": "eacd411d63e8c44bbefa2ba5f16221bd88c1137df61c5f41cec9aac5587f831f",
+    "binary": "fbb4d93f0e742f6279a118665986bd6923b9022f6fb9b51b98cc6660263a44f0",
+    "input": "20be64bc301ac4801fb90933d4330cc2b46c108731ff3355453b8957be10ac31",
+    "shared_header": "7915ed02ec596b6ee38594a7355f051e7046ae01abbce09bd6d810a8d6ebfc69"
+  },
+  "conclusion": "Current-point polynomial proximity does not authorize lower-factor output equality: nonlinear interpolation/decimation history creates false-safe frames. Complete-domain residual bound is conservative and rejects highdrive histories; no certified useful bandlimitedlowerfactorgate established.",
+  "limits": [
+    "IsolatedAppleARM64clipperpaths notwholewrapper/controllers; noCPU/hardware/listening.",
+    "Numeric2e-4roundoff allowance conservative exploratory not formal Float proof; no promotion fromfinite checks.",
+    "No independentreference fidelity improvement or approvedqualitythreshold.",
+    "Bound computes/observesbothrates offline, so not demonstrated cheaper controller; no totalCPU claim.",
+    "No bandlimit remainder certified: primitive localdegree doesnotestablish input/output bandwidth, especially near knee and metadata changes.",
+    "Only1/6complete domains valid; rejected cases are not successful certificates."
+  ],
+  "sanitizers": "ASAN+UBSAN same scalar results",
+  "negative_control": "Deliberately wrong current-input<=.925 assumes2e-7 between-rate budget; diagnostic NOT approved fidelity/audibility threshold."
+}

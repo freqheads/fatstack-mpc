@@ -1,0 +1,5 @@
+# Worker034 frozen objective
+
+Falsify a proposed independent-band clipping shortcut under an ideal, exact input separation. The thin Fatstack topology is `softClip(low,knee)+softClip(high,knee)` versus `softClip(low+high,knee)`. The split is deliberately perfect: crossover imperfections cannot explain a failure. No new target is accepted; preserving full-band nonlinear intermodulation is the objective. Actual shared Float/FMA scaled-tanh softClip, knee 0.7.
+
+Three synthetic numeric diagnostic records, stereo, 8192 frames, 48kHz: coherent 3k/5k equal0.6; 1500/9500 equal1.2; and below-knee 3k/5k equal0.1 negative control. Full records have 512 zero startup frames, 512 raised-cosine attack, 1024 zero tail and 512 release. Also retain complete periodic records as explicitly secondary Fourier diagnostics. Independent analytic-input 128x Fourier lowpass reference versus64x checks convergence; this is a periodic clipper-only oracle, not a full-wrapper/startup oracle. No fitted gain/delay/normalization. 32-frame product latency is untested. No CPU timing, listening or hardware claim.

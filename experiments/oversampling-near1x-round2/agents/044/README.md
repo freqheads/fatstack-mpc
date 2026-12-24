@@ -1,0 +1,11 @@
+# History-aware 4× beneath8× residual audit
+
+The native isolated Float32 FIR/Float-FMA tanh paths pass7/7 complete-record selected-route engineering screens, versus2/7 for always4× and2/7 for the current-input-only negative control. Across57,344 frames,20,875 satisfy the declared0.001 peak-error budget; no observed bound violation occurs. The current-input-only control has4,385 false-safe frames against this budget. Quiet and near-knee records select4× throughout, but hot high-frequency and inharmonic records certify only their startup, providing no sustained driven-route reduction.
+
+For each factor, the real-arithmetic triangle bound uses the complete causal decimator history of `delta - span*tanh(delta/span) <= min(delta,delta^3/(3*span^2))`, supplied by unchanged private DSP Lab040 API. Add both residual envelopes to the absolute difference of the actual Float linear paths, then add both IEEE ordered-MAC discrepancies and the explicit2e−7 primitive allowance. Prefix maxima keep the arithmetic allowance causal and conservative after hot events. Twenty-four prefix tests establish that appending future data changes neither the observed output nor decision bound in the tested prefixes. Eight native contract records pass normally and under ASan/UBSan.
+
+The real tanh envelope is analytic; the Float/libm allowance is empirical. This is not a universal numerical certificate.0.001 is a declared diagnostic peak budget, not an approved hearing or CPU cutoff, and alone does not establish RMS/SNR/10ms gates. Actual full-record scores are retained separately without fitting, normalization or deletion.
+
+Both4× and8× interpolation, clipping, linear FIR and absolute-error histories run in this audit. It is not a cheap production detector and has no full SDK/CMSIS/state-handover integration, CPU measurement, improved-reference fidelity, MPC execution or listening acceptance. The original32-frame filter composition is unchanged. Only duplicated-mono metric transport is used, not an independent stereo cohort.
+
+Reproduce with the resources.json interpreter: `run.py`, then `qualify.py`. Both reuse existing001/040 private DSP Lab headers unchanged; snapshots and their hashes are retained locally, so no new generic API or patch is introduced. Native binary/dense records remain local under `/private/tmp/fatstack-r2-044/`.

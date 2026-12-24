@@ -1,0 +1,7 @@
+# Decimator endpoint pruning experiment
+
+Reuses worker025 PRIVATE DSP Lab SparseFirF32/PolyphaseSparseFirF32 and worker001 ownership/reset/reserve/stride contracts; all support positions and 32-frame product delay remain. Reconstruct with pinned experiment Python: run `run.py`, then `qualify.py`. New bound test is retained in DSP Lab patch and `clip_bound.cpp`.
+
+Only the first/last two base frames of decimation coefficients are zeroed. Interpolation and clipping remain unchanged, isolating a mechanism distinct from worker025. The real-arithmetic bound is `maxPostGain * B * sum(abs(omittedDecimationTaps))`; B bounds **high-rate postclip samples**, not filtered/final output. Actual softClip finite-saturates input, clamps knee to [0,1], and uses scaled tanh/FMA. Conditional B=1+2u assumes platform tanh endpoints stay bounded; 20,020,000 directed-knee/random-Float checks observe |clip|<=1, no universal libm claim. Float ordered-accumulation allowance is explicit in JSON.
+
+Output trim reaches +12dB; core Gain reaches +36dB, which is a separate control. Engineering screens are retained separately from peak-budget certificates. Nine of twelve +12dB trim records pass; three fail the RMS screen despite conservative peak budgets. AutoGain off only. Sparse coefficient branches may cost more than SIMD CMSIS; no CPU/timing claim. Skipping zero products changes Inf/overflow/signed-zero behavior in some circumstances, so general finite/FP semantics remain unqualified.

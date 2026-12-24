@@ -1,0 +1,22 @@
+--- /dev/null
++++ b/src/dsp_lab/experimental_minimum_phase.py
+@@ -0,0 +1,19 @@
++"""Offline minimum-phase FIR design proposal; optional SciPy, no runtime dependency."""
++def minimum_phase_fir(coefficients, *, n_fft=65536):
++    """Return same-length float64 homomorphic spectral factor, half=False.
++
++    coefficients: finite real 1-D array of >=3 taps, nonzero DC. n_fft must
++    be an integer >=16*len(taps). Optional scipy import occurs on call.
++    Output is newly owned and normalized to input DC sum. No state,
++    allocation or processing-time guarantees; latency/group delay must be
++    qualified by consumer. Raises ValueError for invalid input. This is an
++    approximation to input magnitude, not a linear-phase equivalent.
++    """
++    import numpy as np
++    from scipy.signal import minimum_phase
++    x=np.asarray(coefficients,dtype=np.float64)
++    if x.ndim!=1 or len(x)<3 or not np.all(np.isfinite(x)) or not abs(x.sum())>1e-15:
++        raise ValueError('finite 1-D taps with nonzero DC required')
++    if not isinstance(n_fft,int) or n_fft<16*len(x): raise ValueError('n_fft too small')
++    y=minimum_phase(x,method='homomorphic',n_fft=n_fft,half=False)
++    return y*(x.sum()/y.sum())

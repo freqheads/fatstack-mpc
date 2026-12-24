@@ -1,0 +1,39 @@
+--- /dev/null
++++ b/docs/api/runtime_cascade_stages_f32.md
+@@ -0,0 +1,2 @@
++# CascadeStagesF32<Stages>, private proposal
++Stages is1..3. configure(array<vector<float>,Stages>) owns coefficients/history and allocates; coefficients are caller-provided causal lowpass with unity DC. Interpolation internally multiplies taps by2 per stage. reset clears all history. process(const float*,float*,unsigned,Curve) accepts1..64 frames, disjoint input/output, returnsfalse for null/count invalid. Process does not allocate and invokes Curve exactly2^Stages times per input frame; callback must not throw/allocate. Finite input/coefficient/curveoutput precondition; no change to production FP environment. Scalar Float32 separate multiply/add arithmetic inherited001. Not thread safe per instance. State/scratch instance-owned. Roundtrip linear group delay sum((length[s]-1)/2^(s+1)) base frames; callback nonlinear behavior is caller responsibility. No implicit latency padding. Example Stages2 lengths49,33 ->32 frames; Stages3 lengths49,17,33 ->32 frames. No quality or speed guarantee.
+--- /dev/null
++++ b/src/dsp_lab/include/dsp_lab/runtime_cascade_stages_f32.hpp
+@@ -0,0 +1,23 @@
++#pragma once
++#include <dsp_lab/runtime_fir_f32.hpp>
++#include <array>
++#include <vector>
++#include <algorithm>
++namespace dsp_lab::runtime {
++template<unsigned Stages> class CascadeStagesF32 {
++ static_assert(Stages>=1 && Stages<=3);
++ std::array<PolyphaseFirF32<FirF32>,Stages> up;
++ std::array<FirF32,Stages> down;
++ std::array<float,512> a{},b{};
++public:
++ void configure(const std::array<std::vector<float>,Stages>& taps){for(unsigned s=0;s<Stages;++s){auto u=taps[s];for(auto&v:u)v*=2;up[s].configure(u,2,64u<<s);down[s].configure(taps[s],128u<<s,2);}}
++ void reset(){for(auto&v:up)v.reset();for(auto&v:down)v.reset();}
++ template<class Curve> bool process(const float*x,float*y,unsigned n,Curve curve){
++  if(!n||n>64||!x||!y)return false;
++  const float* src=x;float*dst=a.data();unsigned count=n;
++  for(unsigned s=0;s<Stages;++s){up[s].process(src,dst,count);count*=2;src=dst;dst=dst==a.data()?b.data():a.data();}
++  float*hi=const_cast<float*>(src);for(unsigned i=0;i<count;++i)hi[i]=curve(hi[i]);
++  for(unsigned r=Stages;r>0;--r){down[r-1].process(src,dst,count);count/=2;src=dst;dst=dst==a.data()?b.data():a.data();}
++  std::copy(src,src+n,y);return true;
++ }
++};}
+--- /dev/null
++++ b/tests/cpp/cascade_stages_f32.cpp
+@@ -0,0 +1,5 @@
++#include <dsp_lab/runtime_cascade_stages_f32.hpp>
++#include <cassert>
++#include <cstring>
++template<unsigned S>void test(){using namespace dsp_lab::runtime;CascadeStagesF32<S>a,b;std::array<std::vector<float>,S>h;for(auto&v:h)v={.25f,.5f,.25f};a.configure(h);b.configure(h);float x[64],y[64],z[64];for(int i=0;i<64;++i)x[i]=(i%7-3)*.1f;auto curve=[](float x){return x/(1.f+x*x);};assert(!a.process(x,y,0,curve));assert(!a.process(x,y,65,curve));assert(!a.process(nullptr,y,1,curve));a.process(x,y,64,curve);for(int i=0;i<64;++i)b.process(x+i,z+i,1,curve);assert(!memcmp(y,z,sizeof y));a.reset();a.process(x,z,64,curve);assert(!memcmp(y,z,sizeof y));}
++int main(){test<1>();test<2>();test<3>();}

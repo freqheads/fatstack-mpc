@@ -1,0 +1,66 @@
+--- a/mpc-skin/plugins/Fatstack/src/LimiterIsland.h
++++ b/mpc-skin/plugins/Fatstack/src/LimiterIsland.h
+@@ -1,10 +1,7 @@
+ // Experimental Fatstack-specific routing around shared DSP Lab FIR kernels.
+ #pragma once
+-#if FATSTACK_FIR_BACKEND == 2
+-#include <dsp_lab/runtime_cmsis_fir.hpp>
+-#else
++#include <dsp_lab/runtime_fir_f32.hpp>
+ #include <dsp_lab/runtime_fir.hpp>
+-#endif
+ #include <array>
+ #include <vector>
+ #include <algorithm>
+@@ -12,11 +9,7 @@
+ #include <cstdint>
+ 
+ class FatstackLimiterIsland {
+-#if FATSTACK_FIR_BACKEND == 2
+-    using Kernel=dsp_lab::runtime::CmsisFirF64;
+-#else
+     using Kernel=dsp_lab::runtime::FirF64;
+-#endif
+     struct Frame {
+         double input[2]{};
+         float legacy[2]{};
+@@ -28,8 +21,8 @@
+         int factor=2;
+         double interpolationL1=1;
+         std::array<dsp_lab::runtime::PolyphaseFirF64<Kernel>,2> up;
+-        std::array<Kernel,2> down;
+-        std::array<std::array<double,64>,2> output{};
++        std::array<dsp_lab::runtime::FirF32,2> down;
++        std::array<std::array<float,64>,2> output{};
+         void configure(int f) {
+             factor=f;std::vector<double> taps(std::size_t(32*f+1));double total=0;
+             constexpr double pi=3.14159265358979323846;
+@@ -40,12 +33,13 @@
+             for(auto& t:taps)t/=total;auto interpolation=taps;for(auto& t:interpolation)t*=f;
+             interpolationL1=1;
+             for(int phase=0;phase<f;++phase){double sum=0;for(std::size_t k=std::size_t(phase);k<interpolation.size();k+=std::size_t(f))sum+=std::abs(interpolation[k]);interpolationL1=std::max(interpolationL1,sum);}
+-            for(int c=0;c<2;++c){up[c].configure(interpolation,unsigned(f),64);down[c].configure(taps,std::size_t(64*f),unsigned(f));}
++            std::vector<float> down32(taps.begin(),taps.end());
++            for(int c=0;c<2;++c){up[c].configure(interpolation,unsigned(f),64);down[c].configure(down32,std::size_t(64*f),unsigned(f));}
+         }
+         void reset(){for(int c=0;c<2;++c){up[c].reset();down[c].reset();}}
+         void render(const std::array<Frame,128>& history,std::uint64_t start,int count) {
+             for(int c=0;c<2;++c){
+-                std::array<double,64> in{};std::array<double,512> hi{};
++                std::array<double,64> in{};std::array<double,512> hi{};std::array<float,512> clipped{};
+                 for(int n=0;n<count;++n)in[n]=history[(start+n)&127].input[c];
+                 up[c].process(in.data(),hi.data(),std::size_t(count));
+                 for(int n=0;n<count;++n){const auto t=start+std::uint64_t(n);
+@@ -56,10 +50,10 @@
+                         const float x=float(hi[n*factor+phase]);
+                         // Interpolation can ring before the base-rate activity gate wakes.
+                         // The memoryless clip must therefore always bound its own input.
+-                        hi[n*factor+phase]=fatstackDynamics::softClip(x,knee);
++                        clipped[n*factor+phase]=fatstackDynamics::softClip(x,knee);
+                     }
+                 }
+-                down[c].process(hi.data(),output[c].data(),std::size_t(count*factor));
++                down[c].process(clipped.data(),output[c].data(),std::size_t(count*factor));
+             }
+         }
+     };

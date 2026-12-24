@@ -1,0 +1,53 @@
+--- a/src/dsp_lab/include/dsp_lab/runtime_cmsis_fir_f32.hpp
++++ b/src/dsp_lab/include/dsp_lab/runtime_cmsis_fir_f32.hpp
+@@ -3,6 +3,7 @@
+ // and initialization functions with the SAME ARM_MATH_NEON definition as here.
+ #include "runtime_fir_f32.hpp"
+ #include <dsp/filtering_functions.h>
++#include <cstring>
+ 
+ namespace dsp_lab { namespace runtime {
+ // Owns coefficient/state storage. API matches FirF32, including phase-0 stride.
+@@ -34,6 +35,10 @@
+         state_.resize(extent+8,0.f);maximum_=maximum;
+         if(stride_==1)fir_.pState=state_.data();else decimator_.pState=state_.data();
+     }
++    bool copySignalStateFrom(const CmsisFirF32& other) noexcept {
++        if(maximum_!=other.maximum_ || stride_!=other.stride_ || reversed_.size()!=other.reversed_.size() || std::memcmp(reversed_.data(),other.reversed_.data(),reversed_.size()*sizeof(float))!=0 || state_.size()!=other.state_.size())return false;
++        std::copy(other.state_.begin(),other.state_.end(),state_.begin());return true;
++    }
+     void reset() noexcept {std::fill(state_.begin(),state_.end(),0.);}
+     std::size_t storageBytes() const noexcept {return (reversed_.capacity()+state_.capacity())*sizeof(float);}
+     bool process(const float* input,float* output,std::size_t count) noexcept {
+--- a/src/dsp_lab/include/dsp_lab/runtime_fir_f32.hpp
++++ b/src/dsp_lab/include/dsp_lab/runtime_fir_f32.hpp
+@@ -99,6 +99,11 @@
+         for(auto& phase:phases_)phase.reserve(maximum);
+         maximum_=maximum;
+     }
++    bool copySignalStateFrom(const PolyphaseFirF32& other) noexcept {
++        if(maximum_!=other.maximum_ || phases_.size()!=other.phases_.size())return false;
++        for(std::size_t i=0;i<phases_.size();++i)if(!phases_[i].copySignalStateFrom(other.phases_[i]))return false;
++        return true;
++    }
+     void reset() noexcept {for(auto& phase:phases_)phase.reset();std::fill(scratch_.begin(),scratch_.end(),0.);}
+     std::size_t storageBytes() const noexcept {
+         std::size_t bytes=scratch_.capacity()*sizeof(float);
+--- /dev/null
++++ b/docs/api/runtime_signal_state_copy.md
+@@ -0,0 +1,2 @@
++# Private signal-state copy proposal
++`bool CmsisFirF32::copySignalStateFrom(const CmsisFirF32&) noexcept` requires identical coefficients, maximum capacity, stride and state dimensions, returning false without copying if incompatible. Copies owned state bytes into existing owned storage; never replaces CMSIS pState/pCoeffs pointers, allocates, or copies ownership. Explicit same configurations required; self-copy allowed. No coefficient or latency change. `PolyphaseFirF32<Kernel>::copySignalStateFrom` requires matching phase count/capacity and compatible kernels. It copies phases in order; a later failure may leave an earlier phase changed, so caller must guarantee identical configuration. Scratch is temporary, overwritten before use and not signal state. No concurrency allowed. Example: configure two identical kernels; process left; right.copySignalStateFrom(left); process divergent future input independently. DSP Lab full suite/package acceptance pending.
+--- /dev/null
++++ b/tests/cpp/state_copy.cpp
+@@ -0,0 +1,10 @@
++#include <dsp_lab/runtime_cmsis_fir_f32.hpp>
++#include <cassert>
++#include <cstring>
++#include <cstdlib>
++#include <new>
++#include <cstdio>
++static unsigned allocations=0;void* operator new(std::size_t n){++allocations;if(auto p=std::malloc(n))return p;throw std::bad_alloc();}void operator delete(void*p) noexcept{std::free(p);}void operator delete(void*p,std::size_t) noexcept{std::free(p);}
++int main(){unsigned tests=0;for(unsigned stride:{1u,2u,4u,8u})for(int nt:{1,3,33,65,257}){
++std::vector<float>c(nt);for(int i=0;i<nt;++i)c[i]=float(i+1)/float(nt*nt);dsp_lab::runtime::CmsisFirF32 a,b,d;a.configure(c,512,stride);b.configure(c,512,stride);d.configure(c,512,stride);float x[512],y[512],z[512],w[512];for(int i=0;i<512;++i)x[i]=float(i%31-15)/16;a.process(x,y,512);d.process(x,w,512);unsigned before=allocations;assert(b.copySignalStateFrom(a));assert(allocations==before);for(int i=0;i<512;++i)x[i]=float(i%7-3)/4;b.process(x,z,512);d.process(x,w,512);assert(std::memcmp(z,w,(512/stride)*4)==0);a.reset();b.process(x,z,512);d.process(x,w,512);assert(std::memcmp(z,w,(512/stride)*4)==0);dsp_lab::runtime::CmsisFirF32 wrong;wrong.configure({1.f},16);assert(!b.copySignalStateFrom(wrong));++tests;}
++for(unsigned f:{2u,4u,8u}){std::vector<float>c(32*f+1,.001f);dsp_lab::runtime::PolyphaseFirF32<dsp_lab::runtime::CmsisFirF32>a,b;a.configure(c,f,64);b.configure(c,f,64);float x[64],y[512],z[512];for(int i=0;i<64;++i)x[i]=float(i%5)*.1f;a.process(x,y,64);unsigned before=allocations;assert(b.copySignalStateFrom(a));assert(allocations==before);a.process(x,y,64);b.process(x,z,64);assert(std::memcmp(y,z,64*f*4)==0);++tests;}printf("%u contracts; state copies allocation-free, ownership independent\n",tests);}

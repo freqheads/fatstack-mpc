@@ -1,0 +1,36 @@
+--- a/LimiterIsland.h
++++ b/LimiterIsland.h
+@@ -1,6 +1,6 @@
+ // Experimental Fatstack-specific routing around shared DSP Lab FIR kernels.
+ #pragma once
+-#include <dsp_lab/runtime_fir_f32.hpp>
++#include <dsp_lab/runtime_sparse_fir_f32.hpp>
+ #include <array>
+ #include <vector>
+ #include <algorithm>
+@@ -8,7 +8,7 @@
+ #include <cstdint>
+ 
+ class FatstackLimiterIsland {
+-    using Kernel=dsp_lab::runtime::FirF32;
++    using Kernel=dsp_lab::runtime::SparseFirF32;
+     struct Frame {
+         double input[2]{};
+         float legacy[2]{};
+@@ -19,7 +19,7 @@
+     struct Path {
+         int factor=2;
+         double interpolationL1=1;
+-        std::array<dsp_lab::runtime::PolyphaseFirF32<Kernel>,2> up;
++        std::array<dsp_lab::runtime::PolyphaseSparseFirF32<Kernel>,2> up;
+         std::array<Kernel,2> down;
+         std::array<std::array<float,64>,2> output{};
+         void configure(int f) {
+@@ -34,6 +34,7 @@
+             interpolationL1=1;
+             for(int phase=0;phase<f;++phase){double sum=0;for(std::size_t k=std::size_t(phase);k<interpolation.size();k+=std::size_t(f))sum+=std::abs(interpolation[k]);interpolationL1=std::max(interpolationL1,sum);}
+             std::vector<float> up32(interpolation.begin(),interpolation.end()),down32(taps.begin(),taps.end());
++            for(int k=0;k<2*f;++k){up32[std::size_t(k)]=0.f;up32[up32.size()-1-std::size_t(k)]=0.f;}
+             for(int c=0;c<2;++c){up[c].configure(up32,unsigned(f),64);down[c].configure(down32,std::size_t(64*f),unsigned(f));}
+         }
+         void reset(){for(int c=0;c<2;++c){up[c].reset();down[c].reset();}}

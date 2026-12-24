@@ -1,0 +1,36 @@
+--- a/LimiterIsland.h
++++ b/LimiterIsland.h
+@@ -3,6 +3,7 @@
+ #include <dsp_lab/runtime_cmsis_fir_f32.hpp>
+ #include <dsp_lab/runtime_tanh_lut.hpp>
+ inline const dsp_lab::runtime::CubicTanhLut<512,true> fatstackIslandTanhTable;
++#include <dsp_lab/finite_diagnostic.hpp>
+ #include <array>
+ #include <vector>
+ #include <algorithm>
+@@ -47,6 +48,7 @@
+                 for(int n=0;n<count;++n)in[n]=history[(start+n)&127].input[c];
+                 if(linearOnly){fused[c].process(in.data(),output[c].data(),std::size_t(count));continue;}
+                 up[c].process(in.data(),hi.data(),std::size_t(count));
++                dsp_lab::diagnostic::requireFinite(hi.data(),std::size_t(count*factor));
+                 for(int n=0;n<count;++n){const auto t=start+std::uint64_t(n);
+                     // Audio interpolation has16 base frames of group delay.
+                     const auto& a=history[(t-16)&127];const auto& b=history[(t-15)&127];
+@@ -58,7 +60,9 @@
+                         hi[n*factor+phase]=dsp_lab::runtime::softClipWithTanh(x,knee,fatstackIslandTanhTable);
+                     }
+                 }
++                dsp_lab::diagnostic::requireFinite(hi.data(),std::size_t(count*factor));
+                 down[c].process(hi.data(),output[c].data(),std::size_t(count*factor));
++                dsp_lab::diagnostic::requireFinite(output[c].data(),std::size_t(count));
+             }
+         }
+     };
+@@ -137,6 +141,7 @@
+                  const float* legacyL,const float* legacyR,const double* gains,bool active,bool post,int count){
+         // Warm before current writes: all previous80 input/control frames must remain available.
+ #ifdef FATSTACK_ISLAND_AUTO
++        dsp_lab::diagnostic::requireFinite(left,std::size_t(count));dsp_lab::diagnostic::requireFinite(right,std::size_t(count));dsp_lab::diagnostic::requireFinite(knees,std::size_t(count));dsp_lab::diagnostic::requireFinite(gains,std::size_t(count));
+         automatic(left,right,knees,count);
+ #endif
+         change();

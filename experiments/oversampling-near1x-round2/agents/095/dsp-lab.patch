@@ -1,0 +1,14 @@
+--- /dev/null
++++ b/tests/cpp/float_contract_policy.c
+@@ -0,0 +1,5 @@
++#include <arm_neon.h>
++#include <math.h>
++__attribute__((noinline)) float plain(float a,float b,float c){return a*b+c;}
++__attribute__((noinline)) float explicit_fma(float a,float b,float c){return fmaf(a,b,c);}
++__attribute__((noinline)) void neon_mla(float *o,const float*a,const float*b,const float*c){vst1q_f32(o,vmlaq_f32(vld1q_f32(c),vld1q_f32(a),vld1q_f32(b)));}
+--- /dev/null
++++ b/docs/api/compiler_policy_probe.md
+@@ -0,0 +1,3 @@
++# Floating-point contraction diagnostic
++Test-only C ABI: plain(a,b,c), explicit_fma(a,b,c), neon_mla(o,a,b,c).
++Float32 dimensionless inputs/outputs. neon_mla buffers contain four accessible floats, output must not overlap input. No allocation/state/reset/latency. Explicit fmaf stays fused despite contraction-off; expression/intrinsic lowering is audited from target assembly. Tests compare known cancellation witness and compiled target instruction counts. This is no proposed shipping runtime API. Native execution does not establish Linux ARM arithmetic, libm, denormal mode or complete-consumer parity.

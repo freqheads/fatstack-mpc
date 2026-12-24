@@ -1,0 +1,95 @@
+--- a/LimiterIsland.h
++++ b/LimiterIsland.h
+@@ -4,6 +4,10 @@
+ #include <dsp_lab/runtime_tanh_lut.hpp>
+ inline const dsp_lab::runtime::CubicTanhLut<512,true> fatstackIslandTanhTable;
+ #include <dsp_lab/runtime_softclip_block.hpp>
++#include <dsp_lab/work_ledger.hpp>
++#ifndef FATSTACK_WORK_COUNTERS
++#define FATSTACK_WORK_COUNTERS 0
++#endif
+ #include <array>
+ #include <vector>
+ #include <algorithm>
+@@ -19,7 +23,10 @@
+         double gain=1;
+         bool active=false,post=false;
+     };
++    using Ledger=dsp_lab::instrumentation::WorkLedger<16,FATSTACK_WORK_COUNTERS!=0>;
++    Ledger work;
+     struct Path {
++        Ledger* work=nullptr;
+         int factor=2;bool linearOnly=false;
+         double interpolationL1=1;
+         std::array<dsp_lab::runtime::PolyphaseFirF32<Kernel>,2> up;
+@@ -48,18 +55,20 @@
+             const float firstKnee=history[(start-16)&127].knee;
+             bool constantKnee=!linearOnly&&firstKnee>0.f&&std::isfinite(firstKnee);
+             if(constantKnee)for(int n=1;n<=count;++n)
+-                if(history[(start+std::uint64_t(n)-16)&127].knee!=firstKnee){constantKnee=false;break;}
++                if((work->add(14,1),history[(start+std::uint64_t(n)-16)&127].knee!=firstKnee)){constantKnee=false;break;}
+             std::array<float,512> phaseKnees;
+             if(!linearOnly&&!constantKnee)for(int n=0;n<count;++n){
+                 const auto t=start+std::uint64_t(n);
+                 const auto& a=history[(t-16)&127];const auto& b=history[(t-15)&127];
+                 for(int phase=0;phase<factor;++phase)
+-                    phaseKnees[n*factor+phase]=float(double(a.knee)+(double(b.knee)-a.knee)*double(phase)/factor);
++                    work->add(15,1),phaseKnees[n*factor+phase]=float(double(a.knee)+(double(b.knee)-a.knee)*double(phase)/factor);
+             }
+             for(int c=0;c<2;++c){
+                 std::array<float,64> in{};std::array<float,512> hi{};
+                 for(int n=0;n<count;++n)in[n]=history[(start+n)&127].input[c];
+-                if(linearOnly){fused[c].process(in.data(),output[c].data(),std::size_t(count));continue;}
++                work->add(0,count);
++                if(linearOnly){work->add(4,count);fused[c].process(in.data(),output[c].data(),std::size_t(count));continue;}
++                work->add(1,count*factor);work->add(2,count*factor);work->add(3,count*factor);
+                 up[c].process(in.data(),hi.data(),std::size_t(count));
+                 if(constantKnee){
+                     dsp_lab::runtime::softClipReducedBlock(hi.data(),std::size_t(count*factor),firstKnee);
+@@ -96,8 +105,8 @@
+         double peak=0;float knee=1;
+         // Bound every interpolation phase over current and recent limiter inputs.
+         //64 input frames cover the combined FIR support;80 also cover knee delay.
+-        for(std::uint64_t back=1;back<=std::min<std::uint64_t>(80,cursor);++back){const auto& f=history[(cursor-back)&127];peak=std::max(peak,std::max(std::abs(f.input[0]),std::abs(f.input[1])));knee=std::min(knee,f.knee);}
+-        for(int n=0;n<count;++n){peak=std::max(peak,std::max(std::abs(left[n]),std::abs(right[n])));knee=std::min(knee,knees[n]);}
++        for(std::uint64_t back=1;back<=std::min<std::uint64_t>(80,cursor);++back){work.add(9,1);const auto& f=history[(cursor-back)&127];peak=std::max(peak,std::max(std::abs(f.input[0]),std::abs(f.input[1])));knee=std::min(knee,f.knee);}
++        for(int n=0;n<count;++n){work.add(10,1);peak=std::max(peak,std::max(std::abs(left[n]),std::abs(right[n])));knee=std::min(knee,knees[n]);}
+         const bool linear=peak*interpolationBound<double(knee)*.98;
+         safeFrames=linear?safeFrames+std::uint64_t(count):0;
+         requested=linear&&safeFrames>=std::uint64_t(sampleRate*.25)?ceiling+3:ceiling;
+@@ -125,14 +134,15 @@
+     }
+ public:
+     void reserve(int capacity){for(auto& v:output)v.resize(std::size_t(capacity));}
+-    void prepare(int capacity,double rate){sampleRate=rate;interpolationBound=1;for(int i=0;i<6;++i){paths[std::size_t(i)].linearOnly=i>=3;paths[std::size_t(i)].configure(2<<(i%3));interpolationBound=std::max(interpolationBound,paths[std::size_t(i)].interpolationL1);}reserve(capacity);reset(0);}
+-    void reset(int initial){history={};cursor=epochStart=0;mode=previous=requested=ceiling=initial;
++    void prepare(int capacity,double rate){sampleRate=rate;interpolationBound=1;for(int i=0;i<6;++i){paths[std::size_t(i)].work=&work;paths[std::size_t(i)].linearOnly=i>=3;paths[std::size_t(i)].configure(2<<(i%3));interpolationBound=std::max(interpolationBound,paths[std::size_t(i)].interpolationL1);}reserve(capacity);reset(0);}
++    void reset(int initial){work.reset();history={};cursor=epochStart=0;mode=previous=requested=ceiling=initial;
+ #ifdef FATSTACK_ISLAND_AUTO
+         if(initial)mode=previous=initial;
+ #endif
+         remaining=writeOffset=0;safeFrames=replayFrames=switches=safetyUpshifts=0;selectedFrames={};for(auto& p:paths)p.reset();}
+     void rateChanged(double rate){sampleRate=rate;safeFrames=0;}
+     void counters(std::uint64_t* values)const{for(int i=0;i<4;++i)values[i]=selectedFrames[std::size_t(i)];values[4]=switches;values[5]=replayFrames;values[6]=safetyUpshifts;}
++    void workCounters(std::uint64_t* values)const{work.copy(values);}
+     std::size_t storageBytes()const{std::size_t bytes=sizeof(*this);for(const auto& v:output)bytes+=v.capacity()*sizeof(float);for(const auto& p:paths)for(int c=0;c<2;++c)bytes+=p.up[c].storageBytes()+p.down[c].storageBytes()+p.fused[c].storageBytes();return bytes;}
+     void begin(int selected){const int next=std::clamp(selected,0,3);if(next!=ceiling){ceiling=requested=next;safeFrames=0;warm(next);mode=previous=next;remaining=0;++switches;}writeOffset=0;}
+     bool routeWithinCeiling()const{return (mode==0||((mode-1)%3+1)<=ceiling)&&(!remaining||previous==0||((previous-1)%3+1)<=ceiling);}
+@@ -150,14 +160,15 @@
+ #endif
+         change();
+         selectedFrames[std::size_t(mode>3?mode-3:mode)]+=std::uint64_t(count);
++        work.add(11,count);
+         for(int n=0;n<count;++n){auto& f=history[(cursor+std::uint64_t(n))&127];f.input[0]=left[n];f.input[1]=right[n];f.legacy[0]=legacyL[n];f.legacy[1]=legacyR[n];f.knee=knees[n];f.gain=gains[n];f.active=active;f.post=post;}
+ #ifdef FATSTACK_ISLAND_SHADOW
+         for(auto& path:paths)path.render(history,cursor,count);
+ #else
+         if(mode)paths[std::size_t(mode-1)].render(history,cursor,count);
+-        if(remaining&&previous&&previous!=mode)paths[std::size_t(previous-1)].render(history,cursor,count);
++        if(remaining&&previous&&previous!=mode){work.add(12,count);paths[std::size_t(previous-1)].render(history,cursor,count);}
+ #endif
+-        for(int n=0;n<count;++n){const double fade=remaining?1-double(remaining)/fadeFrames:1;
++        for(int n=0;n<count;++n){if(remaining)work.add(13,1);const double fade=remaining?1-double(remaining)/fadeFrames:1;
+             for(int c=0;c<2;++c){const float y=value(mode,c,n,cursor);
+                 output[c][std::size_t(writeOffset+n)]=remaining?float(value(previous,c,n,cursor)*(1-fade)+y*fade):y;}
+             if(remaining)--remaining;

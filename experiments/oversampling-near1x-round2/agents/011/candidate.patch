@@ -1,0 +1,17 @@
+--- a/LimiterIsland.h
++++ b/LimiterIsland.h
+@@ -53,7 +53,13 @@
+                         hi[n*factor+phase]=fatstackDynamics::softClip(x,knee);
+                     }
+                 }
+-                down[c].process(hi.data(),output[c].data(),std::size_t(count*factor));
++                // Exact high-rate plateau must include the complete current block AND history.
++                const auto size=std::size_t(count*factor);
++                const float constant=hi[0];
++                bool same=constant==1.f||constant==-1.f;
++                for(std::size_t i=1;same&&i<size;++i)same=hi[i]==constant;
++                if(!same || !down[c].processSteadyConstant(constant,output[c].data(),size))
++                    down[c].process(hi.data(),output[c].data(),size);
+             }
+         }
+     };

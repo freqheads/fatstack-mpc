@@ -1,0 +1,98 @@
+{
+  "worker_id": "072",
+  "question": "New backend1x/2x/4x/8x automation and capacity/rate changes with exact legacy graph dispatch",
+  "kind": "experiment",
+  "status": "passed",
+  "method": "Actual integrated059 full SDK wrapper compared at identical callback/event schedules against041 adaptive wrapper and released legacy wrapper loaded with released chunks. Six sequential rates, four capacities and 20 control events each, ceiling automation and mono/antiphase/decorrelation, startup/silence/tails; complete outputs word compared. No cross-block invariance assumption.",
+  "commands": [
+    [
+      "clang++",
+      "-I/private/tmp/fatstack-r2-041/dsp-lab/src/dsp_lab/include",
+      "-I/private/tmp/fatstack-r2-043/dsp-lab/src/dsp_lab/include",
+      "-I/private/tmp/fatstack-r2-023/dsp-lab/src/dsp_lab/include",
+      "-I/private/tmp/fatstack-r2-composed/dsp-lab/src/dsp_lab/include",
+      "-std=c++17",
+      "-O2",
+      "-ffp-contract=off",
+      "-fno-fast-math",
+      "-isystem",
+      "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1",
+      "-I/private/tmp/fatstack-1.3-release-venv/lib/python3.13/site-packages/dsp_lab/include",
+      "-I/Users/cnolet/Documents/New project 2/FATSTACK-build/mpc-plugin-builder-sdk/framework",
+      "-DFATSTACK_FIR_BACKEND=2",
+      "-D__GNUC_PYTHON__",
+      "-DDISABLEFLOAT16",
+      "-DARM_MATH_NEON",
+      "-DARM_MATH_LOOPUNROLL",
+      "-I/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/CMSIS-DSP/Include",
+      "-I/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/CMSIS-DSP/PrivateInclude",
+      "-I/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/CMSIS-DSP/ComputeLibrary/Include",
+      "-DFATSTACK_LIMITER_ISLAND=1",
+      "-DFATSTACK_ISLAND_AUTO=1",
+      "/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/fatstack-mpc/experiments/oversampling-near1x-round2/agents/072/stress.cpp",
+      "/private/tmp/fatstack-1.3.0/Fatstack/cmsis-objects/native/arm_fir_f64.o",
+      "/private/tmp/fatstack-1.3.0/Fatstack/cmsis-objects/native/arm_fir_init_f64.o",
+      "/private/tmp/fatstack-1.3.0/Fatstack/cmsis-objects/native/arm_fir_decimate_f64.o",
+      "/private/tmp/fatstack-1.3.0/Fatstack/cmsis-objects/native/arm_fir_decimate_init_f64.o",
+      "/private/tmp/fatstack-r2-023/objects/arm_fir_f32.o",
+      "/private/tmp/fatstack-r2-023/objects/arm_fir_init_f32.o",
+      "/private/tmp/fatstack-r2-023/objects/arm_fir_decimate_f32.o",
+      "/private/tmp/fatstack-r2-023/objects/arm_fir_decimate_init_f32.o",
+      "-o",
+      "/private/tmp/fatstack-r2-072/stress"
+    ],
+    [
+      "/private/tmp/fatstack-r2-072/stress"
+    ]
+  ],
+  "build": {
+    "returncode": 0,
+    "stderr": "ld: warning: object file (/private/tmp/fatstack-1.3.0/Fatstack/cmsis-objects/native/arm_fir_f64.o) was built for newer 'macOS' version (26.7.3) than being linked (26.0)\nld: warning: object file (/private/tmp/fatstack-1.3.0/Fatstack/cmsis-objects/native/arm_fir_init_f64.o) was built for newer 'macOS' version (26.7.3) than being linked (26.0)\nld: warning: object file (/private/tmp/fatstack-1.3.0/Fatstack/cmsis-objects/native/arm_fir_decimate_f64.o) was built for newer 'macOS' version (26.7.3) than being linked (26.0)\nld: warning: object file (/private/tmp/fatstack-1.3.0/Fatstack/cmsis-objects/native/arm_fir_decimate_init_f64.o) was built for newer 'macOS' version (26.7.3) than being linked (26.0)\n"
+  },
+  "execution": {
+    "returncode": 0,
+    "stdout": "{\"blocks\":960,\"float_words\":211896,\"adaptive_vs041_unequal\":0,\"legacy_vsReleased_unequal\":0,\"nonfinite\":0,\"ceiling_violations\":0,\"dispatch_violations\":0,\"latency_violations\":0}\n",
+    "stderr": ""
+  },
+  "scalar_results": {
+    "blocks": 960,
+    "float_words": 211896,
+    "adaptive_vs041_unequal": 0,
+    "legacy_vsReleased_unequal": 0,
+    "nonfinite": 0,
+    "ceiling_violations": 0,
+    "dispatch_violations": 0,
+    "latency_violations": 0
+  },
+  "hashes": {
+    "source": "7ee90ce3a826c600d821f63e8062890ef94c798b5b62751b7fc4776addfafec4",
+    "recipe": "a2665ea59562232d21f72664e0e658154ab9a25ebe87c040a275c056af194145",
+    "candidate_source": "344286b728e1f9aebf8052fe2aa409a8d4b487c219e8a2affa475a17c8322fda",
+    "binary": "e6cba10e6cd76b50bb91e2688b82feca3f88c81fd5a29982fabc74fec38bb166",
+    "input": "af281eee74ee3ce814aaa9d3ad9a0c87e745b3af23841b3cdb832224b69805cd",
+    "reference041": "e856e7ec1011931d1d3d33a55d72f7f4a58df0b7909951d4f43ad4e80d3dc109",
+    "released": "fb7e2e86915b2444e9af16d3e766a6b6238e6807fe4b9b7e5640f1ac178a55e2"
+  },
+  "conclusion": "See exact full-record word counts; finite lifecycle cohort does not prove universal equality.",
+  "limits": [
+    "Native Apple ARM64 only; no MPC hardware, CPU timing or listening.",
+    "SDK headers/libraries reused unchanged; not ASan/UBSan.",
+    "Automation is callback boundary, matching current API; no claim of arbitrary sample-accurate controls.",
+    "No quality improvement or fixed-ceiling equivalence claim; adaptive comparison isolates059 against041."
+  ],
+  "candidate_path": "/private/tmp/fatstack-r2-059/auto.dylib",
+  "candidate_source_hashes": {
+    "ColorFilter.h": "f24523f15471e909cd360ff2961a641e2fe792e367a7c6d2f177366501afe723",
+    "ColorRamp.h": "958bddb4b443119c2567d53f03eeb5171cf539897018e53ce0362fa101a34e8a",
+    "ControlSmoothing.h": "82d348de98aab892e3dae2e518367f47a0869267196cdd0a0e0aea4061b1e6b7",
+    "ControlTargets.h": "ed9beb33203345ebaed335c68f36c12354c22ab9e4afc6e93d0ea46bfec1001b",
+    "DynamicsMath.h": "5ca0d6d057df572a40987dbf359a223ebfece3d969f6c5c31985912872242da3",
+    "FastApproxMath.h": "045045860b5fbb610c57577b8781e4450ddf5c80eace18657dce2f45b2df6ed4",
+    "Fatstack.cpp": "344286b728e1f9aebf8052fe2aa409a8d4b487c219e8a2affa475a17c8322fda",
+    "FatstackCore.h": "4ed7d826331924ab24773e1f0ec31806999a3ebcfaba67ba1663671f151c510e",
+    "FloatGainMapping.h": "04ab6e7f012c8677919fbc17dac1b23def030954ed98313dda9c5cd18d37a54c",
+    "HighpassControl.h": "b708059265f2eee02dd60107d6ec4c4757591a731f328c9b67c7eaa6d970ae8b",
+    "HighpassTarget.h": "de9ee2282310986a21b555dd97bd23be28ee8c83dea593fbc571c1444b2bb4c9",
+    "LimiterIsland.h": "0f710f4367f88c4138ea1056e3e6653a35211cf52038fe68ec7520c519d269e8"
+  }
+}

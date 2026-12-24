@@ -1,0 +1,66 @@
+--- a/LimiterIsland.h
++++ b/LimiterIsland.h
+@@ -1,6 +1,6 @@
+ // Experimental Fatstack-specific routing around shared DSP Lab FIR kernels.
+ #pragma once
+-#include <dsp_lab/runtime_fir_f32.hpp>
++#include <dsp_lab/runtime_fir_pair_f32.hpp>
+ #include <array>
+ #include <vector>
+ #include <algorithm>
+@@ -19,8 +19,8 @@
+     struct Path {
+         int factor=2;
+         double interpolationL1=1;
+-        std::array<dsp_lab::runtime::PolyphaseFirF32<Kernel>,2> up;
+-        std::array<Kernel,2> down;
++        dsp_lab::runtime::PolyphasePairF32 up;
++        dsp_lab::runtime::FirPairF32 down;
+         std::array<std::array<float,64>,2> output{};
+         void configure(int f) {
+             factor=f;std::vector<double> taps(std::size_t(32*f+1));double total=0;
+@@ -34,27 +34,27 @@
+             interpolationL1=1;
+             for(int phase=0;phase<f;++phase){double sum=0;for(std::size_t k=std::size_t(phase);k<interpolation.size();k+=std::size_t(f))sum+=std::abs(interpolation[k]);interpolationL1=std::max(interpolationL1,sum);}
+             std::vector<float> up32(interpolation.begin(),interpolation.end()),down32(taps.begin(),taps.end());
+-            for(int c=0;c<2;++c){up[c].configure(up32,unsigned(f),64);down[c].configure(down32,std::size_t(64*f),unsigned(f));}
++            up.configure(up32,unsigned(f),64);down.configure(down32,std::size_t(64*f),unsigned(f));
+         }
+-        void reset(){for(int c=0;c<2;++c){up[c].reset();down[c].reset();}}
++        void reset(){up.reset();down.reset();}
+         void render(const std::array<Frame,128>& history,std::uint64_t start,int count) {
++            std::array<std::array<float,64>,2> in{};std::array<std::array<float,512>,2> hi{};
++            for(int c=0;c<2;++c)for(int n=0;n<count;++n)in[c][n]=history[(start+n)&127].input[c];
++            up.process(in[0].data(),in[1].data(),hi[0].data(),hi[1].data(),std::size_t(count));
+             for(int c=0;c<2;++c){
+-                std::array<float,64> in{};std::array<float,512> hi{};
+-                for(int n=0;n<count;++n)in[n]=history[(start+n)&127].input[c];
+-                up[c].process(in.data(),hi.data(),std::size_t(count));
+                 for(int n=0;n<count;++n){const auto t=start+std::uint64_t(n);
+                     // Audio interpolation has16 base frames of group delay.
+                     const auto& a=history[(t-16)&127];const auto& b=history[(t-15)&127];
+                     for(int phase=0;phase<factor;++phase){
+                         const float knee=float(double(a.knee)+(double(b.knee)-a.knee)*double(phase)/factor);
+-                        const float x=float(hi[n*factor+phase]);
++                        const float x=float(hi[c][n*factor+phase]);
+                         // Interpolation can ring before the base-rate activity gate wakes.
+                         // The memoryless clip must therefore always bound its own input.
+-                        hi[n*factor+phase]=fatstackDynamics::softClip(x,knee);
++                        hi[c][n*factor+phase]=fatstackDynamics::softClip(x,knee);
+                     }
+                 }
+-                down[c].process(hi.data(),output[c].data(),std::size_t(count*factor));
+             }
++            down.process(hi[0].data(),hi[1].data(),output[0].data(),output[1].data(),std::size_t(count*factor));
+         }
+     };
+     std::array<Frame,128> history{};
+@@ -119,7 +119,7 @@
+         remaining=writeOffset=0;safeFrames=replayFrames=switches=safetyUpshifts=0;selectedFrames={};for(auto& p:paths)p.reset();}
+     void rateChanged(double rate){sampleRate=rate;safeFrames=0;}
+     void counters(std::uint64_t* values)const{for(int i=0;i<4;++i)values[i]=selectedFrames[std::size_t(i)];values[4]=switches;values[5]=replayFrames;values[6]=safetyUpshifts;}
+-    std::size_t storageBytes()const{std::size_t bytes=sizeof(*this);for(const auto& v:output)bytes+=v.capacity()*sizeof(float);for(const auto& p:paths)for(int c=0;c<2;++c)bytes+=p.up[c].storageBytes()+p.down[c].storageBytes();return bytes;}
++    std::size_t storageBytes()const{std::size_t bytes=sizeof(*this);for(const auto& v:output)bytes+=v.capacity()*sizeof(float);for(const auto& p:paths)bytes+=p.up.storageBytes()+p.down.storageBytes();return bytes;}
+     void begin(int selected){requested=std::clamp(selected,0,3);writeOffset=0;}
+     void copy(float*const* destination,int count)const {for(int c=0;c<2;++c)std::copy(output[c].data(),output[c].data()+count,destination[c]);}
+     static void observe(void* state,const double* left,const double* right,const float* knees,

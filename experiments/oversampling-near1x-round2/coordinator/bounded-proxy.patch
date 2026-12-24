@@ -1,0 +1,11 @@
+--- a/worker059/FatstackCore.h
++++ b/bounded-proxy/FatstackCore.h
+@@ -359,7 +359,7 @@
+             for(int ch=0;ch<2;++ch)for(int n=0;n<count;++n)
+                 b[ch][n]=limitAwake?(
+ #ifdef FATSTACK_LIMITER_ISLAND
+-                    limiterObserver && std::abs(a[ch][n])>IdleGate::threshold*2 ? a[ch][n] :
++                    limiterObserver && std::abs(a[ch][n])>IdleGate::threshold*2 ? std::copysign(1.0,a[ch][n]) :
+ #endif
+                     fatstackDynamics::softClip(static_cast<float>(a[ch][n]),p[n].knee)):a[ch][n];
+             idleGates[6].end(a[0],a[1],b[0],b[1],count,sampleRate);

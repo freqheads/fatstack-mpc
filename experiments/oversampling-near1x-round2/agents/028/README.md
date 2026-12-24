@@ -1,0 +1,5 @@
+The predeclared 48-base-frame interpolator and16-base-frame decimator retain the analytical24+8=32 delay. Both4x and8x actual impulse peaks occur at1056 for an input impulse at1024. All ten chunk1-versus37 contracts match exactly.
+
+All ten original same-factor screens fail. Against the separately longer003reference, 20kHz linear fidelity worsens34.46dB versus1x and clipped20kHz worsens4.20dB. Two-tone and alternating diagnostics improve17.39 and29.37dB respectively, so selecting only those would hide the failure. Settled20kHz attenuation is2.348dB;22.5kHz attenuation is16.767dB. No promotion.
+
+Run with the campaign interpreter and `run.py`. It builds only an isolated native clipper using existing unchanged DSP Lab generic APIs. Full-wrapper time-varying knee metadata must account for24-frame interpolator delay; that integration was not attempted. NoCPU timing, device execution or hearing result is claimed. All complete original records include startup/tails and no fitted alignment; declared96/128 zero padding applies only to the offline reference comparison. Local raw outputs are hashed, outside Git.

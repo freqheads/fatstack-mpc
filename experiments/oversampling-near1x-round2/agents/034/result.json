@@ -1,0 +1,229 @@
+{
+  "worker_id": "034",
+  "question": "Split-band nonlinear shortcut missing cross-band IMD",
+  "kind": "experiment",
+  "status": "actual_counterexample_rejects_independent_band_clipping",
+  "method": "Native AppleARM64 isolated actual sharedFloat/FMAsoftClip: ideal exact split, clip bands independently then sum versus fullband. Full8192frame stereo startup/attacks/tails records; independent periodic64/128 idealFourier references secondary. No fitted normalization/alignment.",
+  "commands": [
+    [
+      "clang++",
+      "-std=c++17",
+      "-O2",
+      "-ffp-contract=off",
+      "-fno-fast-math",
+      "-isystem",
+      "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1",
+      "-I/private/tmp/fatstack-1.3-release-venv/lib/python3.13/site-packages/dsp_lab/include",
+      "-shared",
+      "-dynamiclib",
+      "/private/tmp/fatstack-r2-034/split.cpp",
+      "-o",
+      "/private/tmp/fatstack-r2-034/split.dylib"
+    ],
+    "/private/tmp/fatstack-1.3-release-venv/bin/python /Users/cnolet/Documents/New project 2/fatstack-cmsis-study/fatstack-mpc/experiments/oversampling-near1x-round2/agents/034/run.py"
+  ],
+  "hashes": {
+    "recipe": "eabf489b855cd47c4b91256b55ced1c47a469f6d5173ff26601cbdcbf27de134",
+    "plan": "d5e200064ffb33e4ea5fa22fff5be32e57bba39c8e73c42d76ff6f6a70f33d7e",
+    "native_source": "b7309ee6192355251ce7eb4b2c7011275a208255c72e91d2bb8106571c7b0866",
+    "binary": "c25bc9dba11a116455d4d5d501743460cb9d82036493be953d9da7db28d2fad6",
+    "production_curve": "4a6236ea2270d8d3efb7a0e2ca9a3331b9d6ebc6808f059201d87b0d88783726",
+    "raw_local": "8f6b3f89e5aa03ee9207d9fd849ad2388a5ee27a5b54e03e0fbcc3da27c5eee2"
+  },
+  "scalar_results": [
+    {
+      "name": "crossband_knee",
+      "frequencies_hz": [
+        3000.0,
+        4998.046875
+      ],
+      "band_amplitude": 0.6,
+      "complete_stereo_metrics": {
+        "original_frames": 8192,
+        "compared_frames": 8192,
+        "candidate_offset_frames": 0,
+        "sample_rate": 48000,
+        "reference": {
+          "rms_dbfs": -6.255891692454101,
+          "peak_dbfs": -0.18139659726101043,
+          "dc_per_channel": [
+            -2.1915013803663896e-07,
+            1.5550199350400362e-07
+          ],
+          "clipped_samples": 0,
+          "silent": false
+        },
+        "candidate": {
+          "rms_dbfs": -5.777615773379468,
+          "peak_dbfs": 1.5836045573002129,
+          "dc_per_channel": [
+            1.0625083035620264e-08,
+            -1.0739075406718257e-08
+          ],
+          "clipped_samples": 1321,
+          "silent": false
+        },
+        "residual_rms_dbfs": -27.448531066251224,
+        "snr_db": 21.192639373797128,
+        "correlation": 0.9979205785824576,
+        "level_delta_db": 0.4782759190746333,
+        "envelope_rmse": 0.0279519222676754,
+        "spectral_magnitude_rmse_db": 83.80858208351603,
+        "normalization": "none",
+        "status": "measurement_only_not_a_compatibility_verdict",
+        "residual_peak_dbfs": -13.125343505037199,
+        "worst_10ms_residual_rms_dbfs": -25.877416115260235,
+        "unequal_float_words": 3617,
+        "float_words": 16384,
+        "screen_pass": false
+      },
+      "input_hashes": {
+        "low": "813b2d86ed27536bdea4c61172f1bf062c7906dc8d08c0672d926ea6dec5383e",
+        "high": "386c3ec10e09cf4dd17255d5d8f1b9abe0b398ea29f38ff0716d9883b1f7d768"
+      },
+      "secondary_periodic": {
+        "mixed_frequency_hz": 1001.953125,
+        "full_mixed_amplitude_dbfs": -33.02795589071383,
+        "split_mixed_amplitude_dbfs": -187.93418615321758,
+        "direct_full_vs_ideal128_rms_dbfs": -53.8957862615065,
+        "split_vs_ideal128_rms_dbfs": -25.963153767278865,
+        "reference64_vs128_rms_dbfs": -156.76725025211846,
+        "scope": "Periodic secondary record, no startup/tail qualification; analytic input plus actual Float shared curve and ideal Fourier lowpass. Not same output as product FIR."
+      }
+    },
+    {
+      "name": "both_nonlinear",
+      "frequencies_hz": [
+        1500.0,
+        9498.046875
+      ],
+      "band_amplitude": 1.2,
+      "complete_stereo_metrics": {
+        "original_frames": 8192,
+        "compared_frames": 8192,
+        "candidate_offset_frames": 0,
+        "sample_rate": 48000,
+        "reference": {
+          "rms_dbfs": -3.6183530192867637,
+          "peak_dbfs": -6.264426923922981e-05,
+          "dc_per_channel": [
+            1.2488113725339645e-06,
+            7.086945515766274e-06
+          ],
+          "clipped_samples": 734,
+          "silent": false
+        },
+        "candidate": {
+          "rms_dbfs": -0.6721104052847342,
+          "peak_dbfs": 5.839193271755216,
+          "dc_per_channel": [
+            4.887031991529511e-06,
+            -4.8861020331969485e-06
+          ],
+          "clipped_samples": 4842,
+          "silent": false
+        },
+        "residual_rms_dbfs": -9.224619113302092,
+        "snr_db": 5.606266094015329,
+        "correlation": 0.9601254435975789,
+        "level_delta_db": 2.9462426140020295,
+        "envelope_rmse": 0.26774924993515015,
+        "spectral_magnitude_rmse_db": 38.354134156256656,
+        "normalization": "none",
+        "status": "measurement_only_not_a_compatibility_verdict",
+        "residual_peak_dbfs": -0.3666176168383805,
+        "worst_10ms_residual_rms_dbfs": -7.804027031783418,
+        "unequal_float_words": 10228,
+        "float_words": 16384,
+        "screen_pass": false
+      },
+      "input_hashes": {
+        "low": "66d98e9e7d6bc35fdada5ba3133bb531b9e1b62f4e6bdae5fbe4b53cc119f648",
+        "high": "f76fe5b562c07f7308d573a9ec58ba003d562dffb2caefb052accfbbe312f8f3"
+      },
+      "secondary_periodic": {
+        "mixed_frequency_hz": 6498.046875,
+        "full_mixed_amplitude_dbfs": -16.77925078322424,
+        "split_mixed_amplitude_dbfs": -193.55622701902334,
+        "direct_full_vs_ideal128_rms_dbfs": -27.08715390929197,
+        "split_vs_ideal128_rms_dbfs": -7.824742972670057,
+        "reference64_vs128_rms_dbfs": -145.8068081762911,
+        "scope": "Periodic secondary record, no startup/tail qualification; analytic input plus actual Float shared curve and ideal Fourier lowpass. Not same output as product FIR."
+      }
+    },
+    {
+      "name": "linear_control",
+      "frequencies_hz": [
+        3000.0,
+        4998.046875
+      ],
+      "band_amplitude": 0.1,
+      "complete_stereo_metrics": {
+        "original_frames": 8192,
+        "compared_frames": 8192,
+        "candidate_offset_frames": 0,
+        "sample_rate": 48000,
+        "reference": {
+          "rms_dbfs": -21.340640529333804,
+          "peak_dbfs": -13.979420018938853,
+          "dc_per_channel": [
+            1.7536733176726216e-09,
+            -1.8397137147019293e-09
+          ],
+          "clipped_samples": 0,
+          "silent": false
+        },
+        "candidate": {
+          "rms_dbfs": -21.340640529333804,
+          "peak_dbfs": -13.979420018938853,
+          "dc_per_channel": [
+            1.7536733176726216e-09,
+            -1.8397137147019293e-09
+          ],
+          "clipped_samples": 0,
+          "silent": false
+        },
+        "residual_rms_dbfs": -240.0,
+        "snr_db": 218.6593594706662,
+        "correlation": 1.0,
+        "level_delta_db": 0.0,
+        "envelope_rmse": 0.0,
+        "spectral_magnitude_rmse_db": 0.0,
+        "normalization": "none",
+        "status": "measurement_only_not_a_compatibility_verdict",
+        "residual_peak_dbfs": -240.0,
+        "worst_10ms_residual_rms_dbfs": -240.0,
+        "unequal_float_words": 0,
+        "float_words": 16384,
+        "screen_pass": true
+      },
+      "input_hashes": {
+        "low": "712174add63b2fa12691e2f606eee658fa9f0fbd965b6ebb75475e24392a534a",
+        "high": "52501f0bc87eb4a4fe487bdaa1e3b2e0ae14b65a6f24d3c547337c889f438815"
+      },
+      "secondary_periodic": {
+        "mixed_frequency_hz": 1001.953125,
+        "full_mixed_amplitude_dbfs": -197.5875200425454,
+        "split_mixed_amplitude_dbfs": -197.5875200425454,
+        "direct_full_vs_ideal128_rms_dbfs": -163.69624973077904,
+        "split_vs_ideal128_rms_dbfs": -163.69624973077904,
+        "reference64_vs128_rms_dbfs": -189.37887710131903,
+        "scope": "Periodic secondary record, no startup/tail qualification; analytic input plus actual Float shared curve and ideal Fourier lowpass. Not same output as product FIR."
+      }
+    }
+  ],
+  "conclusion": "Independent per-band clipping omits cross-band intermodulation even with perfect input separation. Below-knee individual bands can sum into the nonlinear knee, so evaluating each alone incorrectly keeps the total linear. Rejected as a transparent full-band shortcut.",
+  "limits": [
+    "Isolated native clipper topology, not full Fatstack SDK wrapper, 32frame latency, adaptive ceilings or legacy state integration.",
+    "No actual crossover/filter implementation; perfect separator assumption is deliberately favorable to shortcut.",
+    "Periodic idealFourier reference is independent of product FIR but not a continuous-time or dynamic-knee oracle.64/128 convergence is only bounded evidence.",
+    "No CPU timings, hardware execution, music/listening or hearing-threshold claim.",
+    "No new generic API/patch needed: all generic mechanisms reuse existing DSP Lab; topology is Fatstack-specific."
+  ],
+  "candidate_path": "/private/tmp/fatstack-r2-034/split.dylib",
+  "toolchain": {
+    "package": "freqheads-dsp-lab",
+    "version": "1.2.0.dev6",
+    "source_commit": "a88aeb1fca6d05d12e6ce8818a9e3cb279d9127a"
+  }
+}

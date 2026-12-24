@@ -1,0 +1,26 @@
+--- /dev/null
++++ b/docs/api/float_boundary_probe.md
+@@ -0,0 +1,2 @@
++# Float boundary validation proposal
++`dsp_lab::validation::bits(float)` / `value(uint32_t)` preserve IEEE754binary32 words through memcpy. C++17, 32-bit float required. No allocation, state, latency or altered arithmetic environment. `firstTrue(lo,hi,predicate)` searches nonnegative finite ordered word bounds for the first true value; caller must provide a monotone predicate and true upper bound. It establishes an adjacent witness, not monotonicity. Invalid/precondition-violating inputs are unsupported. Example: `firstTrue(bits(0.f),bits(2.f),[](float x){return x>=1.f;}) == bits(1.f)`. Enumerations in consumer tests report their own domain and remain platform-specific; no portable libm accuracy guarantee follows.
+--- /dev/null
++++ b/src/dsp_lab/include/dsp_lab/float_boundary_probe.hpp
+@@ -0,0 +1,12 @@
++// SPDX-License-Identifier: MIT
++#pragma once
++#include <cstdint>
++#include <cstring>
++namespace dsp_lab::validation {
++inline std::uint32_t bits(float x){std::uint32_t u;std::memcpy(&u,&x,4);return u;}
++inline float value(std::uint32_t u){float x;std::memcpy(&x,&u,4);return x;}
++// Search nonnegative finite IEEE754 Float words for a false->true boundary.
++// Caller supplies ordered bounds, true upper endpoint, and monotone predicate.
++// Finds local adjacent witness; does not establish predicate monotonicity.
++template<class Predicate> std::uint32_t firstTrue(std::uint32_t lo,std::uint32_t hi,Predicate p){while(lo<hi){auto m=lo+(hi-lo)/2;if(p(value(m)))hi=m;else lo=m+1;}return lo;}
++}
+--- /dev/null
++++ b/tests/cpp/float_boundary_probe.cpp
+@@ -0,0 +1,3 @@
++#include <dsp_lab/float_boundary_probe.hpp>
++#include <cassert>
++int main(){using namespace dsp_lab::validation;assert(value(bits(1.f))==1.f);assert(firstTrue(bits(0.f),bits(2.f),[](float x){return x>=1.f;})==bits(1.f));assert(firstTrue(bits(0.f),bits(0.f),[](float){return true;})==0);}

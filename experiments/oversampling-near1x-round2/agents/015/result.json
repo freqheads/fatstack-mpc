@@ -1,0 +1,269 @@
+{
+  "worker_id": "015",
+  "question": "Actual C2 knee third-derivative event surrogate and alias error",
+  "kind": "experiment",
+  "status": "bounded_counterexample_rejects_event_only_shortcut",
+  "method": "Native AppleARM64 production sharedFloat/FMAsoftClip versus local cubic third-derivative-step surrogate; actual shifted/scaledTANH knee. Full8192sample periodic numeric diagnostics; independent128x Fourier ideal-lowpass periodic oracle; no fitted gain/delay/normalization. Explicitly not fullwrapper.",
+  "commands": [
+    [
+      "clang++",
+      "-std=c++17",
+      "-O2",
+      "-ffp-contract=off",
+      "-fno-fast-math",
+      "-isystem",
+      "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1",
+      "-I/private/tmp/fatstack-r2-015/dsp-lab/src/dsp_lab/include",
+      "-I/private/tmp/fatstack-1.3-release-venv/lib/python3.13/site-packages/dsp_lab/include",
+      "-shared",
+      "-dynamiclib",
+      "/private/tmp/fatstack-r2-015/probe.cpp",
+      "-o",
+      "/private/tmp/fatstack-r2-015/probe.dylib"
+    ],
+    "/private/tmp/fatstack-1.3-release-venv/bin/python /Users/cnolet/Documents/New project 2/fatstack-cmsis-study/fatstack-mpc/experiments/oversampling-near1x-round2/agents/015/run.py"
+  ],
+  "hashes": {
+    "recipe": "d1f45f85ee23c6047dca25790924f1c526d894f147540ace91dcc7652c816eb7",
+    "native_source": "2e143a4e6027af6950e20732e381e0e790916ba125f1543553059df44193fe6c",
+    "binary": "f57d4fdd54d697f2d1d3d4bedc54c6c16814173e10b0356b940094d64a312180",
+    "private_shared_header": "740bb7152317353b48d14326ee3ee95358fc9552407c48f71dfd4997c02dd056",
+    "production_curve": "4a6236ea2270d8d3efb7a0e2ca9a3331b9d6ebc6808f059201d87b0d88783726"
+  },
+  "contracts": {
+    "value_continuity": true,
+    "first_derivative_inside_and_outside_at_knee": 1.0,
+    "second_derivative_inside_and_outside_at_knee": 0.0,
+    "third_derivative_inside": 0.0,
+    "third_derivative_outside": -22.22222045615878,
+    "generic_cubic_values_measured": [
+      0.0,
+      0.0,
+      1.0,
+      8.0
+    ],
+    "generic_contract_checks": 6,
+    "derivative_values_policy": "Analytical real-valued limits, not numerical Float derivatives",
+    "tanh_cubic_remainder_leading_term": "2*span*z^5/15; cubic is local, no global bound"
+  },
+  "scalar_results": [
+    {
+      "name": "below_knee",
+      "frequency_hz": 8970.703125,
+      "offset": 0,
+      "amplitude": 0.1,
+      "input_sha256": "8bd31bea5b2a83b1f19d9f0cc6e363189361f0a10ca8dacd9dbeeef670b38b85",
+      "knee_crossings_periodic": 0,
+      "surrogate_vs_actual_complete": {
+        "original_frames": 8192,
+        "compared_frames": 8192,
+        "candidate_offset_frames": 0,
+        "sample_rate": 48000,
+        "reference": {
+          "rms_dbfs": -23.010300471375373,
+          "peak_dbfs": -19.99999987057016,
+          "dc_per_channel": [
+            1.4551915228366852e-11,
+            1.4551915228366852e-11
+          ],
+          "clipped_samples": 0,
+          "silent": false
+        },
+        "candidate": {
+          "rms_dbfs": -23.010300471375373,
+          "peak_dbfs": -19.99999987057016,
+          "dc_per_channel": [
+            1.4551915228366852e-11,
+            1.4551915228366852e-11
+          ],
+          "clipped_samples": 0,
+          "silent": false
+        },
+        "residual_rms_dbfs": -240.0,
+        "snr_db": 216.9896995286246,
+        "correlation": 1.0,
+        "level_delta_db": 0.0,
+        "envelope_rmse": 0.0,
+        "spectral_magnitude_rmse_db": 0.0,
+        "normalization": "none",
+        "status": "measurement_only_not_a_compatibility_verdict",
+        "residual_peak_dbfs": -240.0,
+        "worst_10ms_residual_rms_dbfs": -240.0,
+        "unequal_float_words": 0,
+        "float_words": 16384,
+        "screen_pass": true
+      },
+      "direct1x_vs_periodic_ideal_lowpass_rms_dbfs": -175.33239375612845,
+      "surrogate_vs_periodic_ideal_lowpass_rms_dbfs": -175.33239375612845,
+      "surrogate_max_abs": 0.10000000149011612,
+      "scope": "Original full8192 periodic record, no alignment/gain/trim; periodic oracle does not qualify startup/tails or product latency."
+    },
+    {
+      "name": "crossing",
+      "frequency_hz": 8970.703125,
+      "offset": 0,
+      "amplitude": 1.5,
+      "input_sha256": "6834a70b2c5c4a1ff7c1efedd14ca7bc40fa5e689b5995f72981e482ea65b070",
+      "knee_crossings_periodic": 5068,
+      "surrogate_vs_actual_complete": {
+        "original_frames": 8192,
+        "compared_frames": 8192,
+        "candidate_offset_frames": 0,
+        "sample_rate": 48000,
+        "reference": {
+          "rms_dbfs": -1.670150571248187,
+          "peak_dbfs": -0.025076177550806558,
+          "dc_per_channel": [
+            -2.1827872842550278e-11,
+            -2.1827872842550278e-11
+          ],
+          "clipped_samples": 0,
+          "silent": false
+        },
+        "candidate": {
+          "rms_dbfs": -5.125473076424981,
+          "peak_dbfs": -0.9151540680182252,
+          "dc_per_channel": [
+            -8.185452315956354e-11,
+            -8.185452315956354e-11
+          ],
+          "clipped_samples": 0,
+          "silent": false
+        },
+        "residual_rms_dbfs": -6.976881627789955,
+        "snr_db": 5.306731056541768,
+        "correlation": 0.8608625562689179,
+        "level_delta_db": -3.4553225051767944,
+        "envelope_rmse": 0.27080148458480835,
+        "spectral_magnitude_rmse_db": 15.094866280977607,
+        "normalization": "none",
+        "status": "measurement_only_not_a_compatibility_verdict",
+        "residual_peak_dbfs": -0.04314626479875814,
+        "worst_10ms_residual_rms_dbfs": -6.640270412207906,
+        "unequal_float_words": 11188,
+        "float_words": 16384,
+        "screen_pass": false
+      },
+      "direct1x_vs_periodic_ideal_lowpass_rms_dbfs": -18.606912195438476,
+      "surrogate_vs_periodic_ideal_lowpass_rms_dbfs": -5.786056320745403,
+      "surrogate_max_abs": 0.899999570012151,
+      "scope": "Original full8192 periodic record, no alignment/gain/trim; periodic oracle does not qualify startup/tails or product latency."
+    },
+    {
+      "name": "no_crossing_biased",
+      "frequency_hz": 8970.703125,
+      "offset": 1,
+      "amplitude": 0.25,
+      "input_sha256": "b3a127dc7adb3a7ba39c072fc04b8c7f0b3c013497d3b683fe484f531ef4ac57",
+      "knee_crossings_periodic": 0,
+      "surrogate_vs_actual_complete": {
+        "original_frames": 8192,
+        "compared_frames": 8192,
+        "candidate_offset_frames": 0,
+        "sample_rate": 48000,
+        "reference": {
+          "rms_dbfs": -0.9046966768745006,
+          "peak_dbfs": -0.13087581449643773,
+          "dc_per_channel": [
+            0.8971297144889832,
+            0.8971297144889832
+          ],
+          "clipped_samples": 0,
+          "silent": false
+        },
+        "candidate": {
+          "rms_dbfs": -1.9394039116526993,
+          "peak_dbfs": -0.9151500413110016,
+          "dc_per_channel": [
+            0.795831561088562,
+            0.795831561088562
+          ],
+          "clipped_samples": 0,
+          "silent": false
+        },
+        "residual_rms_dbfs": -15.902239484451304,
+        "snr_db": 14.997542807576803,
+        "correlation": 0.9892819886187121,
+        "level_delta_db": -1.0347072347781987,
+        "envelope_rmse": 0.10119397938251495,
+        "spectral_magnitude_rmse_db": 46.655494194684636,
+        "normalization": "none",
+        "status": "measurement_only_not_a_compatibility_verdict",
+        "residual_peak_dbfs": -9.087698575526392,
+        "worst_10ms_residual_rms_dbfs": -15.88250609686961,
+        "unequal_float_words": 16384,
+        "float_words": 16384,
+        "screen_pass": false
+      },
+      "direct1x_vs_periodic_ideal_lowpass_rms_dbfs": -53.51799415697127,
+      "surrogate_vs_periodic_ideal_lowpass_rms_dbfs": -15.910013917850321,
+      "surrogate_max_abs": 0.899999996026357,
+      "scope": "Original full8192 periodic record, no alignment/gain/trim; periodic oracle does not qualify startup/tails or product latency."
+    },
+    {
+      "name": "deep_crossing",
+      "frequency_hz": 8970.703125,
+      "offset": 0,
+      "amplitude": 3.0,
+      "input_sha256": "72467e7acc054798a965b7c0c311eac2551cec9f5ff6f48d9b385043fdda888b",
+      "knee_crossings_periodic": 2460,
+      "surrogate_vs_actual_complete": {
+        "original_frames": 8192,
+        "compared_frames": 8192,
+        "candidate_offset_frames": 0,
+        "sample_rate": 48000,
+        "reference": {
+          "rms_dbfs": -0.709449689867327,
+          "peak_dbfs": -1.0354387945871882e-06,
+          "dc_per_channel": [
+            -5.238689482212067e-10,
+            -5.238689482212067e-10
+          ],
+          "clipped_samples": 7884,
+          "silent": false
+        },
+        "candidate": {
+          "rms_dbfs": 26.691463260067344,
+          "peak_dbfs": 32.477996946589,
+          "dc_per_channel": [
+            9.313225746154785e-10,
+            9.313225746154785e-10
+          ],
+          "clipped_samples": 10572,
+          "silent": false
+        },
+        "residual_rms_dbfs": 26.411318370880753,
+        "snr_db": -27.12076806074808,
+        "correlation": 0.7536142497530288,
+        "level_delta_db": 27.40091294993467,
+        "envelope_rmse": 20.683719635009766,
+        "spectral_magnitude_rmse_db": 26.921041371186238,
+        "normalization": "none",
+        "status": "measurement_only_not_a_compatibility_verdict",
+        "residual_peak_dbfs": 32.26900539973112,
+        "worst_10ms_residual_rms_dbfs": 26.482372304729296,
+        "unequal_float_words": 13868,
+        "float_words": 16384,
+        "screen_pass": false
+      },
+      "direct1x_vs_periodic_ideal_lowpass_rms_dbfs": -11.393592303126871,
+      "surrogate_vs_periodic_ideal_lowpass_rms_dbfs": 26.368144328609183,
+      "surrogate_max_abs": 42.0629600823663,
+      "scope": "Original full8192 periodic record, no alignment/gain/trim; periodic oracle does not qualify startup/tails or product latency."
+    }
+  ],
+  "conclusion": "Knee is C2 with third derivative jumps, but local cubic grows without bound and fails deep nonlinear preservation. Biased signal has zero knee events yet nonzero folded alias; correcting only knee crossings cannot represent smooth TANH-region nonlinear curvature. No complete correction algorithm is promoted.",
+  "limits": [
+    "Isolated native primitive, not full Fatstack wrapper or totalCPU; no timing/hardware/listening.",
+    "No BLEP/BLAMP correction kernel integrated: this falsifies crossing-only sufficiency and global cubic extrapolation, not all possible higher-order event algorithms.",
+    "Periodic Fourier ideal preserves only belowNyquist bins and does not validate startup/tails or32frame latency.128x quadrature convergence not independently qualified.",
+    "Synthetic complete records duplicatedmono; no realprogrammaterial; finite metrics nothearing threshold.",
+    "ActualFloatcurve has rounding discontinuities not captured by realvalued C2 derivative analysis."
+  ],
+  "candidate_path": "/private/tmp/fatstack-r2-015/probe.dylib",
+  "toolchain": {
+    "package": "freqheads-dsp-lab",
+    "version": "1.2.0.dev6",
+    "source_commit": "a88aeb1fca6d05d12e6ce8818a9e3cb279d9127a"
+  }
+}

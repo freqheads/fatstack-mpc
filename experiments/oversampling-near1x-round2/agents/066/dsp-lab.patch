@@ -1,0 +1,48 @@
+--- /dev/null
++++ b/src/dsp_lab/include/dsp_lab/runtime_ring_spans.hpp
+@@ -0,0 +1,14 @@
++#pragma once
++#include <algorithm>
++#include <cstddef>
++#include <cassert>
++namespace dsp_lab { namespace runtime {
++// Enumerate physical spans without changing logical order. No state/allocation.
++// Preconditions: capacity>0, count<=capacity; nonthrowing callback preferred.
++template<class Visit> void ring_spans(std::size_t capacity,std::size_t start,std::size_t count,Visit visit){
++ assert(capacity && count<=capacity); start%=capacity;
++ const auto first=std::min(count,capacity-start);
++ if(first)visit(start,std::size_t(0),first);
++ if(count>first)visit(std::size_t(0),first,count-first);
++}
++}}
+--- /dev/null
++++ b/tests/ring_spans.cpp
+@@ -0,0 +1,18 @@
++#include <dsp_lab/runtime_ring_spans.hpp>
++#include <array>
++#include <cassert>
++#include <cstdio>
++int main(){unsigned checks=0,negative=0;
++for(unsigned start=256;start<384;++start)for(unsigned count=1;count<=64;++count){
++ std::array<unsigned,128>a,b;for(unsigned k=start-128;k<start;++k)a[k&127]=b[k&127]=k;
++ for(unsigned n=0;n<count;++n)a[(start+n)&127]=start+n;
++ unsigned spans=0;dsp_lab::runtime::ring_spans(128,start,count,[&](auto dst,auto src,auto size){++spans;for(unsigned n=0;n<size;++n)b[dst+n]=start+src+n;});
++ assert(a==b&&spans<=2);
++ // Previous32 plus all current data remain addressable after each bounded capture.
++ for(unsigned k=start-32;k<start+count;++k){assert(b[k&127]==k);++checks;}
++ // Unsafe whole128-frame callback staging before rendering first64 loses preceding knees.
++ auto unsafe=b;for(unsigned n=0;n<128;++n)unsafe[(start+n)&127]=start+n;
++ negative+=unsafe[(start-16)&127]!=(start-16);
++}
++printf("{\"support_checks\":%u,\"unsafe_batch_witnesses\":%u,\"span_cases\":8192}\n",checks,negative);
++assert(negative==8192);}
+--- /dev/null
++++ b/docs/RING_SPANS.md
+@@ -0,0 +1,7 @@
++# ring_spans API proposal
++
++`dsp_lab::runtime::ring_spans(capacity,start,count,visit)` enumerates zero to two physical spans in logical order. Each visit receives destination index, source offset, length in elements. capacity must be positive; count must not exceed capacity. start is reduced modulo capacity. count zero emits no visits. No allocation, state, latency, sample arithmetic or ownership transfer. Caller owns all storage and aliasing policy. Callback exceptions propagate; assert enforces bounds only in assertion-enabled builds. Thread safety follows caller callback/storage.
++
++Example: ring_spans(128,120,16,[&](auto dst,auto src,auto n){std::copy_n(input+src,n,ring+dst);});
++
++Test: compile tests/ring_spans.cpp as C++17 against src/dsp_lab/include. Tests528384 retained-support reads and8192 unsafe deferred-batch witnesses. Consumer must constrain capture based on live support, beyond generic count<=capacity. FATSTACK keeps64-frame warm/capture/render boundaries and128 Frame AoS ring. No cross-chunk deferred capture is proposed.

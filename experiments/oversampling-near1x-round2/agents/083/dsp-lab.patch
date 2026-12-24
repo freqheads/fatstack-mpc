@@ -1,0 +1,45 @@
+--- /dev/null
++++ b/src/dsp_lab/spectral_retention.py
+@@ -0,0 +1,20 @@
++"""Coherent-bin diagnostics; caller supplies disjoint desired and suspect bins.
++Inputs are 1D finite equal-length real vectors; bins exclude DC/Nyquist.
++No window, fitting, alignment, normalization or state; caller owns coherent region.
++Metrics are powers in sample-squared units, not perceptual or alias certificates.
++"""
++import numpy as np
++
++def retention(candidate, reference_coefficients, desired_bins, suspect_bins):
++    y=np.asarray(candidate,dtype=float); r=np.asarray(reference_coefficients,complex)
++    d=np.asarray(desired_bins,int); a=np.asarray(suspect_bins,int)
++    if y.ndim!=1 or len(y)<4 or not np.all(np.isfinite(y)):raise ValueError('finite mono vector required')
++    if r.shape!=d.shape or not np.all(np.isfinite(r)):raise ValueError('one finite coefficient per desired bin')
++    if len(set(d))!=len(d) or len(set(a))!=len(a) or set(d)&set(a):raise ValueError('unique disjoint bins required')
++    if any(b<=0 or b>=len(y)/2 for b in list(d)+list(a)):raise ValueError('interior positive bins required')
++    z=np.fft.rfft(y)/len(y); refpower=2*float(np.sum(abs(r)**2))
++    if refpower==0:raise ValueError('nonzero desired reference required')
++    return {'desired_reference_power':refpower,'desired_output_power':2*float(np.sum(abs(z[d])**2)),
++      'desired_complex_error_power':2*float(np.sum(abs(z[d]-r)**2)),
++      'suspect_bin_power':2*float(np.sum(abs(z[a])**2)),
++      'desired_magnitude_ratios':(abs(z[d])/np.maximum(abs(r),1e-300)).tolist()}
+--- /dev/null
++++ b/tests/test_spectral_retention.py
+@@ -0,0 +1,11 @@
++import importlib.util, pathlib,unittest,numpy as np
++p=pathlib.Path(__file__).parents[1]/'src/dsp_lab/spectral_retention.py';s=importlib.util.spec_from_file_location('m',p);m=importlib.util.module_from_spec(s);s.loader.exec_module(m)
++class Tests(unittest.TestCase):
++ def test_muting_is_not_fidelity(self):
++  t=np.arange(1024);desired=np.sin(2*np.pi*400*t/1024);bad=desired+.1*np.sin(2*np.pi*80*t/1024);ref=np.fft.rfft(desired)/1024
++  a=m.retention(bad,ref[[400]],[400],[80]);b=m.retention(np.zeros(1024),ref[[400]],[400],[80]);self.assertLess(b['suspect_bin_power'],a['suspect_bin_power']);self.assertGreater(b['desired_complex_error_power'],a['desired_complex_error_power'])
++ def test_overlap_rejected(self):
++  with self.assertRaises(ValueError):m.retention(np.ones(16),[1],[2],[2])
++ def test_exact(self):
++  t=np.arange(1024);y=np.sin(2*np.pi*400*t/1024);r=np.fft.rfft(y)/1024;q=m.retention(y,r[[400]],[400],[80]);self.assertEqual(q['desired_complex_error_power'],0);self.assertAlmostEqual(q['desired_magnitude_ratios'][0],1)
++unittest.main()
+--- /dev/null
++++ b/API.md
+@@ -0,0 +1,5 @@
++# Coherent desired-component retention proposal
++
++`retention(candidate, reference_coefficients, desired_bins, suspect_bins)` accepts a finite real 1D coherent region, expected normalized complex DFT coefficients for explicit desired positive interior bins, and disjoint suspect bins. Returns desired/reference/output/error powers (sample squared), suspect power, and per-component magnitude ratios. No window, normalization, fit, allocation guarantees or implicit delay correction; NumPy owns temporary allocations. Stateless. Rejects overlap, repeated/noninterior bins, nonfinite input, shape mismatches and zero desired reference power. Caller owns frequency coherence, reference construction and region selection. Suspect bins are not an all-order alias certificate.
++
++Example: `retention(y, expected_coefficients, [1447,1709,1185,1971], [245,1031,507,769])`. Compare desired error/ratios jointly with suspect power. Never promote on suspect reduction alone. Tests establish exact retention, overlap rejection and a mute negative control.

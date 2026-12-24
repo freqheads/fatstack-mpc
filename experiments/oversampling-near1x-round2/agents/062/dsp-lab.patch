@@ -1,0 +1,96 @@
+--- /dev/null
++++ b/src/dsp_lab/include/dsp_lab/runtime_extrema.hpp
+@@ -0,0 +1,29 @@
++#pragma once
++#include <array>
++#include <cstddef>
++#include <cstdint>
++#include <functional>
++namespace dsp_lab::runtime {
++// Fixed storage monotonic extremum. Caller supplies finite values, strictly
++// increasing indices and expires before push so at most Capacity indices live.
++// Better(a,b) means a dominates b. No allocations, no arithmetic on values.
++// Empty query uses explicit caller identity; reset drops all prior state.
++// Index wraparound is unsupported. No signal latency is introduced.
++template<class T, std::size_t Capacity, class Better=std::greater_equal<T>>
++class MonotonicExtremum {
++    static_assert(Capacity>0);
++    struct Entry {std::uint64_t index; T value;};
++    std::array<Entry,Capacity> q{};
++    std::size_t head=0,size=0;
++public:
++    void reset(){head=size=0;}
++    void expireBefore(std::uint64_t first){
++        while(size && q[head].index<first){head=(head+1)%Capacity;--size;}
++    }
++    void push(std::uint64_t index,T value){
++        while(size && Better{}(value,q[(head+size-1)%Capacity].value))--size;
++        q[(head+size)%Capacity]={index,value};++size;
++    }
++    T valueOr(T identity)const{return size?q[head].value:identity;}
++};
++}
+--- /dev/null
++++ b/docs/RUNTIME_EXTREMA.md
+@@ -0,0 +1,23 @@
++# MonotonicExtremum private API proposal
++
++`dsp_lab::runtime::MonotonicExtremum<T,Capacity,Better>` keeps an extremum
++of a caller-defined sliding index window without allocation or value arithmetic.
++`Better(a,b)` must mean a dominates b; defaults to greater_equal for maximum.
++Use less_equal for minimum. Values are finite; indices increase strictly without
++wrapping; caller expires before push so no more than Capacity live indices exist.
++Violating these preconditions is unsupported. No error allocation/throw path.
++
++`reset()` discards entries. `expireBefore(uint64_t first)` drops indices < first.
++`push(uint64_t index,T value)` inserts one entry. `valueOr(T identity)` returns
++the extremum or caller identity if empty. Caller owns instance/storage; no locks,
++external state or added signal latency. Each entry is inserted/removed once,
++amortized constant work with bounded bursts; this is not a CPU measurement.
++
++Example: for a previous80-sample certificate, query before inserting the current
++chunk. For every inserted index i, expireBefore(i>=79?i-79:0), then push(i,x).
++For a max seeded0 and min seeded1, preserve the caller identity clamp on nonempty
++queries too. Keep bookkeeping active through bypass if later queries need it.
++
++Behavioral checks: tests/runtime_extrema.cpp compares literal rescans, decisions,
++expiry, reset and chunk sizes1/37/128/511 over20 finite cohorts. Compile with
++C++17 and optional ASan/UBSan. This proposal has not had package-suite validation.
+--- /dev/null
++++ b/tests/runtime_extrema.cpp
+@@ -0,0 +1,35 @@
++#include <dsp_lab/runtime_extrema.hpp>
++#include <algorithm>
++#include <cassert>
++#include <cmath>
++#include <cstdint>
++#include <iostream>
++#include <vector>
++using namespace dsp_lab::runtime;
++int main(){
++ std::uint64_t checks=0, mismatches=0, decisions=0, stale=0;
++ for(int block:{1,37,128,511})for(int scenario=0;scenario<5;++scenario){
++  MonotonicExtremum<double,80> hi;
++  MonotonicExtremum<float,80,std::less_equal<float>> lo;
++  std::vector<double> p(8192); std::vector<float> k(8192);
++  std::uint32_t rng=41;
++  for(int i=0;i<8192;++i){rng=rng*1664525u+1013904223u;
++   p[i]=scenario==0?(i==0?10:0):scenario==1?double(i%89)/89:scenario==2?double(88-i%89)/89:scenario==3?double(rng%10000)/10000:(i%83==0?1:0);
++   k[i]=scenario==4?(i%97==0?.1f:.9f):.9f;
++  }
++  for(int start=0;start<8192;start+=block){
++   int end=std::min(8192,start+block), first=std::max(0,start-80);
++   hi.expireBefore(first);lo.expireBefore(first);
++   double a=0,b=hi.valueOr(0);float c=1,d=lo.valueOr(1);
++   for(int i=first;i<start;++i){a=std::max(a,p[i]);c=std::min(c,k[i]);}
++   if(a!=b||c!=d)++stale;
++   for(int i=start;i<end;++i){a=std::max(a,p[i]);b=std::max(b,p[i]);c=std::min(c,k[i]);d=std::min(d,k[i]);}
++   ++checks;if(a!=b||c!=d)++mismatches;
++   if((a*1.37<double(c)*.98)!=(b*1.37<double(d)*.98))++decisions;
++   for(int i=start;i<end;++i){auto f=std::max(0,i-79);hi.expireBefore(f);lo.expireBefore(f);hi.push(i,p[i]);lo.push(i,k[i]);}
++  }
++  hi.reset();lo.reset();assert(hi.valueOr(0)==0&&lo.valueOr(1)==1);
++ }
++ std::cout<<"{\"chunk_certificates\":"<<checks<<",\"extrema_mismatches\":"<<mismatches<<",\"decision_mismatches\":"<<decisions<<",\"stale_history_queries\":"<<stale<<",\"cohorts\":20}"<<std::endl;
++ assert(mismatches==0&&decisions==0&&stale==0);
++}

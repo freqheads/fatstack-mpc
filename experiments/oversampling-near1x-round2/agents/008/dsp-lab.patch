@@ -1,0 +1,26 @@
+--- a/src/dsp_lab/include/dsp_lab/runtime_fir_f32.hpp
++++ b/src/dsp_lab/include/dsp_lab/runtime_fir_f32.hpp
+@@ -49,10 +49,10 @@
+         std::size_t n=0;
+         for(;n+3<outputs;n+=4) {
+             const float* p=state_.data()+history+n*stride_;
+-            float a=0,b=0,c=0,d=0;
++            double a=0,b=0,c=0,d=0;
+             for(std::size_t k=0;k<coeffs_.size();++k) {
+                 const auto j=static_cast<std::ptrdiff_t>(k);
+-                const float coefficient=coeffs_[k];
++                const double coefficient=coeffs_[k];
+                 a+=p[-j]*coefficient;
+                 b+=p[std::ptrdiff_t(stride_)-j]*coefficient;
+                 c+=p[std::ptrdiff_t(2*stride_)-j]*coefficient;
+@@ -62,8 +62,8 @@
+         }
+         for(;n<outputs;++n) {
+             const float* p=state_.data()+history+n*stride_;
+-            float value=0;
+-            for(std::size_t k=0;k<coeffs_.size();++k)value+=p[-static_cast<std::ptrdiff_t>(k)]*coeffs_[k];
++            double value=0;
++            for(std::size_t k=0;k<coeffs_.size();++k)value+=double(p[-static_cast<std::ptrdiff_t>(k)])*double(coeffs_[k]);
+             output[n]=value;
+         }
+         std::memmove(state_.data(),state_.data()+count,history*sizeof(float));

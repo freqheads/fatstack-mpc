@@ -1,0 +1,31 @@
+from pathlib import Path
+import sys,json,ctypes,importlib.util
+import numpy as np
+from types import SimpleNamespace
+from dsp_lab.provenance import sha256,write_json
+A=Path(__file__).resolve().parent; ROOT=A.parents[3]; P=Path('/private/tmp/fatstack-r2-086');P.mkdir(exist_ok=True)
+sys.path.insert(0,str(ROOT/'experiments/adaptive-oversampling'));import run_study as study
+spec=importlib.util.spec_from_file_location('recipe',ROOT/'experiments/adaptive-ceiling-swarm/agents/002/benchmark.py');recipe=importlib.util.module_from_spec(spec);spec.loader.exec_module(recipe)
+candidates={'cmsis_lut':'/private/tmp/fatstack-r2-composed/cmsis-lut-plateau/auto.dylib','043':'/private/tmp/fatstack-r2-043/auto.dylib','041':'/private/tmp/fatstack-r2-041/auto.dylib','059':'/private/tmp/fatstack-r2-059/auto.dylib','bounded_proxy':'/private/tmp/fatstack-r2-bounded-proxy/auto.dylib'}
+refs=np.load('/private/tmp/fatstack-r2-084/actual-complete-records.npz');caplib=ctypes.CDLL('/private/tmp/fatstack-r2-085/capture.dylib');caplib.postgain.restype=ctypes.c_float;post=caplib.postgain(); rows=[];raw={};hashes={}
+def render(path,x,controls,mode):return study.render(SimpleNamespace(output=Path('/private/tmp/fatstack-stable-island-final'),plugin=Path(path)),x,48000,128,controls,mode)[0]
+for name in ['quiet_bass','busy_transients','quiet_to_hot','silence_wake']:
+ x,controls=recipe.workload(name,48000);capture=np.load('/private/tmp/fatstack-r2-085/'+name+'-capture.npy')
+ assert np.all(capture[:,3]==1)
+ # Intentional diagnostic: shared nonlinear reference multiplied by original Float postgain.
+ # This does not independently model wrapper AG/Mix/state or dynamic output gains.
+ reference=(refs[name+'_long128']*np.float32(post)).astype(np.float32)
+ one=render(candidates['cmsis_lut'],x,controls,'1x');fixed=render('/private/tmp/fatstack-r2-001/manual.dylib',x,controls,'8x')
+ projected=(capture[:,4:6]).astype(np.float32);projected=np.pad(projected,((32,0),(0,0)))[:len(x)]
+ paddedref=np.pad(reference,((0,96),(0,0)));one_score=study.score(paddedref,np.pad(one,((96,0),(0,0))),48000)
+ base={'name':name,'controls':controls,'frames':len(x),'input_sha256':__import__('hashlib').sha256(x.tobytes()).hexdigest(),'capture_sha256':sha256(Path('/private/tmp/fatstack-r2-085')/(name+'-capture.npy')),'wrapper1x_vs_exact_observed_core32':study.score(projected,one,48000),'one_vs_reference_raw':study.score(reference,one,48000),'one_vs_reference_analytical96':one_score,'candidates':[]}
+ raw[name+'_reference']=reference;raw[name+'_1x']=one;raw[name+'_samefactor8']=fixed
+ for label,path in candidates.items():
+  y=render(path,x,controls,'8x');score=study.score(paddedref,np.pad(y,((96,0),(0,0))),48000)
+  base['candidates'].append({'candidate':label,'samefactor8_preservation':study.score(fixed,y,48000),'raw_vs_long128':study.score(reference,y,48000),'analytical96_vs_long128':score,'rms_improvement_over1x_db':one_score['residual_rms_dbfs']-score['residual_rms_dbfs']})
+  raw[name+'_'+label]=y
+ rows.append(base);print(name,[(r['candidate'],round(r['rms_improvement_over1x_db'],3)) for r in base['candidates']],flush=True)
+np.savez(P/'complete-records.npz',**raw)
+for label,path in candidates.items():hashes[label]=sha256(Path(path))
+result={'worker_id':'086','question':'Quality over1x on actual limiter inputs with independent long reference, current integrated candidates','kind':'experiment','status':'measured_bounded_native_surrogate','method':'Same complete stereo original inputs/controls48k128callbacks. Actual compiled wrapper outputs and085actual limiter inputs/knees/gains.003independently designed betterpassband long128 reference,084long64/128dynamicqualification. Float original postgain projection; unity outputgain asserted. No fitted gain/delay/deletion. Changedreference declared in PLAN before run.','commands':['/private/tmp/fatstack-1.3-release-venv/bin/python '+str(A/'run.py')],'hashes':{**hashes,'recipe':sha256(A/'run.py'),'plan':sha256(A/'PLAN.json'),'raw':sha256(P/'complete-records.npz'),'reference_binary':sha256(Path('/private/tmp/fatstack-r2-003/reference.dylib')),'reference_records':sha256(Path('/private/tmp/fatstack-r2-084/actual-complete-records.npz')),'capture_binary':sha256(Path('/private/tmp/fatstack-r2-085/capture.dylib')),'reference_source':sha256(ROOT/'experiments/oversampling-near1x-round2/agents/003/reference.cpp'),'samefactor8':sha256(Path('/private/tmp/fatstack-r2-001/manual.dylib'))},'cases':rows,'raw_records':str(P/'complete-records.npz'),'limits':['Native Apple ARM64 only. No CPU, listening, hardware or audibility proof.','Reference consumes actual limiter inputs and thus retains upstream compressor/filter aliases. It cannot establish total plugin alias removal.','Reference is independently designed filter recipe, but shares DSP Lab FIR and softClip code.084dynamic64/128convergence is self-consistency, not independent proof of metadata phase or ideal reconstruction.','Reference has intentional .49cutoff/support128 passband and128latency; product is .46/support32 with32latency.96zero padding declared a priori, no latency product change. Raw adverse phase/delay scores retained.','Long reference remains attenuated at Nyquist. Old filter near-Nyquist loss and changed phase/passband contribute residuals, not just nonlinear aliasing.','This is a projected clipper-reference diagnostic using constant Float postgain and unity gain cohort; no integrated whole SDK reference, AutoGain/Mix/state/dynamic gain oracle. All complete outputs and adverse scores retained.'],'conclusion':'See scalar_results; old8x preservation and intentional reference fidelity are separate, neither provides listening acceptance.'}
+allr=[c for r in rows for c in r['candidates']];result['scalar_results']={'cases':len(allr),'preservation_passes':sum(r['samefactor8_preservation']['screen_pass'] for r in allr),'reference_screen_passes':sum(r['analytical96_vs_long128']['screen_pass'] for r in allr),'improved_rms_cases':sum(r['rms_improvement_over1x_db']>0 for r in allr),'min_rms_improvement_db':min(r['rms_improvement_over1x_db'] for r in allr),'max_rms_improvement_db':max(r['rms_improvement_over1x_db'] for r in allr),'one_exact_observer_cases':sum(r['wrapper1x_vs_exact_observed_core32']['unequal_float_words']==0 for r in rows)};write_json(A/'result.json',result);print(json.dumps(result['scalar_results']))

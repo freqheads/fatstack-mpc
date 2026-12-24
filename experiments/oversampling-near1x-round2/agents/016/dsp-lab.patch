@@ -1,0 +1,41 @@
+--- /dev/null
++++ b/src/dsp_lab/include/dsp_lab/runtime_tanh_plateau.hpp
+@@ -0,0 +1,24 @@
++#pragma once
++#include <array>
++#include <cmath>
++#include <algorithm>
++#include <dsp_lab/runtime_dynamics.hpp>
++namespace dsp_lab::runtime {
++// Float normalized saturation shortcut; no allocation.
++// Lower arguments and NaN retain std::tanh; caller retains softclip mapping.
++class TanhPlateau {
++public:
++    float operator()(float input) const noexcept {
++        if(input>=10.f)return 1.f;
++        if(input<=-10.f)return -1.f;
++        return std::tanh(input);
++    }
++};
++template<class Tanh> inline float softClipWithTanh(float input,float knee,const Tanh& tanh) noexcept {
++    input=finiteSaturate(input);knee=std::isfinite(knee)?std::clamp(knee,0.f,1.f):1.f;
++    if(std::abs(input)<knee)return input;float span=1.f-knee;
++    if(!(span>0.f))return std::clamp(input,-1.f,1.f);
++    float above=(std::abs(input)-knee)/span;
++    return std::copysign(std::fma(tanh(above),span,knee),input);
++}
++}
+--- /dev/null
++++ b/docs/api/runtime_tanh_plateau.md
+@@ -0,0 +1,2 @@
++# TanhPlateau private proposal
++Float input/output, dimensionless argument. abs(x)>=10 returns signed1; lower and NaN use std::tanh. Stateless, no allocation, zero latency/reset/ownership needs; constructor is trivial. No production floating-point flags changed. Correctly rounded mathematical tanh at abs(x)>=10 is1 since1-tanh10<2exp(-20)<half the Float spacing below1. This analytical condition does not prove arbitrary platform libm behavior. Native bounded/exhaustive-local tests quantify platform equality; no universal implementation claim. Example: TanhPlateau t; t(10.f)==1.f. softClipWithTanh retains actual finite/knee sanitization and explicit Float fma span mapping; do not substitute a hardclip law before normalized argument reaches10.
+--- /dev/null
++++ b/tests/cpp/tanh_lut.cpp
+@@ -0,0 +1,6 @@
++#include <dsp_lab/runtime_tanh_plateau.hpp>
++#include <cstdio>
++#include <cassert>
++#include <limits>
++#include <cstring>
++int main(){dsp_lab::runtime::TanhPlateau t;double primitive=0,clip=0;unsigned long long nonexact=0,checked=0;assert(std::tanh(8.f)!=1.f);for(unsigned bits=0x41200000;bits<=0x41800000;++bits){float x;std::memcpy(&x,&bits,4);assert(std::tanh(x)==1.f);assert(t(x)==std::tanh(x));++checked;}for(unsigned bits=0x41200000;bits<0x7f800000;bits+=997){float x;std::memcpy(&x,&bits,4);assert(std::tanh(x)==1.f);assert(t(x)==std::tanh(x));++checked;}for(int i=-1000000;i<=1000000;++i){float x=float(i)*.00002f;primitive=std::max(primitive,double(std::abs(t(x)-std::tanh(x))));for(float k:{0.f,.1f,.9f,.999f,1.f}){float a=dsp_lab::runtime::softClip(x,k),b=dsp_lab::runtime::softClipWithTanh(x,k,t);clip=std::max(clip,double(std::abs(a-b)));if(a!=b)++nonexact;assert(std::isfinite(b));}}printf("{\"primitive_max_abs_error\":%.17g,\"softclip_max_abs_error\":%.17g,\"softclip_nonexact\":%llu,\"plateau_checks\":%llu}\n",primitive,clip,nonexact,checked);}

@@ -1,0 +1,47 @@
+--- a/LimiterIsland.h
++++ b/LimiterIsland.h
+@@ -41,6 +41,26 @@
+             for(int c=0;c<2;++c){up[c].configure(up32,unsigned(f),64);down[c].configure(down32,std::size_t(64*f),unsigned(f));}
+         }
+         void reset(){for(int c=0;c<2;++c){up[c].reset();down[c].reset();fused[c].reset();}}
++        void prime(const std::array<Frame,128>& history,std::uint64_t start,int count) {
++            for(int c=0;c<2;++c){
++                std::array<float,64> in{};std::array<float,512> hi{};
++                for(int n=0;n<count;++n)in[n]=history[(start+n)&127].input[c];
++                if(linearOnly){fused[c].primeHistory(in.data(),std::size_t(count));continue;}
++                const int skip=std::max(0,count-32); up[c].primeHistory(in.data(),std::size_t(skip)); up[c].process(in.data()+skip,hi.data(),std::size_t(count-skip)); start+=skip; count-=skip;
++                for(int n=0;n<count;++n){const auto t=start+std::uint64_t(n);
++                    // Audio interpolation has16 base frames of group delay.
++                    const auto& a=history[(t-16)&127];const auto& b=history[(t-15)&127];
++                    for(int phase=0;phase<factor;++phase){
++                        const float knee=float(double(a.knee)+(double(b.knee)-a.knee)*double(phase)/factor);
++                        const float x=float(hi[n*factor+phase]);
++                        // Interpolation can ring before the base-rate activity gate wakes.
++                        // The memoryless clip must therefore always bound its own input.
++                        hi[n*factor+phase]=dsp_lab::runtime::softClipWithTanh(x,knee,fatstackIslandTanhTable);
++                    }
++                }
++                down[c].primeHistory(hi.data(),std::size_t(count*factor)); start-=skip; count+=skip;
++            }
++        }
+         void render(const std::array<Frame,128>& history,std::uint64_t start,int count) {
+             for(int c=0;c<2;++c){
+                 std::array<float,64> in{};std::array<float,512> hi{};
+@@ -75,7 +95,7 @@
+ #ifndef FATSTACK_ISLAND_SHADOW
+         if(target){auto& path=paths[std::size_t(target-1)];path.reset();
+             const auto first=std::max(epochStart,cursor>64?cursor-64:std::uint64_t(0));
+-            if(cursor>first){path.render(history,first,int(cursor-first));replayFrames+=cursor-first;}
++            if(cursor>first){path.prime(history,first,int(cursor-first));replayFrames+=cursor-first;}
+         }
+ #else
+         (void)target;
+@@ -111,7 +131,7 @@
+     }
+     void change() {
+         if(remaining||mode==requested)return;
+-        previous=mode;mode=requested;remaining=fadeFrames;++switches;
++        previous=mode;mode=requested;remaining=0;++switches;
+         warm(mode);
+     }
+ public:

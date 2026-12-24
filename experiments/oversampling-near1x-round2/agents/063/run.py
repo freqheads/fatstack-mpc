@@ -1,0 +1,14 @@
+from pathlib import Path
+import json,subprocess,difflib
+from dsp_lab.cpp import include_flags
+from dsp_lab.provenance import sha256,write_json
+A=Path(__file__).resolve().parent;O=Path('/private/tmp/fatstack-r2-063');H=O/'dsp-lab/src/dsp_lab/include/dsp_lab/runtime_callback_envelope.hpp'
+if not H.exists():
+ H.parent.mkdir(parents=True,exist_ok=True)
+ subprocess.run(['patch','-p1','-d',str(O/'dsp-lab'),'-i',str(A/'dsp-lab.patch')],check=True,capture_output=True)
+cmd=['clang++','-std=c++17','-O2','-ffp-contract=off','-fno-fast-math','-isystem','/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1','-I'+str(H.parents[1]),*include_flags(),str(A/'test.cpp'),'-o',str(O/'test')]
+p=subprocess.run(cmd,capture_output=True,text=True);assert p.returncode==0,p.stderr
+p=subprocess.run([str(O/'test')],capture_output=True,text=True);assert p.returncode==0,p.stderr+p.stdout
+(A/'dsp-lab.patch').write_text(''.join(difflib.unified_diff([],H.read_text().splitlines(True),fromfile='/dev/null',tofile='b/src/dsp_lab/include/dsp_lab/runtime_callback_envelope.hpp')))
+write_json(A/'result.json',{'worker_id':'063','question':'Causal callback-level amortization and stale-knee hazards','kind':'experiment','status':'isolated_gate_tested_integration_not_attempted','method':'Private DSP Lab constant-storage conservative callback envelope. Scan retained history once at begin; observe every freshly computed current chunk before eligibility. Accumulated callback peak/minimum knee dominate rolling history. Never scan future callback limiter inputs or freeze first-chunk decision. Actual shared softClip quantifies witnesses. Native AppleARM64 gate/primitive test, not whole wrapper.','commands':[cmd,[str(O/'test')]],'hashes':{'header':sha256(H),'test':sha256(A/'test.cpp'),'recipe':sha256(Path(__file__)),'binary':sha256(O/'test'),'current_island':sha256(Path('/private/tmp/fatstack-r2-knee-hoist/src/LimiterIsland.h'))},'scalar_results':json.loads(p.stdout),'conclusion':'Caching permission for an entire host callback is unsafe: late knee reduction and late input attack both invalidate first-chunk permission. One historical scan plus causal per-chunk extrema updates is conservatively eligible without future samples or extra latency. Callback accumulation can delay cheap-route reentry.','limits':['Isolated gate test; no full-wrapper waveform, route handover, hold-time or engineering screen claim.','Uses existing .98 policy margin; no new numerical error proof. Requires actual current post-compressor limiter inputs and knee samples.','Requires verified history coverage including delayed knee support. Reset callback accumulator on begin/reset/rate/graph changes; ceilings and state lineage remain caller responsibilities.','No CPU timings, MPC hardware, listening or quality-over1x results. Candidate not production ready.'],'candidate_path':str(H),'failures':['Naive cached callback decision falsified by both retained witnesses.']})
+print(p.stdout)

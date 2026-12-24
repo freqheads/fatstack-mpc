@@ -1,0 +1,669 @@
+{
+  "worker_id": "057",
+  "question": "Near-constant limiter-input analytical FIR shortcut versus exact steady constant",
+  "kind": "experiment",
+  "status": "bounded_isolated_prototype_not_integrated",
+  "method": "48 synthetic finite records; actual native Float softClip via shared C++ API; actual32-base Blackman FIR design/Float coefficients, double convolution model. Complete startup retained through exact fallback; no fitting. Phase-period steady output preserves phase DC ripple. Input radius covers full64-base composed support. Fixedknee only.",
+  "commands": [
+    [
+      "clang++",
+      "-std=c++17",
+      "-O2",
+      "-ffp-contract=off",
+      "-fno-fast-math",
+      "-isystem",
+      "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1",
+      "-I/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/dsp-lab/src/dsp_lab/include",
+      "-dynamiclib",
+      "/private/tmp/fatstack-r2-057/clip.cpp",
+      "-o",
+      "/private/tmp/fatstack-r2-057/clip.dylib"
+    ],
+    [
+      "/private/tmp/fatstack-1.3-release-venv/bin/python",
+      "/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/fatstack-mpc/experiments/oversampling-near1x-round2/agents/057/run.py"
+    ]
+  ],
+  "hashes": {
+    "runner": "42e4a7a4cc340a3402fffb5cd69442586b44affa2c6d61179a61628d5724c856",
+    "shared_proposal": "a9d3b98bc93b0fc8989c23cf220cb6302680d53bb06d117c6ccf75154d943d69",
+    "clip_source": "9131cb5aa068a9131b61cd7f4ba356c44f0c61ec60cf75b0ad76834ae34e3e8a",
+    "binary": "d032520599a4a3f0a6e71f1f350990f6a462db01cef2a6903d994f4a0b4aad2f",
+    "actual_clip_header": "4a6236ea2270d8d3efb7a0e2ca9a3331b9d6ebc6808f059201d87b0d88783726",
+    "input_sha256": "b83af293861a4d920f73bef1c47ee0666d0e0cbb92dfaa98fa869f1767c36d90"
+  },
+  "scalar_results": {
+    "cases": 48,
+    "bound_plus_explicit_allowance_passes": 48,
+    "largest_peak": 0.0006932516634180486,
+    "negative_controls": [
+      {
+        "kind": "history_ignored",
+        "factor": 2,
+        "center": 0.3,
+        "error_at_first_constant": 0.5999999749610285
+      },
+      {
+        "kind": "history_ignored",
+        "factor": 2,
+        "center": 0.9,
+        "error_at_first_constant": 1.7999998950751495
+      },
+      {
+        "kind": "history_ignored",
+        "factor": 2,
+        "center": 1.1,
+        "error_at_first_constant": 1.9928054291513686
+      },
+      {
+        "kind": "history_ignored",
+        "factor": 2,
+        "center": 2.0,
+        "error_at_first_constant": 1.9999999489918991
+      },
+      {
+        "kind": "knee_change_ignored",
+        "factor": 2,
+        "error_peak": 0.18679128351881125
+      },
+      {
+        "kind": "history_ignored",
+        "factor": 4,
+        "center": 0.3,
+        "error_at_first_constant": 0.6000000161162835
+      },
+      {
+        "kind": "history_ignored",
+        "factor": 4,
+        "center": 0.9,
+        "error_at_first_constant": 1.8000000334432626
+      },
+      {
+        "kind": "history_ignored",
+        "factor": 4,
+        "center": 1.1,
+        "error_at_first_constant": 1.99280554596172
+      },
+      {
+        "kind": "history_ignored",
+        "factor": 4,
+        "center": 2.0,
+        "error_at_first_constant": 2.000000036293386
+      },
+      {
+        "kind": "knee_change_ignored",
+        "factor": 4,
+        "error_peak": 0.18774225034326175
+      },
+      {
+        "kind": "history_ignored",
+        "factor": 8,
+        "center": 0.3,
+        "error_at_first_constant": 0.5999999958342128
+      },
+      {
+        "kind": "history_ignored",
+        "factor": 8,
+        "center": 0.9,
+        "error_at_first_constant": 1.7999999651506546
+      },
+      {
+        "kind": "history_ignored",
+        "factor": 8,
+        "center": 1.1,
+        "error_at_first_constant": 1.992805488441833
+      },
+      {
+        "kind": "history_ignored",
+        "factor": 8,
+        "center": 2.0,
+        "error_at_first_constant": 1.999999993519566
+      },
+      {
+        "kind": "knee_change_ignored",
+        "factor": 8,
+        "error_peak": 0.1875505942830723
+      }
+    ],
+    "exact_cases": 12
+  },
+  "cases": [
+    {
+      "factor": 2,
+      "center": 0.3,
+      "radius": 0.0,
+      "eligible_frames": 576,
+      "peak": 1.1102230246251565e-16,
+      "rms_db": -240.0,
+      "real_arithmetic_bound": 3.75881567643009e-07,
+      "float_nonlinearity_allowance": 8.834356879676084e-07,
+      "exact": false
+    },
+    {
+      "factor": 2,
+      "center": 0.3,
+      "radius": 1e-07,
+      "eligible_frames": 576,
+      "peak": 8.407221158135414e-08,
+      "rms_db": -146.04015251130187,
+      "real_arithmetic_bound": 7.51763135286018e-07,
+      "float_nonlinearity_allowance": 8.834356879676084e-07,
+      "exact": false
+    },
+    {
+      "factor": 2,
+      "center": 0.3,
+      "radius": 1e-05,
+      "eligible_frames": 576,
+      "peak": 6.9531041397841165e-06,
+      "rms_db": -106.63479326346673,
+      "real_arithmetic_bound": 3.796403833194391e-05,
+      "float_nonlinearity_allowance": 8.834356879676084e-07,
+      "exact": false
+    },
+    {
+      "factor": 2,
+      "center": 0.3,
+      "radius": 0.001,
+      "eligible_frames": 576,
+      "peak": 0.0006932434445682811,
+      "rms_db": -66.6349443012062,
+      "real_arithmetic_bound": 0.0037591915579977334,
+      "float_nonlinearity_allowance": 8.834356879676084e-07,
+      "exact": false
+    },
+    {
+      "factor": 2,
+      "center": 0.9,
+      "radius": 0.0,
+      "eligible_frames": 576,
+      "peak": 2.9802186940486308e-08,
+      "rms_db": -150.97261221378875,
+      "real_arithmetic_bound": 3.75881567643009e-07,
+      "float_nonlinearity_allowance": 8.834356879676084e-07,
+      "exact": false
+    },
+    {
+      "factor": 2,
+      "center": 0.9,
+      "radius": 1e-07,
+      "eligible_frames": 576,
+      "peak": 9.921269328305726e-08,
+      "rms_db": -145.7476198241969,
+      "real_arithmetic_bound": 7.51763135286018e-07,
+      "float_nonlinearity_allowance": 8.834356879676084e-07,
+      "exact": false
+    },
+    {
+      "factor": 2,
+      "center": 0.9,
+      "radius": 1e-05,
+      "eligible_frames": 576,
+      "peak": 6.9556548947247165e-06,
+      "rms_db": -106.63641577972459,
+      "real_arithmetic_bound": 3.796403833194391e-05,
+      "float_nonlinearity_allowance": 8.834356879676084e-07,
+      "exact": false
+    },
+    {
+      "factor": 2,
+      "center": 0.9,
+      "radius": 0.001,
+      "eligible_frames": 576,
+      "peak": 0.0006932477359122835,
+      "rms_db": -66.6349315194237,
+      "real_arithmetic_bound": 0.0037591915579977334,
+      "float_nonlinearity_allowance": 8.834356879676084e-07,
+      "exact": false
+    },
+    {
+      "factor": 2,
+      "center": 1.1,
+      "radius": 0.0,
+      "eligible_frames": 576,
+      "peak": 4.440892098500626e-16,
+      "rms_db": -240.0,
+      "real_arithmetic_bound": 3.75881567643009e-07,
+      "float_nonlinearity_allowance": 8.834356879676084e-07,
+      "exact": false
+    },
+    {
+      "factor": 2,
+      "center": 1.1,
+      "radius": 1e-07,
+      "eligible_frames": 576,
+      "peak": 4.440892098500626e-16,
+      "rms_db": -240.0,
+      "real_arithmetic_bound": 7.51763135286018e-07,
+      "float_nonlinearity_allowance": 8.834356879676084e-07,
+      "exact": false
+    },
+    {
+      "factor": 2,
+      "center": 1.1,
+      "radius": 1e-05,
+      "eligible_frames": 576,
+      "peak": 5.091045882643641e-07,
+      "rms_db": -129.59731238244677,
+      "real_arithmetic_bound": 3.796403833194391e-05,
+      "float_nonlinearity_allowance": 8.834356879676084e-07,
+      "exact": false
+    },
+    {
+      "factor": 2,
+      "center": 1.1,
+      "radius": 0.001,
+      "eligible_frames": 576,
+      "peak": 4.921154974191211e-05,
+      "rms_db": -89.6521968953086,
+      "real_arithmetic_bound": 0.0037591915579977334,
+      "float_nonlinearity_allowance": 8.834356879676084e-07,
+      "exact": false
+    },
+    {
+      "factor": 2,
+      "center": 2.0,
+      "radius": 0.0,
+      "eligible_frames": 576,
+      "peak": 0.0,
+      "rms_db": -240.0,
+      "real_arithmetic_bound": 3.75881567643009e-07,
+      "float_nonlinearity_allowance": 8.834356879676084e-07,
+      "exact": true
+    },
+    {
+      "factor": 2,
+      "center": 2.0,
+      "radius": 1e-07,
+      "eligible_frames": 576,
+      "peak": 0.0,
+      "rms_db": -240.0,
+      "real_arithmetic_bound": 7.51763135286018e-07,
+      "float_nonlinearity_allowance": 8.834356879676084e-07,
+      "exact": true
+    },
+    {
+      "factor": 2,
+      "center": 2.0,
+      "radius": 1e-05,
+      "eligible_frames": 576,
+      "peak": 0.0,
+      "rms_db": -240.0,
+      "real_arithmetic_bound": 3.796403833194391e-05,
+      "float_nonlinearity_allowance": 8.834356879676084e-07,
+      "exact": true
+    },
+    {
+      "factor": 2,
+      "center": 2.0,
+      "radius": 0.001,
+      "eligible_frames": 576,
+      "peak": 0.0,
+      "rms_db": -240.0,
+      "real_arithmetic_bound": 0.0037591915579977334,
+      "float_nonlinearity_allowance": 8.834356879676084e-07,
+      "exact": true
+    },
+    {
+      "factor": 4,
+      "center": 0.3,
+      "radius": 0.0,
+      "eligible_frames": 576,
+      "peak": 1.4901159028912758e-08,
+      "rms_db": -156.993173912818,
+      "real_arithmetic_bound": 3.7633010191530066e-07,
+      "float_nonlinearity_allowance": 8.844897226442053e-07,
+      "exact": false
+    },
+    {
+      "factor": 4,
+      "center": 0.3,
+      "radius": 1e-07,
+      "eligible_frames": 576,
+      "peak": 8.318281519148485e-08,
+      "rms_db": -146.13025801511182,
+      "real_arithmetic_bound": 7.526602038306013e-07,
+      "float_nonlinearity_allowance": 8.844897226442053e-07,
+      "exact": false
+    },
+    {
+      "factor": 4,
+      "center": 0.3,
+      "radius": 1e-05,
+      "eligible_frames": 576,
+      "peak": 6.947275667579245e-06,
+      "rms_db": -106.6350157357954,
+      "real_arithmetic_bound": 3.8009340293445374e-05,
+      "float_nonlinearity_allowance": 8.844897226442053e-07,
+      "exact": false
+    },
+    {
+      "factor": 4,
+      "center": 0.3,
+      "radius": 0.001,
+      "eligible_frames": 576,
+      "peak": 0.000693248876535657,
+      "rms_db": -66.63494188502202,
+      "real_arithmetic_bound": 0.0037636773492549223,
+      "float_nonlinearity_allowance": 8.844897226442053e-07,
+      "exact": false
+    },
+    {
+      "factor": 4,
+      "center": 0.9,
+      "radius": 0.0,
+      "eligible_frames": 576,
+      "peak": 1.4901096356823018e-08,
+      "rms_db": -156.99321044447294,
+      "real_arithmetic_bound": 3.7633010191530066e-07,
+      "float_nonlinearity_allowance": 8.844897226442053e-07,
+      "exact": false
+    },
+    {
+      "factor": 4,
+      "center": 0.9,
+      "radius": 1e-07,
+      "eligible_frames": 576,
+      "peak": 9.334613482181453e-08,
+      "rms_db": -145.66108989331173,
+      "real_arithmetic_bound": 7.526602038306013e-07,
+      "float_nonlinearity_allowance": 8.844897226442053e-07,
+      "exact": false
+    },
+    {
+      "factor": 4,
+      "center": 0.9,
+      "radius": 1e-05,
+      "eligible_frames": 576,
+      "peak": 6.949574888781562e-06,
+      "rms_db": -106.6375597385624,
+      "real_arithmetic_bound": 3.8009340293445374e-05,
+      "float_nonlinearity_allowance": 8.844897226442053e-07,
+      "exact": false
+    },
+    {
+      "factor": 4,
+      "center": 0.9,
+      "radius": 0.001,
+      "eligible_frames": 576,
+      "peak": 0.0006932516634180486,
+      "rms_db": -66.63493376176041,
+      "real_arithmetic_bound": 0.0037636773492549223,
+      "float_nonlinearity_allowance": 8.844897226442053e-07,
+      "exact": false
+    },
+    {
+      "factor": 4,
+      "center": 1.1,
+      "radius": 0.0,
+      "eligible_frames": 576,
+      "peak": 4.440892098500626e-16,
+      "rms_db": -240.0,
+      "real_arithmetic_bound": 3.7633010191530066e-07,
+      "float_nonlinearity_allowance": 8.844897226442053e-07,
+      "exact": false
+    },
+    {
+      "factor": 4,
+      "center": 1.1,
+      "radius": 1e-07,
+      "eligible_frames": 576,
+      "peak": 1.2973313756603488e-08,
+      "rms_db": -162.31303616996274,
+      "real_arithmetic_bound": 7.526602038306013e-07,
+      "float_nonlinearity_allowance": 8.844897226442053e-07,
+      "exact": false
+    },
+    {
+      "factor": 4,
+      "center": 1.1,
+      "radius": 1e-05,
+      "eligible_frames": 576,
+      "peak": 5.231383318760052e-07,
+      "rms_db": -129.63601175190885,
+      "real_arithmetic_bound": 3.8009340293445374e-05,
+      "float_nonlinearity_allowance": 8.844897226442053e-07,
+      "exact": false
+    },
+    {
+      "factor": 4,
+      "center": 1.1,
+      "radius": 0.001,
+      "eligible_frames": 576,
+      "peak": 4.921448265626793e-05,
+      "rms_db": -89.65208778685935,
+      "real_arithmetic_bound": 0.0037636773492549223,
+      "float_nonlinearity_allowance": 8.844897226442053e-07,
+      "exact": false
+    },
+    {
+      "factor": 4,
+      "center": 2.0,
+      "radius": 0.0,
+      "eligible_frames": 576,
+      "peak": 0.0,
+      "rms_db": -240.0,
+      "real_arithmetic_bound": 3.7633010191530066e-07,
+      "float_nonlinearity_allowance": 8.844897226442053e-07,
+      "exact": true
+    },
+    {
+      "factor": 4,
+      "center": 2.0,
+      "radius": 1e-07,
+      "eligible_frames": 576,
+      "peak": 0.0,
+      "rms_db": -240.0,
+      "real_arithmetic_bound": 7.526602038306013e-07,
+      "float_nonlinearity_allowance": 8.844897226442053e-07,
+      "exact": true
+    },
+    {
+      "factor": 4,
+      "center": 2.0,
+      "radius": 1e-05,
+      "eligible_frames": 576,
+      "peak": 0.0,
+      "rms_db": -240.0,
+      "real_arithmetic_bound": 3.8009340293445374e-05,
+      "float_nonlinearity_allowance": 8.844897226442053e-07,
+      "exact": true
+    },
+    {
+      "factor": 4,
+      "center": 2.0,
+      "radius": 0.001,
+      "eligible_frames": 576,
+      "peak": 0.0,
+      "rms_db": -240.0,
+      "real_arithmetic_bound": 0.0037636773492549223,
+      "float_nonlinearity_allowance": 8.844897226442053e-07,
+      "exact": true
+    },
+    {
+      "factor": 8,
+      "center": 0.3,
+      "radius": 0.0,
+      "eligible_frames": 576,
+      "peak": 1.490118339830815e-08,
+      "rms_db": -156.99315970790246,
+      "real_arithmetic_bound": 3.755090904102761e-07,
+      "float_nonlinearity_allowance": 8.825600963817594e-07,
+      "exact": false
+    },
+    {
+      "factor": 8,
+      "center": 0.3,
+      "radius": 1e-07,
+      "eligible_frames": 576,
+      "peak": 8.656298494669201e-08,
+      "rms_db": -146.16341514207727,
+      "real_arithmetic_bound": 7.510181808205522e-07,
+      "float_nonlinearity_allowance": 8.825600963817594e-07,
+      "exact": false
+    },
+    {
+      "factor": 8,
+      "center": 0.3,
+      "radius": 1e-05,
+      "eligible_frames": 576,
+      "peak": 6.9447243711828754e-06,
+      "rms_db": -106.63472012895323,
+      "real_arithmetic_bound": 3.7926418131437896e-05,
+      "float_nonlinearity_allowance": 8.825600963817594e-07,
+      "exact": false
+    },
+    {
+      "factor": 8,
+      "center": 0.3,
+      "radius": 0.001,
+      "eligible_frames": 576,
+      "peak": 0.0006932454208612993,
+      "rms_db": -66.63494207033929,
+      "real_arithmetic_bound": 0.0037554664131931722,
+      "float_nonlinearity_allowance": 8.825600963817594e-07,
+      "exact": false
+    },
+    {
+      "factor": 8,
+      "center": 0.9,
+      "radius": 0.0,
+      "eligible_frames": 576,
+      "peak": 2.2351756112648502e-08,
+      "rms_db": -153.47134190428196,
+      "real_arithmetic_bound": 3.755090904102761e-07,
+      "float_nonlinearity_allowance": 8.825600963817594e-07,
+      "exact": false
+    },
+    {
+      "factor": 8,
+      "center": 0.9,
+      "radius": 1e-07,
+      "eligible_frames": 576,
+      "peak": 8.174640619973417e-08,
+      "rms_db": -146.29848643616347,
+      "real_arithmetic_bound": 7.510181808205522e-07,
+      "float_nonlinearity_allowance": 8.825600963817594e-07,
+      "exact": false
+    },
+    {
+      "factor": 8,
+      "center": 0.9,
+      "radius": 1e-05,
+      "eligible_frames": 576,
+      "peak": 6.950142316664021e-06,
+      "rms_db": -106.63702352009781,
+      "real_arithmetic_bound": 3.7926418131437896e-05,
+      "float_nonlinearity_allowance": 8.825600963817594e-07,
+      "exact": false
+    },
+    {
+      "factor": 8,
+      "center": 0.9,
+      "radius": 0.001,
+      "eligible_frames": 576,
+      "peak": 0.00069324450216246,
+      "rms_db": -66.63493279633867,
+      "real_arithmetic_bound": 0.0037554664131931722,
+      "float_nonlinearity_allowance": 8.825600963817594e-07,
+      "exact": false
+    },
+    {
+      "factor": 8,
+      "center": 1.1,
+      "radius": 0.0,
+      "eligible_frames": 576,
+      "peak": 1.1102230246251565e-16,
+      "rms_db": -240.0,
+      "real_arithmetic_bound": 3.755090904102761e-07,
+      "float_nonlinearity_allowance": 8.825600963817594e-07,
+      "exact": false
+    },
+    {
+      "factor": 8,
+      "center": 1.1,
+      "radius": 1e-07,
+      "eligible_frames": 576,
+      "peak": 6.486656767279442e-09,
+      "rms_db": -168.33363625954973,
+      "real_arithmetic_bound": 7.510181808205522e-07,
+      "float_nonlinearity_allowance": 8.825600963817594e-07,
+      "exact": false
+    },
+    {
+      "factor": 8,
+      "center": 1.1,
+      "radius": 1e-05,
+      "eligible_frames": 576,
+      "peak": 5.060485621655175e-07,
+      "rms_db": -129.6303540375829,
+      "real_arithmetic_bound": 3.7926418131437896e-05,
+      "float_nonlinearity_allowance": 8.825600963817594e-07,
+      "exact": false
+    },
+    {
+      "factor": 8,
+      "center": 1.1,
+      "radius": 0.001,
+      "eligible_frames": 576,
+      "peak": 4.921484331443793e-05,
+      "rms_db": -89.65219164291614,
+      "real_arithmetic_bound": 0.0037554664131931722,
+      "float_nonlinearity_allowance": 8.825600963817594e-07,
+      "exact": false
+    },
+    {
+      "factor": 8,
+      "center": 2.0,
+      "radius": 0.0,
+      "eligible_frames": 576,
+      "peak": 0.0,
+      "rms_db": -240.0,
+      "real_arithmetic_bound": 3.755090904102761e-07,
+      "float_nonlinearity_allowance": 8.825600963817594e-07,
+      "exact": true
+    },
+    {
+      "factor": 8,
+      "center": 2.0,
+      "radius": 1e-07,
+      "eligible_frames": 576,
+      "peak": 0.0,
+      "rms_db": -240.0,
+      "real_arithmetic_bound": 7.510181808205522e-07,
+      "float_nonlinearity_allowance": 8.825600963817594e-07,
+      "exact": true
+    },
+    {
+      "factor": 8,
+      "center": 2.0,
+      "radius": 1e-05,
+      "eligible_frames": 576,
+      "peak": 0.0,
+      "rms_db": -240.0,
+      "real_arithmetic_bound": 3.7926418131437896e-05,
+      "float_nonlinearity_allowance": 8.825600963817594e-07,
+      "exact": true
+    },
+    {
+      "factor": 8,
+      "center": 2.0,
+      "radius": 0.001,
+      "eligible_frames": 576,
+      "peak": 0.0,
+      "rms_db": -240.0,
+      "real_arithmetic_bound": 0.0037554664131931722,
+      "float_nonlinearity_allowance": 8.825600963817594e-07,
+      "exact": true
+    }
+  ],
+  "conclusion": "Near-constant input gives an approximation bounded by interpolation-phaseL1*decimatorL1*radius under fixedcontrols, plus separately qualified rounding. Unlike011 exact postclip plateau, nonzero radius generally changes samples and histories must remain truthful. Current-only constancy and ignoredknee automation are falsified. No CPU saving established.",
+  "limits": [
+    "Isolated model, notfullwrapper/nativeFloatFIR; no32-frame product latency acceptance ortransition/state integration.",
+    "Double FIR model; actual FloatMAC/CMSIS roundoff and rigorous libm error certificate remain unqualified. Explicit allowance empirical only.",
+    "No CPU timings, MPC, listening, quality-over1x orcomplete-consumer gates.",
+    "History must be advanced with actual inputs or retained/replayed; replacing state by center accumulates unqualified handovererror.",
+    "Generic proposal includes API module and reconstructing patch; full DSP Lab suite/package integration not run."
+  ],
+  "runnable_candidate_path": "/private/tmp/fatstack-r2-057/dsp-lab/src/dsp_lab/near_constant.py"
+}

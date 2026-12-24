@@ -1,0 +1,52 @@
+{
+  "worker_id": "063",
+  "question": "Causal callback-level amortization and stale-knee hazards",
+  "kind": "experiment",
+  "status": "isolated_gate_tested_integration_not_attempted",
+  "method": "Private DSP Lab constant-storage conservative callback envelope. Scan retained history once at begin; observe every freshly computed current chunk before eligibility. Accumulated callback peak/minimum knee dominate rolling history. Never scan future callback limiter inputs or freeze first-chunk decision. Actual shared softClip quantifies witnesses. Native AppleARM64 gate/primitive test, not whole wrapper.",
+  "commands": [
+    [
+      "clang++",
+      "-std=c++17",
+      "-O2",
+      "-ffp-contract=off",
+      "-fno-fast-math",
+      "-isystem",
+      "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1",
+      "-I/private/tmp/fatstack-r2-063/dsp-lab/src/dsp_lab/include",
+      "-I/private/tmp/fatstack-1.3-release-venv/lib/python3.13/site-packages/dsp_lab/include",
+      "/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/fatstack-mpc/experiments/oversampling-near1x-round2/agents/063/test.cpp",
+      "-o",
+      "/private/tmp/fatstack-r2-063/test"
+    ],
+    [
+      "/private/tmp/fatstack-r2-063/test"
+    ]
+  ],
+  "hashes": {
+    "header": "5168dcde5bca1f5d4cc956b0919e511085e50354198260a445bcf85b1ad49783",
+    "test": "ca45e2f80380d0f96e24085c49007d9bad1b726f4e704842ed76b807bde60d6e",
+    "recipe": "8cc1599c840c6ff960a910c25469bfa484c479e4e2cb6aa44d9aa144daf40edb",
+    "binary": "cde1b328eb2d18157cc4b90b374f82e914c46e2f2926b670cdee009c863ced18",
+    "current_island": "d3e7b981bf00ef44d7c0677b3a6434252f2fe0ed28cffc546e0567dc0cfa9f8a"
+  },
+  "scalar_results": {
+    "logical_checks": 2200,
+    "false_safe": 0,
+    "stale_counterexamples_rejected": 2,
+    "stale_knee_unclipped_error": 0.0106385,
+    "unseen_attack_unclipped_error": 1,
+    "nonfinite_rejected": true
+  },
+  "conclusion": "Caching permission for an entire host callback is unsafe: late knee reduction and late input attack both invalidate first-chunk permission. One historical scan plus causal per-chunk extrema updates is conservatively eligible without future samples or extra latency. Callback accumulation can delay cheap-route reentry.",
+  "limits": [
+    "Isolated gate test; no full-wrapper waveform, route handover, hold-time or engineering screen claim.",
+    "Uses existing .98 policy margin; no new numerical error proof. Requires actual current post-compressor limiter inputs and knee samples.",
+    "Requires verified history coverage including delayed knee support. Reset callback accumulator on begin/reset/rate/graph changes; ceilings and state lineage remain caller responsibilities.",
+    "No CPU timings, MPC hardware, listening or quality-over1x results. Candidate not production ready."
+  ],
+  "candidate_path": "/private/tmp/fatstack-r2-063/dsp-lab/src/dsp_lab/include/dsp_lab/runtime_callback_envelope.hpp",
+  "failures": [
+    "Naive cached callback decision falsified by both retained witnesses."
+  ]
+}

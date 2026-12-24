@@ -1,0 +1,35 @@
+--- a/src/dsp_lab/include/dsp_lab/runtime_fir_f32.hpp
++++ b/src/dsp_lab/include/dsp_lab/runtime_fir_f32.hpp
+@@ -3,6 +3,7 @@
+ #include <cstddef>
+ #include <cstdint>
+ #include <cstring>
++#include <cmath>
+ #include <limits>
+ #include <stdexcept>
+ #include <vector>
+@@ -39,6 +40,24 @@
+     }
+     void reset() noexcept {std::fill(state_.begin(),state_.end(),0.);}
+     std::size_t storageBytes() const noexcept {return (coeffs_.capacity()+state_.capacity())*sizeof(float);}
++    // Finite coefficients and round-to-nearest are preconditions for exact +0.
++    // Inspect complete retained history AND complete current input before elision.
++    // Keeps original input bytes in history; no tail is truncated.
++    bool processElideZeros(const float* input,float* output,std::size_t count) noexcept {
++        if(coeffs_.empty() || count>maximum_ || count%stride_)return false;
++        if(!count)return true;
++        if(!input || !output)return false;
++        const auto history=coeffs_.size()-1;
++        bool zero=true;
++        for(float b:coeffs_)if(!std::isfinite(b))zero=false;
++        for(std::size_t k=0;k<history;++k)if(state_[k]!=0.f)zero=false;
++        for(std::size_t k=0;k<count;++k)if(input[k]!=0.f)zero=false;
++        if(!zero)return process(input,output,count);
++        std::copy_n(input,count,state_.data()+history);
++        std::fill_n(output,count/stride_,0.f);
++        std::memmove(state_.data(),state_.data()+count,history*sizeof(float));
++        return true;
++    }
+     bool process(const float* input,float* output,std::size_t count) noexcept {
+         if(coeffs_.empty() || count>maximum_ || count%stride_)return false;
+         if(!count)return true;

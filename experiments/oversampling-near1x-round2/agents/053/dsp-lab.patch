@@ -1,0 +1,24 @@
+--- /dev/null
++++ b/src/dsp_lab/include/dsp_lab/power_residual_taylor.hpp
+@@ -0,0 +1,10 @@
++// SPDX-License-Identifier: MIT
++#pragma once
++namespace dsp_lab::runtime {
++// Fourth-order binomial residual (1+x)^p-1. Preconditions finite x,p; x>-1.
++// Polynomial only: caller owns range/error policy. No state, allocation or latency.
++template<class T> inline T powerResidualTaylor4(T x,T p) noexcept {
++ const T c2=p*(p-T(1))/T(2),c3=c2*(p-T(2))/T(3),c4=c3*(p-T(3))/T(4);
++ return x*(p+x*(c2+x*(c3+x*c4)));
++}
++}
+--- /dev/null
++++ b/docs/API.md
+@@ -0,0 +1 @@
++powerResidualTaylor4<T>(x,p) returns degree4 binomial residual in dimensionless units. Finite x,p, x>-1. No range guard, hidden state, allocation, errors, IO or latency. Explicit separate operations; compile contraction off. Caller owns numerical error policy and composition. For p=-.9 and0<=x<=.125, real Taylor fifth derivative magnitude decreases with x; remainder <=abs(p(p-1)(p-2)(p-3)(p-4))*x^5/120. Float and production-fastapprox mismatch remain separate. Test: contracts.cpp; example powerResidualTaylor4(.05f,-.9f).
+--- /dev/null
++++ b/tests/cpp/power_residual_taylor.cpp
+@@ -0,0 +1,4 @@
++#include <dsp_lab/power_residual_taylor.hpp>
++#include <cmath>
++#include <cassert>
++int main(){assert(dsp_lab::runtime::powerResidualTaylor4(0.f,-.9f)==0);for(int i=0;i<=10000;i++){double x=.125*i/10000.;double p=dsp_lab::runtime::powerResidualTaylor4(x,-.9);double b=std::abs((-.9)*(-1.9)*(-2.9)*(-3.9)*(-4.9))*std::pow(x,5)/120.;assert(std::abs(p-(std::pow(1+x,-.9)-1))<=b+2e-15);}}

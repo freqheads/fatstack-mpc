@@ -1,0 +1,66 @@
+--- a/src/dsp_lab/include/dsp_lab/runtime_softclip_block.hpp
++++ b/src/dsp_lab/include/dsp_lab/runtime_softclip_block.hpp
+@@ -8,13 +8,15 @@
+ #endif
+ namespace dsp_lab::runtime {
+ // Private experimental constant-knee block; explicit Float FMA policy.
+-inline void softClipReducedBlock(float* values,std::size_t count,float knee) noexcept {
++template<bool UniformRegions=false> inline void softClipReducedBlockPolicy(float* values,std::size_t count,float knee) noexcept {
+  knee=std::isfinite(knee)?std::clamp(knee,0.f,1.f):1.f;
+  const float span=1.f-knee;
+  std::size_t i=0;
+ #if defined(__aarch64__)
+  if(span>0.f){
+   const auto one=vdupq_n_f32(1.f),zero=vdupq_n_f32(0.f),k=vdupq_n_f32(knee),s=vdupq_n_f32(span);
++  float saturationInput=0.f,saturationMagnitude=0.f;
++  if constexpr(UniformRegions){saturationInput=std::fma(16.f,span,knee);saturationMagnitude=std::fma(1.f,span,knee);}
+   for(;i+4<=count;i+=4){
+    auto input=vld1q_f32(values+i);
+    input=vbslq_f32(vceqq_f32(input,input),input,zero);
+@@ -22,6 +24,13 @@
+    input=vbslq_f32(vcgtq_f32(abs,vdupq_n_f32(std::numeric_limits<float>::max())),
+       vreinterpretq_f32_u32(vorrq_u32(vandq_u32(vreinterpretq_u32_f32(input),vdupq_n_u32(0x80000000u)),vdupq_n_u32(0x7f7fffffu))),input);
+    abs=vabsq_f32(input);
++   if constexpr(UniformRegions){
++    if(vmaxvq_f32(abs)<=knee){vst1q_f32(values+i,input);continue;}
++    if(vminvq_f32(abs)>=saturationInput){
++     auto out=vreinterpretq_f32_u32(vorrq_u32(vandq_u32(vreinterpretq_u32_f32(input),vdupq_n_u32(0x80000000u)),vreinterpretq_u32_f32(vdupq_n_f32(saturationMagnitude))));
++     vst1q_f32(values+i,out);continue;
++    }
++   }
+    auto a=vdivq_f32(vsubq_f32(abs,k),s);
+    // Clamp only evaluator work; retain original eligibility and tiny masks.
+    auto q=vmulq_n_f32(vminq_f32(vmaxq_f32(a,zero),vdupq_n_f32(10.f)),.25f),z=vmulq_f32(q,q);
+@@ -41,4 +50,7 @@
+ #endif
+  for(;i<count;++i) values[i]=softClipWithTanh(values[i],knee,tanhReducedFloat);
+ }
++inline void softClipReducedBlock(float* values,std::size_t count,float knee) noexcept {
++ softClipReducedBlockPolicy<false>(values,count,knee);
+ }
++}
+--- /dev/null
++++ b/docs/api/uniform_softclip.md
+@@ -0,0 +1,5 @@
++# Uniform-region policy for constant-knee Float block clipping
++
++`softClipReducedBlockPolicy<UniformRegions=false>(float* values,size_t count,float knee) noexcept` retains the preceding in-place/count-tail/sanitization/Float FMA contracts. The old softClipReducedBlock entry calls false. True uses the same reduced-tanh evaluator but avoids its division/polynomial work when all four sanitized SIMD lanes are linear or safely saturated. Scalar tails/non-AArch64 retain the old expression. No state, allocation or latency; caller provides valid writable count samples.
++
++Saturated input guard is fma(16,span,knee), deliberately beyond the evaluator plateau at normalized10; lane magnitude is the original fma(1,span,knee), with original input sign. Float knee span is either zero or normal, and the wide16-vs10 margin accommodates Float subtraction/threshold rounding. Actual product knee .9..1 threshold predecessors are exhaustively compared in native contracts; this is not a universal platform/compiler/fenv proof. NaNs are sanitized before region decisions as before. Skipping intermediate math may change exception status flags, not FP mode; traps/status equivalence is not claimed. Example: softClipReducedBlockPolicy<true>(buffer,128,.95f). Shared package/API-index acceptance remains pending.
+--- /dev/null
++++ b/tests/cpp/uniform_softclip.cpp
+@@ -0,0 +1,14 @@
++#include <dsp_lab/runtime_softclip_block.hpp>
++#include <cassert>
++#include <cstring>
++#include <cstdio>
++#include <vector>
++#include <limits>
++float fromBits(unsigned x){float f;std::memcpy(&f,&x,4);return f;}
++int main(){unsigned rng=27001;unsigned long long words=0,records=0,thresholds=0;
++for(float knee:{-.1f,0.f,.1f,.5f,.9f,.95f,.999f,std::nextafter(1.f,0.f),1.f,2.f,std::numeric_limits<float>::infinity(),std::numeric_limits<float>::quiet_NaN()})
++for(unsigned count:{0u,1u,2u,3u,4u,5u,7u,8u,17u,31u,64u,127u,128u,511u,512u})for(int mode=0;mode<7;++mode){std::vector<float>a(count+2,1234.5f),b=a;
++ for(unsigned i=0;i<count;++i){rng=rng*1664525u+1013904223u;float x=fromBits(rng);if(mode==0)x=0;if(mode==1)x=-0.f;if(mode==2)x=(i%2?-1:1)*100.f;if(mode==3)x=(i%2?-1:1)*.001f;if(mode==4)x=(int(rng%6001)-3000)*.001f;if(mode==5)x=(i%2?-1:1)*std::numeric_limits<float>::infinity();a[i+1]=b[i+1]=x;}
++ dsp_lab::runtime::softClipReducedBlock(a.data()+1,count,knee);dsp_lab::runtime::softClipReducedBlockPolicy<true>(b.data()+1,count,knee);assert(std::memcmp(a.data(),b.data(),a.size()*4)==0);words+=a.size();++records;}
++for(unsigned bits=0x3f666666u;bits<=0x3f800000u;++bits){float knee=fromBits(bits),span=1.f-knee,t=std::fma(16.f,span,knee);for(float x:{std::nextafter(t,0.f),t}){float a[4]={x,x,-x,-x},b[4];std::memcpy(b,a,16);dsp_lab::runtime::softClipReducedBlock(a,4,knee);dsp_lab::runtime::softClipReducedBlockPolicy<true>(b,4,knee);assert(std::memcmp(a,b,16)==0);words+=4;++thresholds;}}
++std::printf("{\"records\":%llu,\"threshold_groups\":%llu,\"exact_float_words\":%llu}\n",records,thresholds,words);}

@@ -1,0 +1,25 @@
+--- a/LimiterIsland.h
++++ b/LimiterIsland.h
+@@ -6,6 +6,7 @@
+ #include <dsp_lab/runtime_softclip_block.hpp>
+ #include <cstring>
+ #include <array>
++#include <dsp_lab/runtime_ring_spans.hpp>
+ #include <vector>
+ #include <algorithm>
+ #include <cmath>
+@@ -166,7 +167,13 @@
+ #endif
+         change();
+         selectedFrames[std::size_t(mode>3?mode-3:mode)]+=std::uint64_t(count);
+-        for(int n=0;n<count;++n){auto& f=history[(cursor+std::uint64_t(n))&127];f.input[0]=left[n];f.input[1]=right[n];f.legacy[0]=legacyL[n];f.legacy[1]=legacyR[n];f.knee=knees[n];f.gain=gains[n];f.active=active;f.post=post;}
++        // Keep the <=64-frame core boundary: earlier support must survive warm/render.
++        dsp_lab::runtime::ring_spans(history.size(),cursor&127,std::size_t(count),
++            [&](std::size_t dst,std::size_t src,std::size_t size){
++                for(std::size_t j=0;j<size;++j){const auto n=src+j;auto& f=history[dst+j];
++                    f.input[0]=left[n];f.input[1]=right[n];f.legacy[0]=legacyL[n];f.legacy[1]=legacyR[n];
++                    f.knee=knees[n];f.gain=gains[n];f.active=active;f.post=post;}
++            });
+ #ifdef FATSTACK_ISLAND_SHADOW
+         for(auto& path:paths)path.render(history,cursor,count);
+ #else

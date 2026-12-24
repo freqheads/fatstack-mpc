@@ -1,0 +1,19 @@
+--- a/LimiterIsland.h
++++ b/LimiterIsland.h
+@@ -1,6 +1,6 @@
+ // Experimental Fatstack-specific routing around shared DSP Lab FIR kernels.
+ #pragma once
+-#include <dsp_lab/runtime_fir_f32.hpp>
++#include <dsp_lab/runtime_polyphase_phase_neon_f32.hpp>
+ #include <array>
+ #include <vector>
+ #include <algorithm>
+@@ -19,7 +19,7 @@
+     struct Path {
+         int factor=2;
+         double interpolationL1=1;
+-        std::array<dsp_lab::runtime::PolyphaseFirF32<Kernel>,2> up;
++        std::array<dsp_lab::runtime::PolyphasePhaseNeonF32<Kernel>,2> up;
+         std::array<Kernel,2> down;
+         std::array<std::array<float,64>,2> output{};
+         void configure(int f) {

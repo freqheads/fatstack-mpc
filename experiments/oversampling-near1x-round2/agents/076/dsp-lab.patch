@@ -1,0 +1,122 @@
+--- /dev/null
++++ b/src/dsp_lab/include/dsp_lab/runtime_tanh_reduced.hpp
+@@ -0,0 +1,18 @@
++#pragma once
++#include <cmath>
++namespace dsp_lab::runtime {
++// Dimensionless signed input; caller retains the sound-specific knee mapping.
++inline float tanhReducedFloat(float x) noexcept {
++ if (std::isnan(x)) return x;
++ const float a=std::abs(x);
++ if (a<0x1p-12f) return x; // preserve tiny/subnormal signed words
++ if (a>=10.f) return std::copysign(1.f,x);
++ const float q=a*.25f,z=q*q;
++ const float numerator=std::fma(z,std::fma(z,378.f+z,17325.f),135135.f);
++ const float denominator=std::fma(z,std::fma(z,std::fma(28.f,z,3150.f),62370.f),135135.f);
++ float t=q*numerator/denominator;
++ t=(2.f*t)/std::fma(t,t,1.f);
++ t=(2.f*t)/std::fma(t,t,1.f);
++ return std::copysign(t,x);
++}
++}
+--- /dev/null
++++ b/src/dsp_lab/include/dsp_lab/runtime_softclip_block.hpp
+@@ -0,0 +1,44 @@
++#pragma once
++#include <dsp_lab/runtime_tanh_reduced.hpp>
++#include <dsp_lab/runtime_tanh_lut.hpp>
++#include <cstddef>
++#include <limits>
++#if defined(__aarch64__)
++#include <arm_neon.h>
++#endif
++namespace dsp_lab::runtime {
++// Private experimental constant-knee block; explicit Float FMA policy.
++inline void softClipReducedBlock(float* values,std::size_t count,float knee) noexcept {
++ knee=std::isfinite(knee)?std::clamp(knee,0.f,1.f):1.f;
++ const float span=1.f-knee;
++ std::size_t i=0;
++#if defined(__aarch64__)
++ if(span>0.f){
++  const auto one=vdupq_n_f32(1.f),zero=vdupq_n_f32(0.f),k=vdupq_n_f32(knee),s=vdupq_n_f32(span);
++  for(;i+4<=count;i+=4){
++   auto input=vld1q_f32(values+i);
++   input=vbslq_f32(vceqq_f32(input,input),input,zero);
++   auto abs=vabsq_f32(input);
++   input=vbslq_f32(vcgtq_f32(abs,vdupq_n_f32(std::numeric_limits<float>::max())),
++      vreinterpretq_f32_u32(vorrq_u32(vandq_u32(vreinterpretq_u32_f32(input),vdupq_n_u32(0x80000000u)),vdupq_n_u32(0x7f7fffffu))),input);
++   abs=vabsq_f32(input);
++   auto a=vdivq_f32(vsubq_f32(abs,k),s);
++   // Clamp only evaluator work; retain original eligibility and tiny masks.
++   auto q=vmulq_n_f32(vminq_f32(vmaxq_f32(a,zero),vdupq_n_f32(10.f)),.25f),z=vmulq_f32(q,q);
++   auto n=vfmaq_f32(vdupq_n_f32(135135.f),z,vfmaq_f32(vdupq_n_f32(17325.f),z,vaddq_f32(vdupq_n_f32(378.f),z)));
++   auto d=vfmaq_f32(vdupq_n_f32(135135.f),z,vfmaq_f32(vdupq_n_f32(62370.f),z,vfmaq_f32(vdupq_n_f32(3150.f),vdupq_n_f32(28.f),z)));
++   auto t=vdivq_f32(vmulq_f32(q,n),d);
++   t=vdivq_f32(vaddq_f32(t,t),vfmaq_f32(one,t,t));
++   t=vdivq_f32(vaddq_f32(t,t),vfmaq_f32(one,t,t));
++   t=vbslq_f32(vcltq_f32(a,vdupq_n_f32(0x1p-12f)),a,t);
++   t=vbslq_f32(vcgeq_f32(a,vdupq_n_f32(10.f)),one,t);
++   auto mag=vfmaq_f32(k,t,s);
++   auto out=vreinterpretq_f32_u32(vorrq_u32(vandq_u32(vreinterpretq_u32_f32(input),vdupq_n_u32(0x80000000u)),vreinterpretq_u32_f32(mag)));
++   out=vbslq_f32(vcltq_f32(abs,k),input,out);
++   vst1q_f32(values+i,out);
++  }
++ }
++#endif
++ for(;i<count;++i) values[i]=softClipWithTanh(values[i],knee,tanhReducedFloat);
++}
++}
+--- /dev/null
++++ b/src/dsp_lab/include/dsp_lab/runtime_tanh_lut.hpp
+@@ -0,0 +1,28 @@
++#pragma once
++#include <array>
++#include <cmath>
++#include <algorithm>
++#include <dsp_lab/runtime_dynamics.hpp>
++namespace dsp_lab::runtime {
++// Hermite interpolation of tanh on [0,10]; odd extension. No allocation.
++// Construct outside processing; nonfinite and outside-domain inputs use std::tanh.
++template<unsigned N=512> class CubicTanhLut {
++    static_assert(N>0); std::array<float,N+1> value{},slope{};
++public:
++    CubicTanhLut() noexcept { for(unsigned i=0;i<=N;++i){double t=std::tanh(double(i)*10./N);value[i]=float(t);slope[i]=float((1.-t*t)*10./N);} }
++    float operator()(float input) const noexcept {
++        float x=std::abs(input);if(!(x<10.f))return std::tanh(input);
++        float pos=x*(float(N)/10.f);unsigned i=std::min(unsigned(pos),N-1);float t=pos-float(i);
++        float a=value[i], b=value[i+1],c=slope[i],d=slope[i+1];
++        float y=((2.f*a-2.f*b+c+d)*t+(-3.f*a+3.f*b-2.f*c-d))*t*t+c*t+a;
++        return std::copysign(y,input);
++    }
++};
++template<class Tanh> inline float softClipWithTanh(float input,float knee,const Tanh& tanh) noexcept {
++    input=finiteSaturate(input);knee=std::isfinite(knee)?std::clamp(knee,0.f,1.f):1.f;
++    if(std::abs(input)<knee)return input;float span=1.f-knee;
++    if(!(span>0.f))return std::clamp(input,-1.f,1.f);
++    float above=(std::abs(input)-knee)/span;
++    return std::copysign(std::fma(tanh(above),span,knee),input);
++}
++}
+--- /dev/null
++++ b/tests/cpp/rapid_knee.cpp
+@@ -0,0 +1,20 @@
++#include <dsp_lab/runtime_softclip_block.hpp>
++#include <cstdio>
++#include <fstream>
++#include <cstring>
++#include <cassert>
++using namespace dsp_lab::runtime;
++int main(){CubicTanhLut<> lut;std::ofstream raw("/private/tmp/fatstack-r2-076/input.bin",std::ios::binary);std::printf("[");bool comma=false;
++for(int factor:{2,4,8})for(int scenario=0;scenario<3;++scenario){double maxr=0,maxl=0,maxb=0,maxfresh=0;unsigned badr=0,badl=0,badb=0,badfresh=0;unsigned count=0;
++for(int n=0;n<8192;++n){float x[8],k[8],r[8],v[8];float a=(n&1)?.9999f:.01f,b=(n&1)?.01f:.9999f;
++for(int p=0;p<factor;++p){k[p]=scenario==0?a:scenario==1?float(double(a)+(double(b)-a)*double(p)/factor):((n+p)%5==0?1.f:float((n*13+p*37)%1000)/1000.f);
++// Directed LUT-cell crossings plus a dense argument grid; signed numeric probes only.
++float arg=scenario==2?std::nextafter(float((n*17+p)%512)*10.f/512.f,((n+p)&1)?INFINITY:-INFINITY):float((n*31+p*13)%16001)/1000.f;
++x[p]=std::copysign(std::fma(arg,1.f-k[p],k[p]),((n+p)&1)?-1.f:1.f);r[p]=softClip(x[p],k[p]);v[p]=x[p];raw.write(reinterpret_cast<char*>(&x[p]),4);raw.write(reinterpret_cast<char*>(&k[p]),4);
++float reduced=softClipWithTanh(x[p],k[p],tanhReducedFloat),table=softClipWithTanh(x[p],k[p],lut);maxr=std::max(maxr,double(std::abs(reduced-r[p])));maxl=std::max(maxl,double(std::abs(table-r[p])));badr+=std::memcmp(&reduced,&r[p],4)!=0;badl+=std::memcmp(&table,&r[p],4)!=0;
++// Recomputing the scalar tail per lane is a correctness witness, not a CPU proposal.
++float fresh=x[p];softClipReducedBlock(&fresh,1,k[p]);maxfresh=std::max(maxfresh,double(std::abs(fresh-reduced)));badfresh+=std::memcmp(&fresh,&reduced,4)!=0;++count;}
++// Deliberately invalid use of the actual constant-knee SIMD API on changing lanes.
++softClipReducedBlock(v,factor,k[0]);for(int p=0;p<factor;++p){maxb=std::max(maxb,double(std::abs(v[p]-r[p])));badb+=std::memcmp(v+p,r+p,4)!=0;}}
++if(comma)std::printf(",");comma=true;std::printf("{\"factor\":%d,\"scenario\":%d,\"samples\":%u,\"reduced_max_abs\":%.17g,\"lut_max_abs\":%.17g,\"reduced_nonexact\":%u,\"lut_nonexact\":%u,\"constant_batch_max_abs\":%.17g,\"constant_batch_nonexact\":%u,\"fresh_lane_vs_reduced_max_abs\":%.17g,\"fresh_lane_vs_reduced_nonexact\":%u}",factor,scenario,count,maxr,maxl,badr,badl,maxb,badb,maxfresh,badfresh);assert(maxr<1e-6&&maxl<1e-6&&badfresh==0);if(scenario)assert(maxb>.01);}
++std::puts("]");}

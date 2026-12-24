@@ -1,0 +1,57 @@
+--- /dev/null
++++ b/src/dsp_lab/periodic_oracle.py
+@@ -0,0 +1,21 @@
++"""Offline periodic odd-transfer oracle proposal. SciPy required; no audio I/O."""
++import numpy as np
++from scipy.integrate import quad
++
++def odd_sine_coefficients(transfer, max_order, *, breakpoints=(), epsabs=1e-12):
++    """Return odd-order sine coefficients of caller's 2pi-periodic odd transfer.
++
++    transfer(theta) must be scalar, integrable, odd and half-wave antisymmetric.
++    breakpoints lie strictly in (0, pi). Returns (orders, coefficients, errors).
++    No gain/phase fitting, state, normalization or latency; raises SciPy errors.
++    Quadrature error estimates are not formal interval certificates.
++    """
++    orders=np.arange(1,max_order+1,2)
++    values=[quad(lambda t: transfer(t)*np.sin(h*t),0,np.pi,points=breakpoints,epsabs=epsabs,epsrel=1e-11,limit=1000) for h in orders]
++    return orders,np.array([v[0]*2/np.pi for v in values]),np.array([v[1]*2/np.pi for v in values])
++
++def synthesize(orders, coefficients, phases):
++    """Evaluate finite sine series at radians. Caller owns bandlimit selection."""
++    y=np.zeros_like(phases,dtype=float)
++    for h,a in zip(orders,coefficients): y+=a*np.sin(h*phases)
++    return y
+--- /dev/null
++++ b/tests/test_periodic_oracle.py
+@@ -0,0 +1,13 @@
++import unittest
++import numpy as np
++from dsp_lab.periodic_oracle import odd_sine_coefficients,synthesize
++class OracleTests(unittest.TestCase):
++ def test_known_sine(self):
++  h,c,e=odd_sine_coefficients(np.sin,15)
++  np.testing.assert_allclose(c,np.r_[1.,np.zeros(7)],atol=2e-14)
++  p=np.arange(1024)*2*np.pi/1024
++  np.testing.assert_allclose(synthesize(h,c,p),np.sin(p),atol=2e-14)
++ def test_folding(self):
++  p=np.arange(16)*2*np.pi/16
++  np.testing.assert_allclose(synthesize([17],[.3],p),.3*np.sin(p),atol=1e-14)
++if __name__=='__main__':unittest.main()
+--- /dev/null
++++ b/docs/api/periodic_oracle.md
+@@ -0,0 +1,14 @@
++# Offline periodic oracle proposal
++
++`odd_sine_coefficients(transfer,max_order,breakpoints=(),epsabs=1e-12)`
++integrates the caller-provided real odd half-wave-antisymmetric transfer over
++0..pi; returns odd orders, signed sine amplitudes, and quadrature error estimates.
++Finite integrable callable and interior breakpoints required. SciPy/NumPy optional
++analysis dependencies. Caller must validate transfer symmetry.
++
++`synthesize(orders,coefficients,phases)` returns real finite Fourier-series values
++at radians. Equal-length orders/coefficients expected; caller selects bandlimits.
++No fitting, delay, state, sample-rate conversion or phase unwrapping. Allocates
++offline arrays; not a runtime kernel. Quadrature estimates and truncation
++convergence are not formal alias/error certificates. Example: coefficients of
++`numpy.sin` have first amplitude one and remaining amplitudes zero.

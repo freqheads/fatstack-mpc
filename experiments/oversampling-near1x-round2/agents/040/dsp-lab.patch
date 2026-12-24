@@ -1,0 +1,29 @@
+--- /dev/null
++++ b/src/dsp_lab/include/dsp_lab/runtime_retained_phase.hpp
+@@ -0,0 +1,15 @@
++#pragma once
++#include <cmath>
++#include <algorithm>
++namespace dsp_lab::runtime {
++struct RetainedPhaseDecision { double residualBound=0; bool skip=false; };
++// Real odd soft-knee tanh law: identity for |x|<=k; k+(1-k)tanh((|x|-k)/(1-k)) otherwise.
++inline RetainedPhaseDecision retainedTanhPhase(double x,double knee,double phaseL1,unsigned factor,double gain,double budget,double allowance) noexcept {
++ RetainedPhaseDecision q;
++ if(!(std::isfinite(x)&&std::isfinite(knee)&&knee>=0&&knee<1&&std::isfinite(phaseL1)&&phaseL1>=0&&factor>0&&std::isfinite(gain)&&gain>0&&std::isfinite(budget)&&budget>=0&&std::isfinite(allowance)&&allowance>=0))return q;
++ double delta=std::max(0.,std::abs(x)-knee),span=1-knee;
++ q.residualBound=std::min(delta,delta*delta*delta/(3*span*span))+allowance;
++ q.skip=q.residualBound*phaseL1*factor*gain<=budget;
++ return q;
++}
++}
+--- /dev/null
++++ b/docs/api/retained_phase.md
+@@ -0,0 +1,2 @@
++# Retained tanh phase contribution gate
++`retainedTanhPhase(x,knee,phaseL1,factor,gain,budget,allowance) noexcept` accepts dimensionless finite real input, knee in[0,1), nonnegative absolute decimator tap norm of the matching polyphase residue class, positive factor and final gain, nonnegative output budget and primitive error allowance. Returns an upper residual bound and skip eligibility. Invalid metadata reject. No allocation, state, ownership transfer, or latency. Caller must use the matching phase alignment and a valid arithmetic allowance. For real shifted/scaled tanh, delta-tanh residual <=min(delta,delta^3/(3*(1-k)^2)); proof follows tanh derivative and tanh(z)<=z. Each phase receives budget/factor, giving sum error<=budget after gain. Dynamic knee is locally allowed but actual interpolation/cadence remains consumer policy. Generic gate does not certify libm or Float arithmetic. Example: retainedTanhPhase(.1,.7,.3,8,4,1e-5,2e-7).skip. This bounded experiment uses full absolute FIR error propagation and conservative IEEE ordered-MAC gamma; selected allowance remains empirical. No CPU or full-wrapper claim.--- /dev/null
++++ b/tests/cpp/retained_phase.cpp
+@@ -0,0 +1,4 @@
++#include <dsp_lab/runtime_retained_phase.hpp>
++#include <cassert>
++#include <limits>
++int main(){using dsp_lab::runtime::retainedTanhPhase;assert(retainedTanhPhase(.1,.7,.3,8,4,1e-5,2e-7).skip);assert(!retainedTanhPhase(2,.7,.3,8,4,1e-5,2e-7).skip);assert(!retainedTanhPhase(1,1,.3,8,4,1e-5,0).skip);assert(!retainedTanhPhase(std::numeric_limits<double>::infinity(),.7,.3,8,4,1e-5,0).skip);for(int j=0;j<=100000;++j){double x=j*.0001;auto q=retainedTanhPhase(x,.7,.3,8,4,1e-5,0);double y=x<=.7?x:.7+.3*tanh((x-.7)/.3);assert(abs(x-y)<=q.residualBound+2e-15);}}

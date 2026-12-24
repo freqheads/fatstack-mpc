@@ -1,0 +1,16 @@
+--- a/LimiterIsland.h
++++ b/LimiterIsland.h
+@@ -50,10 +50,11 @@
+                         const float x=float(hi[n*factor+phase]);
+                         // Interpolation can ring before the base-rate activity gate wakes.
+                         // The memoryless clip must therefore always bound its own input.
+-                        hi[n*factor+phase]=fatstackDynamics::softClip(x,knee);
++                        hi[n*factor+phase]=fatstackDynamics::softClip(x,knee)-x;
+                     }
+                 }
+-                down[c].process(hi.data(),output[c].data(),std::size_t(count*factor));
++                down[c].processElideZeros(hi.data(),output[c].data(),std::size_t(count*factor));
++                for(int n=0;n<count;++n)output[c][n]+=float(history[(start+std::uint64_t(n)-32)&127].input[c]);
+             }
+         }
+     };

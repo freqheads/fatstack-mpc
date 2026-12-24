@@ -1,0 +1,9 @@
+# Filtered base-rate residual route: no promotion
+
+`run.py` reconstructs the native diagnostic library and21 complete records; `qualify.py` runs ASan/UBSan contracts. Existing private DSP Lab `FirF32` and `PolyphaseFirF32` APIs from001 supply every FIR operation. The only local composition is Fatstack's declared filter/curve/ceiling policy; no new generic API or patch is introduced.
+
+The prior018 candidate still rendered both high-rate FIRs after moving clipping to base rate. This test collapses those FIRs into a ceiling-specific65tap composite, enabling actual base-rate processing. It approximates current `D clip(U x)` by `DU clip(x)`; algebraically the latter equals a filtered linear term plus filtered base-rate nonlinear residual. It is explicitly not002's unsafe unfiltered delayed-input residual graph.
+
+Unrestricted substitution passes only6/21 unchanged engineering screens. A full64sample input-history L1/knee guard selects the composite only where the nonlinear curve is identity. Those selected complete records pass21/21, but the audit renders both paths and does not establish cheaper detector/controller integration or a numerical universal bound. No threshold was relaxed.002/018 failure-report hashes are retained.
+
+At midrecord activation, replay64 actual clipped base samples into a reset65tap FIR yields zero unequal output words versus its continuously running state. Replay32 yields510 unequal words, providing a concrete history-restoration negative control. Each2x/4x/8x selected ceiling uses its own composite response; there is no higher-factor branch. Coefficient/MAC rounding still differs from original two-stage processing, and dynamic knee/SDK/state/versioning/whole-plugin quality/CPU are not qualified. Raw records remain local and hashed. No music, hardware, installation or listening work was performed.

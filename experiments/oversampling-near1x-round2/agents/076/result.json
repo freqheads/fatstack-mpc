@@ -1,0 +1,192 @@
+{
+  "worker_id": "076",
+  "question": "Actual reduced-rational/LUT tanh under rapidly changing per-phase knee; constant SIMD batch contract",
+  "kind": "experiment",
+  "status": "completed",
+  "method": "Isolated actual037 reduced-rational,038 cubicLUT,043 constant-knee NEON block; all current knees recomputed per phase. Baseline constant-per-batch, rapid within-batch linear ramp, and LUT-cell-adjacent heterogeneous lanes. Full generated records retained without fit/crop. Engineering preservation only; no intentional target redesign.",
+  "commands": [
+    [
+      "clang++",
+      "-std=c++17",
+      "-O2",
+      "-ffp-contract=off",
+      "-fno-fast-math",
+      "-isystem",
+      "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1",
+      "-I/private/tmp/fatstack-r2-076/dsp-lab/src/dsp_lab/include",
+      "-I/private/tmp/fatstack-1.3-release-venv/lib/python3.13/site-packages/dsp_lab/include",
+      "/private/tmp/fatstack-r2-076/dsp-lab/tests/cpp/rapid_knee.cpp",
+      "-o",
+      "/private/tmp/fatstack-r2-076/native"
+    ],
+    [
+      "clang++",
+      "-std=c++17",
+      "-O2",
+      "-ffp-contract=off",
+      "-fno-fast-math",
+      "-isystem",
+      "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1",
+      "-I/private/tmp/fatstack-r2-076/dsp-lab/src/dsp_lab/include",
+      "-I/private/tmp/fatstack-1.3-release-venv/lib/python3.13/site-packages/dsp_lab/include",
+      "-fsanitize=address,undefined",
+      "/private/tmp/fatstack-r2-076/dsp-lab/tests/cpp/rapid_knee.cpp",
+      "-o",
+      "/private/tmp/fatstack-r2-076/sanitized"
+    ],
+    [
+      "run",
+      "/private/tmp/fatstack-r2-076/native"
+    ],
+    [
+      "run",
+      "/private/tmp/fatstack-r2-076/sanitized"
+    ]
+  ],
+  "scalar_results": {
+    "samples": 344064,
+    "worst_reduced": 1.1920928955078125e-07,
+    "worst_lut": 2.980232238769531e-07,
+    "worst_invalid_constant_batch": 0.238167405128479,
+    "fresh_lane_exact_to_reduced": true,
+    "sanitizers": "ASAN/UBSAN passed"
+  },
+  "cases": [
+    {
+      "factor": 2,
+      "scenario": 0,
+      "samples": 16384,
+      "reduced_max_abs": 1.1920928955078125e-07,
+      "lut_max_abs": 2.980232238769531e-07,
+      "reduced_nonexact": 1205,
+      "lut_nonexact": 1747,
+      "constant_batch_max_abs": 1.1920928955078125e-07,
+      "constant_batch_nonexact": 1205,
+      "fresh_lane_vs_reduced_max_abs": 0,
+      "fresh_lane_vs_reduced_nonexact": 0
+    },
+    {
+      "factor": 2,
+      "scenario": 1,
+      "samples": 16384,
+      "reduced_max_abs": 1.1920928955078125e-07,
+      "lut_max_abs": 2.980232238769531e-07,
+      "reduced_nonexact": 1177,
+      "lut_nonexact": 1863,
+      "constant_batch_max_abs": 0.11799895763397217,
+      "constant_batch_nonexact": 6878,
+      "fresh_lane_vs_reduced_max_abs": 0,
+      "fresh_lane_vs_reduced_nonexact": 0
+    },
+    {
+      "factor": 2,
+      "scenario": 2,
+      "samples": 16384,
+      "reduced_max_abs": 1.1920928955078125e-07,
+      "lut_max_abs": 2.384185791015625e-07,
+      "reduced_nonexact": 1438,
+      "lut_nonexact": 2308,
+      "constant_batch_max_abs": 0.23792898654937744,
+      "constant_batch_nonexact": 8328,
+      "fresh_lane_vs_reduced_max_abs": 0,
+      "fresh_lane_vs_reduced_nonexact": 0
+    },
+    {
+      "factor": 4,
+      "scenario": 0,
+      "samples": 32768,
+      "reduced_max_abs": 1.1920928955078125e-07,
+      "lut_max_abs": 2.980232238769531e-07,
+      "reduced_nonexact": 2391,
+      "lut_nonexact": 3499,
+      "constant_batch_max_abs": 1.1920928955078125e-07,
+      "constant_batch_nonexact": 2391,
+      "fresh_lane_vs_reduced_max_abs": 0,
+      "fresh_lane_vs_reduced_nonexact": 0
+    },
+    {
+      "factor": 4,
+      "scenario": 1,
+      "samples": 32768,
+      "reduced_max_abs": 1.1920928955078125e-07,
+      "lut_max_abs": 2.980232238769531e-07,
+      "reduced_nonexact": 2274,
+      "lut_nonexact": 3762,
+      "constant_batch_max_abs": 0.17699849605560303,
+      "constant_batch_nonexact": 18429,
+      "fresh_lane_vs_reduced_max_abs": 0,
+      "fresh_lane_vs_reduced_nonexact": 0
+    },
+    {
+      "factor": 4,
+      "scenario": 2,
+      "samples": 32768,
+      "reduced_max_abs": 1.1920928955078125e-07,
+      "lut_max_abs": 2.384185791015625e-07,
+      "reduced_nonexact": 2836,
+      "lut_nonexact": 4661,
+      "constant_batch_max_abs": 0.238167405128479,
+      "constant_batch_nonexact": 24050,
+      "fresh_lane_vs_reduced_max_abs": 0,
+      "fresh_lane_vs_reduced_nonexact": 0
+    },
+    {
+      "factor": 8,
+      "scenario": 0,
+      "samples": 65536,
+      "reduced_max_abs": 1.1920928955078125e-07,
+      "lut_max_abs": 2.980232238769531e-07,
+      "reduced_nonexact": 4773,
+      "lut_nonexact": 6992,
+      "constant_batch_max_abs": 1.1920928955078125e-07,
+      "constant_batch_nonexact": 4773,
+      "fresh_lane_vs_reduced_max_abs": 0,
+      "fresh_lane_vs_reduced_nonexact": 0
+    },
+    {
+      "factor": 8,
+      "scenario": 1,
+      "samples": 65536,
+      "reduced_max_abs": 1.1920928955078125e-07,
+      "lut_max_abs": 2.980232238769531e-07,
+      "reduced_nonexact": 4568,
+      "lut_nonexact": 7487,
+      "constant_batch_max_abs": 0.2064981460571289,
+      "constant_batch_nonexact": 41534,
+      "fresh_lane_vs_reduced_max_abs": 0,
+      "fresh_lane_vs_reduced_nonexact": 0
+    },
+    {
+      "factor": 8,
+      "scenario": 2,
+      "samples": 65536,
+      "reduced_max_abs": 1.1920928955078125e-07,
+      "lut_max_abs": 2.384185791015625e-07,
+      "reduced_nonexact": 5679,
+      "lut_nonexact": 9264,
+      "constant_batch_max_abs": 0.238167405128479,
+      "constant_batch_nonexact": 54018,
+      "fresh_lane_vs_reduced_max_abs": 0,
+      "fresh_lane_vs_reduced_nonexact": 0
+    }
+  ],
+  "hashes": {
+    "/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/fatstack-mpc/experiments/oversampling-near1x-round2/agents/076/run.py": "870330b6f7fe479bb55ebfbd146f43cc2083512bef96d29d0aac1ebace96088c",
+    "/private/tmp/fatstack-r2-076/dsp-lab/tests/cpp/rapid_knee.cpp": "dae59a8e7c6c4a718334bff5834dea7c8ef4d5c693773f076c91c6431a77e016",
+    "/private/tmp/fatstack-r2-076/dsp-lab/src/dsp_lab/include/dsp_lab/runtime_tanh_reduced.hpp": "e0b384c84fec05d0e3aed768a41af23b2204bb2ef6d868667e4bc886ffc950a8",
+    "/private/tmp/fatstack-r2-076/dsp-lab/src/dsp_lab/include/dsp_lab/runtime_softclip_block.hpp": "92edc9e24fa7a6054d79a0184f5b7f129be184beaf52be0cd1a6ae22c40591b9",
+    "/private/tmp/fatstack-r2-076/dsp-lab/src/dsp_lab/include/dsp_lab/runtime_tanh_lut.hpp": "70e26f3dc0ef9cc020fb47f7f1dbf54ff0892eda50d0108d2eb1216409642a5e",
+    "/private/tmp/fatstack-r2-076/native": "7341baa7f2c44fa1563291ebd11e10aa7da3487a45f5b182136886ebf644da93",
+    "/private/tmp/fatstack-r2-076/sanitized": "8dfa838ae06ab8485f233ac6f412c0fcd7c25542f6aefbef01c2681ba9884a86",
+    "/private/tmp/fatstack-r2-076/input.bin": "a67fb7d70a96d7e0dcb2d520721eddfda21e89fb7c1be8cfa97c0b3dd41d8c93",
+    "/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/fatstack-mpc/experiments/oversampling-near1x-round2/agents/076/dsp-lab.patch": "1b39b6501c194f26c7ed841365bb8d09547770abd089cc8d3adfbfbb26a75aa8"
+  },
+  "conclusion": "Correct per-sample normalization retains small observed reduced/LUT approximation errors under rapid knees. Constant-knee vector API cannot span a varying-knee phase group: direct negative control produces large errors. No stale detector/interval metadata used; this audits actual approximation evaluation and SIMD API contract, distinct from051/074.",
+  "limits": [
+    "Isolated native AppleARM64 curves only, not full wrapper original-record screens or actual MPC.",
+    "No CPU timing, hardware, listening, alias/fidelity-over1x or integrated-state proof.",
+    "Synthetic numeric stress knees exceed plausible smoothed production slew; adversarial API-contract test, not observed production defect.",
+    "Sampled bounds, not formal interval proofs. Existing API remains constant-knee; per-lane scalar witness is not a proposed performant implementation."
+  ],
+  "candidate_path": null
+}

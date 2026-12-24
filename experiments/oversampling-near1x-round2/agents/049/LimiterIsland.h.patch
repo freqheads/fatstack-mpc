@@ -1,0 +1,13 @@
+--- a/LimiterIsland.h
++++ b/LimiterIsland.h
+@@ -123,7 +123,9 @@
+     void rateChanged(double rate){sampleRate=rate;safeFrames=0;}
+     void counters(std::uint64_t* values)const{for(int i=0;i<4;++i)values[i]=selectedFrames[std::size_t(i)];values[4]=switches;values[5]=replayFrames;values[6]=safetyUpshifts;}
+     std::size_t storageBytes()const{std::size_t bytes=sizeof(*this);for(const auto& v:output)bytes+=v.capacity()*sizeof(float);for(const auto& p:paths)for(int c=0;c<2;++c)bytes+=p.up[c].storageBytes()+p.down[c].storageBytes()+p.fused[c].storageBytes();return bytes;}
+-    void begin(int selected){ceiling=requested=std::clamp(selected,0,3);writeOffset=0;}
++    void begin(int selected){const int next=std::clamp(selected,0,3);if(next!=ceiling){ceiling=requested=next;safeFrames=0;warm(next);mode=previous=next;remaining=0;++switches;}writeOffset=0;}
++    bool routeWithinCeiling()const{return (mode==0||((mode-1)%3+1)<=ceiling)&&(!remaining||previous==0||((previous-1)%3+1)<=ceiling);}
++    int currentRoute()const{return mode;}
+     void copy(float*const* destination,int count)const {for(int c=0;c<2;++c)std::copy(output[c].data(),output[c].data()+count,destination[c]);}
+     static void observe(void* state,const double* left,const double* right,const float* knees,
+                         const float* legacyL,const float* legacyR,const double* gains,bool active,bool post,int count){

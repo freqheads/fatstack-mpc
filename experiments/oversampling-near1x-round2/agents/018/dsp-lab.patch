@@ -1,0 +1,34 @@
+--- /dev/null
++++ b/src/dsp_lab/include/dsp_lab/runtime_filtered_residual_bound.hpp
+@@ -0,0 +1,11 @@
++#pragma once
++#include <cmath>
++#include <limits>
++namespace dsp_lab::runtime {
++// All residual suprema include complete causal histories; gain is ABSOLUTE.
++inline double filteredResidualSubstitutionBound(double downL1,double upPhaseL1,double highResidual,double baseResidual,double gain,double arithmeticAllowance) noexcept {
++ const double a[]={downL1,upPhaseL1,highResidual,baseResidual,gain,arithmeticAllowance};
++ for(double v:a)if(!std::isfinite(v)||v<0)return std::numeric_limits<double>::infinity();
++ return std::nextafter(gain*(downL1*(highResidual+upPhaseL1*baseResidual)+arithmeticAllowance),std::numeric_limits<double>::infinity());
++}
++}
+--- /dev/null
++++ b/docs/api/filtered_residual_bound.md
+@@ -0,0 +1,2 @@
++# Filtered residual substitution bound
++`filteredResidualSubstitutionBound(downL1,upPhaseL1,highResidual,baseResidual,gain,arithmeticAllowance)` returns a nonnegative absolute output peak bound or infinity for negative/nonfinite arguments. Residual suprema and arithmeticAllowance are pre-output-gain amplitude units; L1 norms and gain are dimensionless. Caller includes complete interpolation/decimation history, knee minimum, gain maximum and supplied rounding allowance. No state/allocation/latency. Bounds D(clip(Ux)-Ux)-DU(clip(x)-x) by triangle inequality. It does not justify raw1x substitution, a frequency/alias bound, RMS/10ms/SNR screens, changing control metadata, or a useful cheap detector. Example allzero residual and allowance returns smallest positive nextafter value. Private native test supplies explicit exploratory gamma-sized Float allowance, not a universal formal rounding proof.
+--- /dev/null
++++ b/tests/cpp/filtered_residual_bound.cpp
+@@ -0,0 +1,12 @@
++#include <dsp_lab/runtime_filtered_residual_bound.hpp>
++#include <dsp_lab/runtime_fir_f32.hpp>
++#include <dsp_lab/runtime_dynamics.hpp>
++#include <vector>
++#include <cmath>
++#include <algorithm>
++#include <iostream>
++#include <fstream>
++using namespace dsp_lab::runtime;
++int main(){std::ofstream input("/private/tmp/fatstack-r2-018/inputs.bin",std::ios::binary);std::ofstream audio("/private/tmp/fatstack-r2-018/outputs.bin",std::ios::binary);std::cout<<"[";bool first=true;for(int p=0;p<8;++p)for(int f:{2,4,8}){int n=8192,t=32*f+1;float knee=.9f;double g=pow(10.,36./20.),pi=acos(-1.);std::vector<float>x(n);for(int j=256;j<n-512;++j){double z=j-256;switch(p){case 0:x[j]=.1f*sin(.1*z);break;case 1:x[j]=.900001f*pow(sin(pi*z/(n-768)),2);break;case 2:x[j]=.92f*sin(.1*z);break;case 3:x[j]=1.5f*sin(2*pi*22500/48000*z);break;case 4:x[j]=(j==2048)?8.f:0.f;break;case 5:x[j]=j<4096?((j&1)?8.f:-8.f):.1f;break;case 6:x[j]=j<4096?1.2f:.899f;break;default:x[j]=.7f*sin(.1*z)+.7f*sin(.37*z);}}input.write((char*)x.data(),x.size()*4);std::vector<double>b(t);double s=0;for(int k=0;k<t;++k){double z=k-(t-1)/2.,c=.46/f;b[k]=(z==0?2*c:sin(2*pi*c*z)/(pi*z))*(.42-.5*cos(2*pi*k/(t-1))+.08*cos(4*pi*k/(t-1)));s+=b[k];}std::vector<float>u(t),d(t);double dl=0,ul=0,A=0,Rb=0,Ah=0,Rh=0;for(int k=0;k<t;++k){u[k]=float(b[k]/s*f);d[k]=float(b[k]/s);dl+=abs(d[k]);}for(int phase=0;phase<f;++phase){double q=0;for(int k=phase;k<t;k+=f)q+=abs(u[k]);ul=std::max(ul,q);}std::vector<float>xb=x;for(float&v:xb){A=std::max(A,double(abs(v)));Rb=std::max(Rb,std::max(0.,double(abs(v))-knee));v=softClip(v,knee);}PolyphaseFirF32<FirF32> up;up.configure(u,f,n);std::vector<float>hi(n*f),hb(n*f);up.process(x.data(),hi.data(),n);up.reset();up.process(xb.data(),hb.data(),n);for(float&v:hi){Ah=std::max(Ah,double(abs(v)));Rh=std::max(Rh,std::max(0.,double(abs(v))-knee));v=softClip(v,knee);}std::vector<float>full(n),candidate(n);FirF32 down;down.configure(d,n*f,f);down.process(hi.data(),full.data(),n*f);down.reset();down.process(hb.data(),candidate.data(),n*f);double peak=0,sum=0;long failCurrent=0;for(int j=0;j<n;++j){double e=g*(double(candidate[j])-full[j]);peak=std::max(peak,abs(e));sum+=e*e;if(abs(x[j])<knee&&abs(e)>pow(10.,-45./20.))++failCurrent;}
++// Conservative finite-size Float roundoff allowance: two convolutions, residual subtraction and curve rounding; exploratory not platform-wide proof.
++double eps=pow(2.,-24),gam=2.*t*eps/(1.-2.*t*eps),arith=8.*gam*dl*ul*std::max(1.,A)+32*eps*dl;for(float v:full){float z=float(v*g);audio.write((char*)&z,4);}for(float v:candidate){float z=float(v*g);audio.write((char*)&z,4);}double bound=filteredResidualSubstitutionBound(dl,ul,Rh,Rb,g,arith),budget=pow(10.,-45./20.);if(!first)std::cout<<",";first=false;std::cout<<"{\"pattern\":"<<p<<",\"factor\":"<<f<<",\"peak_error\":"<<peak<<",\"rms_error\":"<<sqrt(sum/n)<<",\"bound\":"<<bound<<",\"accepted_peak_only\":"<<(bound<=budget?"true":"false")<<",\"bound_holds\":"<<(peak<=bound?"true":"false")<<",\"high_residual_bound\":"<<Rh<<",\"base_residual_bound\":"<<Rb<<",\"up_l1\":"<<ul<<",\"down_l1\":"<<dl<<",\"current_only_false_safe\":"<<failCurrent<<"}";}std::cout<<"]\n";}

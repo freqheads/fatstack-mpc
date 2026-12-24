@@ -1,0 +1,30 @@
+--- /dev/null
++++ b/src/dsp_lab/include/dsp_lab/work_ledger.hpp
+@@ -0,0 +1,16 @@
++#pragma once
++#include <array>
++#include <cstddef>
++#include <cstdint>
++namespace dsp_lab { namespace instrumentation {
++template<std::size_t N,bool Enabled> struct WorkLedger {
++ void add(std::size_t,std::uint64_t) noexcept {} void reset() noexcept {}
++ void copy(std::uint64_t* p) const noexcept {for(std::size_t i=0;i<N;++i)p[i]=0;}
++};
++template<std::size_t N> struct WorkLedger<N,true> {
++ std::array<std::uint64_t,N> counts{};
++ void add(std::size_t i,std::uint64_t n) noexcept {counts[i]+=n;}
++ void reset() noexcept {counts={};}
++ void copy(std::uint64_t* p) const noexcept {for(std::size_t i=0;i<N;++i)p[i]=counts[i];}
++};
++}}
+--- /dev/null
++++ b/docs/api/work_ledger.md
+@@ -0,0 +1,2 @@
++# Optional work ledger
++`dsp_lab::instrumentation::WorkLedger<N,Enabled>` is an instance-owned unsigned64 counter bank. `add(index,count)` adds arbitrary caller-defined work units with modulo2^64 arithmetic; index<N is required when enabled. `reset()` zeros all counters. `copy(uint64_t* output)` writes exactly N words to caller-owned writable disjoint storage. Disabled specialization stores no counters and has no-op add/reset; copy writes N zeros. No allocation, locks, synchronization, clocks, processing latency or floating-point operations. Calls and reads must be serialized by the caller. Labels, physical work units and placement belong to consumers. Example: WorkLedger<2,true> w; w.add(0,64); uint64_t out[2]; w.copy(out). This instruments executed call/sample volume, not CPU time or instruction counts. Tests exercise reset, disabled behavior and output canaries.
+--- /dev/null
++++ b/tests/work_ledger.cpp
+@@ -0,0 +1,3 @@
++#include <dsp_lab/work_ledger.hpp>
++#include <cassert>
++int main(){dsp_lab::instrumentation::WorkLedger<16,true> a; dsp_lab::instrumentation::WorkLedger<16,false> b;std::uint64_t v[18]{};v[16]=91;v[17]=92;a.add(3,20);a.add(3,8);a.copy(v);assert(v[3]==28&&v[16]==91&&v[17]==92);a.reset();a.copy(v);assert(v[3]==0);b.add(999,55);b.copy(v);for(int i=0;i<16;++i)assert(v[i]==0);assert(v[16]==91&&v[17]==92);static_assert(sizeof(b)==1);}

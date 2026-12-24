@@ -1,0 +1,54 @@
+--- a/LimiterIsland.h
++++ b/LimiterIsland.h
+@@ -4,6 +4,7 @@
+ #include <dsp_lab/runtime_tanh_lut.hpp>
+ inline const dsp_lab::runtime::CubicTanhLut<512,true> fatstackIslandTanhTable;
+ #include <dsp_lab/runtime_softclip_block.hpp>
++#include <cstring>
+ #include <array>
+ #include <vector>
+ #include <algorithm>
+@@ -20,7 +21,7 @@
+         bool active=false,post=false;
+     };
+     struct Path {
+-        int factor=2;bool linearOnly=false;
++        int factor=2;bool linearOnly=false;bool equalSinceReset=true;std::uint64_t sharedFrames=0;
+         double interpolationL1=1;
+         std::array<dsp_lab::runtime::PolyphaseFirF32<Kernel>,2> up;
+         std::array<Kernel,2> down,fused;
+@@ -41,7 +42,7 @@
+             for(int c=0;c<2;++c)fused[c].configure(g,64);
+             for(int c=0;c<2;++c){up[c].configure(up32,unsigned(f),64);down[c].configure(down32,std::size_t(64*f),unsigned(f));}
+         }
+-        void reset(){for(int c=0;c<2;++c){up[c].reset();down[c].reset();fused[c].reset();}}
++        void reset(){equalSinceReset=true;sharedFrames=0;for(int c=0;c<2;++c){up[c].reset();down[c].reset();fused[c].reset();}}
+         void render(const std::array<Frame,128>& history,std::uint64_t start,int count) {
+             // Both channels use the same knee timeline. Keep the original
+             // double expression for ramps; finite positive constants cast exactly.
+@@ -56,7 +57,17 @@
+                 for(int phase=0;phase<factor;++phase)
+                     phaseKnees[n*factor+phase]=float(double(a.knee)+(double(b.knee)-a.knee)*double(phase)/factor);
+             }
++            // Equality is tracked from reset across EVERY render, including warm/replay.
++            // Float conversion is precisely the FIR input contract; signed zeros differ.
++            if(equalSinceReset)for(int n=0;n<count;++n){float l=float(history[(start+n)&127].input[0]),r=float(history[(start+n)&127].input[1]);
++                if(std::memcmp(&l,&r,sizeof(float))!=0){equalSinceReset=false;break;}}
+             for(int c=0;c<2;++c){
++                if(c==1 && equalSinceReset){
++                    bool copied=linearOnly?fused[1].copySignalStateFrom(fused[0]):
++                        (up[1].copySignalStateFrom(up[0])&&down[1].copySignalStateFrom(down[0]));
++                    if(copied){sharedFrames+=count;std::copy(output[0].begin(),output[0].begin()+count,output[1].begin());continue;}
++                    equalSinceReset=false;
++                }
+                 std::array<float,64> in{};std::array<float,512> hi{};
+                 for(int n=0;n<count;++n)in[n]=history[(start+n)&127].input[c];
+                 if(linearOnly){fused[c].process(in.data(),output[c].data(),std::size_t(count));continue;}
+@@ -132,6 +143,7 @@
+ #endif
+         remaining=writeOffset=0;safeFrames=replayFrames=switches=safetyUpshifts=0;selectedFrames={};for(auto& p:paths)p.reset();}
+     void rateChanged(double rate){sampleRate=rate;safeFrames=0;}
++    std::uint64_t monoSharedFrames() const {std::uint64_t sum=0;for(const auto& p:paths)sum+=p.sharedFrames;return sum;}
+     void counters(std::uint64_t* values)const{for(int i=0;i<4;++i)values[i]=selectedFrames[std::size_t(i)];values[4]=switches;values[5]=replayFrames;values[6]=safetyUpshifts;}
+     std::size_t storageBytes()const{std::size_t bytes=sizeof(*this);for(const auto& v:output)bytes+=v.capacity()*sizeof(float);for(const auto& p:paths)for(int c=0;c<2;++c)bytes+=p.up[c].storageBytes()+p.down[c].storageBytes()+p.fused[c].storageBytes();return bytes;}
+     void begin(int selected){const int next=std::clamp(selected,0,3);if(next!=ceiling){ceiling=requested=next;safeFrames=0;warm(next);mode=previous=next;remaining=0;++switches;}writeOffset=0;}

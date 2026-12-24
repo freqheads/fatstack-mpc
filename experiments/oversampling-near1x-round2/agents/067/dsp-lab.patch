@@ -1,0 +1,20 @@
+--- /dev/null
++++ b/src/dsp_lab/diagnostic_render.py
+@@ -0,0 +1,13 @@
++"""Explicit raw Float32 diagnostic transport; never use for ordinary finite audio."""
++import subprocess
++def render_float32_diagnostic(command,source):
++    """Allow nonfinite source/output, validate nonempty stereo shape/bytecount.
++    Preserves all Float words. Return array without filtering/fitting. Exceptions
++    propagate; process is synchronous; no timing or allocation within plugin.
++    """
++    import numpy as np
++    x=np.asarray(source,dtype='<f4')
++    if x.ndim!=2 or x.shape[1]!=2 or not len(x):raise ValueError('stereo input required')
++    raw=subprocess.run([str(a) for a in command],input=x.tobytes(),stdout=subprocess.PIPE,stderr=subprocess.PIPE,check=True).stdout
++    if len(raw)!=x.size*4:raise ValueError('output bytecount mismatch')
++    return np.frombuffer(raw,dtype='<f4').reshape(x.shape)
+--- /dev/null
++++ b/docs/api/diagnostic_render.md
+@@ -0,0 +1 @@
++render_float32_diagnostic(command,source): explicit nonfinite diagnostic-only subprocess Float32 stereo transport. Allows NaN/Inf both ways and preserves signed zero/payload bits; validates shape/bytecount, propagates subprocess errors, captures stderr separately. Never silently replaces standard render_float32 finite validation. Tests: shape rejection, cat raw bit preservation, actual plugin diagnostic panel. No clocks. Example: pass a stereo numeric array to an explicit renderer command. Allocation/transport outside realtime processing; no ownership retained after return. Full package suite not run.

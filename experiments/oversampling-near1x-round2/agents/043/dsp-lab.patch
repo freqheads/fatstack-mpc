@@ -1,0 +1,94 @@
+--- /dev/null
++++ b/src/dsp_lab/include/dsp_lab/runtime_tanh_reduced.hpp
+@@ -0,0 +1,18 @@
++#pragma once
++#include <cmath>
++namespace dsp_lab::runtime {
++// Dimensionless signed input; caller retains the sound-specific knee mapping.
++inline float tanhReducedFloat(float x) noexcept {
++ if (std::isnan(x)) return x;
++ const float a=std::abs(x);
++ if (a<0x1p-12f) return x; // preserve tiny/subnormal signed words
++ if (a>=10.f) return std::copysign(1.f,x);
++ const float q=a*.25f,z=q*q;
++ const float numerator=std::fma(z,std::fma(z,378.f+z,17325.f),135135.f);
++ const float denominator=std::fma(z,std::fma(z,std::fma(28.f,z,3150.f),62370.f),135135.f);
++ float t=q*numerator/denominator;
++ t=(2.f*t)/std::fma(t,t,1.f);
++ t=(2.f*t)/std::fma(t,t,1.f);
++ return std::copysign(t,x);
++}
++}
+--- /dev/null
++++ b/src/dsp_lab/include/dsp_lab/runtime_softclip_block.hpp
+@@ -0,0 +1,44 @@
++#pragma once
++#include <dsp_lab/runtime_tanh_reduced.hpp>
++#include <dsp_lab/runtime_tanh_lut.hpp>
++#include <cstddef>
++#include <limits>
++#if defined(__aarch64__)
++#include <arm_neon.h>
++#endif
++namespace dsp_lab::runtime {
++// Private experimental constant-knee block; explicit Float FMA policy.
++inline void softClipReducedBlock(float* values,std::size_t count,float knee) noexcept {
++ knee=std::isfinite(knee)?std::clamp(knee,0.f,1.f):1.f;
++ const float span=1.f-knee;
++ std::size_t i=0;
++#if defined(__aarch64__)
++ if(span>0.f){
++  const auto one=vdupq_n_f32(1.f),zero=vdupq_n_f32(0.f),k=vdupq_n_f32(knee),s=vdupq_n_f32(span);
++  for(;i+4<=count;i+=4){
++   auto input=vld1q_f32(values+i);
++   input=vbslq_f32(vceqq_f32(input,input),input,zero);
++   auto abs=vabsq_f32(input);
++   input=vbslq_f32(vcgtq_f32(abs,vdupq_n_f32(std::numeric_limits<float>::max())),
++      vreinterpretq_f32_u32(vorrq_u32(vandq_u32(vreinterpretq_u32_f32(input),vdupq_n_u32(0x80000000u)),vdupq_n_u32(0x7f7fffffu))),input);
++   abs=vabsq_f32(input);
++   auto a=vdivq_f32(vsubq_f32(abs,k),s);
++   // Clamp only evaluator work; retain original eligibility and tiny masks.
++   auto q=vmulq_n_f32(vminq_f32(vmaxq_f32(a,zero),vdupq_n_f32(10.f)),.25f),z=vmulq_f32(q,q);
++   auto n=vfmaq_f32(vdupq_n_f32(135135.f),z,vfmaq_f32(vdupq_n_f32(17325.f),z,vaddq_f32(vdupq_n_f32(378.f),z)));
++   auto d=vfmaq_f32(vdupq_n_f32(135135.f),z,vfmaq_f32(vdupq_n_f32(62370.f),z,vfmaq_f32(vdupq_n_f32(3150.f),vdupq_n_f32(28.f),z)));
++   auto t=vdivq_f32(vmulq_f32(q,n),d);
++   t=vdivq_f32(vaddq_f32(t,t),vfmaq_f32(one,t,t));
++   t=vdivq_f32(vaddq_f32(t,t),vfmaq_f32(one,t,t));
++   t=vbslq_f32(vcltq_f32(a,vdupq_n_f32(0x1p-12f)),a,t);
++   t=vbslq_f32(vcgeq_f32(a,vdupq_n_f32(10.f)),one,t);
++   auto mag=vfmaq_f32(k,t,s);
++   auto out=vreinterpretq_f32_u32(vorrq_u32(vandq_u32(vreinterpretq_u32_f32(input),vdupq_n_u32(0x80000000u)),vreinterpretq_u32_f32(mag)));
++   out=vbslq_f32(vcltq_f32(abs,k),input,out);
++   vst1q_f32(values+i,out);
++  }
++ }
++#endif
++ for(;i<count;++i) values[i]=softClipWithTanh(values[i],knee,tanhReducedFloat);
++}
++}
+--- /dev/null
++++ b/docs/api/runtime_softclip_block.md
+@@ -0,0 +1,2 @@
++# Experimental constant-knee block
++`softClipReducedBlock(float* values,size_t count,float knee) noexcept` transforms exactly count in-place Float samples; valid contiguous memory required for count>0, count0 accesses none. Scalar knee is dimensionless, clamped0..1, nonfinite selects1. InputNaN becomes0, infinity becomes signedFLTMAX. ARM64 four-lane NEON explicitFMA/division evaluates037quarter-rangePade plus two double-angle steps, Floatplateau>=10 and tiny passthrough; scalar tail/nonARM use identical scalar primitive. No state, allocation, latency, global flags or fenv changes. No overlap issue because in-place. Example float x[1]={0}; softClipReducedBlock(x,1,.9f). Approximation intentionally differs from current LUT; ramp metadata remains LUT in Fatstack adapter. Measured native error not universal/formal bound. No vendor code copied; runtime extension requires broader API/package acceptance.
+--- /dev/null
++++ b/tests/cpp/block.cpp
+@@ -0,0 +1,10 @@
++#include <dsp_lab/runtime_softclip_block.hpp>
++#include <cassert>
++#include <cstring>
++#include <cstdio>
++#include <vector>
++unsigned bits(float x){unsigned b;std::memcpy(&b,&x,4);return b;}
++int main(){unsigned rng=43,checks=0,neq=0;float maxe=0;for(float knee:{0.f,.7f,.9f,1.f,-1.f,2.f,std::numeric_limits<float>::infinity(),std::numeric_limits<float>::quiet_NaN()})for(int count:{0,1,2,3,4,5,7,16,511,512}){
++std::vector<float>x(count+2,123.f),r(count);for(int i=0;i<count;++i){rng=rng*1664525u+1013904223u;std::memcpy(&x[i+1],&rng,4);r[i]=dsp_lab::runtime::softClipWithTanh(x[i+1],knee,dsp_lab::runtime::tanhReducedFloat);}dsp_lab::runtime::softClipReducedBlock(x.data()+1,count,knee);assert(x[0]==123.f&&x.back()==123.f);for(int i=0;i<count;++i){assert(std::isfinite(x[i+1]));neq+=bits(x[i+1])!=bits(r[i]);maxe=std::max(maxe,std::abs(x[i+1]-r[i]));++checks;}}
++for(float knee:{0.f,.7f,.9f,1.f}){float x[]={0.f,-0.f,0x1p-149f,-0x1p-149f,0x1p-126f,-0x1p-126f,INFINITY,-INFINITY,NAN,1.f,-1.f};float r[11];for(int i=0;i<11;++i)r[i]=dsp_lab::runtime::softClipWithTanh(x[i],knee,dsp_lab::runtime::tanhReducedFloat);dsp_lab::runtime::softClipReducedBlock(x,11,knee);for(int i=0;i<11;++i){assert(bits(x[i])==bits(r[i]));++checks;}}
++printf("%u %u %.12g\n",checks,neq,maxe);assert(maxe==0);}
+--- /dev/null
++++ b/tests/cpp/grid.cpp
+@@ -0,0 +1,5 @@
++#include <dsp_lab/runtime_softclip_block.hpp>
++#include <cstdio>
++#include <cassert>
++#include <cstring>
++int main(){float maxe=0;unsigned neq=0,checks=0;float x[1000],r[1000],ideal[1000];for(float k:{0.f,.1f,.7f,.9f,.999f})for(int j=0;j<2000;++j){for(int i=0;i<1000;++i){x[i]=4.f*float(j*1000+i)/1999999.f-2.f;r[i]=dsp_lab::runtime::softClipWithTanh(x[i],k,dsp_lab::runtime::tanhReducedFloat);ideal[i]=dsp_lab::runtime::softClip(x[i],k);}dsp_lab::runtime::softClipReducedBlock(x,1000,k);for(int i=0;i<1000;++i){neq+=std::memcmp(x+i,r+i,4)!=0;maxe=std::max(maxe,std::abs(x[i]-ideal[i]));++checks;}}printf("%u %u %.12g\n",checks,neq,maxe);assert(neq==0);}

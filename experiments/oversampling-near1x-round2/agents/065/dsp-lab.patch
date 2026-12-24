@@ -1,0 +1,62 @@
+--- a/src/dsp_lab/include/dsp_lab/runtime_cmsis_fir_f32.hpp
++++ b/src/dsp_lab/include/dsp_lab/runtime_cmsis_fir_f32.hpp
+@@ -34,6 +34,13 @@
+         state_.resize(extent+8,0.f);maximum_=maximum;
+         if(stride_==1)fir_.pState=state_.data();else decimator_.pState=state_.data();
+     }
++    bool primeHistory(const float* input,std::size_t count) noexcept {
++        if(reversed_.empty() || (count && !input))return false;
++        const std::size_t history=(stride_==1?fir_.numTaps:decimator_.numTaps)-1;
++        const std::size_t keep=std::min(history,count);
++        reset(); if(keep)std::copy_n(input+count-keep,keep,state_.data()+history-keep);
++        return true;
++    }
+     void reset() noexcept {std::fill(state_.begin(),state_.end(),0.);}
+     std::size_t storageBytes() const noexcept {return (reversed_.capacity()+state_.capacity())*sizeof(float);}
+     bool process(const float* input,float* output,std::size_t count) noexcept {
+--- a/src/dsp_lab/include/dsp_lab/runtime_fir_f32.hpp
++++ b/src/dsp_lab/include/dsp_lab/runtime_fir_f32.hpp
+@@ -99,6 +99,11 @@
+         for(auto& phase:phases_)phase.reserve(maximum);
+         maximum_=maximum;
+     }
++    bool primeHistory(const float* input,std::size_t count) noexcept {
++        if(phases_.empty() || (count && !input))return false;
++        for(auto& phase:phases_)if(!phase.primeHistory(input,count))return false;
++        return true;
++    }
+     void reset() noexcept {for(auto& phase:phases_)phase.reset();std::fill(scratch_.begin(),scratch_.end(),0.);}
+     std::size_t storageBytes() const noexcept {
+         std::size_t bytes=scratch_.capacity()*sizeof(float);
+--- /dev/null
++++ b/docs/api/runtime_fir_prime_history.md
+@@ -0,0 +1,29 @@
++# Private DSP Lab bounded FIR history API
++
++`bool CmsisFirF32::primeHistory(const float* chronological, size_t count) noexcept`
++loads the latest `numTaps-1` samples (oldest first) into already owned CMSIS
++state, left padding with zero if fewer samples are supplied. Older samples are
++ignored. Configure first. Count is in input samples, including for decimators;
++subsequent processing starts at the existing API's phase-zero block boundary.
++This is not an arbitrary stream-phase restoration API. Null with zero count
++resets; null with positive count and unconfigured calls return false unchanged.
++Input must not overlap owned state. No allocations, coefficient/pointer ownership
++changes, exceptions or filter arithmetic; state storage is cleared then copied.
++Nonfinite bit patterns are copied as supplied. Latency and coefficients remain
++unchanged. No concurrent use. The polyphase overload primes every phase using
++the same base-rate history and inherits kernel requirements.
++
++Example: configure two equal kernels, run a finite prefix through `a`, call
++`b.primeHistory(prefix, prefixCount)`, then compare their outputs on a common
++future suffix. `contracts.cpp` performs 60 exact CMSIS tests spanning 1/2/4/8
++strides, 1/3/33/65/257 taps and zero/one/three prefix blocks, checks allocation
++counts and rejected input. Full-wrapper tests additionally exercise the actual
++polyphase and decimator compositions.
++
++A nonlinear chain cannot initialize the downsampler from raw base history:
++its history must contain actual clipped high-rate interpolator output. The
++Fatstack adapter primes the upsampler then reconstructs the final 32 base
++frames of that signal with unchanged knee interpolation and clipping. It avoids
++computing discarded downsample outputs, but does not eliminate nonlinear work.
++CMSIS struct layout/version is inherited from the current local optional
++backend. Package/API integration and review remain pending.

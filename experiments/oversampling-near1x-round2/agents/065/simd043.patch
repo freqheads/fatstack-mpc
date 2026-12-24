@@ -1,0 +1,55 @@
+--- a/LimiterIsland.h
++++ b/LimiterIsland.h
+@@ -42,6 +42,34 @@
+             for(int c=0;c<2;++c){up[c].configure(up32,unsigned(f),64);down[c].configure(down32,std::size_t(64*f),unsigned(f));}
+         }
+         void reset(){for(int c=0;c<2;++c){up[c].reset();down[c].reset();fused[c].reset();}}
++        void prime(const std::array<Frame,128>& history,std::uint64_t start,int count) {
++            // Both channels use the same knee timeline. Keep the original
++            // double expression for ramps; finite positive constants cast exactly.
++            const float firstKnee=history[(start-16)&127].knee;
++            bool constantKnee=!linearOnly&&firstKnee>0.f&&std::isfinite(firstKnee);
++            if(constantKnee)for(int n=1;n<=count;++n)
++                if(history[(start+std::uint64_t(n)-16)&127].knee!=firstKnee){constantKnee=false;break;}
++            std::array<float,512> phaseKnees;
++            if(!linearOnly&&!constantKnee)for(int n=0;n<count;++n){
++                const auto t=start+std::uint64_t(n);
++                const auto& a=history[(t-16)&127];const auto& b=history[(t-15)&127];
++                for(int phase=0;phase<factor;++phase)
++                    phaseKnees[n*factor+phase]=float(double(a.knee)+(double(b.knee)-a.knee)*double(phase)/factor);
++            }
++            for(int c=0;c<2;++c){
++                std::array<float,64> in{};std::array<float,512> hi{};
++                for(int n=0;n<count;++n)in[n]=history[(start+n)&127].input[c];
++                if(linearOnly){fused[c].primeHistory(in.data(),std::size_t(count));continue;}
++                const int skip=std::max(0,count-32); up[c].primeHistory(in.data(),std::size_t(skip)); up[c].process(in.data()+skip,hi.data(),std::size_t(count-skip)); start+=skip; count-=skip;
++                if(constantKnee){
++                    dsp_lab::runtime::softClipReducedBlock(hi.data(),std::size_t(count*factor),firstKnee);
++                }else{
++                    for(int p=0;p<count*factor;++p)
++                        hi[p]=dsp_lab::runtime::softClipWithTanh(hi[p],phaseKnees[p],fatstackIslandTanhTable);
++                }
++                down[c].primeHistory(hi.data(),std::size_t(count*factor)); start-=skip; count+=skip;
++            }
++        }
+         void render(const std::array<Frame,128>& history,std::uint64_t start,int count) {
+             // Both channels use the same knee timeline. Keep the original
+             // double expression for ramps; finite positive constants cast exactly.
+@@ -84,7 +112,7 @@
+ #ifndef FATSTACK_ISLAND_SHADOW
+         if(target){auto& path=paths[std::size_t(target-1)];path.reset();
+             const auto first=std::max(epochStart,cursor>64?cursor-64:std::uint64_t(0));
+-            if(cursor>first){path.render(history,first,int(cursor-first));replayFrames+=cursor-first;}
++            if(cursor>first){path.prime(history,first,int(cursor-first));replayFrames+=cursor-first;}
+         }
+ #else
+         (void)target;
+@@ -120,7 +148,7 @@
+     }
+     void change() {
+         if(remaining||mode==requested)return;
+-        previous=mode;mode=requested;remaining=fadeFrames;++switches;
++        previous=mode;mode=requested;remaining=0;++switches;
+         warm(mode);
+     }
+ public:

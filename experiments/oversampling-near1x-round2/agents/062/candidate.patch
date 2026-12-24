@@ -1,0 +1,52 @@
+--- a/src/LimiterIsland.h
++++ b/src/LimiterIsland.h
+@@ -3,6 +3,7 @@
+ #include <dsp_lab/runtime_cmsis_fir_f32.hpp>
+ #include <dsp_lab/runtime_tanh_lut.hpp>
+ inline const dsp_lab::runtime::CubicTanhLut<512,true> fatstackIslandTanhTable;
++#include <dsp_lab/runtime_extrema.hpp>
+ #include <array>
+ #include <vector>
+ #include <algorithm>
+@@ -72,6 +73,8 @@
+         }
+     };
+     std::array<Frame,128> history{};
++    dsp_lab::runtime::MonotonicExtremum<double,80> historyPeak;
++    dsp_lab::runtime::MonotonicExtremum<float,80,std::less_equal<float>> historyKnee;
+     std::array<Path,6> paths;
+     std::array<std::vector<float>,2> output;
+     std::uint64_t cursor=0,epochStart=0;
+@@ -96,7 +99,7 @@
+         double peak=0;float knee=1;
+         // Bound every interpolation phase over current and recent limiter inputs.
+         //64 input frames cover the combined FIR support;80 also cover knee delay.
+-        for(std::uint64_t back=1;back<=std::min<std::uint64_t>(80,cursor);++back){const auto& f=history[(cursor-back)&127];peak=std::max(peak,std::max(std::abs(f.input[0]),std::abs(f.input[1])));knee=std::min(knee,f.knee);}
++        peak=historyPeak.valueOr(0.);knee=std::min(1.f,historyKnee.valueOr(1.f));
+         for(int n=0;n<count;++n){peak=std::max(peak,std::max(std::abs(left[n]),std::abs(right[n])));knee=std::min(knee,knees[n]);}
+         const bool linear=peak*interpolationBound<double(knee)*.98;
+         safeFrames=linear?safeFrames+std::uint64_t(count):0;
+@@ -126,7 +129,7 @@
+ public:
+     void reserve(int capacity){for(auto& v:output)v.resize(std::size_t(capacity));}
+     void prepare(int capacity,double rate){sampleRate=rate;interpolationBound=1;for(int i=0;i<6;++i){paths[std::size_t(i)].linearOnly=i>=3;paths[std::size_t(i)].configure(2<<(i%3));interpolationBound=std::max(interpolationBound,paths[std::size_t(i)].interpolationL1);}reserve(capacity);reset(0);}
+-    void reset(int initial){history={};cursor=epochStart=0;mode=previous=requested=ceiling=initial;
++    void reset(int initial){historyPeak.reset();historyKnee.reset();history={};cursor=epochStart=0;mode=previous=requested=ceiling=initial;
+ #ifdef FATSTACK_ISLAND_AUTO
+         if(initial)mode=previous=initial;
+ #endif
+@@ -150,7 +153,13 @@
+ #endif
+         change();
+         selectedFrames[std::size_t(mode>3?mode-3:mode)]+=std::uint64_t(count);
+-        for(int n=0;n<count;++n){auto& f=history[(cursor+std::uint64_t(n))&127];f.input[0]=left[n];f.input[1]=right[n];f.legacy[0]=legacyL[n];f.legacy[1]=legacyR[n];f.knee=knees[n];f.gain=gains[n];f.active=active;f.post=post;}
++        for(int n=0;n<count;++n){auto& f=history[(cursor+std::uint64_t(n))&127];f.input[0]=left[n];f.input[1]=right[n];f.legacy[0]=legacyL[n];f.legacy[1]=legacyR[n];f.knee=knees[n];f.gain=gains[n];f.active=active;f.post=post;
++            // Certificate above consumed previous80 + complete current chunk first.
++            // Maintain even at1x so subsequent oversampling selection sees exact history.
++            const auto index=cursor+std::uint64_t(n),first=index>=79?index-79:0;
++            historyPeak.expireBefore(first);historyKnee.expireBefore(first);
++            historyPeak.push(index,std::max(std::abs(left[n]),std::abs(right[n])));
++            historyKnee.push(index,knees[n]);}
+ #ifdef FATSTACK_ISLAND_SHADOW
+         for(auto& path:paths)path.render(history,cursor,count);
+ #else

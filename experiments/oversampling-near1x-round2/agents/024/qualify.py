@@ -1,0 +1,20 @@
+from pathlib import Path
+import json,subprocess,sys,importlib.util
+from types import SimpleNamespace
+from dsp_lab.provenance import sha256,write_json
+HERE=Path(__file__).resolve().parent;ROOT=HERE.parents[3];OUT=Path('/private/tmp/fatstack-r2-024');inc=OUT/'dsp-lab/src/dsp_lab/include';test=OUT/'dsp-lab/tests/cpp/symmetric_f32.cpp';test.parent.mkdir(parents=True,exist_ok=True);test.write_text((HERE/'contracts.cpp').read_text());baseline=test.parent/'baseline.hpp';baseline.write_text(Path('/private/tmp/fatstack-r2-001/dsp-lab/src/dsp_lab/include/dsp_lab/runtime_fir_f32.hpp').read_text().replace('FirF32','BaselineFirF32').replace('fir32_detail','baseline32_detail'))
+r=json.loads((HERE/'result.json').read_text());contract=[]
+for name,flags in [('normal',[]),('sanitized',['-fsanitize=address,undefined','-fno-omit-frame-pointer'])]:
+ cmd=['clang++','-std=c++17','-O2','-ffp-contract=off','-fno-fast-math','-isystem','/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1','-I'+str(inc),*flags,str(test),'-o',str(OUT/name)];subprocess.run(cmd,check=True,capture_output=True);v=subprocess.run([str(OUT/name)],check=True,capture_output=True,text=True);contract.append({'name':name,'command':cmd,'result':json.loads(v.stdout)})
+sys.path.insert(0,str(ROOT/'experiments/adaptive-oversampling'));import run_study as study
+spec=importlib.util.spec_from_file_location('recipe',ROOT/'experiments/adaptive-ceiling-swarm/agents/002/benchmark.py');recipe=importlib.util.module_from_spec(spec);spec.loader.exec_module(recipe)
+rows=[]
+for name in ['quiet_bass','busy_transients','quiet_to_hot','silence_wake']:
+ x,controls=recipe.workload(name,48000);args=SimpleNamespace(output=Path('/private/tmp/fatstack-stable-island-final'),plugin=OUT/'auto.dylib');y,t=study.render(args,x,48000,128,controls,'8x');ref,_=study.render(SimpleNamespace(output=args.output,plugin=Path('/private/tmp/fatstack-r2-001/manual.dylib')),x,48000,128,controls,'8x');rows.append({'workload':name,'block':128,'factor':'8x','vs001_fixed':study.score(ref,y,48000),'trace':t,'input_sha256':__import__('hashlib').sha256(x.tobytes()).hexdigest()})
+import difflib
+original=Path('/private/tmp/fatstack-r2-001/dsp-lab/src/dsp_lab/include/dsp_lab/runtime_fir_f32.hpp').read_text();h=inc/'dsp_lab/runtime_fir_f32.hpp';patch=''.join(difflib.unified_diff(original.splitlines(True),h.read_text().splitlines(True),fromfile='a/src/dsp_lab/include/dsp_lab/runtime_fir_f32.hpp',tofile='b/src/dsp_lab/include/dsp_lab/runtime_fir_f32.hpp'))
+for source in [OUT/'dsp-lab/docs/api/runtime_fir_symmetric_f32.md',test,baseline]:
+ patch+=''.join(difflib.unified_diff([],source.read_text().splitlines(True),fromfile='/dev/null',tofile='b/'+str(source.relative_to(OUT/'dsp-lab'))))
+(HERE/'dsp-lab.patch').write_text(patch)
+r['hashes']['shared_patch']=sha256(HERE/'dsp-lab.patch');r['hashes']['recipe']=sha256(HERE/'run.py');r['limits'].append('NoCPUtiming, actualMPCexecution, hardware orlistening qualification.');r['reconstruct_commands']=['/private/tmp/fatstack-1.3-release-venv/bin/python experiments/oversampling-near1x-round2/agents/024/run.py','/private/tmp/fatstack-1.3-release-venv/bin/python experiments/oversampling-near1x-round2/agents/024/qualify.py']
+r['contracts']=contract;r['auto_cases']=rows;r['scalar_results']['auto_screen_passes']=sum(a['vs001_fixed']['screen_pass'] for a in rows);r['limits']=[s for s in r['limits'] if 'Auto build prepared' not in s];r['limits'].append('EXPLICITREJECTION foruniversalfiniteinputsemantics: symmetric preadd overflows for[FLTMAX,FLTMAX] with[.25,.25] while originalorderedMAC remainsfinite. No productionpromotion withoutsafe fallback andits totalcost.');r['conclusion']='Normal-audio wholewrapper engineering screens pass, but actual finiteoverflow counterexample blocks universal finiteinput promotion. NoCPU claim.';r['hashes']['contracts_source']=sha256(test);r['hashes']['qualification_recipe']=sha256(Path(__file__));write_json(HERE/'result.json',r);print(r['scalar_results']);print(contract)

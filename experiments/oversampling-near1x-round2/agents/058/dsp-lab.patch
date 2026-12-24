@@ -1,0 +1,11 @@
+--- /dev/null
++++ b/tests/cpp/subnormal.cpp
+@@ -0,0 +1,8 @@
++#include <dsp_lab/runtime_cmsis_fir_f32.hpp>
++#include <cstdio>
++#include <cstring>
++#include <cmath>
++#include <limits>
++#include <cassert>
++static unsigned long fp(){unsigned long x;asm volatile("mrs %0, fpcr":"=r"(x));return x;}
++int main(){auto before=fp();unsigned sub=0,neq=0,nonfinite=0;float x[128],a[128],b[128];dsp_lab::runtime::FirF32 s;dsp_lab::runtime::CmsisFirF32 c;std::vector<float> taps{.1f,.2f,.3f,.4f};s.configure(taps,128);c.configure(taps,128);for(int j=0;j<32;++j){for(int i=0;i<128;++i){unsigned bits=1u+unsigned((i+j*128)*2039)%0x01000000u;std::memcpy(x+i,&bits,4);if(i&1)x[i]=-x[i];}s.process(x,a,128);c.process(x,b,128);for(int i=0;i<128;++i){sub+=std::fpclassify(b[i])==FP_SUBNORMAL;neq+=std::memcmp(a+i,b+i,4)!=0;nonfinite+=!std::isfinite(b[i]);}}auto after=fp();printf("{\"fpcr_before\":%lu,\"fpcr_after\":%lu,\"flush_to_zero\":%lu,\"rounding_bits\":%lu,\"samples\":4096,\"cmsis_subnormals\":%u,\"scalar_cmsis_unequal\":%u,\"nonfinite\":%u}\n",before,after,(before>>24)&1,(before>>22)&3,sub,neq,nonfinite);assert(before==after);assert(nonfinite==0);}

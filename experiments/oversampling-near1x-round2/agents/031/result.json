@@ -1,0 +1,921 @@
+{
+  "worker_id": "031",
+  "question": "2x first-order ADAA of actual shifted/scaled tanh with stable logcosh primitive",
+  "kind": "experiment",
+  "status": "isolated_native_candidate_rejected",
+  "method": "Full curve divided-difference antiderivative, unlike prior residual-only ADAA. Native Apple ARM64 strict contraction-off shared F64 FIR interpolation/decimation and production Float curve midpoint fallback. Real-valued analytic primitive parameterized by knee; Float/FMA law approximation explicit. Original complete mono diagnostics duplicated for stereo metrics, no fitting/trimming/normalization. 32 FIR plus0.25 ADAA base-frame linear delay, not product compliant. Declared analytical96 reference pad leaves0.25 extra untouched.",
+  "commands": [
+    [
+      "clang++",
+      "-std=c++17",
+      "-O2",
+      "-ffp-contract=off",
+      "-fno-fast-math",
+      "-isystem",
+      "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1",
+      "-I/private/tmp/fatstack-r2-031/dsp-lab/src/dsp_lab/include",
+      "-I/private/tmp/fatstack-1.3-release-venv/lib/python3.13/site-packages/dsp_lab/include",
+      "-shared",
+      "-dynamiclib",
+      "/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/fatstack-mpc/experiments/oversampling-near1x-round2/agents/031/adapter.cpp",
+      "-o",
+      "/private/tmp/fatstack-r2-031/adaa.dylib"
+    ],
+    [
+      "clang++",
+      "-std=c++17",
+      "-O2",
+      "-ffp-contract=off",
+      "-fno-fast-math",
+      "-isystem",
+      "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1",
+      "-I/private/tmp/fatstack-r2-031/dsp-lab/src/dsp_lab/include",
+      "-I/private/tmp/fatstack-1.3-release-venv/lib/python3.13/site-packages/dsp_lab/include",
+      "/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/fatstack-mpc/experiments/oversampling-near1x-round2/agents/031/contracts.cpp",
+      "-o",
+      "/private/tmp/fatstack-r2-031/contracts"
+    ],
+    [
+      "clang++",
+      "-std=c++17",
+      "-O2",
+      "-ffp-contract=off",
+      "-fno-fast-math",
+      "-isystem",
+      "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1",
+      "-I/private/tmp/fatstack-r2-031/dsp-lab/src/dsp_lab/include",
+      "-I/private/tmp/fatstack-1.3-release-venv/lib/python3.13/site-packages/dsp_lab/include",
+      "-fsanitize=address,undefined",
+      "/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/fatstack-mpc/experiments/oversampling-near1x-round2/agents/031/contracts.cpp",
+      "-o",
+      "/private/tmp/fatstack-r2-031/contracts-san"
+    ],
+    "/private/tmp/fatstack-1.3-release-venv/bin/python /Users/cnolet/Documents/New project 2/fatstack-cmsis-study/fatstack-mpc/experiments/oversampling-near1x-round2/agents/031/run.py"
+  ],
+  "hashes": {
+    "source": "cb2c315779b878ab6f422f4e8b4d5b983c636da9b24353bc1b0a1b3ad971d7e8",
+    "recipe": "5a6eeaa4e46a57631f50d6c0098a4765f62888d973667b28ae261a94705af917",
+    "plan": "b837b74dbd57efabd2bacc2139b29d84cc6a21ae4723da07f5524b85585e4bab",
+    "shared_proposal": "00bde5d3da20777f54d3f7e7eeaa1f04fbc3828aee5706b0bdf66dbd4ab56935",
+    "shared_fir": "14821c2e84503493efc91d9a1ab69892a466248d8299017ac0848a0ca549f0dc",
+    "shared_clip": "4a6236ea2270d8d3efb7a0e2ca9a3331b9d6ebc6808f059201d87b0d88783726",
+    "binary": "690202c69ca4755a5a5a5376b273cd48c63746c8982eb6f062563d7a883b3230",
+    "reference": "adeb1b0828c9f4ca6c52e877fbb5df3b550145eaa8356e94d293fafb1167184b",
+    "raw_local": "226bf82df20087b430b7156f9956a7a2967e0523c5d9367a118c4b6b2b37da52",
+    "shared_patch": "00c88540cb490740d682220cb6b12c802f9c00e919bb9cf88262dca3dba714aa",
+    "prior_residual_failure": "2b127620f50309ad04442489f0e9dbae65d12462e78f340eb1832e9bdf831f5e"
+  },
+  "scalar_results": {
+    "cases": [
+      {
+        "name": "linear20k",
+        "input_sha256": "ef2607aefe6b64ffd023c4a69d6d7e88bc54d8846b3f193610bd4bc311f33e05",
+        "old8_preservation": {
+          "original_frames": 4096,
+          "compared_frames": 4096,
+          "candidate_offset_frames": 0,
+          "sample_rate": 48000,
+          "reference": {
+            "rms_dbfs": -65.4277245428668,
+            "peak_dbfs": -61.163312014590765,
+            "dc_per_channel": [
+              -5.697445146961647e-14,
+              -5.697445146961647e-14
+            ],
+            "clipped_samples": 0,
+            "silent": false
+          },
+          "candidate": {
+            "rms_dbfs": -67.43745656145065,
+            "peak_dbfs": -62.619176912389364,
+            "dc_per_channel": [
+              3.087341241491369e-14,
+              3.087341241491369e-14
+            ],
+            "clipped_samples": 0,
+            "silent": false
+          },
+          "residual_rms_dbfs": -69.74038543678952,
+          "snr_db": 4.312660893922708,
+          "correlation": 0.7934397231113214,
+          "level_delta_db": -2.009732018583847,
+          "envelope_rmse": 0.00011420364899095148,
+          "spectral_magnitude_rmse_db": 1.2412931878284497,
+          "normalization": "none",
+          "status": "measurement_only_not_a_compatibility_verdict",
+          "residual_peak_dbfs": -65.54884950331969,
+          "worst_10ms_residual_rms_dbfs": -68.48708871305159,
+          "unequal_float_words": 6272,
+          "float_words": 8192,
+          "screen_pass": false
+        },
+        "candidate_vs003_analytical96pad": {
+          "original_frames": 4192,
+          "compared_frames": 4192,
+          "candidate_offset_frames": 0,
+          "sample_rate": 48000,
+          "reference": {
+            "rms_dbfs": -64.36083945764301,
+            "peak_dbfs": -59.713327026307695,
+            "dc_per_channel": [
+              7.743960095570046e-14,
+              7.743960095570046e-14
+            ],
+            "clipped_samples": 0,
+            "silent": false
+          },
+          "candidate": {
+            "rms_dbfs": -67.53806937621574,
+            "peak_dbfs": -62.619176912389364,
+            "dc_per_channel": [
+              3.016638723757695e-14,
+              3.016638723757695e-14
+            ],
+            "clipped_samples": 0,
+            "silent": false
+          },
+          "residual_rms_dbfs": -68.55571104767544,
+          "snr_db": 4.194871590032433,
+          "correlation": 0.7932763497157395,
+          "level_delta_db": -3.177229918572735,
+          "envelope_rmse": 0.0001937427878146991,
+          "spectral_magnitude_rmse_db": 6.891230719544031,
+          "normalization": "none",
+          "status": "measurement_only_not_a_compatibility_verdict",
+          "residual_peak_dbfs": -63.73577617458921,
+          "worst_10ms_residual_rms_dbfs": -67.20672338829773,
+          "unequal_float_words": 6656,
+          "float_words": 8384,
+          "screen_pass": false
+        },
+        "base1_vs003_analytical128pad": {
+          "original_frames": 4224,
+          "compared_frames": 4224,
+          "candidate_offset_frames": 0,
+          "sample_rate": 48000,
+          "reference": {
+            "rms_dbfs": -64.3938659865235,
+            "peak_dbfs": -59.713327026307695,
+            "dc_per_channel": [
+              7.685293238390498e-14,
+              7.685293238390498e-14
+            ],
+            "clipped_samples": 0,
+            "silent": false
+          },
+          "candidate": {
+            "rms_dbfs": -64.39332602834693,
+            "peak_dbfs": -59.99999958744239,
+            "dc_per_channel": [
+              0.0,
+              0.0
+            ],
+            "clipped_samples": 0,
+            "silent": false
+          },
+          "residual_rms_dbfs": -107.10996412167367,
+          "snr_db": 42.716098135150176,
+          "correlation": 0.9999732080697677,
+          "level_delta_db": 0.0005399581765601624,
+          "envelope_rmse": 6.565331034380506e-08,
+          "spectral_magnitude_rmse_db": 0.8956080647307166,
+          "normalization": "none",
+          "status": "measurement_only_not_a_compatibility_verdict",
+          "residual_peak_dbfs": -88.14601528798364,
+          "worst_10ms_residual_rms_dbfs": -100.67545716223223,
+          "unequal_float_words": 6656,
+          "float_words": 8448,
+          "screen_pass": false
+        },
+        "rms_improvement_over1x_db": -38.554253073998225,
+        "ref64_128_convergence": {
+          "original_frames": 4096,
+          "compared_frames": 4096,
+          "candidate_offset_frames": 0,
+          "sample_rate": 48000,
+          "reference": {
+            "rms_dbfs": -64.2602267459636,
+            "peak_dbfs": -59.713327026307695,
+            "dc_per_channel": [
+              7.925458927375909e-14,
+              7.925458927375909e-14
+            ],
+            "clipped_samples": 0,
+            "silent": false
+          },
+          "candidate": {
+            "rms_dbfs": -64.2602267459636,
+            "peak_dbfs": -59.713327026307695,
+            "dc_per_channel": [
+              3.6606615904776624e-14,
+              3.6606615904776624e-14
+            ],
+            "clipped_samples": 0,
+            "silent": false
+          },
+          "residual_rms_dbfs": -230.3988488603491,
+          "snr_db": 166.13862211438547,
+          "correlation": 1.0,
+          "level_delta_db": 0.0,
+          "envelope_rmse": 0.0,
+          "spectral_magnitude_rmse_db": 1.5304503103897825e-06,
+          "normalization": "none",
+          "status": "measurement_only_not_a_compatibility_verdict",
+          "residual_peak_dbfs": -198.6797971382276,
+          "worst_10ms_residual_rms_dbfs": -223.7174008278853,
+          "unequal_float_words": 1062,
+          "float_words": 8192,
+          "screen_pass": true
+        },
+        "output_peak": 0.0007396753644570708
+      },
+      {
+        "name": "clipped997",
+        "input_sha256": "c7c2f44524faf1a6f08ceba5ff4a33c9d30a94503f070378519520adf9b19d15",
+        "old8_preservation": {
+          "original_frames": 4096,
+          "compared_frames": 4096,
+          "candidate_offset_frames": 0,
+          "sample_rate": 48000,
+          "reference": {
+            "rms_dbfs": -2.912151268260068,
+            "peak_dbfs": 0.06440822371987522,
+            "dc_per_channel": [
+              0.0005449564778245986,
+              0.0005449564778245986
+            ],
+            "clipped_samples": 8,
+            "silent": false
+          },
+          "candidate": {
+            "rms_dbfs": -2.914917155576069,
+            "peak_dbfs": 0.22739986539647677,
+            "dc_per_channel": [
+              0.0005416122148744762,
+              0.0005416122148744762
+            ],
+            "clipped_samples": 6,
+            "silent": false
+          },
+          "residual_rms_dbfs": -31.830472449694973,
+          "snr_db": 28.918321181434905,
+          "correlation": 0.9993584386423499,
+          "level_delta_db": -0.0027658873160008035,
+          "envelope_rmse": 0.0002926857559941709,
+          "spectral_magnitude_rmse_db": 0.42723683984859656,
+          "normalization": "none",
+          "status": "measurement_only_not_a_compatibility_verdict",
+          "residual_peak_dbfs": -15.066820825630389,
+          "worst_10ms_residual_rms_dbfs": -30.68188185833437,
+          "unequal_float_words": 6272,
+          "float_words": 8192,
+          "screen_pass": false
+        },
+        "candidate_vs003_analytical96pad": {
+          "original_frames": 4192,
+          "compared_frames": 4192,
+          "candidate_offset_frames": 0,
+          "sample_rate": 48000,
+          "reference": {
+            "rms_dbfs": -3.012835233085241,
+            "peak_dbfs": 0.01615231261100826,
+            "dc_per_channel": [
+              0.0005337349721230567,
+              0.0005337349721230567
+            ],
+            "clipped_samples": 4,
+            "silent": false
+          },
+          "candidate": {
+            "rms_dbfs": -3.0155308078314498,
+            "peak_dbfs": 0.22739986539647677,
+            "dc_per_channel": [
+              0.0005292088608257473,
+              0.0005292088608257473
+            ],
+            "clipped_samples": 6,
+            "silent": false
+          },
+          "residual_rms_dbfs": -31.912073697245727,
+          "snr_db": 28.89923846416049,
+          "correlation": 0.9993556328392073,
+          "level_delta_db": -0.002695574746208962,
+          "envelope_rmse": 0.00029410928254947066,
+          "spectral_magnitude_rmse_db": 2.3744307247833563,
+          "normalization": "none",
+          "status": "measurement_only_not_a_compatibility_verdict",
+          "residual_peak_dbfs": -13.833413068440088,
+          "worst_10ms_residual_rms_dbfs": -30.68182434034085,
+          "unequal_float_words": 6656,
+          "float_words": 8384,
+          "screen_pass": false
+        },
+        "base1_vs003_analytical128pad": {
+          "original_frames": 4224,
+          "compared_frames": 4224,
+          "candidate_offset_frames": 0,
+          "sample_rate": 48000,
+          "reference": {
+            "rms_dbfs": -3.0458616101129006,
+            "peak_dbfs": 0.01615231261100826,
+            "dc_per_channel": [
+              0.0005296915187500417,
+              0.0005296915187500417
+            ],
+            "clipped_samples": 4,
+            "silent": false
+          },
+          "candidate": {
+            "rms_dbfs": -3.0457145774538628,
+            "peak_dbfs": -0.025076177550806558,
+            "dc_per_channel": [
+              0.0005295412265695632,
+              0.0005295412265695632
+            ],
+            "clipped_samples": 0,
+            "silent": false
+          },
+          "residual_rms_dbfs": -54.67686885099589,
+          "snr_db": 51.63100724088299,
+          "correlation": 0.9999964455104302,
+          "level_delta_db": 0.0001470326590378157,
+          "envelope_rmse": 3.2704658224247396e-05,
+          "spectral_magnitude_rmse_db": 0.44075767576961794,
+          "normalization": "none",
+          "status": "measurement_only_not_a_compatibility_verdict",
+          "residual_peak_dbfs": -25.52698657027034,
+          "worst_10ms_residual_rms_dbfs": -46.145072105375206,
+          "unequal_float_words": 6656,
+          "float_words": 8448,
+          "screen_pass": false
+        },
+        "rms_improvement_over1x_db": -22.76479515375016,
+        "ref64_128_convergence": {
+          "original_frames": 4096,
+          "compared_frames": 4096,
+          "candidate_offset_frames": 0,
+          "sample_rate": 48000,
+          "reference": {
+            "rms_dbfs": -2.9122222145719583,
+            "peak_dbfs": 0.01615231261100826,
+            "dc_per_channel": [
+              0.0005462443805299699,
+              0.0005462443805299699
+            ],
+            "clipped_samples": 4,
+            "silent": false
+          },
+          "candidate": {
+            "rms_dbfs": -2.9122229385169036,
+            "peak_dbfs": 0.01615231261100826,
+            "dc_per_channel": [
+              0.0005462448461912572,
+              0.0005462448461912572
+            ],
+            "clipped_samples": 4,
+            "silent": false
+          },
+          "residual_rms_dbfs": -162.1698601884978,
+          "snr_db": 159.25763797392585,
+          "correlation": 1.000000058273671,
+          "level_delta_db": -7.239449453244617e-07,
+          "envelope_rmse": 0.0,
+          "spectral_magnitude_rmse_db": 1.1793540708437504e-05,
+          "normalization": "none",
+          "status": "measurement_only_not_a_compatibility_verdict",
+          "residual_peak_dbfs": -144.49439791871097,
+          "worst_10ms_residual_rms_dbfs": -159.7376521997232,
+          "unequal_float_words": 244,
+          "float_words": 8192,
+          "screen_pass": true
+        },
+        "output_peak": 1.0265260934829712
+      },
+      {
+        "name": "clipped20k",
+        "input_sha256": "6265e3a87491f3f6cc1e273fe6ef80d3672631825d71f4e3a15a5f11f5ad63c6",
+        "old8_preservation": {
+          "original_frames": 4096,
+          "compared_frames": 4096,
+          "candidate_offset_frames": 0,
+          "sample_rate": 48000,
+          "reference": {
+            "rms_dbfs": -3.7425408655316184,
+            "peak_dbfs": 0.5205258055368475,
+            "dc_per_channel": [
+              -2.8160056899650954e-05,
+              -2.8160056899650954e-05
+            ],
+            "clipped_samples": 1022,
+            "silent": false
+          },
+          "candidate": {
+            "rms_dbfs": -4.948271932739688,
+            "peak_dbfs": -0.12973695894962645,
+            "dc_per_channel": [
+              -2.383590253884904e-05,
+              -2.383590253884904e-05
+            ],
+            "clipped_samples": 0,
+            "silent": false
+          },
+          "residual_rms_dbfs": -7.986480610521771,
+          "snr_db": 4.243939744990153,
+          "correlation": 0.7934467926994251,
+          "level_delta_db": -1.2057310672080699,
+          "envelope_rmse": 0.08700144290924072,
+          "spectral_magnitude_rmse_db": 1.1486742403687098,
+          "normalization": "none",
+          "status": "measurement_only_not_a_compatibility_verdict",
+          "residual_peak_dbfs": -3.7077027389819026,
+          "worst_10ms_residual_rms_dbfs": -6.735157884004996,
+          "unequal_float_words": 6272,
+          "float_words": 8192,
+          "screen_pass": false
+        },
+        "candidate_vs003_analytical96pad": {
+          "original_frames": 4192,
+          "compared_frames": 4192,
+          "candidate_offset_frames": 0,
+          "sample_rate": 48000,
+          "reference": {
+            "rms_dbfs": -3.108678337375663,
+            "peak_dbfs": 1.3493265632254952,
+            "dc_per_channel": [
+              -3.3715354220476e-05,
+              -3.3715354220476e-05
+            ],
+            "clipped_samples": 3032,
+            "silent": false
+          },
+          "candidate": {
+            "rms_dbfs": -5.048885599479429,
+            "peak_dbfs": -0.12973695894962645,
+            "dc_per_channel": [
+              -2.3290042008738965e-05,
+              -2.3290042008738965e-05
+            ],
+            "clipped_samples": 0,
+            "silent": false
+          },
+          "residual_rms_dbfs": -7.417736488521856,
+          "snr_db": 4.309058151146194,
+          "correlation": 0.7932727406383776,
+          "level_delta_db": -1.9402072621037663,
+          "envelope_rmse": 0.1462322473526001,
+          "spectral_magnitude_rmse_db": 6.5202872874426525,
+          "normalization": "none",
+          "status": "measurement_only_not_a_compatibility_verdict",
+          "residual_peak_dbfs": -1.384817218917662,
+          "worst_10ms_residual_rms_dbfs": -6.069565034984066,
+          "unequal_float_words": 6656,
+          "float_words": 8384,
+          "screen_pass": false
+        },
+        "base1_vs003_analytical128pad": {
+          "original_frames": 4224,
+          "compared_frames": 4224,
+          "candidate_offset_frames": 0,
+          "sample_rate": 48000,
+          "reference": {
+            "rms_dbfs": -3.14170539441081,
+            "peak_dbfs": 1.3493265632254952,
+            "dc_per_channel": [
+              -3.34599353664089e-05,
+              -3.34599353664089e-05
+            ],
+            "clipped_samples": 3032,
+            "silent": false
+          },
+          "candidate": {
+            "rms_dbfs": -3.0636193905659796,
+            "peak_dbfs": -0.025076177550806558,
+            "dc_per_channel": [
+              0.0,
+              0.0
+            ],
+            "clipped_samples": 0,
+            "silent": false
+          },
+          "residual_rms_dbfs": -19.8928810642011,
+          "snr_db": 16.75117566979029,
+          "correlation": 0.9895702883756968,
+          "level_delta_db": 0.07808600384483055,
+          "envelope_rmse": 0.006598784122616053,
+          "spectral_magnitude_rmse_db": 4.035725474817157,
+          "normalization": "none",
+          "status": "measurement_only_not_a_compatibility_verdict",
+          "residual_peak_dbfs": -12.847400318729154,
+          "worst_10ms_residual_rms_dbfs": -18.519368358532137,
+          "unequal_float_words": 6656,
+          "float_words": 8448,
+          "screen_pass": false
+        },
+        "rms_improvement_over1x_db": -12.475144575679241,
+        "ref64_128_convergence": {
+          "original_frames": 4096,
+          "compared_frames": 4096,
+          "candidate_offset_frames": 0,
+          "sample_rate": 48000,
+          "reference": {
+            "rms_dbfs": -3.008065822775036,
+            "peak_dbfs": 1.3493265632254952,
+            "dc_per_channel": [
+              -3.450555959716439e-05,
+              -3.450555959716439e-05
+            ],
+            "clipped_samples": 3032,
+            "silent": false
+          },
+          "candidate": {
+            "rms_dbfs": -3.008065822775036,
+            "peak_dbfs": 1.3493265632254952,
+            "dc_per_channel": [
+              -3.450571239227429e-05,
+              -3.450571239227429e-05
+            ],
+            "clipped_samples": 3032,
+            "silent": false
+          },
+          "residual_rms_dbfs": -145.52741364362453,
+          "snr_db": 142.5193478208495,
+          "correlation": 1.0,
+          "level_delta_db": 0.0,
+          "envelope_rmse": 0.0,
+          "spectral_magnitude_rmse_db": 4.6288251777048633e-05,
+          "normalization": "none",
+          "status": "measurement_only_not_a_compatibility_verdict",
+          "residual_peak_dbfs": -138.47379800543135,
+          "worst_10ms_residual_rms_dbfs": -144.49439791871097,
+          "unequal_float_words": 4240,
+          "float_words": 8192,
+          "screen_pass": true
+        },
+        "output_peak": 0.9851744771003723
+      },
+      {
+        "name": "two-tone",
+        "input_sha256": "75a57870d13bb1450e7e03aa5e0f5f587893d099b251734b4994e2259d69ab40",
+        "old8_preservation": {
+          "original_frames": 4096,
+          "compared_frames": 4096,
+          "candidate_offset_frames": 0,
+          "sample_rate": 48000,
+          "reference": {
+            "rms_dbfs": -4.481485523202062,
+            "peak_dbfs": 1.4306556385513247,
+            "dc_per_channel": [
+              4.0187136619351804e-05,
+              4.0187136619351804e-05
+            ],
+            "clipped_samples": 1200,
+            "silent": false
+          },
+          "candidate": {
+            "rms_dbfs": -4.71269329692983,
+            "peak_dbfs": 1.2366965824109986,
+            "dc_per_channel": [
+              4.120805169804953e-05,
+              4.120805169804953e-05
+            ],
+            "clipped_samples": 1080,
+            "silent": false
+          },
+          "residual_rms_dbfs": -14.938473142905027,
+          "snr_db": 10.456987619702964,
+          "correlation": 0.9541341149385556,
+          "level_delta_db": -0.23120777372776757,
+          "envelope_rmse": 0.01620001718401909,
+          "spectral_magnitude_rmse_db": 1.7033012979331084,
+          "normalization": "none",
+          "status": "measurement_only_not_a_compatibility_verdict",
+          "residual_peak_dbfs": -8.827105557927904,
+          "worst_10ms_residual_rms_dbfs": -13.671195105030034,
+          "unequal_float_words": 6272,
+          "float_words": 8192,
+          "screen_pass": false
+        },
+        "candidate_vs003_analytical96pad": {
+          "original_frames": 4192,
+          "compared_frames": 4192,
+          "candidate_offset_frames": 0,
+          "sample_rate": 48000,
+          "reference": {
+            "rms_dbfs": -4.579341258973094,
+            "peak_dbfs": 1.4003674697075963,
+            "dc_per_channel": [
+              2.95133995678043e-05,
+              2.95133995678043e-05
+            ],
+            "clipped_samples": 1224,
+            "silent": false
+          },
+          "candidate": {
+            "rms_dbfs": -4.813305963141144,
+            "peak_dbfs": 1.2366965824109986,
+            "dc_per_channel": [
+              4.026435635751113e-05,
+              4.026435635751113e-05
+            ],
+            "clipped_samples": 1080,
+            "silent": false
+          },
+          "residual_rms_dbfs": -15.02421109614106,
+          "snr_db": 10.444869837167968,
+          "correlation": 0.9539988154822368,
+          "level_delta_db": -0.23396470416805037,
+          "envelope_rmse": 0.016395527869462967,
+          "spectral_magnitude_rmse_db": 4.861538063662571,
+          "normalization": "none",
+          "status": "measurement_only_not_a_compatibility_verdict",
+          "residual_peak_dbfs": -8.257342217511773,
+          "worst_10ms_residual_rms_dbfs": -13.6650839063849,
+          "unequal_float_words": 6656,
+          "float_words": 8384,
+          "screen_pass": false
+        },
+        "base1_vs003_analytical128pad": {
+          "original_frames": 4224,
+          "compared_frames": 4224,
+          "candidate_offset_frames": 0,
+          "sample_rate": 48000,
+          "reference": {
+            "rms_dbfs": -4.612368079854888,
+            "peak_dbfs": 1.4003674697075963,
+            "dc_per_channel": [
+              2.928981302829925e-05,
+              2.928981302829925e-05
+            ],
+            "clipped_samples": 1224,
+            "silent": false
+          },
+          "candidate": {
+            "rms_dbfs": -4.528106298604192,
+            "peak_dbfs": -0.003436265344523272,
+            "dc_per_channel": [
+              5.255241831036983e-06,
+              5.255241831036983e-06
+            ],
+            "clipped_samples": 0,
+            "silent": false
+          },
+          "residual_rms_dbfs": -21.64283358922301,
+          "snr_db": 17.03046550936812,
+          "correlation": 0.9902361553705291,
+          "level_delta_db": 0.08426178125069583,
+          "envelope_rmse": 0.006079037673771381,
+          "spectral_magnitude_rmse_db": 6.3942554268891625,
+          "normalization": "none",
+          "status": "measurement_only_not_a_compatibility_verdict",
+          "residual_peak_dbfs": -11.820581962136812,
+          "worst_10ms_residual_rms_dbfs": -20.205755896830674,
+          "unequal_float_words": 6656,
+          "float_words": 8448,
+          "screen_pass": false
+        },
+        "rms_improvement_over1x_db": -6.618622493081949,
+        "ref64_128_convergence": {
+          "original_frames": 4096,
+          "compared_frames": 4096,
+          "candidate_offset_frames": 0,
+          "sample_rate": 48000,
+          "reference": {
+            "rms_dbfs": -4.478727951167826,
+            "peak_dbfs": 1.4003674697075963,
+            "dc_per_channel": [
+              3.0205119401216507e-05,
+              3.0205119401216507e-05
+            ],
+            "clipped_samples": 1224,
+            "silent": false
+          },
+          "candidate": {
+            "rms_dbfs": -4.478727951167826,
+            "peak_dbfs": 1.4003674697075963,
+            "dc_per_channel": [
+              3.020517760887742e-05,
+              3.020517760887742e-05
+            ],
+            "clipped_samples": 1224,
+            "silent": false
+          },
+          "residual_rms_dbfs": -159.4729569160237,
+          "snr_db": 154.99422896485586,
+          "correlation": 1.0,
+          "level_delta_db": 0.0,
+          "envelope_rmse": 2.107342389479072e-08,
+          "spectral_magnitude_rmse_db": 1.563033885362167e-05,
+          "normalization": "none",
+          "status": "measurement_only_not_a_compatibility_verdict",
+          "residual_peak_dbfs": -138.47379800543135,
+          "worst_10ms_residual_rms_dbfs": -156.87487001885307,
+          "unequal_float_words": 822,
+          "float_words": 8192,
+          "screen_pass": true
+        },
+        "output_peak": 1.1530146598815918
+      },
+      {
+        "name": "alternating",
+        "input_sha256": "cfd8cf623a9c19f249b748dbee55e03534e2254c4f304ef24e48b6b20b2775c5",
+        "old8_preservation": {
+          "original_frames": 4096,
+          "compared_frames": 4096,
+          "candidate_offset_frames": 0,
+          "sample_rate": 48000,
+          "reference": {
+            "rms_dbfs": -30.182258448830233,
+            "peak_dbfs": -5.657751632080476,
+            "dc_per_channel": [
+              1.2791444986559597e-11,
+              1.2791444986559597e-11
+            ],
+            "clipped_samples": 0,
+            "silent": false
+          },
+          "candidate": {
+            "rms_dbfs": -32.3343806051133,
+            "peak_dbfs": -1.713330664644499,
+            "dc_per_channel": [
+              6.730889456907363e-11,
+              6.730889456907363e-11
+            ],
+            "clipped_samples": 0,
+            "silent": false
+          },
+          "residual_rms_dbfs": -35.654028353830476,
+          "snr_db": 5.471769905000238,
+          "correlation": 0.8491343007616229,
+          "level_delta_db": -2.1521221562830704,
+          "envelope_rmse": 0.008979813195765018,
+          "spectral_magnitude_rmse_db": 1.4795435704166582,
+          "normalization": "none",
+          "status": "measurement_only_not_a_compatibility_verdict",
+          "residual_peak_dbfs": -8.345141743338742,
+          "worst_10ms_residual_rms_dbfs": -30.31855429944221,
+          "unequal_float_words": 6272,
+          "float_words": 8192,
+          "screen_pass": false
+        },
+        "candidate_vs003_analytical96pad": {
+          "original_frames": 4192,
+          "compared_frames": 4192,
+          "candidate_offset_frames": 0,
+          "sample_rate": 48000,
+          "reference": {
+            "rms_dbfs": -25.653272778020344,
+            "peak_dbfs": -5.512721055997149,
+            "dc_per_channel": [
+              -2.2014514777096705e-12,
+              -2.2014514777096705e-12
+            ],
+            "clipped_samples": 0,
+            "silent": false
+          },
+          "candidate": {
+            "rms_dbfs": -32.43499377862089,
+            "peak_dbfs": -1.713330664644499,
+            "dc_per_channel": [
+              6.576746786057797e-11,
+              6.576746786057797e-11
+            ],
+            "clipped_samples": 0,
+            "silent": false
+          },
+          "residual_rms_dbfs": -26.963766461377293,
+          "snr_db": 1.3104936833569483,
+          "correlation": 0.5133593764908999,
+          "level_delta_db": -6.781721000600548,
+          "envelope_rmse": 0.029553744941949844,
+          "spectral_magnitude_rmse_db": 7.897726082498502,
+          "normalization": "none",
+          "status": "measurement_only_not_a_compatibility_verdict",
+          "residual_peak_dbfs": -5.608014514324282,
+          "worst_10ms_residual_rms_dbfs": -20.684857991747137,
+          "unequal_float_words": 6656,
+          "float_words": 8384,
+          "screen_pass": false
+        },
+        "base1_vs003_analytical128pad": {
+          "original_frames": 4224,
+          "compared_frames": 4224,
+          "candidate_offset_frames": 0,
+          "sample_rate": 48000,
+          "reference": {
+            "rms_dbfs": -25.686299121679795,
+            "peak_dbfs": -5.512721055997149,
+            "dc_per_channel": [
+              -2.1847738462116295e-12,
+              -2.1847738462116295e-12
+            ],
+            "clipped_samples": 0,
+            "silent": false
+          },
+          "candidate": {
+            "rms_dbfs": -1.4081032902484263,
+            "peak_dbfs": -0.025076177550806558,
+            "dc_per_channel": [
+              0.0,
+              0.0
+            ],
+            "clipped_samples": 0,
+            "silent": false
+          },
+          "residual_rms_dbfs": -1.6068921300219443,
+          "snr_db": -24.079406991657848,
+          "correlation": 0.3966415642410604,
+          "level_delta_db": 24.27819583143137,
+          "envelope_rmse": 0.8541764616966248,
+          "spectral_magnitude_rmse_db": 5.003047838366417,
+          "normalization": "none",
+          "status": "measurement_only_not_a_compatibility_verdict",
+          "residual_peak_dbfs": 0.06794419834635838,
+          "worst_10ms_residual_rms_dbfs": -0.20377686856966562,
+          "unequal_float_words": 6656,
+          "float_words": 8448,
+          "screen_pass": false
+        },
+        "rms_improvement_over1x_db": 25.35687433135535,
+        "ref64_128_convergence": {
+          "original_frames": 4096,
+          "compared_frames": 4096,
+          "candidate_offset_frames": 0,
+          "sample_rate": 48000,
+          "reference": {
+            "rms_dbfs": -25.55265915288309,
+            "peak_dbfs": -5.512721055997149,
+            "dc_per_channel": [
+              -2.253048008576952e-12,
+              -2.253048008576952e-12
+            ],
+            "clipped_samples": 0,
+            "silent": false
+          },
+          "candidate": {
+            "rms_dbfs": -25.55265915288309,
+            "peak_dbfs": -5.512721055997149,
+            "dc_per_channel": [
+              2.594128037380905e-11,
+              2.594128037380905e-11
+            ],
+            "clipped_samples": 0,
+            "silent": false
+          },
+          "residual_rms_dbfs": -170.37671931916032,
+          "snr_db": 144.8240601662772,
+          "correlation": 1.0,
+          "level_delta_db": 0.0,
+          "envelope_rmse": 0.0,
+          "spectral_magnitude_rmse_db": 1.6408886918151364e-06,
+          "normalization": "none",
+          "status": "measurement_only_not_a_compatibility_verdict",
+          "residual_peak_dbfs": -140.97257273759735,
+          "worst_10ms_residual_rms_dbfs": -164.0758323783353,
+          "unequal_float_words": 176,
+          "float_words": 8192,
+          "screen_pass": true
+        },
+        "output_peak": 0.8209816813468933
+      }
+    ],
+    "preservation_passes": 0,
+    "linear_frequency": [
+      {
+        "hz": 1000,
+        "observed_gain_delta_db": -0.004949855553570949,
+        "theoretical_adaa_gain_db": -0.004651779512785283,
+        "observed_phase_delta_radians": -0.03251640800348099,
+        "theoretical_phase_delta_radians": -0.032724923474893676
+      },
+      {
+        "hz": 10000,
+        "observed_gain_delta_db": -0.47608071916115596,
+        "theoretical_adaa_gain_db": -0.4736412962639081,
+        "observed_phase_delta_radians": -0.3272675220219788,
+        "theoretical_phase_delta_radians": -0.3272492347489368
+      },
+      {
+        "hz": 20000,
+        "observed_gain_delta_db": -2.0118327471337545,
+        "theoretical_adaa_gain_db": -2.0106669078380666,
+        "observed_phase_delta_radians": -0.6534782409114892,
+        "theoretical_phase_delta_radians": -0.6544984694978736
+      }
+    ],
+    "primitive_finite_difference_max_abs": 6.029517607419876e-08,
+    "normal_and_sanitized_contracts": "35linear/divided-difference +2logcosh assertions pass",
+    "impulse_peak_frame": 544,
+    "linear_extra_delay_frames": 0.25,
+    "reported_product_compatibility": false
+  },
+  "candidate_path": "/private/tmp/fatstack-r2-031/adaa.dylib",
+  "conclusion": "Full first-order ADAA changes delay and linear magnitude even below knee; not a32-frame product replacement. Retained whole-record failures and independent-reference scores require no tolerance relaxation.",
+  "limits": [
+    "Isolated native constant-knee clipper, not whole Fatstack wrapper/controls/state/ceilings.",
+    "No CPU clocks, listening, actual MPC/ARM execution or near1x claim.",
+    "Analytic primitive is real-valued scaled tanh; not exact antiderivative of stepped Float/FMA implementation.",
+    "003reference limited finitepassband/shared64/128bias; mono duplication not independent stereo.",
+    "No fractional compensation fitted or applied; remaining0.25 delay intentionally retained in raw comparison.",
+    "Time-varying knee and huge/nonfinite inputs not qualified; midpoint cancellation threshold is explicit approximation."
+  ]
+}

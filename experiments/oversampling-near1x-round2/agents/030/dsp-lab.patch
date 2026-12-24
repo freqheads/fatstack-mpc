@@ -1,0 +1,31 @@
+--- /dev/null
++++ b/src/dsp_lab/include/dsp_lab/allpass_halfband.hpp
+@@ -0,0 +1,16 @@
++#pragma once
++#include <array>
++#include <cstddef>
++namespace dsp_lab::runtime {
++template<std::size_t N> struct AllpassCascadeF32 {
++ std::array<float,N> a{},x{},y{};
++ void reset() noexcept {x.fill(0);y.fill(0);}
++ float process(float v) noexcept {for(std::size_t k=0;k<N;++k){float o=a[k]*v+x[k]-a[k]*y[k];x[k]=v;y[k]=o;v=o;}return v;}
++};
++template<std::size_t N> struct HalfbandAllpassF32 {
++ AllpassCascadeF32<N> even,odd;float oddDelay=0;
++ void reset() noexcept {even.reset();odd.reset();oddDelay=0;}
++ void interpolate(float x,float* out) noexcept {out[0]=even.process(x);out[1]=odd.process(x);}
++ float decimate(const float* in) noexcept {float a=even.process(in[0]),b=odd.process(oddDelay);oddDelay=in[1];return .5f*(a+b);}
++};
++}
+--- /dev/null
++++ b/docs/api/allpass_halfband.md
+@@ -0,0 +1,2 @@
++# Allpass halfband proposal
++Explicit Float coefficient cascades; a[] must satisfy abs(a)<1 and all values finite. AllpassCascadeF32::process(float) owns x/y history and reset() zeros it. HalfbandAllpassF32 interpolation writes two floats, decimation reads two and returns one; non-null/disjoint buffers required. Configuration is caller assignment outside processing. No allocations/exceptions/checks in processing. Scalar ordered multiply/add with caller FP policy. No fixed group-delay guarantee: frequency-dependent IIR phase and infinite settling tail. Coefficients/design/chain/padding remain consumer policy. Example: HalfbandAllpassF32<1> h; h.even.a={.2f}; h.odd.a={.7f}; float out[2]; h.interpolate(.1f,out). Not production or package qualified.
+--- /dev/null
++++ b/tests/cpp/allpass_halfband.cpp
+@@ -0,0 +1,4 @@
++#include <dsp_lab/allpass_halfband.hpp>
++#include <cassert>
++#include <cmath>
++int main(){for(int pass=0;pass<20;++pass){dsp_lab::runtime::HalfbandAllpassF32<3>a,b;a.even.a=b.even.a={.1f,.3f,.6f};a.odd.a=b.odd.a={.2f,.4f,.8f};float x[2],y[2];for(int k=0;k<4096;++k){float v=std::sin(float(k*.19));a.interpolate(v,x);b.interpolate(v,y);assert(x[0]==y[0]&&x[1]==y[1]);assert(std::isfinite(a.decimate(x)));assert(std::isfinite(b.decimate(y)));}a.reset();b.reset();for(int k=0;k<100;++k){a.interpolate(.1f,x);b.interpolate(.1f,y);assert(x[0]==y[0]&&x[1]==y[1]);}}}

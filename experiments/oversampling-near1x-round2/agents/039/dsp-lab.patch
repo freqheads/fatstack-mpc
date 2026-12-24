@@ -1,0 +1,27 @@
+--- /dev/null
++++ b/src/dsp_lab/include/dsp_lab/runtime_selective_linear.hpp
+@@ -0,0 +1,14 @@
++#pragma once
++#include <cmath>
++#include <algorithm>
++namespace dsp_lab::runtime {
++struct LinearContribution {double estimate=0,bound=0; bool eligible=false;};
++// Given exact real endpoint values and |f''|<=curvature between a,c,
++// linearly interpolate f(b), only for b within [a,c]. Bound is in output units.
++inline LinearContribution selectiveLinearContribution(double a,double b,double c,double fa,double fc,double curvature,double allowance,double budget) noexcept {
++ LinearContribution r;
++ if(!(std::isfinite(a)&&std::isfinite(b)&&std::isfinite(c)&&std::isfinite(fa)&&std::isfinite(fc)&&std::isfinite(curvature)&&curvature>=0&&allowance>=0&&budget>=0)||a==c||b<std::min(a,c)||b>std::max(a,c))return r;
++ r.bound=.5*curvature*std::abs((b-a)*(b-c))+allowance;
++ r.estimate=fa+(fc-fa)*((b-a)/(c-a)); r.eligible=r.bound<=budget; return r;
++}
++}
+--- /dev/null
++++ b/docs/api/selective_linear.md
+@@ -0,0 +1,2 @@
++# Selective linear contribution experiment
++`selectiveLinearContribution(a,b,c,fa,fc,curvature,allowance,budget) noexcept` accepts finite dimensionless coordinates and endpoint function values, nonnegative second derivative supremum and additive output allowance. It returns an estimate, output-unit bound and eligibility. Repeated endpoints or b outside [a,c] reject. Formula |f(b)-L(b)| <= M/2 |(b-a)(b-c)|. No state, allocation, ownership transfer or latency. Caller must supply a valid curvature and endpoint arithmetic error allowance. The real bound does not certify a floating point implementation. For constant-knee odd softClip the real second derivative supremum is 4/(3sqrt(3)*(1-knee)); crossing knee remains C2. Endpoint Float/libm and FIR rounding allowances here are conservative experimental diagnostics, not formal certificates. Decimator propagation uses the full absolute-coefficient FIR, including startup/tails, followed by explicit output gain. Example: selectiveLinearContribution(0,.5,1,0,1,1,0,.2).eligible. Private proposal only.--- /dev/null
++++ b/tests/cpp/selective.cpp
+@@ -0,0 +1,3 @@
++#include <dsp_lab/runtime_selective_linear.hpp>
++#include <cassert>
++int main(){using dsp_lab::runtime::selectiveLinearContribution;auto q=selectiveLinearContribution(0,.5,1,0,1,1,0,.2);assert(q.eligible&&q.bound==.125&&q.estimate==.5);assert(!selectiveLinearContribution(0,2,1,0,1,1,0,10).eligible);assert(!selectiveLinearContribution(1,1,1,0,1,1,0,10).eligible);assert(!selectiveLinearContribution(0,.5,1,0,1,1,0,.01).eligible);}

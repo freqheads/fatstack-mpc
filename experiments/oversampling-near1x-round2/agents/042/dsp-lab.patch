@@ -1,0 +1,25 @@
+--- /dev/null
++++ b/src/dsp_lab/include/dsp_lab/runtime_near_mono.hpp
+@@ -0,0 +1,11 @@
++#pragma once
++#include <cmath>
++namespace dsp_lab::runtime {
++struct NearMonoDecision { double bound=0; bool share=false; };
++inline NearMonoDecision nearMonoResidual(double left,double right,double knee,double downL1,double postGain,double budget,double allowance) noexcept {
++ NearMonoDecision q;
++ if(!(std::isfinite(left)&&std::isfinite(right)&&std::isfinite(knee)&&knee>=0&&knee<=1&&std::isfinite(downL1)&&downL1>=0&&std::isfinite(postGain)&&postGain>0&&std::isfinite(budget)&&budget>=0&&std::isfinite(allowance)&&allowance>=0)) return q;
++ q.bound=std::abs(left-right)+allowance;
++ q.share=q.bound*downL1*postGain<=budget; return q;
++}
++}
+--- /dev/null
++++ b/tests/cpp/near_mono.cpp
+@@ -0,0 +1,4 @@
++#include <dsp_lab/runtime_near_mono.hpp>
++#include <cassert>
++#include <limits>
++int main(){using dsp_lab::runtime::nearMonoResidual;assert(nearMonoResidual(1,1.000001,.7,2,4,1e-4,6e-7).share);assert(!nearMonoResidual(1,1.01,.7,2,4,1e-4,6e-7).share);assert(!nearMonoResidual(1,1,.7,2,4,1e-6,6e-7).share);assert(!nearMonoResidual(1,std::numeric_limits<double>::infinity(),.7,2,4,1e-4,0).share);for(int i=-10000;i<10000;++i){double a=i*.001,b=a+.000013,k=.7,s=.3;auto clip=[&](double x){return std::abs(x)<k?x:std::copysign(k+s*std::tanh((std::abs(x)-k)/s),x);};assert(std::abs((clip(a)-a)-(clip(b)-b))<=std::abs(a-b)+2e-15);}}--- /dev/null
++++ b/docs/api/near_mono.md
+@@ -0,0 +1,2 @@
++# Near-mono residual budget
++`nearMonoResidual(left,right,knee,downL1,postGain,budget,allowance) noexcept` accepts finite dimensionless high-rate channel samples, common knee in[0,1], nonnegative finite absolute FIR coefficient norm, positive final gain, and nonnegative absolute output-error budget/primitive allowance. Returns absolute residual-difference bound and eligibility; invalid inputs reject. For real shifted/scaled tanh residual r(x)=clip(x)-x, r prime lies in[-1,0], including hard-clamp knee1, so abs(r(a)-r(b))<=abs(a-b). Independent decimator histories must continue to advance with the approximated right sample; no channel-state sharing is implied. If every accepted high-rate bound is <=budget/(postGain*downL1), absolute real filtered output error fits budget including history. No allocation, state, ownership transfer, latency, or hidden parameter conversion. Example: nearMonoResidual(1,1.000001,.7,2,4,1e-4,6e-7).share. Float/libm allowance must be established by caller; the experiment uses6e-7 empirically and additionally propagates errors through absolute FIR with ordered-MAC gamma. It is not a universal numerical certificate.

@@ -1,0 +1,7 @@
+# Worker035: separable Volterra residual
+
+The degree-five separable residual passes 2/5 complete same-filter8x screens, but only the entirely linear quiet record remains inside its declared approximation domain. The near-knee record passes the engineering screens while startup ringing reaches normalized1.278, outside the0.25 bound. Its pass is therefore not a certified-domain result. Deep input produces97.99peak output versus the bounded actual clipper.
+
+The tested rank-one form evaluates powers after the actual interpolation dot product, retaining mixed-lag products. Moving powers to base rate loses those interactions: the elementary cubic witness omits0.09 in (0.2+0.3)^3. The actual two-tone complete record differs by+4.21dBFS RMS between the diagonal shortcut and separable residual path. This does not repeat the near-zero primitive Taylor test or knee-event-only test: it tests convolution/power interchange and the cost-reduction premise.
+
+Run with the pinned interpreter: `/private/tmp/fatstack-1.3-release-venv/bin/python experiments/oversampling-near1x-round2/agents/035/run.py`. The recipe reconstructs its private DSP Lab primitive/header, native adapter and library. Result hashes and complete scalar records are retained. Large arrays remain local. This is an isolated native scalar clipper diagnostic; no SDK integration, CPU, independent quality-over1x, hearing or MPC claim.

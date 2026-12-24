@@ -1,0 +1,12 @@
+--- /dev/null
++++ b/src/dsp_lab/include/dsp_lab/power_residual.hpp
+@@ -0,0 +1,9 @@
++// SPDX-License-Identifier: MIT
++#pragma once
++namespace dsp_lab::runtime {
++// Separable odd degree-five residual. Finite scalar z; no domain bound implied.
++// For z=dot(h,x), coefficients multiply rank-one lag tensors h^3 and h^5.
++template<class T> inline T oddPowerResidual5(T z,T cubic,T quintic) noexcept {
++ const T z2=z*z; return z*z2*(cubic+quintic*z2);
++}
++}

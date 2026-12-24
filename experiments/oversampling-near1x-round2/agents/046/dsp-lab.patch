@@ -1,0 +1,34 @@
+--- /dev/null
++++ b/src/dsp_lab/include/dsp_lab/runtime_curvature_identity.hpp
+@@ -0,0 +1,20 @@
++#pragma once
++#include <array>
++#include <cmath>
++#include <limits>
++#include <algorithm>
++namespace dsp_lab { namespace runtime {
++// Real arithmetic certificate for 65-tap FIR versus its 32-sample identity.
++struct CurvatureIdentity65 {
++ double qL1=0,dc=0,asym=0,l1=0;
++ void configure(const float* g) noexcept { qL1=dc=asym=l1=0;std::array<double,65>s{};
++  for(int k=0;k<65;++k){s[k]=(double(g[k])+g[64-k])*.5;dc+=s[k];asym+=std::abs(double(g[k])-s[k]);l1+=std::abs(double(g[k]));}dc=std::abs(dc-1);
++  for(int k=-31;k<=31;++k){double q=0;for(int j=std::abs(k)+1;j<=32;++j)q+=s[32+j]*(j-std::abs(k));qL1+=std::abs(q);}
++ }
++ double bound(const float* newestFirst) const noexcept {double peak=0,m=0;
++  for(int k=0;k<65;++k){if(!std::isfinite(newestFirst[k]))return std::numeric_limits<double>::infinity();peak=std::max(peak,std::abs(double(newestFirst[k])));}
++  for(int k=1;k<64;++k)m=std::max(m,std::abs(double(newestFirst[k-1])-2*double(newestFirst[k])+newestFirst[k+1]));
++  // Real bound plus conservative diagnostic allowance for ordered Float FIR.
++  return qL1*m+(dc+asym)*peak+64*std::numeric_limits<float>::epsilon()*(l1+1)*peak;
++ }
++}; }}
+--- /dev/null
++++ b/tests/cpp/curvature.cpp
+@@ -0,0 +1,4 @@
++#include <dsp_lab/runtime_curvature_identity.hpp>
++#include <cassert>
++#include <cstdio>
++int main(){unsigned rng=46;int checks=0;for(int shape=0;shape<3;++shape){std::array<float,65>g{};if(shape==0)g[32]=1;else {g[31]=.25f;g[32]=.5f;g[33]=.25f;if(shape==2){g[32]+=.00001f;g[31]+=.000001f;}}dsp_lab::runtime::CurvatureIdentity65 c;c.configure(g.data());for(int n=0;n<10000;++n){std::array<float,65>x{};for(auto&v:x){rng=rng*1664525+1013904223;v=(int(rng>>8)-8388608)*0x1p-23f;}double y=0;for(int k=0;k<65;++k)y+=double(g[k])*x[k];assert(std::abs(y-x[32])<=c.bound(x.data()));++checks;}std::array<float,65>x{};x.fill(.03f);assert(c.bound(x.data())<1e-5);x[0]=.8f;assert(c.bound(x.data())>1e-5);}printf("%d bound checks; constant accepted; transient rejected\n",checks);}
+--- /dev/null
++++ b/docs/api/runtime_curvature_identity.md
+@@ -0,0 +1 @@
++CurvatureIdentity65.configure(float[65]) reads finite FIR coefficients outside processing; bound(float[65] newest-first) is allocation-free/stateless and returns infinity on nonfinite input. Real centered-second-difference certificate includes DC/asymmetry; Float allowance is diagnostic, not universal libm/vendor proof. No latency, ownership, global arithmetic or fenv changes. Wrapper uses only already-certified linear routes and multiplies by absolute delayed output gain; budget1e-5 is an experimental engineering budget, not approved hearing threshold. Both FIR and certificate still run; no CPU saving claim.
