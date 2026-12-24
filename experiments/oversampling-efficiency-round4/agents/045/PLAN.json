@@ -1,0 +1,51 @@
+{
+  "worker": "045",
+  "utc": "2026-12-24T17:13:20.073520+00:00",
+  "question": "Does the inherited captured-clipper projection converge as FIR support grows?",
+  "physical_domain": "48000 Hz original observer streams; fixed postgain -0.1dB, captured stereo preclip values and per-frame Float knee, unity captured output gain. No upstream resynthesis. Each independent reference starts with zero FIR state.",
+  "cases": [
+    "quiet_bass",
+    "busy_transients",
+    "quiet_to_hot",
+    "silence_wake",
+    "automated"
+  ],
+  "factor": 8,
+  "supports": [
+    128,
+    256,
+    512
+  ],
+  "cutoff": 0.49,
+  "filter": "Inherited normalized Blackman sinc, taps=support*factor+1. Delay per FIR pair=support base frames; knee interpolation at n-support/2+phase/factor.",
+  "scores": "Primary raw complete original stereo, no fit/trim/normalization. Secondary declared analytical support-difference padding, retaining every original frame and adding zeros. Strict existing study engineering screen; no hearing threshold.",
+  "negative_controls": "Identity, half amplitude, mute, exact additional one-base-frame delay against support512 output, complete record with explicit end zero padding for delay. No fitted parameter.",
+  "limits": [
+    "Fixed factor8 controls quadrature cost; support convergence alone cannot establish factor convergence or ideal truth.",
+    "Inherited recipe shares Float softClip and shared FIR arithmetic.",
+    "Captured upstream aliases are retained.",
+    "44.1k startup and8k Color remain outside declared domain, not repaired.",
+    "Original full reset/startup/silence/automation/tails retained as captured; no new source captures."
+  ],
+  "commands": [
+    [
+      "clang++",
+      "-std=c++17",
+      "-O2",
+      "-ffp-contract=off",
+      "-fno-fast-math",
+      "-isystem",
+      "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1",
+      "-I/private/tmp/fatstack-r4-045/dsp-lab/src/dsp_lab/include",
+      "-shared",
+      "-dynamiclib",
+      "/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/fatstack-mpc/experiments/oversampling-efficiency-round4/agents/045/reference.cpp",
+      "-o",
+      "/private/tmp/fatstack-r4-045/reference.dylib"
+    ],
+    [
+      "/private/tmp/fatstack-1.3-release-venv/bin/python",
+      "/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/fatstack-mpc/experiments/oversampling-efficiency-round4/agents/045/run.py"
+    ]
+  ]
+}

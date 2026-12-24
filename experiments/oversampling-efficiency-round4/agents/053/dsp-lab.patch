@@ -1,0 +1,26 @@
+--- /dev/null
++++ b/src/dsp_lab/include/dsp_lab/runtime_scalar_value_cache.hpp
+@@ -0,0 +1,15 @@
++#pragma once
++#include <cstring>
++#include <cstdint>
++namespace dsp_lab { namespace runtime {
++// Caller owns synchronization and supplies complete dependency key.
++template<class Value> class ScalarValueCache {
++ bool valid_=false; std::uint32_t key_=0; Value value_{};
++public:
++ void invalidate() noexcept { valid_=false; }
++ template<class Compute> Value get(float key,Compute compute) {
++  std::uint32_t bits; std::memcpy(&bits,&key,sizeof bits);
++  if(!valid_ || bits!=key_) { value_=compute(key);key_=bits;valid_=true; }
++  return value_;
++ }
++}; }}
+--- /dev/null
++++ b/docs/SCALAR_VALUE_CACHE.md
+@@ -0,0 +1,5 @@
++# ScalarValueCache<Value>
++
++Private proposal. get(float key, Compute compute) memoizes one value by exact Float bit key. Caller provides every dependency through this key; unsuitable for time-dependent/smoothed values. Compute accepts the original Float and returns Value without precision conversion. invalidate() discards validity; construction starts invalid. Caller owns synchronization; no atomics, allocation, exception handling or latency. A throwing Compute leaves previous validity/key untouched. No audio state or smoothing trajectory is cached. Signed zeros and NaN payloads remain distinct. Example: ScalarValueCache<double> c; c.get(0.f, [](float db){return std::pow(10., double(db)/20.);});
++
++The Fatstack consumer caches only db(safe(0)), never outputLevel or rendered samples. Re-reading safe(0) per reset/block catches SDK direct state loading and normalized automation without relying on parameterChanged notifications. Preset selection preserves Output.

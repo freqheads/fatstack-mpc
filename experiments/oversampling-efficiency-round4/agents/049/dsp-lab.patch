@@ -1,0 +1,52 @@
+--- /dev/null
++++ b/src/dsp_lab/include/dsp_lab/runtime_cmsis_stereo_blocks_f32.hpp
+@@ -0,0 +1,22 @@
++#pragma once
++#include "runtime_cmsis_fir_f32.hpp"
++namespace dsp_lab { namespace runtime {
++// Independent state: CMSIS cannot accept two pState pointers in a call.
++class CmsisStereoBlocksF32 {
++    CmsisFirF32 lanes_[2];
++public:
++    void configure(const std::vector<float>& c,std::size_t maximum,unsigned stride=1) {
++        for(auto& lane:lanes_)lane.configure(c,maximum,stride);
++    }
++    void reset() noexcept { for(auto& lane:lanes_)lane.reset(); }
++    bool process(const float* const* left,const float* const* right,
++                 float* const* outLeft,float* const* outRight,
++                 const std::size_t* counts,std::size_t blocks) noexcept {
++        // Block-major/channel-minor, versus baseline channel-major/block-minor.
++        for(std::size_t b=0;b<blocks;++b)
++            if(!lanes_[0].process(left[b],outLeft[b],counts[b]) ||
++               !lanes_[1].process(right[b],outRight[b],counts[b]))return false;
++        return true;
++    }
++};
++}}
+--- /dev/null
++++ b/docs/proposals/cmsis-stereo-blocks-f32.md
+@@ -0,0 +1,24 @@
++# Private proposal: CmsisStereoBlocksF32
++
++`configure(coefficients, maximum, stride)` allocates two independent CmsisFirF32
++states. Arguments and coefficient ordering inherit that API. `reset()` clears
++both states. `process(left, right, outLeft, outRight, counts, blocks)` receives
++arrays of nonoverlapping planar Float32 block pointers and sample counts, all
++valid for the call. Each count must be <= maximum and divisible by stride;
++output capacity is count/stride. Empty blocks are accepted. Configuration must
++precede use. No allocation occurs during process/reset. An invalid later block
++can return false after earlier blocks have advanced; validate descriptors first
++when atomic validation is needed. Invalid outer pointer arrays are outside contract.
++
++The changed execution is block-major/channel-minor rather than channel-major/
++block-minor. Each CMSIS call keeps its original per-channel block count and
++coefficient/state pointer. This preserves arithmetic and latency for this
++schedule but still requires two CMSIS calls per stereo block. There is no
++channel-count or second-state argument in arm_fir_f32/arm_fir_decimate_f32.
++Concatenating streams into one call connects histories and is invalid. No
++resampling latency or postgain is introduced here. No concurrency or aliasing is
++supported. Rounding, signed zeros, subnormals and nonfinite behavior are inherited
++unchanged from the compiled vendor kernel. This is not a sanitizing boundary.
++
++Runnable bounded example: the retained agents/049/probe.cpp compiled by run.py.
++The proposal is private and is not a consumer integration or performance claim.

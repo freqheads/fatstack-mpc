@@ -1,0 +1,69 @@
+{
+  "worker": "090",
+  "question": "State copy compatibility token collision negative controls",
+  "status": "completed_bounded_native_probe",
+  "stage": "/private/tmp/fatstack-r4-090",
+  "actual_dsp_lab_parent": "/private/tmp/fatstack-r4-planned-history/dsp-lab",
+  "objective": "Functional state-copy compatibility rejection and full live-prefix continuation; no fidelity/CPU claim",
+  "commands_file": "runs.json",
+  "source_and_vendor_hashes": "LOCK.json",
+  "source_patch": "dsp-lab.patch",
+  "read_contracts": [
+    "WORKER.md",
+    "resources.json",
+    "tasks.json task090",
+    "agents/008/CONTRACT.md",
+    "agents/010/CONTRACT.md",
+    "coordinator/planned-history-contract.md",
+    "round3 README and failure evidence"
+  ],
+  "results": {
+    "exact_off": {
+      "checks": 180,
+      "failures": 0,
+      "exact_compared_words": 384
+    },
+    "exact_default": {
+      "checks": 180,
+      "failures": 0,
+      "exact_compared_words": 384
+    },
+    "constant_match_mutant_off": {
+      "checks": 180,
+      "expected_failures": 105,
+      "run_exit": 1
+    },
+    "constant_match_mutant_default": {
+      "checks": 180,
+      "expected_failures": 105,
+      "run_exit": 1
+    },
+    "public_token_forgery": {
+      "expected_compile_exit": 1,
+      "private_access_errors": 2
+    }
+  },
+  "conclusion": "Exact live identity rejects permutations, signed zero, maximum/state extent and stride mismatch; public API cannot forge a private plan. Deliberately weakening exact-byte interning is detected. Full prefix and full-state continuation are word-exact in the bounded FIR/decimator cases. No probabilistic hash exists in tested implementation.",
+  "retained_failures": [
+    "Deliberate constant-match mutants fail 105 assertions each.",
+    "Deliberate private token assignment fails compilation."
+  ],
+  "limits": [
+    "Native macOS ARM_MATH_NEON build only; reused pinned CMSIS objects unchanged under both header policies.",
+    "No CPU clocks, device, network, Git, production/shared edits or descendants.",
+    "No ARM/MVE runtime, Polyphase or complete-consumer qualification; no allocation fault injection or concurrency coverage.",
+    "Private-member corruption, ODR violations and stale external raw-address identity are outside contract.",
+    "Plan was not separately persisted before compile/run; original assigned question and inputs existed, post-run LOCK records observed hashes, not a pre-output freeze receipt.",
+    "run.py requires the owned stage to be absent; preserve or rename existing stage before a new named rerun."
+  ],
+  "jobs_remaining": false,
+  "artifact_sha256": {
+    "collision-mutant.snapshot.hpp": "0b900d82d6a9f05d7abb65bb06f4fe26ced39a82dbf1946ef8de21de9a3d7ce3",
+    "run.py": "6d8b68e9769ec11ce3dbb815bbfd92bd4d5464624a121b9a3fc327ee80cf6cb0",
+    "LOCK.json": "c2767c11a62494d30d521ce2b2eabdc6c3319132ac20cebba25b0518d250234d",
+    "probe.cpp": "b9998673ec97b8bc161e7625032e9b9b1768428df2da5fbcd8a3a36b41254365",
+    "dsp-lab.patch": "ed27f9ca866d1a2060cbd5be025055c8cada2088f8638a7296f1345bdadf01bb",
+    "header.snapshot.hpp": "3a277b5f00541ef01e6de126ae171e5dbbc0da55c1459a09220a8cd6641fd308",
+    "runs.json": "90a940045b06e9ef961dbf53f16794eb341980301d2f00dbac6eb6c9e1408a73"
+  }
+}

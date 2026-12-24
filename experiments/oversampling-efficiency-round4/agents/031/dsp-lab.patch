@@ -1,0 +1,36 @@
+--- /dev/null
++++ b/src/dsp_lab/include/dsp_lab/runtime_automated_knee_budget.hpp
+@@ -0,0 +1,23 @@
++#pragma once
++#include <algorithm>
++#include <cmath>
++#include <limits>
++namespace dsp_lab::runtime {
++// Private affine-input/affine-knee exact-real quadrature model, NOT a FIR permit.
++struct AutomatedKneeBudget {
++ bool valid=false;
++ double fixedKnee=std::numeric_limits<double>::infinity();
++ double kneeVariation=std::numeric_limits<double>::infinity();
++ double total=std::numeric_limits<double>::infinity();
++ static AutomatedKneeBudget evaluate(double a,double b,double k0,double k1,unsigned m,unsigned n,bool affineKnee=true) noexcept {
++  if(!affineKnee||!std::isfinite(a)||!std::isfinite(b)||!std::isfinite(k0)||!std::isfinite(k1)||!(k0>0&&k0<1)||!(k1>=0&&k1<=1)||m<1||n<1||m>64||n>64)return {};
++  double M=std::max(std::abs(a),std::abs(b))<=k0?0.:4./(3.*std::sqrt(3.)*(1.-k0));
++  double d=b-a, fixed=M*d*d/12.*(1./(double(m)*m)+1./(double(n)*n));
++  // |partial softClip/partial knee| <= 2 for k in [0,1]. Each
++  // normalized trapezoid has average |k(t)-k0| = |k1-k0|/2.
++  double variation=2.*std::abs(k1-k0),total=fixed+variation;
++  if(!std::isfinite(total))return {};
++  return {true,fixed,variation,total};
++ }
++};
++}
+--- /dev/null
++++ b/docs/proposals/automated-knee-budget.md
+@@ -0,0 +1,7 @@
++# Automated knee quadrature budget (private proposal)
++
++`AutomatedKneeBudget::evaluate(a,b,k0,k1,m,n,affineKnee=true)` returns valid plus fixed-knee, knee-variation and summed exact-real error bounds for the difference of normalized composite trapezoidal averages of signed ideal tanh soft clipping over one affine input segment and one affine knee segment. Units are linear sample magnitude, knees in [0,1], k0 strictly in (0,1), finite endpoints, and subdivision counts 1..64. Non-affine knee events, malformed values, invalid counts and overflowing results fail closed with invalid and infinities. Endpoint k1=1 uses the continuous hard-clip limit. No allocation, ownership, persistent state, reset, latency or error exceptions.
++
++For magnitude above knee, f=k+(1-k)tanh(z), z=(|x|-k)/(1-k). Its knee derivative is 1-tanh(z)+(z-1)sech²(z). The triangle bound is at most 2: 1-tanh(z)<=1; |z-1|sech²(z)<=1 (z in [0,1] trivially; z>=1 uses z sech²(z)<=1). Below knee derivative is zero and the boundary is continuous. Thus knee changes are 2-Lipschitz including the k=1 limit. Comparing each variable-knee quadrature to its fixed-k0 version adds |dk| per quadrature, or 2|dk| total. Fixed-k0 composite trapezoid errors use curvature 4/(3sqrt(3)(1-k0)), with zero when the whole input segment is linear below k0. This is deliberately loose.
++
++This exact-real derivation is NOT a formally outward-rounded floating-point interval proof. Diagnostic probe tolerance is 64 double eps times max(1,budget,observed), fixed before outputs. The ideal tanh model excludes actual CMSIS FIR transfer, interpolation overshoot, LUT error, physical control clocks, aliases and state transitions. It cannot justify an actual factor change or fidelity/audibility/CPU claim. Non-affine input or knees must be split into valid segments by the caller or rejected. There is no implicit inference from two endpoints that a host event schedule is affine.

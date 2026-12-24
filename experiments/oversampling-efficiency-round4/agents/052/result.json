@@ -1,0 +1,89 @@
+{
+  "worker": "052",
+  "task": "Control smoothing settled-state dispatch preserving cadence",
+  "status": "bounded kernel and control-cadence prototype passed",
+  "private_dsp_lab_tree": "/private/tmp/fatstack-r4-052/dsp-lab",
+  "reproducible_patch": "dsp-lab.patch",
+  "lock": "LOCK-build-sdk.json",
+  "recipe": "run.py",
+  "results": {
+    "contraction_off": {
+      "returncode": 0,
+      "scalars": {
+        "compared": 4024320,
+        "dispatch_hits": 815054,
+        "bit_failures": 0,
+        "stream_fnv1a64": 11226578501621378504,
+        "coefficient_change_invalidated": true,
+        "unsafe_equal_shortcut_rejected": true
+      },
+      "binary_sha256": "9b84f840932a809a699eb248b7637f3162094e6d6c1e74eea108f005a909e8b6",
+      "stderr": ""
+    },
+    "sdk_default_native": {
+      "returncode": 0,
+      "scalars": {
+        "compared": 4024320,
+        "dispatch_hits": 815054,
+        "bit_failures": 0,
+        "stream_fnv1a64": 11226578501621378504,
+        "coefficient_change_invalidated": true,
+        "unsafe_equal_shortcut_rejected": true
+      },
+      "binary_sha256": "d5c6bfd8c9468f8c468c2b334f0add500dd2e9934ca6f66aead9212d5130f226",
+      "stderr": ""
+    },
+    "existing_runtime_suite": {
+      "command": [
+        "clang++",
+        "-std=c++17",
+        "-O2",
+        "-fno-fast-math",
+        "-isysroot",
+        "/Library/Developer/CommandLineTools/SDKs/MacOSX26.5.sdk",
+        "-isystem",
+        "/Library/Developer/CommandLineTools/SDKs/MacOSX26.5.sdk/usr/include/c++/v1",
+        "-I/private/tmp/fatstack-r4-052/dsp-lab/src/dsp_lab/include",
+        "-I/private/tmp/fatstack-r4-052",
+        "-ffp-contract=off",
+        "/private/tmp/fatstack-r4-052/dsp-lab/tests/cpp/runtime_test.cpp",
+        "-o",
+        "/private/tmp/fatstack-r4-052/runtime_test"
+      ],
+      "returncode": 0,
+      "stdout": "runtime contracts passed\n",
+      "stderr": ""
+    }
+  },
+  "failures": [],
+  "negative_witnesses": [
+    "A state==target shortcut loses signed-zero behavior: smoothFloat(-0,+0,.5) returns +0.",
+    "An apparent exact fixed point under coefficient 1 changes under coefficient .5; cache invalidates by coefficient bits."
+  ],
+  "limits": [
+    "No complete corrected CMSIS consumer was rebuilt or rendered: this is a control-arithmetic/scheduling probe extracted from that actual baseline source.",
+    "Six independent awake/sleep schedules are synthetic caller inputs, not actual plugin gate recordings.",
+    "No CPU clocks, ARM execution, hardware, listening, audio fidelity, reset-state serialization or production adoption.",
+    "Floating environment changes require explicit invalidation; floating exception flags/traps/errno side effects are outside the contract.",
+    "No numerical speedup inferred from skipped arithmetic: bitwise key checks and branches may cost more than FMA.",
+    "Generic delta/decay variants are provided by the existing shared API but this new dispatch probe exercises production fusedDecay/stagnation plus fusedDecay/none only.",
+    "Per-call control prefixes compare exactly online; this is not a full audio prefix-causality proof."
+  ],
+  "hashes": {
+    "run.py": "c01ee8530128de639d0603ba13411712da91944c6a3591d23970b99d0a7c69c2",
+    "probe.cpp": "e25d8789b1f72a8e66145c37dc641feb794ce3292eb250914fc9e9c393d53af1",
+    "runtime_smoothing_dispatch.hpp": "bcbf30183c75df0e0212f421be9da3b8f2baf3590a124776c24b87d301ea9ed7",
+    "dsp-lab.patch": "0b65a27d55d755be564973e8f920f1de49416eb9e476394b5a33eb094bbf5fa4"
+  },
+  "no_jobs_remaining": true,
+  "preflight_failures": [
+    "preflight-failure.json",
+    "compiler-failure.json"
+  ],
+  "private_tree_packaging_supplement": {
+    "patch": "dsp-lab-probe-completeness.patch",
+    "sha256": "4d7970344c3b9f74e41b28f0f20fc6479a3971c8150e3c994aa149fd3c8080b5",
+    "purpose": "Include extracted production_smooth.inc beside the private DSP Lab test so the patch is standalone; original tested probe/kernel bytes unchanged. Apply after dsp-lab.patch.",
+    "generated_include_sha256": "d5eaa60272d936003d429da740b8c070fd78a222530b492d468e07a62cae6ab1"
+  }
+}

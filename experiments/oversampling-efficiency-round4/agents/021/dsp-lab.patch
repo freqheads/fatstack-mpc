@@ -1,0 +1,41 @@
+--- /dev/null
++++ b/src/dsp_lab/include/dsp_lab/runtime_ring_countdown.hpp
+@@ -0,0 +1,26 @@
++#pragma once
++#include <cstddef>
++#include <cstdint>
++namespace dsp_lab { namespace runtime {
++// Persistent power-of-two ring cursor. Never owns or reads sample storage.
++template<std::size_t Capacity> class RingCountdown {
++    static_assert(Capacity && !(Capacity & (Capacity-1)), "power-of-two capacity required");
++    static_assert(Capacity <= UINT64_MAX, "capacity must fit uint64_t");
++    std::size_t index_=0, left_=Capacity;
++public:
++    void reset(std::uint64_t absolute=0) noexcept {
++        index_=std::size_t(absolute & std::uint64_t(Capacity-1)); left_=Capacity-index_;
++    }
++    std::size_t index() const noexcept { return index_; }
++    std::size_t untilWrap() const noexcept { return left_; }
++    // Consume a contiguous run, including its final slot. Reject oversized runs
++    // without mutation; count=0 succeeds without an event. wrapped is always set.
++    bool advance(std::size_t count, bool& wrapped) noexcept {
++        wrapped=false;
++        if(count>left_) return false;
++        index_+=count;left_-=count;
++        if(!left_) {index_=0;left_=Capacity;wrapped=true;}
++        return true;
++    }
++};
++}}
+--- /dev/null
++++ b/docs/proposals/ring-countdown.md
+@@ -0,0 +1,9 @@
++# RingCountdown proposal
++
++`RingCountdown<Capacity>` is a persistent sequential ring-address scheduler. Capacity is a nonzero power of two fitting uint64_t. `reset(uint64_t absolute=0)` maps the declared absolute frame counter to its ring offset, so unsigned counter wrap agrees with `absolute & (Capacity-1)`. `index()` is the current slot and `untilWrap()` the positive count through the final slot. `advance(size_t count, bool& wrapped)` consumes at most that count; zero succeeds without wrapping. A larger count returns false without changing cursor state and sets wrapped false. A successful consume ending at the boundary sets wrapped true and resets the cursor to slot zero. Split a callback at `untilWrap()` before advancing.
++
++Units are base-rate frames. There is no sample arithmetic, allocation, ownership, exceptions, thread synchronization, lookahead, audio latency or state initialization. Caller owns sample storage and startup padding. Each delayed stream requires its own cursor initialized with the same unsigned lookback convention. A reset, discontinuous seek, rate-driven history reset or new epoch requires explicit reset of every associated cursor. This is not a way to derive arbitrary random-access offsets without masks. Capacity cannot change at runtime.
++
++Example: `RingCountdown<128> c; c.reset(frame); while (remaining) { auto n=std::min(remaining,c.untilWrap()); process(history.data()+c.index(),n); bool wrapped; c.advance(n,wrapped); remaining-=n; }`.
++
++This differs from the earlier stateless split-span query: it carries sequential progress and countdown across callbacks, eliminating repeated source-level mask expressions within sequential access. Increment, decrement, branch, cursor storage and synchronization requirements are added. Power-of-two masking is already cheap and compiler transformations can remove any advantage. No CPU benefit is asserted. A real adapter must preserve observation-versus-commit chronology and must not reset this committed-history cursor to a preobserved detector cursor. No plugin integration or ARM runtime is qualified.

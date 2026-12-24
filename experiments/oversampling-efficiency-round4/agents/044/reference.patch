@@ -1,0 +1,130 @@
+--- a/Fatstack.cpp
++++ b/Fatstack.cpp
+@@ -436,7 +436,7 @@
+             reserveBlock(maxFrames);
+             return;
+         }
+-        sampleRate = std::isfinite(rate) ? std::clamp(rate, 8000.0, 384000.0) : 44100;
++        sampleRate = std::isfinite(rate) ? std::max(rate, 8000.0) : 44100;
+         capacity = std::max(512, maxFrames);
+ #ifdef FATSTACK_LIMITER_ISLAND
+ {
+@@ -594,7 +594,7 @@
+     }
+ private:
+     void updateRateConstants(double rate) {
+-        sampleRate = std::isfinite(rate) ? std::clamp(rate, 8000.0, 384000.0) : 44100;
++        sampleRate = std::isfinite(rate) ? std::max(rate, 8000.0) : 44100;
+         smooth = 1 - std::exp(-1 / (.02 * sampleRate));
+         // Match average programme level without riding individual drum hits.
+         energySmooth = 1 - std::exp(-1 / (1.0 * sampleRate));
+--- a/HighpassControl.h
++++ b/HighpassControl.h
+@@ -10,7 +10,8 @@
+     const float nominal = static_cast<float>(std::exp(-1.0 / (44100.0 * .010)));
+     const float exponent = (fatstackMath::log2(nominal) * 44100.f)
+         / static_cast<float>(sampleRate);
+-    return fatstackMath::exp2(exponent);
++    const float anchor = fatstackMath::exp2((fatstackMath::log2(nominal) * 44100.f) / 48000.f);
++    return float(std::pow(double(anchor),48000.0/sampleRate));
+ }
+ 
+ // The initial 44.1 kHz construction requests 22 kHz, which is clamped to
+--- a/FatstackCore.h
++++ b/FatstackCore.h
+@@ -69,12 +69,12 @@
+     fatstackColor::CoefficientRamp ramp;
+     fatstackColor::Coefficients requested{1,0,0,0,0};
+     void reset(){requested={1,0,0,0,0};ramp.reset(requested);}
+-    void refresh(const std::array<double,5>& values,bool activation) {
++    void refresh(const std::array<double,5>& values,bool activation,int physicalPeriod=32) {
+         fatstackColor::Coefficients target;
+         for(int j=0;j<5;++j)target[j]=static_cast<float>(values[j]);
+         requested=target;
+         if(activation)ramp.resume(target);
+-        ramp.refresh(target,32);
++        ramp.refresh(target,physicalPeriod);
+     }
+     Coefficients emitAndAdvance() {
+         const auto c=ramp.current();ramp.endFrame();
+@@ -220,8 +220,10 @@
+             bool colorBypass;
+             Coefficients hp[2],eq;
+         };
+-        for (int offset=0;offset<context.numFrames;offset+=64) {
+-            const int count=std::min(64,context.numFrames-offset);
++        const int referenceRatio=std::max(1,int(std::llround(sampleRate/48000.0)));
++        const int referenceChunk=64*referenceRatio,referencePeriod=32*referenceRatio;
++        for (int offset=0;offset<context.numFrames;offset+=referenceChunk) {
++            const int count=std::min(referenceChunk,context.numFrames-offset);
+             // Dirty membership precedes absorption and belongs to each
+             // internal chunk. Sleeping controls retain their actual state.
+             const bool colorPending = colorFrequencyState != frequencyTarget || colorGainState != gainTarget;
+@@ -232,7 +234,7 @@
+             absorb(colorFrequencyState,frequencyTarget);absorb(colorGainState,gainTarget);
+             absorb(inputGainState,static_cast<float>(targetInputGain));
+             absorb(thresholdState,targetThreshold);absorb(makeupDbState,targetMakeupDb);absorb(kneeState,targetKnee);
+-            double a[2][64]={},b[2][64]={}; Controls p[64];
++            double a[2][2048]={},b[2][2048]={}; Controls p[2048];
+             for(int ch=0;ch<2;++ch)for(int n=0;n<count;++n) {
+                 const double x=context.inputs[ch<context.numInputs?ch:0][offset+n];
+                 a[ch][n]=std::isfinite(x)?static_cast<float>(static_cast<float>(x)+callbackFloor):0;
+@@ -262,20 +264,20 @@
+                     if(p[n].colorGain==0.f){colorActive=false;continue;}p[n].colorBypass=false;
+                     const bool first=!colorActive;
+                     if(first){colorActive=true;colorFrames=0;for(int ch=0;ch<2;++ch)filters[ch][2].reset();}
+-                    if((colorFrames&31u)==0) {
++                    if(colorFrames%std::uint64_t(referencePeriod)==0) {
+                         const auto t=colorFilter(sampleRate,p[n].colorFrequency,p[n].colorGain);
+-                        colorStorage.refresh({t.b0,t.b1,t.b2,t.a1,t.a2},first);
++                        colorStorage.refresh({t.b0,t.b1,t.b2,t.a1,t.a2},first,referencePeriod);
+                     }
+                     p[n].colorBias=colorStorage.ramp.bias();p[n].eq=colorStorage.emitAndAdvance();++colorFrames;
+                 }
+ 
+-                float hpCurrentBias[64]={};
++                float hpCurrentBias[2048]={};
+                 if(stage<2 && awake)for(int n=0;n<count;++n) {
+                     // Each active filter flips its current-input bias every
+                     // 32 frames. Sleep pauses this clock. Histories store
+                     // the input before this filter-local bias is added.
+                     if(hpBiasRemaining[stage]==0) {
+-                        hpBias[stage]=-hpBias[stage];hpBiasRemaining[stage]=32;
++                        hpBias[stage]=-hpBias[stage];hpBiasRemaining[stage]=referencePeriod;
+                     }
+                     hpCurrentBias[n]=hpBias[stage];--hpBiasRemaining[stage];
+                 }
+@@ -318,13 +320,13 @@
+             if (envelopeAwake && compressorResetPending) {
+                 envelope = 0; compressorResetPending = false;
+             }
+-            double preMakeup[2][64]={};
++            double preMakeup[2][2048]={};
+             for(int n=0;n<count;++n) {
+                 if(envelopeAwake)thresholdState=smoothFloat(thresholdState,targetThreshold,n==0?thresholdWakeDecay:controlDecay);
+                 p[n].threshold=thresholdState;
+                 const float left=static_cast<float>(a[0][n]),right=static_cast<float>(a[1][n]);
+                 const float level=std::max(std::abs(left),std::abs(right));
+-                if(envelopeAwake)envelope=fatstackDynamics::envelope(envelope,level);
++                if(envelopeAwake)envelope=dsp_lab::runtime::smooth<double,dsp_lab::runtime::SmoothingForm::fusedDecay>(envelope,double(fatstackDynamics::finiteSample(level)),std::pow(fatstackDynamics::decay(double(level)>envelope),48000.0/sampleRate));
+                 const float reduction=fatstackDynamics::reduction(static_cast<float>(envelope),p[n].threshold);
+                 for(int ch=0;ch<2;++ch)
+                     preMakeup[ch][n]=envelopeAwake?static_cast<float>(a[ch][n])*reduction:a[ch][n];
+@@ -349,7 +351,7 @@
+             idleGates[5].end(a[0],a[1],b[0],b[1],count,sampleRate);
+             for(int ch=0;ch<2;++ch)std::copy(b[ch],b[ch]+count,a[ch]);
+ #ifdef FATSTACK_LIMITER_ISLAND
+-            double islandInputs[2][64];
++            double islandInputs[2][2048];
+             if(limiterObserver)for(int ch=0;ch<2;++ch)std::copy(a[ch],a[ch]+count,islandInputs[ch]);
+ #endif
+             const bool limitAwake=idleGates[6].begin(a[0],a[1],count);
+@@ -372,7 +374,7 @@
+                 context.outputs[ch][offset+n]=static_cast<float>(b[ch][n]*p[n].outGain);
+ #ifdef FATSTACK_LIMITER_ISLAND
+             if(limiterObserver) {
+-                float knees[64];double gains[64];
++                float knees[2048];double gains[2048];
+                 for(int n=0;n<count;++n){knees[n]=p[n].knee;gains[n]=p[n].outGain;}
+                 limiterObserver(limiterObserverState,islandInputs[0],islandInputs[1],knees,
+                     context.outputs[0]+offset,context.outputs[context.numOutputs>1?1:0]+offset,

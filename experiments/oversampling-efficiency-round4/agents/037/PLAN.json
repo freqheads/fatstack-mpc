@@ -1,0 +1,10 @@
+{
+  "utc": "2026-12-24T17:05:05.802620+00:00",
+  "question": "Physical safety hold preserving exact elapsed rational time across rate changes",
+  "duration": "1/4 second",
+  "algorithm": "Checked uint64 rational subtraction per safe append; unsafe resets; rate changes preserve remaining physical duration; overflow rejects without mutation",
+  "oracle": "Independent unsigned128 rational elapsed accumulation in probe; compare each safe frame; constant-rate eligibility ceil(rate/4), not old floor",
+  "cases": "seven constant integer/fractional rates; three changing-rate cases; callbacks1/37/128/511; unsafe resets; partial block prefix; invalid and overflow failure paths",
+  "criteria": "All exact rational eligibility and callback-partition checks pass; retain intentional old reset/floor differences",
+  "limits": "Standalone scheduler only, not plugin integration; checked rational arithmetic may cost more and reject denominator growth; no CPU or fidelity claim"
+}

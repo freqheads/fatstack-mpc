@@ -1,0 +1,28 @@
+{
+  "utc": "2026-12-24T16:43:33.428224+00:00",
+  "question": "Peak and slope phase-specific FIR derivative-weight bound",
+  "mechanism": "Adjacent known polyphase rows differ by d[k]. Exact real identity: delta_y=sum(d)*x0-sum_j(tail_d[j])*delta_x[j]. Use min(P*L1(d),abs(sum(d))*abs(x0)+D*sum(abs(tail_d))). Distinct from029 base sample difference/interpolation bound: adjacent high-rate phase derivative and phase DC leakage are modeled explicitly.",
+  "cases": [
+    "zero",
+    "DC",
+    "near-Nyquist phase0",
+    "near-Nyquist phase0.47",
+    "impulse",
+    "polarity impulse",
+    "knee automation"
+  ],
+  "frames": 1024,
+  "channels": 2,
+  "factors": [
+    2,
+    4,
+    8
+  ],
+  "phases": "Only adjacent phases p,p+1 within current frame; final wrap to future frame explicitly outside causal domain.",
+  "policies": [
+    "off",
+    "default"
+  ],
+  "criteria": "Direct-double model bound violations zero with explicit diagnostic double rounding slack; no actual CMSIS rounding/alias/full-chain guarantee. Negative slope-only bound must fail phase DC leakage.",
+  "retention": "Scalar summaries/hash only; no audio arrays retained."
+}

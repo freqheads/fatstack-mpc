@@ -1,0 +1,87 @@
+--- /dev/null
++++ b/src/dsp_lab/include/dsp_lab/runtime_rational_safety_hold.hpp
+@@ -0,0 +1,39 @@
++#pragma once
++#include <cstdint>
++#include <limits>
++#include <numeric>
++namespace dsp_lab { namespace runtime {
++// Exact rational duration, checked integer arithmetic; no allocation or clock reads.
++class RationalSafetyHold {
++    std::uint64_t durationN_=1,durationD_=4,n_=1,d_=4,rateN_=48000,rateD_=1;
++    static bool mul(std::uint64_t a,std::uint64_t b,std::uint64_t& out) {
++        if(b&&a>std::numeric_limits<std::uint64_t>::max()/b)return false;
++        out=a*b;return true;
++    }
++public:
++    bool configure(std::uint64_t n,std::uint64_t d) {
++        if(!d)return false;const auto g=std::gcd(n,d);durationN_=n/g;durationD_=d/g;reset();return true;
++    }
++    bool setRate(std::uint64_t n,std::uint64_t d=1) {
++        if(!n||!d)return false;const auto g=std::gcd(n,d);rateN_=n/g;rateD_=d/g;return true;
++    }
++    void reset(){n_=durationN_;d_=durationD_;}
++    bool eligible()const{return n_==0;}
++    // Returns false on checked overflow without modifying elapsed duration.
++    bool appendSafe(std::uint64_t frames=1) {
++        if(!frames||!n_)return true;
++        std::uint64_t en;
++        if(!mul(frames,rateD_,en))return false;
++        auto ed=rateN_;auto q=std::gcd(en,ed);en/=q;ed/=q;
++        const auto g=std::gcd(d_,ed),a=ed/g,b=d_/g;
++        std::uint64_t left,right,den;
++        if(!mul(n_,a,left)||!mul(en,b,right))return false;
++        if(right>=left){n_=0;d_=1;return true;}
++        if(!mul(d_,a,den))return false;
++        auto num=left-right;q=std::gcd(num,den);n_=num/q;d_=den/q;return true;
++    }
++    bool observe(bool safe){if(!safe){reset();return true;}return appendSafe();}
++    std::uint64_t remainingNumerator()const{return n_;}
++    std::uint64_t remainingDenominator()const{return d_;}
++};
++}}
+--- /dev/null
++++ b/docs/proposals/rational-safety-hold.md
+@@ -0,0 +1,7 @@
++# RationalSafetyHold proposal
++
++`configure(duration_numerator, duration_denominator)` sets nonnegative duration in seconds and resets age. `setRate(rate_numerator, rate_denominator=1)` sets positive samples/second and retains elapsed physical time. All arguments are unsigned 64-bit integers. `appendSafe(frame_count)` accounts consecutive completed safe frames; `observe(false)` and `reset()` restore the full hold. Eligibility is checked after the current safe frame. Constant-rate eligibility is therefore ceil(duration × rate). A zero duration is immediately eligible. A rate change applies to subsequent frames. There is no initial-linear permit or 81-frame detector-history policy in this generic scheduler.
++
++The representation is an exact reduced rational remaining duration. Checked uint64 multiplication rejects an unrepresentable intermediate without mutation; callers must treat false as inability to certify and retain the high-quality route. Invalid configuration/rate also returns false without mutation. Denominator growth across many unrelated rates can reject even when a more expensive representation could proceed. No division-by-zero, allocation, exceptions, system-clock access, latency, audio storage or global state occurs. Reset is constant work; per-frame rational GCD/divisions can be expensive. This proposal does not establish a CPU improvement.
++
++Intentional difference: the experimental plugin resets safeFrames on rate notification and compares against floor(rate × .25). This proposal retains exact elapsed physical time and rounds readiness upward to the next completed frame, which differs at fractional rates and rate transitions. Integration would change controller timing and requires full consumer validation; it is not transparent preservation. It does not repair the 8 kHz native-tail, 44.1 kHz startup, physical filter or reference failures.
+--- /dev/null
++++ b/examples/rational-safety-hold.cpp
+@@ -0,0 +1,32 @@
++#include <dsp_lab/runtime_rational_safety_hold.hpp>
++#include <cstdint>
++#include <cstdio>
++#include <limits>
++#include <array>
++using H=dsp_lab::runtime::RationalSafetyHold;
++using U=unsigned __int128;
++U gcd(U a,U b){while(b){U r=a%b;a=b;b=r;}return a;}
++struct Oracle {U n=0,d=1;void reset(){n=0;d=1;}void add(std::uint64_t rn,std::uint64_t rd){U g=gcd(d,rn),a=rn/g,b=d/g; n=n*a+U(rd)*b;d=d*a;g=gcd(n,d);n/=g;d/=g;}bool ready()const{return n*4>=d;}};
++struct Rate{std::uint64_t n,d;};
++constexpr Rate rates[]={{8000,1},{44100,1},{48000,1},{96000,1},{88201,2},{192001,4},{49383,4}};
++Rate rateAt(int c,int i){if(c<7)return rates[c];if(c==7)return i<6000?rates[2]:rates[1];if(c==8)return i<1000?rates[0]:rates[3];return i<3000?rates[4]:rates[5];}
++bool safeAt(int i){return i!=17003&&i!=37001;}
++int main(){std::uint64_t checks=0,errors=0,legacyDiff=0,partitionChecks=0,rejects=0,negativeFloor=0,negativeReset=0,prefix=0,prefixStates=0;
++ for(int c=0;c<10;++c){H h;Oracle oracle;std::uint64_t oldFrames=0;Rate prev{0,0}; std::uint64_t pn=0,pd=0;
++  for(int i=0;i<50000;++i){auto rate=rateAt(c,i);if(rate.n!=prev.n||rate.d!=prev.d){h.setRate(rate.n,rate.d);oldFrames=0;prev=rate;}
++   bool safe=safeAt(i);if(safe){oracle.add(rate.n,rate.d);++oldFrames;}else{oracle.reset();oldFrames=0;}
++   bool ok=h.observe(safe);++checks;if(!ok||h.eligible()!=oracle.ready())++errors;
++   bool old=oldFrames>=std::uint64_t(double(rate.n)/double(rate.d)*.25);if(old!=h.eligible()){++legacyDiff;if(c>=7)++negativeReset;else ++negativeFloor;}
++   if(i<20011)++prefix; if(i==20010){pn=h.remainingNumerator();pd=h.remainingDenominator();}
++  }
++  H truncated; for(int i=0;i<20011;++i){auto r=rateAt(c,i);truncated.setRate(r.n,r.d);if(!truncated.observe(safeAt(i)))++errors;} ++prefixStates;if(pn!=truncated.remainingNumerator()||pd!=truncated.remainingDenominator())++errors;
++  for(int block:{1,37,128,511}){H bulk;Oracle o;int i=0;while(i<50000){Rate r=rateAt(c,i);bulk.setRate(r.n,r.d);int end=std::min(50000,i+block);int j=i;for(;j<end;++j){Rate rr=rateAt(c,j);if(rr.n!=r.n||rr.d!=r.d||!safeAt(j))break;}
++    if(j==i){bulk.observe(false);o.reset();++i;}else{bool ok=bulk.appendSafe(std::uint64_t(j-i));for(int k=i;k<j;++k)o.add(r.n,r.d);if(!ok)++errors;i=j;}
++    ++partitionChecks;if(bulk.eligible()!=o.ready())++errors;
++   }}
++ }
++ H h;auto n=h.remainingNumerator(),d=h.remainingDenominator();if(!h.setRate(0))++rejects;if(!h.setRate(1,0))++rejects;if(!h.configure(1,0))++rejects;if(n!=h.remainingNumerator()||d!=h.remainingDenominator())++errors;
++ h.setRate(1,std::numeric_limits<std::uint64_t>::max());if(!h.appendSafe(2)&&h.remainingNumerator()==n&&h.remainingDenominator()==d)++rejects;
++ h.configure(0,1);if(!h.eligible()||!h.appendSafe(std::numeric_limits<std::uint64_t>::max()))++errors;
++ char s[1024];std::snprintf(s,sizeof s,"{\"per_frame_checks\":%llu,\"partition_checks\":%llu,\"prefix_observations\":%llu,\"truncated_prefix_state_checks\":%llu,\"errors\":%llu,\"legacy_differences\":%llu,\"fractional_floor_negative\":%llu,\"reset_on_rate_negative\":%llu,\"invalid_overflow_rejections\":%llu}\n",(unsigned long long)checks,(unsigned long long)partitionChecks,(unsigned long long)prefix,(unsigned long long)prefixStates,(unsigned long long)errors,(unsigned long long)legacyDiff,(unsigned long long)negativeFloor,(unsigned long long)negativeReset,(unsigned long long)rejects);std::fputs(s,stdout);std::fputs(s,stderr);return errors||rejects!=4||!negativeFloor||!negativeReset;
++}

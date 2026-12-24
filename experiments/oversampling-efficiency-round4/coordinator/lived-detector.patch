@@ -1,0 +1,66 @@
+--- a/src/LimiterIsland.h
++++ b/src/LimiterIsland.h
+@@ -9,6 +9,7 @@
+ #include "GuardbandCoefficients.h"
+ #include <dsp_lab/runtime_monotonic_window.hpp>
+ #include <cstring>
++#include <dsp_lab/runtime_lived_unsafe_extrema.hpp>
+ #include <array>
+ #include <vector>
+ #include <algorithm>
+@@ -99,17 +100,11 @@
+ #endif
+     }
+ #ifdef FATSTACK_ISLAND_AUTO
++    dsp_lab::runtime::LivedUnsafeExtrema<double,float,81> livedExtrema;
+     bool queuesDirty=false;
+     std::uint64_t certifiedFrames=0,rebuilds=0;
+     // Private plugin policy: a permit only; a failed bound never changes routes.
+-    void rebuildQueues(){
+-        if(!queuesDirty)return;
+-        peakWindow.reset();kneeWindow.reset();
+-        const auto first=cursor>80?cursor-80:std::uint64_t(0);
+-        for(auto t=first;t<cursor;++t){const auto& f=history[t&127];
+-            peakWindow.push(std::max(std::abs(f.input[0]),std::abs(f.input[1])));kneeWindow.push(f.knee);}
+-        queuesDirty=false;++rebuilds;
+-    }
++    void rebuildQueues(){} // Independent observation ring rebuilds only at expiration.
+     bool permitsLinear(const double* left,const double* right,const float* knees,int count){
+         if(remaining||mode<4||mode!=ceiling+3||requested!=mode||
+            safeFrames<std::uint64_t(sampleRate*.25)||safeFrames<81||cursor<80)return false;
+@@ -124,10 +119,11 @@
+     }
+     struct Observation {bool linear; int request;};
+     Observation observeFrame(double left,double right,float kneeValue){
+-        rebuildQueues();
+-        const double peak=peakWindow.push(std::max(std::abs(left),std::abs(right)));
+-        const float knee=std::min(1.f,kneeWindow.push(kneeValue));
+-        const bool linear=std::isfinite(left)&&std::isfinite(right)&&std::isfinite(kneeValue)&&peak*interpolationBound<double(knee)*.98;
++        const double samplePeak=std::max(std::abs(left),std::abs(right));
++        const bool finite=std::isfinite(left)&&std::isfinite(right)&&std::isfinite(kneeValue);
++        const bool witness=finite&&samplePeak*interpolationBound>=double(std::min(1.f,kneeValue))*.98;
++        const auto extrema=livedExtrema.push(samplePeak,kneeValue,witness,finite);
++        const bool linear=finite&&!extrema.forcedNegative&&extrema.high*interpolationBound<double(std::min(1.f,extrema.low))*.98;
+         if(!linear)initialLinearPermit=false;
+         safeFrames=linear?safeFrames+1:0;
+         return {linear,linear&&(initialLinearPermit||safeFrames>=std::uint64_t(sampleRate*.25))?ceiling+3:ceiling};
+@@ -168,7 +164,7 @@
+ #endif
+         remaining=writeOffset=0;
+ #ifdef FATSTACK_ISLAND_AUTO
+-        queuesDirty=false;certifiedFrames=rebuilds=0;
++        livedExtrema.reset();queuesDirty=false;certifiedFrames=rebuilds=0;
+ #endif
+         safeFrames=replayFrames=switches=safetyUpshifts=0;selectedFrames={};for(auto& p:paths)p.reset();}
+     void rateChanged(double rate){
+@@ -212,7 +208,9 @@
+ #ifdef FATSTACK_ISLAND_AUTO
+                 const int fastSpan=std::min(64,count-done);
+                 if(!pending&&permitsLinear(left+done,right+done,knees+done,fastSpan)){
+-                    safeFrames+=std::uint64_t(fastSpan);certifiedFrames+=std::uint64_t(fastSpan);queuesDirty=true;
++                    safeFrames+=std::uint64_t(fastSpan);certifiedFrames+=std::uint64_t(fastSpan);
++                    for(int i=0;i<fastSpan;++i){const int j=done+i;const double peak=std::max(std::abs(left[j]),std::abs(right[j]));
++                        if(!livedExtrema.appendCertified(peak,knees[j]))(void)livedExtrema.push(peak,knees[j],false,true);}
+                     renderSpan(left+done,right+done,knees+done,legacyL+done,legacyR+done,gains+done,active,post,fastSpan,nullptr,true);
+                     done+=fastSpan;continue;
+                 }

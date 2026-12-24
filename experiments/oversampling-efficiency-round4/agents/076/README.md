@@ -1,0 +1,25 @@
+# 076: captured-clipper reference is conditional
+
+The bounded new metric witness succeeds: all five predeclared checks pass. For a newly generated independent-stereo diagnostic with a declared 96-frame reference/candidate delay difference, raw RMS residual improves from −18.002 dBFS (identity) to −20.042 dBFS (half amplitude) and −21.005 dBFS (mute). Those apparent improvements delete desired signal. With exactly the declared 96-frame candidate padding, identity is word-exact; half amplitude leaves −27.123 dBFS RMS and one additional frame of delay leaves −18.111 dBFS. No alignment, gain, normalization or trimming is fitted; every generated frame remains. These are metric counterexamples, not fresh plugin audio, audibility limits or historical-array reconstructions.
+
+The Fatstack and DSP Lab skills were applied. Existing DSP Lab signal, waveform and provenance APIs suffice; no generic mechanism or shared extension was written. `PLAN.json` and `LOCK.json` precede output computation; `result.json` retains commands, source/input/output hashes and all eight scalar measurements. Dense arrays are released after execution. Run once in a fresh owned result directory with the campaign Python and `run.py`; the script refuses to overwrite its plan.
+
+## Dependency, control and latency map
+
+| Boundary | Dependency/control policy | Latency and implication |
+| --- | --- | --- |
+| Input → preclip observer | Actual base-rate upstream compressor, Color, high-pass, controls, activity and numerical policy produce captured L/R doubles and Float knee. Their generated aliases are already in the stream. | The reference substitutes no upstream process. It cannot demonstrate removing upstream aliases or changing upstream control clocks correctly. |
+| Captured preclip → interpolation | `045/reference.cpp` constructs Blackman sinc taps, `support*factor+1`, normalized cutoff `.49/factor`; shared DSP Lab FIR performs interpolation. | Each FIR has support/2 base-frame delay. Zero initial FIR state; paired delay is support frames. |
+| Interpolated values → clipping | Shared Float softClip with captured knee linearly interpolated at `n-support/2+phase/factor`, inherited boundary clamping. | Shared clip law is not an independent algorithmic oracle. Factor convergence and knee-phase correctness are separate requirements. |
+| Clipping → decimation/postgain | Shared FIR decimation, unconditional fixed Float −0.1 dB postgain in corrected path. `compare_post_reference.py` asserts captured core output gain exactly1 for its original four workloads. | At support128 reference delay is128 frames. Historical activity-conditioned postgain caused a distinct bug; fixed FIR output gain must remain unconditional. |
+| Dynamic core gain extension | `068/run.py` applies delayed captured Double core gain after Float postgain/rounding; reference gain calendar is delayed128. | Observed dynamic gain is not independently solved high-rate gain. Unity or current-frame gain assumptions fail retained checks. |
+| Product core → wrapper | Product representation has32-frame reported latency. Full wrapper routing uses `(dry*(1-smoothedMix)+wet*observedAG*smoothedMix)*Output`; Output/Mix clocks differ from core gain. | Reference128 versus product32 gives declared96 secondary padding, separately from raw scores. Observed AG is route-dependent; copied AG is conditional accounting, not a reference-dependent estimator oracle. |
+| Reference → quality claim | Compare current factor against1x and validated reference under same inputs/controls, explicit response target, full startup/events/silence/tails. | Same-factor parity demonstrates preservation only. Passing it cannot establish improved fidelity over1x; no CPU or hardware claim follows. |
+
+## Retained failures and source audit
+
+Worker044's actual retimed full-chain reference fails all four 8×→16× convergence comparisons: held −25.875 dBFS RMS and automated −26.086 dBFS, peak −4.112 dBFS. Retiming more control clocks does not qualify the oracle. Worker045 extends support128→256→512 at fixed8: only6/15 analytically padded comparisons pass; busy transients, quiet-to-hot and automation remain failures. Its five identities pass and half/mute/extra-delay controls reject. These are retained scalar reports read here, not newly executed captures.
+
+Prior068 retains an important weak test: knee shift17 changes words yet passes its engineering screen. Prior074 already records attenuation/HF/mute metric limitations; this small fresh witness independently tests the delay mechanism without resurrecting its historical audio. Prior080 rejects its changed-clock full-chain oracle and records quantitative reference disagreement. Their exact report hashes are locked in this worker's result.
+
+No production, pins, SDK/shared source, device, Git or network changes; no clocks, timing, rendering corpus, background jobs, listening or MPC qualification. The known8kHz Color,44.1kHz startup and high-frequency-response failures remain unresolved. Temporary historical array availability is explicitly reported and never substitutes for verification. No jobs remain.

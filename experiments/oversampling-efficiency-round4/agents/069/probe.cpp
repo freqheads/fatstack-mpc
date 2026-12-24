@@ -1,0 +1,11 @@
+#include "/private/tmp/fatstack-r4-069/src/Fatstack.cpp"
+#include <iostream>
+#include <limits>
+#include <iomanip>
+uint32_t u32(const std::vector<uint8_t>&b,size_t p){uint32_t v=0;for(int i=0;i<4;++i)v|=uint32_t(b[p+i])<<(8*i);return v;}
+struct FX {AEffect* e;FatstackSkin* s;FX(){e=mpc::detail::createEffect(new FatstackSkin(),nullptr);e->dispatcher=&fatstackSkinDispatcher;s=static_cast<FatstackSkin*>(mpc::detail::self(e));}~FX(){e->dispatcher(e,effClose,0,0,nullptr,0);}};
+size_t field(const std::vector<uint8_t>&b,const std::string&id){size_t p=12;for(unsigned i=0;i<u32(b,8);++i){unsigned len=b[p++];std::string key((const char*)b.data()+p,len);p+=len;if(key==id)return p;p+=8;}throw 1;}
+void word(std::vector<uint8_t>&b,size_t p,float v){std::memcpy(b.data()+p,&v,4);}
+// Test expectation only: evaluates the changed pair; it is not a state parser or production validator.
+bool pairExpectation(float plain,float normalized,float lo,float hi){return std::isfinite(plain)&&std::isfinite(normalized)&&plain>=lo&&plain<=hi&&normalized>=0&&normalized<=1;}
+int main(){unsigned n=0;for(int pi:{0,3}){FX donor;auto original=donor.s->internalSaveState();auto spec=donor.s->param(pi);const float nan=std::numeric_limits<float>::quiet_NaN(),inf=std::numeric_limits<float>::infinity();float probes[]={nan,inf,-inf,spec.min-1,spec.max+1,spec.min,spec.max,spec.def};const char*labels[]={"nan","posinf","neginf","below_plain","above_plain","valid_min","valid_max","valid_default"};for(int k=0;k<8;++k)for(int mode=0;mode<3;++mode){FX x;auto b=original;size_t p=field(b,spec.id);float a=spec.def,z=spec.toNormalised(a);if(mode!=1)a=probes[k];if(mode!=0)z=k<3?probes[k]:(k==3?-1.f:k==4?2.f:spec.toNormalised(probes[k]));word(b,p,a);word(b,p+4,z);bool semantic=pairExpectation(a,z,spec.min,spec.max);bool framing=x.s->stageChunk(b.data(),b.size());bool accepted=x.e->dispatcher(x.e,effSetChunk,0,b.size(),b.data(),0)!=0;float stored=x.s->get(pi);uint32_t bits;std::memcpy(&bits,&stored,4);std::cout<<"{\"id\":\""<<spec.id<<"\",\"case\":\""<<labels[k]<<"\",\"field_mode\":"<<mode<<",\"framing_success\":"<<framing<<",\"semantic_pair_expected_valid\":"<<semantic<<",\"restore_success\":"<<accepted<<",\"readback_finite\":"<<std::isfinite(stored)<<",\"readback_bits\":"<<bits<<"}\n";++n;}}return n==48?0:1;}

@@ -1,0 +1,37 @@
+--- a/src/dsp_lab/include/dsp_lab/runtime_cmsis_fir_f32.hpp
++++ b/src/dsp_lab/include/dsp_lab/runtime_cmsis_fir_f32.hpp
+@@ -39,6 +39,22 @@
+         if(maximum_!=other.maximum_ || stride_!=other.stride_ || reversed_.size()!=other.reversed_.size() || std::memcmp(reversed_.data(),other.reversed_.data(),reversed_.size()*sizeof(float))!=0 || state_.size()!=other.state_.size())return false;
+         std::copy(other.state_.begin(),other.state_.end(),state_.begin());return true;
+     }
++    // Experimental: compare and copy only the live delay prefix. Scratch tail
++    // is overwritten by CMSIS before use on the qualified native kernels.
++    std::size_t dirtyScannedWords=0,dirtyCopiedWords=0;
++    bool copySignalHistoryDirtyFrom(const CmsisFirF32& other) noexcept {
++        if(reversed_.empty() || maximum_!=other.maximum_ || stride_!=other.stride_ || reversed_.size()!=other.reversed_.size() || state_.size()!=other.state_.size() || std::memcmp(reversed_.data(),other.reversed_.data(),reversed_.size()*sizeof(float)))return false;
++        const std::size_t live=reversed_.size()-5;
++        for(std::size_t first=0;first<live;){
++            ++dirtyScannedWords;
++            if(std::memcmp(&state_[first],&other.state_[first],sizeof(float))==0){++first;continue;}
++            std::size_t end=first+1;
++            while(end<live){++dirtyScannedWords;if(std::memcmp(&state_[end],&other.state_[end],sizeof(float))==0)break;++end;}
++            std::copy(other.state_.begin()+first,other.state_.begin()+end,state_.begin()+first);
++            dirtyCopiedWords+=end-first;first=end;
++        }
++        return true;
++    }
+     void reset() noexcept {std::fill(state_.begin(),state_.end(),0.);}
+     std::size_t storageBytes() const noexcept {return (reversed_.capacity()+state_.capacity())*sizeof(float);}
+     bool process(const float* input,float* output,std::size_t count) noexcept {
+--- /dev/null
++++ b/docs/proposals/dirty-live-history.md
+@@ -0,0 +1,9 @@
++# Dirty live-history handover (private experimental proposal)
++
++`bool CmsisFirF32::copySignalHistoryDirtyFrom(const CmsisFirF32&) noexcept` requires configured equal coefficient words, maximum block, stride and storage extent. Rejects incompatibility without writes. Compares exact Float32 words in the first `numTaps-1` delay cells and copies contiguous unequal runs, preserving signed zero and NaN payload bytes. No allocation, arithmetic or latency. Caller owns distinct instances and must not process concurrently. Cumulative public diagnostic counters count comparison attempts and copied words; reset clears state but not counters.
++
++CMSIS state is allocated as `numTaps + maximumBlock - 1 + 8` words by the baseline. This experiment qualifies the hypothesis that only the prefix `numTaps-1` survives the next process call; scratch and padding are not copied. The current native object tests establish this only for their declared finite cohort, not a vendor-wide layout proof. Historical f32 source hashes remain available but f32 C sources are absent from the shared sparse checkout. Do not promote to another backend, compiler object or ARM execution without its layout/source proof and whole consumer checks.
++
++Dirty history is not merely the most recent block: block-size1 can still need every preceding tap. The negative implementation intentionally copies only one live word. After divergent histories the candidate may copy the entire live prefix. It always scans that prefix and existing coefficient compatibility still scans all coefficients. No CPU improvement follows from fewer copied words.
++
++Configure and reserve/reset retain the baseline contracts. Existing full-state `copySignalStateFrom` is unchanged. No wrapper, control, gain, reported latency or topology change. Run the Fatstack worker019 adapter for a reproducible example and negative controls.

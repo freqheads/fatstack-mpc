@@ -1,0 +1,98 @@
+{
+  "status": "complete",
+  "worker": "026",
+  "utc": "2026-12-24T16:39:15.198421+00:00",
+  "classification": "private implementation plus negative cache-contract witnesses",
+  "objective": "Delayed gain ordering and stale-tag rejection without duplicating root Core cache",
+  "compiled_private_source_tree": "/private/tmp/fatstack-r4-026/dsp-lab",
+  "commands": [
+    "/private/tmp/fatstack-1.3-release-venv/bin/python experiments/oversampling-efficiency-round4/agents/026/run.py",
+    "/private/tmp/fatstack-1.3-release-venv/bin/python experiments/oversampling-efficiency-round4/agents/026/reset_run.py"
+  ],
+  "policies": [
+    "-ffp-contract=off -fno-fast-math",
+    "compiler default"
+  ],
+  "same_policy_metrics": [
+    {
+      "exact_words": 524288,
+      "revision_checks": 262144,
+      "failures": 0,
+      "stale_gain_negative": 255043,
+      "current_gain_negative": 255318,
+      "regroup_negative": 44626,
+      "nonfinite_words": 5092,
+      "resets": 17,
+      "computes": 262144
+    },
+    {
+      "exact_words": 524288,
+      "revision_checks": 262144,
+      "failures": 0,
+      "stale_gain_negative": 255043,
+      "current_gain_negative": 255318,
+      "regroup_negative": 44647,
+      "nonfinite_words": 5092,
+      "resets": 17,
+      "computes": 262144
+    }
+  ],
+  "supplemental_reset": [
+    {
+      "checks": 11,
+      "failures": 0,
+      "computes": 9
+    },
+    {
+      "checks": 11,
+      "failures": 0,
+      "computes": 9
+    }
+  ],
+  "cross_policy_stdout_equal": false,
+  "cross_policy_explanation": "Regrouped-gain negative differs:44626 versus44647; both unchanged-expression versus cache checks pass independently. No cross-policy waveform claim.",
+  "findings": [
+    "Immutable committed snapshot already includes its delayed gain; constant revision is sufficient for that contract. No additional gain key is required for root cache on this evidence.",
+    "Changing gain under an unchanged frame tag returns stale cached output. Explicit revision rejects that source mutation; this is an API precondition witness, not a root implementation bug.",
+    "Current rather than delayed gain and regrouped postgain both change exact words. Complete cached native output must not receive gain again.",
+    "Frame collisions, reset with reused keys and uint64 boundary keys recompute in the supplemental probe. Caller must still prevent revision/epoch aliasing."
+  ],
+  "limits": [
+    "Standalone arithmetic/cache model, not full wrapper/Core cache integration or transition qualification",
+    "No actual plugin cache-hit counts or CPU savings",
+    "No ARM execution, package/wheel or listening claim",
+    "Original 8k Color,44.1k startup and full-chain reference limits unchanged",
+    "Nonfinite tests cover observed same-policy words only and do not expand shared ordered-window contracts",
+    "No production/shared checkout changes; no generated audio or dense arrays retained"
+  ],
+  "artifacts": [
+    "PLAN.json",
+    "LOCK.json",
+    "runs.json",
+    "RESET-LOCK.json",
+    "reset-runs.json",
+    "probe.cpp",
+    "reset_probe.cpp",
+    "run.py",
+    "reset_run.py",
+    "runtime_revision_value_cache.hpp",
+    "CONTRACT.md",
+    "dsp-lab.patch"
+  ],
+  "jobs_remaining": false,
+  "hashes": {
+    "run.py": "41175df69f95e0525d0e9f9a6d83dd10068857faa2fcbc062b8cebf65916d425",
+    "PLAN.json": "628fdd7a0b80d776add69b493674d0b0e5fd31db269950294cf13011a6822987",
+    "LOCK.json": "da210715cc97cda8236ca3f622f043594a65bb813497197da4da6dc5b2da4a8a",
+    "reset_run.py": "03de378baa4359e2220c842b9df8fbbb505e0452fddd71f63eddfec031ee1bdd",
+    "probe.cpp": "cbd27105eba41c17f9ec1c7ba3ca7a6427917484374f5d583ac017058bfa1b0e",
+    "runtime_revision_value_cache.hpp": "f97d36f9a682e1b400b81fb57a4a6281877ad84596157387909367c3c120b0ca",
+    "CONTRACT.md": "eb44e4be63e147fac82b5ab7fe52ea93894cfde0f53c6eda6b2dd26dc219f0e6",
+    "dsp-lab.patch": "4b08c898bcfa82f933f2ff11ff4b69d554583284613c889ab0620a13c774708b",
+    "reset-runs.json": "2f1895035e7f887f96dfaca0d4b48e0f24bbe5d9fbcd61507678cb258f69e2de",
+    "README.md": "a15b941ffc1865d182466af78793abfbfbaee861e896882419c8816f586e3312",
+    "RESET-LOCK.json": "8b3f251d48d30f88333b5e24a279341e2de985ee7f7388e8a95d9ad82693cda4",
+    "runs.json": "98a8c946536bc94221cc01208cea26ab39d76128a81f8cfdeb47f5f24ba14087",
+    "reset_probe.cpp": "c2e9040cb50d37002f9289e028db209f06a8411369d8c06b48658a3b251e2d23"
+  }
+}

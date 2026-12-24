@@ -1,0 +1,14 @@
+--- /dev/null
++++ b/src/dsp_lab/include/dsp_lab/runtime_audit_counters.hpp
+@@ -0,0 +1,6 @@
++#pragma once
++#include <array>
++#include <cstdint>
++namespace dsp_lab { namespace runtime {
++template<unsigned N> struct AuditCounters { std::array<std::uint64_t,N> values{}; void add(unsigned i,std::uint64_t n=1) noexcept {values[i]+=n;} void reset() noexcept {values={};} };
++}}
+--- /dev/null
++++ b/docs/AUDIT_COUNTERS.md
+@@ -0,0 +1,2 @@
++# AuditCounters private proposal
++`AuditCounters<N>` owns N zero-initialized uint64 counters. `add(i,n=1) noexcept` adds an unsigned event count; precondition i<N, modulo unsigned overflow. `reset() noexcept` clears all values. No allocation, synchronization, audio arithmetic or latency. Single-thread ownership; caller names event indices and resets outside its observed interval. Example: `AuditCounters<2> c; c.add(0,64);`. Instrumented builds only; counters do not establish CPU cost.

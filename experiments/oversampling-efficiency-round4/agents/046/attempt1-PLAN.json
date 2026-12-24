@@ -1,0 +1,44 @@
+{
+  "worker": "046",
+  "utc": "2026-12-24T16:52:30.788519+00:00",
+  "mechanism": "Real sequence of 2x halfband interpolation stages then reversed decimation stages, using maintained FirF32 and PolyphaseFirF32. No sparse backend or symmetry arithmetic rewrite.",
+  "lengths": {
+    "2": [
+      65
+    ],
+    "4": [
+      49,
+      33
+    ],
+    "8": [
+      49,
+      17,
+      33
+    ]
+  },
+  "delay": "sum((Nstage-1)/2**(stage+1)) base frames for complete pair =32, support64",
+  "design": "One frozen Kaiser beta8 halfband per declared length; exact structural zeros, center0.5, offcenter DC normalization, Float32 quantization; no retuning",
+  "rates": [
+    44100,
+    48000
+  ],
+  "factors": [
+    2,
+    4,
+    8
+  ],
+  "frequencies": [
+    18000,
+    18375,
+    20000
+  ],
+  "gate": "Retained isolated engineering gates pair pass maximum absolute dB<=0.1 through20k, first-image stop max<=-75dB fromfs\u221220k tofs; not audibility/product approval",
+  "runtime": "portable Float32 shared FIR, not CMSIS or full plugin; no clipper; baseline fixedpostgain remains outside this resampling-pair probe",
+  "tests": "impulse full256frames, sinusoidal HF stereo full1024frames, reset and independently arranged scalar zero-insertion convolution, both arithmetic policies",
+  "limits": [
+    "no actualCMSIS",
+    "no nonlinear/fullwrapper/CPU/listening/ARM",
+    "changed response not preservation",
+    "existing8kColor44.1startup unresolved"
+  ]
+}

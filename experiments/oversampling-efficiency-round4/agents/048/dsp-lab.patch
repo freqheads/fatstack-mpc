@@ -1,0 +1,533 @@
+--- /dev/null
++++ b/src/dsp_lab/include/dsp_lab/runtime_fir_f32.hpp
+@@ -0,0 +1,131 @@
++#pragma once
++#include <algorithm>
++#include <cstddef>
++#include <cstdint>
++#include <cstring>
++#include <limits>
++#include <stdexcept>
++#include <vector>
++
++namespace dsp_lab { namespace runtime {
++namespace fir32_detail {
++inline std::size_t stateSize(std::size_t taps,std::size_t block,unsigned stride) {
++    if(taps==0 || taps>65535 || block==0 || block>UINT32_MAX || stride==0 || stride>255 || block%stride)
++        throw std::invalid_argument("FIR requires 1..65535 taps, 1..UINT32_MAX block, and a dividing stride 1..255");
++    const auto limit=std::numeric_limits<std::size_t>::max()/sizeof(float);
++    if(taps>limit || block>limit-taps+1)throw std::length_error("FIR state too large");
++    return taps+block-1;
++}
++}
++
++// Configure/reserve/reset outside processing. No allocations in process().
++// Coefficients are newest-input first: y[n]=sum_k b[k]*x[n-k]. A stride M
++// produces y[0],y[M],... and consumes the COMPLETE input block, including tails.
++// Four independent output accumulators retain each output's newest-first sum
++// order. Strict FP flags (including ffp-contract=off) are a caller policy.
++class FirF32 {
++    std::vector<float> coeffs_,state_;
++    std::size_t maximum_=0;
++    unsigned stride_=1;
++public:
++    void configure(const std::vector<float>& coeffs,std::size_t maximum,unsigned stride=1) {
++        const auto extent=fir32_detail::stateSize(coeffs.size(),maximum,stride);
++        coeffs_=coeffs;state_.assign(extent,0.);maximum_=maximum;stride_=stride;
++    }
++    void reserve(std::size_t maximum) {
++        if(maximum<=maximum_)return;
++        const auto extent=fir32_detail::stateSize(coeffs_.size(),maximum,stride_);
++        state_.resize(extent,0.);maximum_=maximum;
++    }
++    bool copySignalStateFrom(const FirF32& other) noexcept {
++        if(coeffs_.empty() || maximum_!=other.maximum_ || stride_!=other.stride_ || coeffs_.size()!=other.coeffs_.size() ||
++           state_.size()!=other.state_.size() || std::memcmp(coeffs_.data(),other.coeffs_.data(),coeffs_.size()*sizeof(float))!=0)return false;
++        std::copy(other.state_.begin(),other.state_.end(),state_.begin());return true;
++    }
++    void reset() noexcept {std::fill(state_.begin(),state_.end(),0.);}
++    std::size_t storageBytes() const noexcept {return (coeffs_.capacity()+state_.capacity())*sizeof(float);}
++    bool process(const float* input,float* output,std::size_t count) noexcept {
++        if(coeffs_.empty() || count>maximum_ || count%stride_)return false;
++        if(!count)return true;
++        if(!input || !output)return false;
++        const auto history=coeffs_.size()-1;
++        std::copy_n(input,count,state_.data()+history);
++        const auto outputs=count/stride_;
++        std::size_t n=0;
++        for(;n+3<outputs;n+=4) {
++            const float* p=state_.data()+history+n*stride_;
++            float a=0,b=0,c=0,d=0;
++            for(std::size_t k=0;k<coeffs_.size();++k) {
++                const auto j=static_cast<std::ptrdiff_t>(k);
++                const float coefficient=coeffs_[k];
++                a+=p[-j]*coefficient;
++                b+=p[std::ptrdiff_t(stride_)-j]*coefficient;
++                c+=p[std::ptrdiff_t(2*stride_)-j]*coefficient;
++                d+=p[std::ptrdiff_t(3*stride_)-j]*coefficient;
++            }
++            output[n]=a;output[n+1]=b;output[n+2]=c;output[n+3]=d;
++        }
++        for(;n<outputs;++n) {
++            const float* p=state_.data()+history+n*stride_;
++            float value=0;
++            for(std::size_t k=0;k<coeffs_.size();++k)value+=p[-static_cast<std::ptrdiff_t>(k)]*coeffs_[k];
++            output[n]=value;
++        }
++        std::memmove(state_.data(),state_.data()+count,history*sizeof(float));
++        return true;
++    }
++};
++
++// Each phase receives b[phase],b[phase+factor],... . Coefficient scaling is
++// explicit and belongs to the caller. Kernel follows FirF32's interface.
++// Output is time-interleaved phase0..phaseM-1. Input/output MUST be disjoint.
++template<class Kernel> class PolyphaseFirF32 {
++    std::vector<Kernel> phases_;
++    std::vector<float> scratch_;
++    std::size_t maximum_=0;
++public:
++    void configure(const std::vector<float>& coefficients,unsigned factor,std::size_t maximum) {
++        if(factor==0 || factor>255 || coefficients.size()<factor || maximum==0 || maximum>UINT32_MAX/factor)
++            throw std::invalid_argument("Invalid polyphase factor/taps/block");
++        fir32_detail::stateSize(coefficients.size(),maximum*factor,factor);
++        std::vector<Kernel> next(factor);
++        for(unsigned phase=0;phase<factor;++phase) {
++            std::vector<float> taps;
++            for(std::size_t k=phase;k<coefficients.size();k+=factor)taps.push_back(coefficients[k]);
++            next[phase].configure(taps,maximum);
++        }
++        phases_=std::move(next);scratch_.assign(maximum,0.);maximum_=maximum;
++    }
++    void reserve(std::size_t maximum) {
++        if(maximum<=maximum_)return;
++        if(phases_.empty() || maximum>UINT32_MAX/phases_.size())throw std::invalid_argument("Invalid polyphase capacity");
++        fir32_detail::stateSize(phases_.size(),maximum*phases_.size(),unsigned(phases_.size()));
++        scratch_.resize(maximum);
++        for(auto& phase:phases_)phase.reserve(maximum);
++        maximum_=maximum;
++    }
++    bool copySignalStateFrom(const PolyphaseFirF32& other) noexcept {
++        if(maximum_!=other.maximum_ || phases_.size()!=other.phases_.size())return false;
++        for(std::size_t i=0;i<phases_.size();++i)if(!phases_[i].copySignalStateFrom(other.phases_[i]))return false;
++        return true;
++    }
++    void reset() noexcept {for(auto& phase:phases_)phase.reset();std::fill(scratch_.begin(),scratch_.end(),0.);}
++    std::size_t storageBytes() const noexcept {
++        std::size_t bytes=scratch_.capacity()*sizeof(float);
++        for(const auto& phase:phases_)bytes+=phase.storageBytes();
++        return bytes;
++    }
++    bool process(const float* input,float* output,std::size_t count) noexcept {
++        if(phases_.empty() || count>maximum_)return false;
++        if(!count)return true;
++        if(!input || !output)return false;
++        const auto a=reinterpret_cast<std::uintptr_t>(input),b=reinterpret_cast<std::uintptr_t>(output);
++        if((a<=b && b-a<count*sizeof(float)) || (b<a && a-b<count*phases_.size()*sizeof(float)))return false;
++        for(std::size_t phase=0;phase<phases_.size();++phase) {
++            if(!phases_[phase].process(input,scratch_.data(),count))return false;
++            for(std::size_t n=0;n<count;++n)output[n*phases_.size()+phase]=scratch_[n];
++        }
++        return true;
++    }
++};
++}} // namespace dsp_lab::runtime
+--- /dev/null
++++ b/src/dsp_lab/include/dsp_lab/runtime_cmsis_fir_f32.hpp
+@@ -0,0 +1,62 @@
++#pragma once
++// Optional dependency: compile/link CMSIS-DSP's f32 FIR + decimator kernels
++// and initialization functions with the SAME ARM_MATH_NEON definition as here.
++#include "runtime_fir_f32.hpp"
++#include <dsp/filtering_functions.h>
++#include <cstring>
++
++extern "C" void dsp_lab_cmsis_fir_scatter_f32(const arm_fir_instance_f32*,const float*,float*,uint32_t,uint32_t);
++namespace dsp_lab { namespace runtime {
++// Owns coefficient/state storage. API matches FirF32, including phase-0 stride.
++// CMSIS expects reversed coefficients and accumulates in a different order;
++// this backend does NOT promise bitwise equivalence to FirF32.
++class CmsisFirF32 {
++    std::vector<float> reversed_,state_;
++    arm_fir_instance_f32 fir_{};
++    arm_fir_decimate_instance_f32 decimator_{};
++    std::size_t maximum_=0;
++    unsigned stride_=1;
++public:
++    CmsisFirF32()=default;
++    CmsisFirF32(const CmsisFirF32&)=delete;
++    CmsisFirF32& operator=(const CmsisFirF32&)=delete;
++    CmsisFirF32(CmsisFirF32&&)=default;
++    CmsisFirF32& operator=(CmsisFirF32&&)=default;
++    void configure(const std::vector<float>& coeffs,std::size_t maximum,unsigned stride=1) {
++        const auto extent=fir32_detail::stateSize(coeffs.size(),maximum,stride);
++        reversed_.assign(coeffs.rbegin(),coeffs.rend());reversed_.resize(coeffs.size()+4,0.f);state_.assign(extent+8,0.f);
++        maximum_=maximum;stride_=stride;
++        if(stride==1)arm_fir_init_f32(&fir_,uint16_t(coeffs.size()),reversed_.data(),state_.data(),uint32_t(maximum));
++        else if(arm_fir_decimate_init_f32(&decimator_,uint16_t(coeffs.size()),uint8_t(stride),reversed_.data(),state_.data(),uint32_t(maximum))!=ARM_MATH_SUCCESS)
++            throw std::invalid_argument("CMSIS decimator rejected dimensions");
++    }
++    void reserve(std::size_t maximum) {
++        if(maximum<=maximum_)return;
++        const auto extent=fir32_detail::stateSize(reversed_.size(),maximum,stride_);
++        state_.resize(extent+8,0.f);maximum_=maximum;
++        if(stride_==1)fir_.pState=state_.data();else decimator_.pState=state_.data();
++    }
++    bool copySignalStateFrom(const CmsisFirF32& other) noexcept {
++        if(maximum_!=other.maximum_ || stride_!=other.stride_ || reversed_.size()!=other.reversed_.size() || std::memcmp(reversed_.data(),other.reversed_.data(),reversed_.size()*sizeof(float))!=0 || state_.size()!=other.state_.size())return false;
++        std::copy(other.state_.begin(),other.state_.end(),state_.begin());return true;
++    }
++    void reset() noexcept {std::fill(state_.begin(),state_.end(),0.);}
++    std::size_t storageBytes() const noexcept {return (reversed_.capacity()+state_.capacity())*sizeof(float);}
++    const std::vector<float>& stateWords() const noexcept { return state_; }
++    bool processScattered(const float* input,float* output,std::size_t count,unsigned outputStride) noexcept {
++        if(reversed_.empty() || stride_!=1 || count>maximum_ || !outputStride)return false;
++        if(!count)return true;
++        if(!input || !output)return false;
++        dsp_lab_cmsis_fir_scatter_f32(&fir_,input,output,uint32_t(count),outputStride);
++        return true;
++    }
++    bool process(const float* input,float* output,std::size_t count) noexcept {
++        if(reversed_.empty() || count>maximum_ || count%stride_)return false;
++        if(!count)return true;
++        if(!input || !output)return false;
++        if(stride_==1)arm_fir_f32(&fir_,input,output,uint32_t(count));
++        else arm_fir_decimate_f32(&decimator_,input,output,uint32_t(count));
++        return true;
++    }
++};
++}} // namespace dsp_lab::runtime
+--- /dev/null
++++ b/src/dsp_lab/include/dsp_lab/runtime_polyphase_scatter_f32.hpp
+@@ -0,0 +1,50 @@
++#pragma once
++#include "runtime_cmsis_fir_f32.hpp"
++namespace dsp_lab { namespace runtime {
++template<class Kernel> class PolyphaseScatterFirF32 {
++    std::vector<Kernel> phases_;
++    std::size_t maximum_=0;
++public:
++    void configure(const std::vector<float>& coefficients,unsigned factor,std::size_t maximum) {
++        if(factor==0 || factor>255 || coefficients.size()<factor || maximum==0 || maximum>UINT32_MAX/factor)
++            throw std::invalid_argument("Invalid polyphase factor/taps/block");
++        fir32_detail::stateSize(coefficients.size(),maximum*factor,factor);
++        std::vector<Kernel> next(factor);
++        for(unsigned phase=0;phase<factor;++phase) {
++            std::vector<float> taps;
++            for(std::size_t k=phase;k<coefficients.size();k+=factor)taps.push_back(coefficients[k]);
++            next[phase].configure(taps,maximum);
++        }
++        phases_=std::move(next);maximum_=maximum;
++    }
++    void reserve(std::size_t maximum) {
++        if(maximum<=maximum_)return;
++        if(phases_.empty() || maximum>UINT32_MAX/phases_.size())throw std::invalid_argument("Invalid polyphase capacity");
++        fir32_detail::stateSize(phases_.size(),maximum*phases_.size(),unsigned(phases_.size()));
++        for(auto& phase:phases_)phase.reserve(maximum);
++        maximum_=maximum;
++    }
++    bool copySignalStateFrom(const PolyphaseScatterFirF32& other) noexcept {
++        if(maximum_!=other.maximum_ || phases_.size()!=other.phases_.size())return false;
++        for(std::size_t i=0;i<phases_.size();++i)if(!phases_[i].copySignalStateFrom(other.phases_[i]))return false;
++        return true;
++    }
++    void reset() noexcept {for(auto& phase:phases_)phase.reset();}
++    std::size_t storageBytes() const noexcept {
++        std::size_t bytes=0;
++        for(const auto& phase:phases_)bytes+=phase.storageBytes();
++        return bytes;
++    }
++    bool process(const float* input,float* output,std::size_t count) noexcept {
++        if(phases_.empty() || count>maximum_)return false;
++        if(!count)return true;
++        if(!input || !output)return false;
++        const auto a=reinterpret_cast<std::uintptr_t>(input),b=reinterpret_cast<std::uintptr_t>(output);
++        if((a<=b && b-a<count*sizeof(float)) || (b<a && a-b<count*phases_.size()*sizeof(float)))return false;
++        for(std::size_t phase=0;phase<phases_.size();++phase) {
++            if(!phases_[phase].processScattered(input,output+phase,count,unsigned(phases_.size())))return false;
++        }
++        return true;
++    }
++};
++}}
+--- /dev/null
++++ b/src/dsp_lab/native/cmsis_fir_scatter_f32.c
+@@ -0,0 +1,258 @@
++/* ----------------------------------------------------------------------
++ * Project:      CMSIS DSP Library
++ * Title:        arm_fir_f32.c
++ * Description:  Floating-point FIR filter processing function
++ *
++ * $Date:        23 April 2021
++ * $Revision:    V1.9.0
++ *
++ * Target Processor: Cortex-M and Cortex-A cores
++ * -------------------------------------------------------------------- */
++
++/*
++ * Copyright (C) 2010-2021 ARM Limited or its affiliates. All rights reserved.
++ *
++ * SPDX-License-Identifier: Apache-2.0
++ *
++ * Licensed under the Apache License, Version 2.0 (the License); you may
++ * not use this file except in compliance with the License.
++ * You may obtain a copy of the License at
++ *
++ * www.apache.org/licenses/LICENSE-2.0
++ *
++ * Unless required by applicable law or agreed to in writing, software
++ * distributed under the License is distributed on an AS IS BASIS, WITHOUT
++ * WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++ * See the License for the specific language governing permissions and
++ * limitations under the License.
++ */
++#include "arm_compiler_specific.h"
++#include "dsp/filtering_functions.h"
++#if !defined(ARM_MATH_NEON)
++#error "Private scatter prototype requires pinned NEON backend"
++#endif
++ARM_DSP_ATTRIBUTE void dsp_lab_cmsis_fir_scatter_f32(
++const arm_fir_instance_f32 * S,
++const float32_t * pSrc,
++float32_t * pDst,
++uint32_t blockSize, uint32_t outputStride)
++{
++   size_t outputPosition=0;
++   float32_t *pState = S->pState;                 /* State pointer */
++   const float32_t *pCoeffs = S->pCoeffs;         /* Coefficient pointer */
++   float32_t *pStateCurnt;                        /* Points to the current sample of the state */
++   float32_t *px;                                 /* Temporary pointers for state buffer */
++   const float32_t *pb;                           /* Temporary pointers for coefficient buffer */
++   uint32_t numTaps = S->numTaps;                 /* Number of filter coefficients in the filter */
++   uint32_t i, tapCnt, blkCnt;                    /* Loop counters */
++
++   float32x4_t accv0,accv1,samples0,samples1,x0,x1,x2,xa,xb,b;
++   float32_t acc;
++
++   /* S->pState points to state array which contains previous frame (numTaps - 1) samples */
++   /* pStateCurnt points to the location where the new input data should be written */
++   pStateCurnt = &(S->pState[(numTaps - 1U)]);
++
++   /* Loop unrolling */
++   blkCnt = blockSize >> 3;
++
++   while (blkCnt > 0U)
++   {
++      /* Copy 8 samples at a time into state buffers */
++      samples0 = vld1q_f32(pSrc);
++      vst1q_f32(pStateCurnt,samples0);
++
++      pStateCurnt += 4;
++      pSrc += 4 ;
++
++      samples1 = vld1q_f32(pSrc);
++      vst1q_f32(pStateCurnt,samples1);
++
++      pStateCurnt += 4;
++      pSrc += 4 ;
++
++      /* Set the accumulators to zero */
++      accv0 = vdupq_n_f32(0);
++      accv1 = vdupq_n_f32(0);
++
++      /* Initialize state pointer */
++      px = pState;
++
++      /* Initialize coefficient pointer */
++      pb = pCoeffs;
++
++      /* Loop unroling */
++      i = numTaps >> 2;
++
++      /* Perform the multiply-accumulates */
++      x0 = vld1q_f32(px);
++      x1 = vld1q_f32(px + 4);
++
++      while(i > 0)
++      {
++         /* acc =  b[numTaps-1] * x[n-numTaps-1] + b[numTaps-2] * x[n-numTaps-2] + b[numTaps-3] * x[n-numTaps-3] +...+ b[0] * x[0] */
++         x2 = vld1q_f32(px + 8);
++         b = vld1q_f32(pb);
++         xa = x0;
++         xb = x1;
++         accv0 = vmlaq_n_f32(accv0,xa,vgetq_lane_f32(b, 0));
++         accv1 = vmlaq_n_f32(accv1,xb,vgetq_lane_f32(b, 0));
++
++         xa = vextq_f32(x0,x1,1);
++         xb = vextq_f32(x1,x2,1);
++
++         accv0 = vmlaq_n_f32(accv0,xa,vgetq_lane_f32(b, 1));
++         accv1 = vmlaq_n_f32(accv1,xb,vgetq_lane_f32(b, 1));
++
++         xa = vextq_f32(x0,x1,2);
++         xb = vextq_f32(x1,x2,2);
++
++         accv0 = vmlaq_n_f32(accv0,xa,vgetq_lane_f32(b, 2));
++         accv1 = vmlaq_n_f32(accv1,xb,vgetq_lane_f32(b, 2));
++
++         xa = vextq_f32(x0,x1,3);
++         xb = vextq_f32(x1,x2,3);
++
++         accv0 = vmlaq_n_f32(accv0,xa,vgetq_lane_f32(b, 3));
++         accv1 = vmlaq_n_f32(accv1,xb,vgetq_lane_f32(b, 3));
++
++         pb += 4;
++         x0 = x1;
++         x1 = x2;
++         px += 4;
++         i--;
++
++      }
++
++      /* Tail */
++      i = numTaps & 3;
++      x2 = vld1q_f32(px + 8);
++
++      /* Perform the multiply-accumulates */
++      switch(i)
++      {
++         case 3:
++         {
++           accv0 = vmlaq_n_f32(accv0,x0,*pb);
++           accv1 = vmlaq_n_f32(accv1,x1,*pb);
++
++           pb++;
++
++           xa = vextq_f32(x0,x1,1);
++           xb = vextq_f32(x1,x2,1);
++
++           accv0 = vmlaq_n_f32(accv0,xa,*pb);
++           accv1 = vmlaq_n_f32(accv1,xb,*pb);
++
++           pb++;
++
++           xa = vextq_f32(x0,x1,2);
++           xb = vextq_f32(x1,x2,2);
++
++           accv0 = vmlaq_n_f32(accv0,xa,*pb);
++           accv1 = vmlaq_n_f32(accv1,xb,*pb);
++
++         }
++         break;
++         case 2:
++         {
++           accv0 = vmlaq_n_f32(accv0,x0,*pb);
++           accv1 = vmlaq_n_f32(accv1,x1,*pb);
++
++           pb++;
++
++           xa = vextq_f32(x0,x1,1);
++           xb = vextq_f32(x1,x2,1);
++
++           accv0 = vmlaq_n_f32(accv0,xa,*pb);
++           accv1 = vmlaq_n_f32(accv1,xb,*pb);
++
++         }
++         break;
++         case 1:
++         {
++
++           accv0 = vmlaq_n_f32(accv0,x0,*pb);
++           accv1 = vmlaq_n_f32(accv1,x1,*pb);
++
++         }
++         break;
++         default:
++         break;
++      }
++
++      /* The result is stored in the destination buffer. */
++      pDst[outputPosition+0*outputStride]=vgetq_lane_f32(accv0,0);
++      pDst[outputPosition+1*outputStride]=vgetq_lane_f32(accv0,1);
++      pDst[outputPosition+2*outputStride]=vgetq_lane_f32(accv0,2);
++      pDst[outputPosition+3*outputStride]=vgetq_lane_f32(accv0,3);
++      outputPosition += 4*outputStride;
++      pDst[outputPosition+0*outputStride]=vgetq_lane_f32(accv1,0);
++      pDst[outputPosition+1*outputStride]=vgetq_lane_f32(accv1,1);
++      pDst[outputPosition+2*outputStride]=vgetq_lane_f32(accv1,2);
++      pDst[outputPosition+3*outputStride]=vgetq_lane_f32(accv1,3);
++      outputPosition += 4*outputStride;
++
++      /* Advance state pointer by 8 for the next 8 samples */
++      pState = pState + 8;
++
++      blkCnt--;
++   }
++
++   /* Tail */
++   blkCnt = blockSize & 0x7;
++
++   while (blkCnt > 0U)
++   {
++      /* Copy one sample at a time into state buffer */
++      *pStateCurnt++ = *pSrc++;
++
++      /* Set the accumulator to zero */
++      acc = 0.0f;
++
++      /* Initialize state pointer */
++      px = pState;
++
++      /* Initialize Coefficient pointer */
++      pb = pCoeffs;
++
++      i = numTaps;
++
++      /* Perform the multiply-accumulates */
++      do
++      {
++         /* acc =  b[numTaps-1] * x[n-numTaps-1] + b[numTaps-2] * x[n-numTaps-2] + b[numTaps-3] * x[n-numTaps-3] +...+ b[0] * x[0] */
++         acc += *px++ * *pb++;
++         i--;
++
++      } while (i > 0U);
++
++      /* The result is stored in the destination buffer. */
++      pDst[outputPosition] = acc; outputPosition += outputStride;
++
++      /* Advance state pointer by 1 for the next sample */
++      pState = pState + 1;
++
++      blkCnt--;
++   }
++
++   /* Processing is complete.
++   ** Now copy the last numTaps - 1 samples to the starting of the state buffer.
++   ** This prepares the state buffer for the next function call. */
++
++   /* Points to the start of the state buffer */
++   pStateCurnt = S->pState;
++
++   /* Copy numTaps number of values */
++   tapCnt = numTaps - 1U;
++
++   /* Copy data */
++   while (tapCnt > 0U)
++   {
++      *pStateCurnt++ = *pState++;
++
++      /* Decrement the loop counter */
++      tapCnt--;
++   }
++
++}
+--- /dev/null
++++ b/docs/api/polyphase_scatter_f32.md
+@@ -0,0 +1,9 @@
++# Private CMSIS Float32 direct phase scatter
++
++`CmsisFirF32::processScattered(input, output, count, outputStride)` consumes `count` Float32 samples and writes result `n` to `output[n*outputStride]`. It requires configured stride 1, count within capacity, positive output stride, disjoint input/output, and an output allocation covering `(count-1)*outputStride+1` floats. Zero count succeeds without dereferencing pointers. Invalid checked dimensions/null pointers return false before processing; caller proves capacity and disjointness. `outputStride` has units of Float32 elements. The raw C helper assumes these preconditions.
++
++`PolyphaseScatterFirF32<Kernel>` has the existing configure/reserve/reset/process/state-copy API of PolyphaseFirF32; Kernel additionally provides processScattered. Configure owns phase coefficients and histories, reserve is setup-only, processing allocates nothing. Input and output must be disjoint; overlap is rejected. Output capacity is count*factor. The factor is 1..255. Each phase writes directly to output+phase at stride factor. No full phase-major scratch exists. No extra latency is introduced: the original taps, phase order, arithmetic and history update are retained. Reset zeros histories; state copying preserves the original compatibility checks. Nonlinear processing remains after complete interpolation and before the unchanged decimator.
++
++The C implementation is derived from the pinned Apache-2.0 CMSIS arm_fir_f32 NEON body; its copyright/license notice is retained. Only destination stores and a destination-stride argument change. No MVE or scalar backend is supplied. This prototype requires ARM_MATH_NEON matching the other CMSIS objects. State-vector access is test-only inspection and may allocate only when the probe copies it.
++
++Runnable probe: build `agents/048/probe.cpp` with this private tree and `src/dsp_lab/native/cmsis_fir_scatter_f32.c`, following the exact retained commands.json. The probe checks 2/4/8 factors, separate left/right streams, startup, knee ramps, silence/tails, reset, short and 64-frame callbacks, full interpolation/decimation state, guards and missing-write poison. It is not a full consumer acceptance or CPU benchmark.
+--- a/docs/RUNTIME_DSP.md
++++ b/docs/RUNTIME_DSP.md
+@@ -459,3 +459,5 @@
+ ## Delayed-last block filtering
+ 
+ [`biquadDf1DelayedLastBlock<T>`](CALLBACK_BLOCK_FILTERS.md) retains the explicit direct-form-I arithmetic and caller-owned history while processing a buffer in place. The API guide documents the precision/grouping, independent-lane policy, count/nonaliasing preconditions, reset/ownership, no-allocation behavior and zero added buffering latency.
++
++Private optional proposal: [CMSIS direct phase scatter](api/polyphase_scatter_f32.md).

@@ -1,0 +1,65 @@
+--- a/src/dsp_lab/include/dsp_lab/runtime_cmsis_fir_f32.hpp
++++ b/src/dsp_lab/include/dsp_lab/runtime_cmsis_fir_f32.hpp
+@@ -10,6 +10,9 @@
+ // CMSIS expects reversed coefficients and accumulates in a different order;
+ // this backend does NOT promise bitwise equivalence to FirF32.
+ class CmsisFirF32 {
++#ifdef DSP_LAB_FIR_TRANSPORT_TEST_ACCESS
++    friend struct FirTransportTestAccess;
++#endif
+     std::vector<float> reversed_,state_;
+     arm_fir_instance_f32 fir_{};
+     arm_fir_decimate_instance_f32 decimator_{};
+@@ -35,8 +38,11 @@
+         state_.resize(extent+8,0.f);maximum_=maximum;
+         if(stride_==1)fir_.pState=state_.data();else decimator_.pState=state_.data();
+     }
++    bool canCopySignalStateFrom(const CmsisFirF32& other) const noexcept {
++        return !reversed_.empty() && maximum_==other.maximum_ && stride_==other.stride_ && reversed_.size()==other.reversed_.size() && state_.size()==other.state_.size() && std::memcmp(reversed_.data(),other.reversed_.data(),reversed_.size()*sizeof(float))==0;
++    }
+     bool copySignalStateFrom(const CmsisFirF32& other) noexcept {
+-        if(maximum_!=other.maximum_ || stride_!=other.stride_ || reversed_.size()!=other.reversed_.size() || std::memcmp(reversed_.data(),other.reversed_.data(),reversed_.size()*sizeof(float))!=0 || state_.size()!=other.state_.size())return false;
++        if(!canCopySignalStateFrom(other))return false;
+         std::copy(other.state_.begin(),other.state_.end(),state_.begin());return true;
+     }
+     void reset() noexcept {std::fill(state_.begin(),state_.end(),0.);}
+--- a/src/dsp_lab/include/dsp_lab/runtime_fir_f32.hpp
++++ b/src/dsp_lab/include/dsp_lab/runtime_fir_f32.hpp
+@@ -80,6 +80,9 @@
+ // explicit and belongs to the caller. Kernel follows FirF32's interface.
+ // Output is time-interleaved phase0..phaseM-1. Input/output MUST be disjoint.
+ template<class Kernel> class PolyphaseFirF32 {
++#ifdef DSP_LAB_FIR_TRANSPORT_TEST_ACCESS
++    friend struct FirTransportTestAccess;
++#endif
+     std::vector<Kernel> phases_;
+     std::vector<float> scratch_;
+     std::size_t maximum_=0;
+@@ -103,6 +106,13 @@
+         scratch_.resize(maximum);
+         for(auto& phase:phases_)phase.reserve(maximum);
+         maximum_=maximum;
++    }
++    // Optional preflight requires Kernel::canCopySignalStateFrom; no mutation.
++    bool canCopySignalStateFrom(const PolyphaseFirF32& other) const noexcept {
++        if(phases_.empty() || maximum_!=other.maximum_ || phases_.size()!=other.phases_.size())return false;
++        for(std::size_t i=0;i<phases_.size();++i)
++            if(!phases_[i].canCopySignalStateFrom(other.phases_[i]))return false;
++        return true;
+     }
+     bool copySignalStateFrom(const PolyphaseFirF32& other) noexcept {
+         if(maximum_!=other.maximum_ || phases_.size()!=other.phases_.size())return false;
+--- /dev/null
++++ b/docs/proposals/cross-factor-history.md
+@@ -0,0 +1,11 @@
++# Private DSP Lab cross-factor FIR transport proposal
++
++`CmsisFirF32::canCopySignalStateFrom(const CmsisFirF32&) const noexcept -> bool` is an allocation-free, read-only preflight. It accepts only configured kernels with identical maximum, stride, state extent and exact coefficient words, including padding. Unconfigured kernels fail closed. It neither changes samples nor advances history. Existing `copySignalStateFrom` uses it before mutation and retains its previous valid-configuration behavior. No latency is added.
++
++`PolyphaseFirF32<Kernel>::canCopySignalStateFrom(const PolyphaseFirF32&) const noexcept -> bool` also requires configured identical phase counts/capacity and compatible corresponding phases. This additive optional API requires the Kernel preflight method when called. Existing generic Kernel callers need not call it. Existing copy semantics are unchanged, including the prior nontransactional partial-copy risk for same-dimension, differently configured later phases. Call the preflight before copying when transactional rejection matters. Caller owns synchronization and configuration lifetimes.
++
++A 2x/4x mismatch must return false: equal raw-history values or similar layouts cannot prove phase/filter compatibility. This proposal provides no cross-factor state mapping. Reconstruct the target from its own reset epoch with complete input AND control history, then verify exact next output against continuously running target. Replay may fail for insufficient support, wrong reset epoch, missing control history, differing arithmetic or longer-memory processors. This probe's 64 frames are a tested property of this particular finite-memory Path, not a universal bound.
++
++Test-only `DSP_LAB_FIR_TRANSPORT_TEST_ACCESS` grants a friend accessor for the explicitly unsafe prefix-copy/zero-pad witness. It is disabled in ordinary builds and is not a production transport API. The witness reuses source phase i modulo source phase count, truncating/zero-padding each raw state and decimator state. It is intentionally unsound.
++
++Runnable example: the accompanying probe constructs actual CMSIS kernels and actual FATSTACK Path; preflights reject cross-factor copies, same-factor copies match, and a target reset plus history replay matches. Configure/reset/replay off the realtime route as required by caller; replay has processing cost. Outputs are time-interleaved phase order and native Float arithmetic as before. No ownership transfer, process allocation, hidden synchronization or error exception is introduced by preflight.

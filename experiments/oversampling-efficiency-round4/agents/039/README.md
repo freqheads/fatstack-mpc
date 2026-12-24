@@ -1,0 +1,7 @@
+# Worker 039: exact stereo-sharing validity
+
+Implemented a private DSP Lab `StereoEqualitySinceResetF32` API with docs and reproducible `dsp-lab.patch`, used by an extracted copy of the corrected baseline’s actual Path (CMSIS polyphase upsampling, Hermite clipper and CMSIS decimator). The token cannot silently rejoin after divergence. Only paired actual FIR reset re-enables sharing. Every shared render copies actual up/down FIR signal states.
+
+Both tested C++ policies pass: **0 bit mismatches**, **269 naive-rejoin negative-control mismatches**, **0 shared frames after divergence before reset**, **1,101 shared frames after reset**, and **9 signed-zero rejections**. Factors 2/4/8 and callbacks 1/37/64; 512 frames per case with startup, divergence, equal-input tails, reset and signed zero. No input/output omission, fitting or audio corpus. The conservative latch remains disabled after histories naturally converge.
+
+`result.json` has exact compile commands, source/binary hashes and scalars. `create.py` stages the copied baseline and extension; `probe.cpp` and `run.py` are retained. The initial failed compile is retained separately; the successful derivative supplies the SDK C++ include path. No full-plugin, CPU, MPC or listening qualification: native-default C++ still links prebuilt contraction-off CMSIS objects. No production edits, postgain changes, ID/trim/latency changes, Git/network/device actions or ongoing jobs.

@@ -1,0 +1,11 @@
+--- a/src/LimiterIsland.h
++++ b/src/LimiterIsland.h
+@@ -121,7 +121,7 @@
+         const bool linear=transparent&&finite&&!extrema.forcedNegative&&extrema.high*interpolationBound<double(std::min(1.f,extrema.low))*.98;
+         if(!linear)initialLinearPermit=false;
+         safeFrames=linear?safeFrames+1:0;
+-        return {linear,linear&&(initialLinearPermit||safeFrames>=std::uint64_t(sampleRate*.25))?ceiling+3:ceiling};
++        return {linear,linear&&(initialLinearPermit||safeFrames>=std::uint64_t(81))?ceiling+3:ceiling};
+     }
+     void applyObservation(Observation o){
+         requested=o.request;

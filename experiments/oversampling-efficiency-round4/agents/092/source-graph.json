@@ -1,0 +1,50 @@
+[
+  {
+    "boundary": "Wrapper input",
+    "source": "long/src/Fatstack.cpp:518,536,538",
+    "contract": "Nonfinite float samples become positive zero before core/dry history. Finite signed zeros pass branch; double-to-float conversion is not a guarantee of arbitrary finite-double word preservation.",
+    "executed": "cast negative zero witness only; wrapper source audited, not wrapper processing"
+  },
+  {
+    "boundary": "Generated raw core",
+    "source": "long/src/FatstackCore.h (generated Float/FMA implementation)",
+    "contract": "Input Float conversion/addition, coefficient/filter state and explicit arithmetic are additional word-changing boundaries; no whole-chain signed-zero preservation promised. Clang contract(off) pragma is present.",
+    "executed": "source audit only"
+  },
+  {
+    "boundary": "FIR stereo share",
+    "source": "long/src/LimiterIsland.h:63-69",
+    "contract": "Equality is memcmp AFTER double-to-float conversion. Opposite signed zeros reject sharing; histories and compatible plans must copy successfully.",
+    "executed": "comparator negative witness, not complete island"
+  },
+  {
+    "boundary": "Clipper LUT sanitize",
+    "source": "dsp-lab/src/dsp_lab/include/dsp_lab/runtime_dynamics.hpp:9-14; runtime_tanh_lut.hpp:23-28",
+    "contract": "finiteSaturate retains finite signed zero, maps either NaN sign to +0, maps infinities to signed maximum. Cubic LUT retains negative zero with copysign. Thus NaN sanitization breaks word-exact odd symmetry.",
+    "executed": "actual copied headers, negative zero and signed quiet NaNs"
+  },
+  {
+    "boundary": "Adaptive detector",
+    "source": "long/src/LimiterIsland.h:114-124; runtime_lived_unsafe_extrema.hpp:24-29; runtime_lti_variation_guard.hpp:32-37",
+    "contract": "Original-double finite conjunction guards witness; variation receives double(float(input)), so narrowing is a second validity boundary. Nonfinite variation resets history and invalidates Window samples. Nonlinear request is ceiling; detector rejection does not sanitize audio.",
+    "executed": "actual VariationWindow NaN event and 81 following zeros; full observeFrame source only"
+  },
+  {
+    "boundary": "CMSIS vendor FIR",
+    "source": "runtime_cmsis_fir_f32.hpp:configure/process; runtime_cmsis_fir.hpp",
+    "contract": "Adapter initializes positive-zero state, reverses coefficients, calls separate vendor C objects; no sample nonfinite containment is visible. Adapter explicitly disclaims exact equality to FirF32. Implicit-contraction switches on wrapper do not rebuild C objects or remove explicit intrinsics.",
+    "executed": "source adapter only, no vendor object execution here; resources CMSIS source path absent"
+  },
+  {
+    "boundary": "Wrapper output",
+    "source": "long/src/Fatstack.cpp:557-562",
+    "contract": "NaN final value becomes +0; Double clamping precedes Float cast, infinities saturate. This is intentional containment, not input-word identity.",
+    "executed": "source audit only"
+  },
+  {
+    "boundary": "NaN state restore",
+    "source": "long/src/Fatstack.cpp:legacyGainRepair and fatstackSkinDispatcher; prior worker069",
+    "contract": "legacyGainRepair finite checks only authorize historical Gain repair; they are not global semantic validation. safe() defaults nonfinite reads for its callers. Actual SDK restore acceptance remains separate.",
+    "executed": "prior069 reports 48 dispatcher/readback cases, 30 invalid accepted, 4 nonfinite readbacks, ZERO audio calls; not rerun on current root"
+  }
+]

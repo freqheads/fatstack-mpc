@@ -1,0 +1,65 @@
+--- /dev/null
++++ b/src/dsp_lab/complex_response.py
+@@ -0,0 +1,18 @@
++"""Offline direct FIR response and explicit complex-reference errors."""
++import numpy as np
++
++def fir_response(coefficients, frequencies_hz, sample_rate):
++    """Return owned complex128 H(f), preserving requested order; no fitting."""
++    h=np.asarray(coefficients,dtype=np.float64)
++    f=np.asarray(frequencies_hz,dtype=np.float64)
++    if h.ndim!=1 or not h.size or f.ndim!=1 or not np.all(np.isfinite(h)) or not np.all(np.isfinite(f)) or not np.isfinite(sample_rate) or sample_rate<=0 or np.any(f<0) or np.any(f>sample_rate/2):
++        raise ValueError('finite 1D coefficients/frequencies and positive Nyquist-bounded clock required')
++    return np.exp((-2j*np.pi/sample_rate)*f[:,None]*np.arange(h.size))@h
++
++def complex_reference_error(reference,candidate):
++    """Pointwise unfitted absolute complex error and RMS over all given points."""
++    r=np.asarray(reference,dtype=np.complex128);c=np.asarray(candidate,dtype=np.complex128)
++    if r.shape!=c.shape or r.ndim!=1 or not r.size or not np.all(np.isfinite(r)) or not np.all(np.isfinite(c)):
++        raise ValueError('equal nonempty finite 1D response vectors required')
++    e=np.abs(c-r)
++    return {'absolute_complex_error':e.tolist(),'rms_complex_error':float(np.sqrt(np.mean(e*e)))}
+--- /dev/null
++++ b/docs/COMPLEX_RESPONSE_077.md
+@@ -0,0 +1,20 @@
++# Offline complex-response checks
++
++`fir_response(coefficients, frequencies_hz, sample_rate)` evaluates the direct
++finite coefficient sum in complex128; coefficient values are converted to
++Float64 without changing stored Float32 values. Frequencies and rate are Hz;
++return shape is the frequency-vector shape, in its original order. The routine
++allocates and returns an owned array. Invalid/nonfinite/empty coefficient data,
++non-vector data, invalid clocks or frequencies outside [0, Nyquist] raise
++ValueError. An empty frequency vector is valid and returns an empty vector.
++It performs no interpolation, normalization, delay/gain estimation or FFT.
++
++`complex_reference_error(reference, candidate)` requires equal nonempty finite
++1D complex vectors. It returns pointwise absolute complex error and RMS over
++all points, with no omitted points or fitting. Invalid inputs raise ValueError.
++No state, reset, latency, filesystem, transport or runtime audio processing is
++involved. Caller owns the response target and its analytical delay policy.
++
++Example: `fir_response([.5,.5], [0.,1000.], 48000.)`; compare to an explicitly
++supplied analytical reference using `complex_reference_error`. A baseband FIR
++pair product does not include downsampling aliases or nonlinear processing.
+--- /dev/null
++++ b/tests/test_complex_response_077.py
+@@ -0,0 +1,18 @@
++import unittest
++import numpy as np
++from dsp_lab.complex_response import fir_response,complex_reference_error
++class ResponseChecks(unittest.TestCase):
++ def test_identity_delay(self):
++  f=np.array([0,1000,20000]);expected=np.exp(-2j*np.pi*f/48000)
++  np.testing.assert_allclose(fir_response([0,1],f,48000),expected,rtol=0,atol=1e-15)
++ def test_negative_controls(self):
++  r=np.ones(2,dtype=complex)
++  self.assertEqual(complex_reference_error(r,r)['rms_complex_error'],0)
++  self.assertEqual(complex_reference_error(r,r*0)['rms_complex_error'],1)
++  self.assertEqual(complex_reference_error(r,r*.75)['rms_complex_error'],.25)
++ def test_phase_is_not_magnitude(self):
++  self.assertEqual(complex_reference_error([1],[-1])['rms_complex_error'],2)
++ def test_invalid(self):
++  for a in [lambda:fir_response([1],[24001],48000),lambda:complex_reference_error([1],[np.nan])]:
++   with self.assertRaises(ValueError):a()
++if __name__=='__main__':unittest.main()

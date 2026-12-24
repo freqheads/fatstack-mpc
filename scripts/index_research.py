@@ -23,11 +23,13 @@ def render():
       '| Study | Outcome at that checkpoint | Important finding |','| --- | --- | --- |']
     for s in studies:
         report=ROOT/s['report']; assert report.is_file()
-        files=sorted(p for p in (ROOT/s['path']).rglob('*') if p.is_file() and not p.is_symlink())
+        files=sorted(p for p in (ROOT/s['path']).rglob('*') if p.is_file() and not p.is_symlink()
+                     and '__pycache__' not in p.parts and p.suffix.lower() not in {'.pyc','.pyo'}
+                     and p.name!='.DS_Store')
         row={**s,'report_sha256':hashlib.sha256(report.read_bytes()).hexdigest(),
           'retained_file_count':len(files),'retained_bytes':sum(p.stat().st_size for p in files),
           'file_types':dict(sorted(collections.Counter(p.suffix.lower() or '(none)' for p in files).items())),
-          'evidence_scope':'Retained report/files only; local capture availability and numerical correctness are not revalidated by this index.'}
+          'evidence_scope':'Retained report/files, excluding volatile Python caches and Finder metadata; capture availability and numerical correctness are not revalidated by this index.'}
         records.append(row)
         link=Path('..')/s['report'];lines.append(f"| [{s['id']}]({link.as_posix()}) | {s['status']} | {s['finding']} |")
     lines+=['','## Release records and evidence availability','',

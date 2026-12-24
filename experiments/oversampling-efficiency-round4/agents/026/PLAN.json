@@ -1,0 +1,17 @@
+{
+  "utc": "2026-12-24T16:37:47.689309+00:00",
+  "objective": "Independent delayed native gain/snapshot validity challenge; not a root Core cache integration",
+  "source": "/private/tmp/fatstack-r3-post-balanced/src",
+  "cases": "131072 source frames, 32-frame delayed reads, 128-slot wrap, automation, reset every8191, signedzero/subnormal and nonfinite gain words; repeat immutable reads; mutate same-frame gain with source revision increment",
+  "policies": [
+    "contraction-off/no-fast-math",
+    "compiler-default wrapper arithmetic"
+  ],
+  "primary": "Exact raw Float words against unchanged Fatstack value expression in each same-policy binary",
+  "negatives": [
+    "frame-only cache stale gain after snapshot mutation",
+    "current gain rather than delayed gain",
+    "gain regrouping"
+  ],
+  "contract": "Immutable captured snapshots do not require gain revision; revision is necessary only when source data may change under same frame key. Does not establish root cache bug or CPU benefit."
+}

@@ -1,0 +1,410 @@
+{
+  "status": "complete_with_failures",
+  "worker": "046",
+  "plan": {
+    "worker": "046",
+    "utc": "2026-12-24T16:53:23.805799+00:00",
+    "mechanism": "Real sequence of 2x halfband interpolation stages then reversed decimation stages, using maintained FirF32 and PolyphaseFirF32. No sparse backend or symmetry arithmetic rewrite.",
+    "lengths": {
+      "2": [
+        65
+      ],
+      "4": [
+        49,
+        33
+      ],
+      "8": [
+        49,
+        17,
+        33
+      ]
+    },
+    "delay": "sum((Nstage-1)/2**(stage+1)) base frames for complete pair =32, support64",
+    "design": "One frozen Kaiser beta8 halfband per declared length; exact structural zeros, center0.5, offcenter DC normalization, Float32 quantization; no retuning",
+    "rates": [
+      44100,
+      48000
+    ],
+    "factors": [
+      2,
+      4,
+      8
+    ],
+    "frequencies": [
+      18000,
+      18375,
+      20000
+    ],
+    "gate": "Retained isolated engineering gates pair pass maximum absolute dB<=0.1 through20k, first-image stop max<=-75dB fromfs\u221220k tofs; not audibility/product approval",
+    "runtime": "portable Float32 shared FIR, not CMSIS or full plugin; no clipper; baseline fixedpostgain remains outside this resampling-pair probe",
+    "tests": "impulse full256frames, sinusoidal HF stereo full1024frames, reset and independently arranged scalar zero-insertion convolution, both arithmetic policies",
+    "limits": [
+      "no actualCMSIS",
+      "no nonlinear/fullwrapper/CPU/listening/ARM",
+      "changed response not preservation",
+      "existing8kColor44.1startup unresolved"
+    ]
+  },
+  "records": [
+    {
+      "rate": 44100,
+      "factor": 2,
+      "lengths": [
+        65
+      ],
+      "delay_frames": 32.0,
+      "support_frames": 64.0,
+      "pair_pass_max_abs_db": 0.7806818773495816,
+      "first_image_stop_max_db": -27.124168842447375,
+      "point_pair_db": {
+        "18000": 0.000553725602160857,
+        "18375": 0.0015657675914440086,
+        "20000": -0.7823084456994058
+      },
+      "passes_old_response_gate": false,
+      "coefficient_nonzeros": 33
+    },
+    {
+      "rate": 44100,
+      "factor": 4,
+      "lengths": [
+        49,
+        33
+      ],
+      "delay_frames": 32.0,
+      "support_frames": 64.0,
+      "pair_pass_max_abs_db": 1.9369581491456314,
+      "first_image_stop_max_db": -19.5232839195396,
+      "point_pair_db": {
+        "18000": -0.04881259423609527,
+        "18375": -0.1344377194363944,
+        "20000": -1.939324799917953
+      },
+      "passes_old_response_gate": false,
+      "coefficient_nonzeros": 42
+    },
+    {
+      "rate": 44100,
+      "factor": 8,
+      "lengths": [
+        49,
+        17,
+        33
+      ],
+      "delay_frames": 32.0,
+      "support_frames": 64.0,
+      "pair_pass_max_abs_db": 1.9924325064147368,
+      "first_image_stop_max_db": -19.6642614365507,
+      "point_pair_db": {
+        "18000": -0.06579788332205846,
+        "18375": -0.15634324696075919,
+        "20000": -1.9948280756301484
+      },
+      "passes_old_response_gate": false,
+      "coefficient_nonzeros": 51
+    },
+    {
+      "rate": 48000,
+      "factor": 2,
+      "lengths": [
+        65
+      ],
+      "delay_frames": 32.0,
+      "support_frames": 64.0,
+      "pair_pass_max_abs_db": 0.0018764284988848662,
+      "first_image_stop_max_db": -79.32973602038126,
+      "point_pair_db": {
+        "18000": 0.0012818163949176553,
+        "18375": 0.0009655884360359188,
+        "20000": 0.0015657675914440086
+      },
+      "passes_old_response_gate": true,
+      "coefficient_nonzeros": 33
+    },
+    {
+      "rate": 48000,
+      "factor": 4,
+      "lengths": [
+        49,
+        33
+      ],
+      "delay_frames": 32.0,
+      "support_frames": 64.0,
+      "pair_pass_max_abs_db": 0.13429503027640238,
+      "first_image_stop_max_db": -42.29300448747965,
+      "point_pair_db": {
+        "18000": -0.0004281075695733298,
+        "18375": 0.001099268218463661,
+        "20000": -0.1344377194363944
+      },
+      "passes_old_response_gate": false,
+      "coefficient_nonzeros": 42
+    },
+    {
+      "rate": 48000,
+      "factor": 8,
+      "lengths": [
+        49,
+        17,
+        33
+      ],
+      "delay_frames": 32.0,
+      "support_frames": 64.0,
+      "pair_pass_max_abs_db": 0.15619412323332327,
+      "first_image_stop_max_db": -42.523804491596415,
+      "point_pair_db": {
+        "18000": -0.005557627554952315,
+        "18375": -0.00593335262382743,
+        "20000": -0.15634324696075919
+      },
+      "passes_old_response_gate": false,
+      "coefficient_nonzeros": 51
+    }
+  ],
+  "runs": [
+    {
+      "policy": "off",
+      "shared_harness": {
+        "equal": true,
+        "first_differing_byte": null,
+        "dsp_lab_version": "1.2.0.dev6",
+        "runtime_headers_sha256": {
+          "runtime.hpp": "0aefbd2faa405a49e55908dc802343f39b5d7a0227f5d61b4d98d26002e8be7d",
+          "runtime_blocks.hpp": "f66b5151a8d81854f0f4dca42549d4ef22c7d60ce61e8a4c6d1bfdeb3054f274",
+          "runtime_cmsis_fir.hpp": "2a820c5ec25655f8102e450615d0784613e13bf6a8616758f2b652151221c963",
+          "runtime_cmsis_fir_f32.hpp": "998ed4abe975aa38e55629f6c84e9e7fe6a0d72db250b7d8e07b25dc781b2147",
+          "runtime_delay.hpp": "9b47dd4c97ddd1450793c0f3ee9efd68cc42d7ceb38e9699efec9f474010f12a",
+          "runtime_dynamics.hpp": "4a6236ea2270d8d3efb7a0e2ca9a3331b9d6ebc6808f059201d87b0d88783726",
+          "runtime_fft.hpp": "d5057c6d565673268d227895c7befe7b6dc361fcc87cab156c0ba432b86e81b3",
+          "runtime_filters.hpp": "8b2236875fa898af216e7ef222681804b16ab59a05d8b53aeb1ccb223df8dc26",
+          "runtime_fir.hpp": "14821c2e84503493efc91d9a1ab69892a466248d8299017ac0848a0ca549f0dc",
+          "runtime_fir_f32.hpp": "9d437f12b5acf54dcaf816cea537a572b6b1f428e3b1991e2c5d5a4f084db087",
+          "runtime_halfband_chain.hpp": "bbda3fa09c5505347ab7046ca0296687e685c4b268c255ee761b2ac3cc827e1e",
+          "runtime_hermite_tanh_block.hpp": "d664ed8aa209219b811b7ca8f3f6316d2c0815c7cb427443bb9e66103bf9c666",
+          "runtime_idle.hpp": "b7e38495dfb44093fe918714c305e856c16d9487237f4bd987ff3c79baac43c1",
+          "runtime_limiter.hpp": "3933995d31e9b3f1060db6bc4a16b49eb1e33f7223dad1a05dd4304784f2f9ae",
+          "runtime_monotonic_window.hpp": "8dc6eeedf929a907227ea2cc0dae56e1ddc14f78b379c0fb80c161eebcdbe4b5",
+          "runtime_pair.hpp": "99797ef7ef311d19a2d92bdc593a3e729c95941444708c64ef1ae507af343394",
+          "runtime_profile.hpp": "98930cba8b6442f8414cd3d3466c42e280b0ba014966de4dddaef2856ec5f658",
+          "runtime_smoothing.hpp": "604a824ec3980adf16dd5854e87f898e5eea53d26c53f58ade0cafb61301ad13",
+          "runtime_softclip_block.hpp": "be378d34fb370b526b4d5f639d63ab8a97f9d689af2226d27b5525eb95cada7d",
+          "runtime_tanh_lut.hpp": "c1515d259326c8b6d03d5af561101c98fd5c538adb4cd09cd6c9cf72826ff565",
+          "runtime_tanh_reduced.hpp": "e0b384c84fec05d0e3aed768a41af23b2204bb2ef6d868667e4bc886ffc950a8",
+          "runtime_vital.hpp": "343367d0afdc595ff68933e0d74556573bbeb655d11b56211d513fdb1aa9e81d"
+        },
+        "source_sha256": "8a1caa01b6661e62a1e74c4bc9160c3f0abcb298c58711a102e3125f935c63b2",
+        "compiler": "Apple clang version 21.0.0 (clang-2100.3.34.2)",
+        "variants": [
+          {
+            "variant": "reference",
+            "build_argv": [
+              "clang++",
+              "-std=c++17",
+              "-O2",
+              "-isystem",
+              "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1",
+              "-I/private/tmp/fatstack-r4-046",
+              "-ffp-contract=off",
+              "-fno-fast-math",
+              "-I/private/tmp/fatstack-r4-046/dsp-lab/src/dsp_lab/include",
+              "/private/tmp/fatstack-r4-046/probe.cpp",
+              "-o",
+              "/private/var/folders/9c/br0hh9tn2wx7drvspng5pv5r0000gp/T/plugin-audio-test-1b_upd5g/reference/probe"
+            ],
+            "build_diagnostics": "",
+            "stderr": "",
+            "bytes": 46,
+            "sha256": "6bfc43af2fcb5c7b016e568d934c059cab9b79646601a00c9416737b03807077"
+          },
+          {
+            "variant": "candidate",
+            "build_argv": [
+              "clang++",
+              "-std=c++17",
+              "-O2",
+              "-isystem",
+              "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1",
+              "-I/private/tmp/fatstack-r4-046",
+              "-ffp-contract=off",
+              "-fno-fast-math",
+              "-I/private/tmp/fatstack-r4-046/dsp-lab/src/dsp_lab/include",
+              "/private/tmp/fatstack-r4-046/probe.cpp",
+              "-o",
+              "/private/var/folders/9c/br0hh9tn2wx7drvspng5pv5r0000gp/T/plugin-audio-test-1b_upd5g/candidate/probe"
+            ],
+            "build_diagnostics": "",
+            "stderr": "",
+            "bytes": 46,
+            "sha256": "6bfc43af2fcb5c7b016e568d934c059cab9b79646601a00c9416737b03807077"
+          }
+        ]
+      }
+    },
+    {
+      "policy": "sdkdefault",
+      "shared_harness": {
+        "equal": true,
+        "first_differing_byte": null,
+        "dsp_lab_version": "1.2.0.dev6",
+        "runtime_headers_sha256": {
+          "runtime.hpp": "0aefbd2faa405a49e55908dc802343f39b5d7a0227f5d61b4d98d26002e8be7d",
+          "runtime_blocks.hpp": "f66b5151a8d81854f0f4dca42549d4ef22c7d60ce61e8a4c6d1bfdeb3054f274",
+          "runtime_cmsis_fir.hpp": "2a820c5ec25655f8102e450615d0784613e13bf6a8616758f2b652151221c963",
+          "runtime_cmsis_fir_f32.hpp": "998ed4abe975aa38e55629f6c84e9e7fe6a0d72db250b7d8e07b25dc781b2147",
+          "runtime_delay.hpp": "9b47dd4c97ddd1450793c0f3ee9efd68cc42d7ceb38e9699efec9f474010f12a",
+          "runtime_dynamics.hpp": "4a6236ea2270d8d3efb7a0e2ca9a3331b9d6ebc6808f059201d87b0d88783726",
+          "runtime_fft.hpp": "d5057c6d565673268d227895c7befe7b6dc361fcc87cab156c0ba432b86e81b3",
+          "runtime_filters.hpp": "8b2236875fa898af216e7ef222681804b16ab59a05d8b53aeb1ccb223df8dc26",
+          "runtime_fir.hpp": "14821c2e84503493efc91d9a1ab69892a466248d8299017ac0848a0ca549f0dc",
+          "runtime_fir_f32.hpp": "9d437f12b5acf54dcaf816cea537a572b6b1f428e3b1991e2c5d5a4f084db087",
+          "runtime_halfband_chain.hpp": "bbda3fa09c5505347ab7046ca0296687e685c4b268c255ee761b2ac3cc827e1e",
+          "runtime_hermite_tanh_block.hpp": "d664ed8aa209219b811b7ca8f3f6316d2c0815c7cb427443bb9e66103bf9c666",
+          "runtime_idle.hpp": "b7e38495dfb44093fe918714c305e856c16d9487237f4bd987ff3c79baac43c1",
+          "runtime_limiter.hpp": "3933995d31e9b3f1060db6bc4a16b49eb1e33f7223dad1a05dd4304784f2f9ae",
+          "runtime_monotonic_window.hpp": "8dc6eeedf929a907227ea2cc0dae56e1ddc14f78b379c0fb80c161eebcdbe4b5",
+          "runtime_pair.hpp": "99797ef7ef311d19a2d92bdc593a3e729c95941444708c64ef1ae507af343394",
+          "runtime_profile.hpp": "98930cba8b6442f8414cd3d3466c42e280b0ba014966de4dddaef2856ec5f658",
+          "runtime_smoothing.hpp": "604a824ec3980adf16dd5854e87f898e5eea53d26c53f58ade0cafb61301ad13",
+          "runtime_softclip_block.hpp": "be378d34fb370b526b4d5f639d63ab8a97f9d689af2226d27b5525eb95cada7d",
+          "runtime_tanh_lut.hpp": "c1515d259326c8b6d03d5af561101c98fd5c538adb4cd09cd6c9cf72826ff565",
+          "runtime_tanh_reduced.hpp": "e0b384c84fec05d0e3aed768a41af23b2204bb2ef6d868667e4bc886ffc950a8",
+          "runtime_vital.hpp": "343367d0afdc595ff68933e0d74556573bbeb655d11b56211d513fdb1aa9e81d"
+        },
+        "source_sha256": "8a1caa01b6661e62a1e74c4bc9160c3f0abcb298c58711a102e3125f935c63b2",
+        "compiler": "Apple clang version 21.0.0 (clang-2100.3.34.2)",
+        "variants": [
+          {
+            "variant": "reference",
+            "build_argv": [
+              "clang++",
+              "-std=c++17",
+              "-O2",
+              "-isystem",
+              "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1",
+              "-I/private/tmp/fatstack-r4-046",
+              "-I/private/tmp/fatstack-r4-046/dsp-lab/src/dsp_lab/include",
+              "/private/tmp/fatstack-r4-046/probe.cpp",
+              "-o",
+              "/private/var/folders/9c/br0hh9tn2wx7drvspng5pv5r0000gp/T/plugin-audio-test-xnikvd2b/reference/probe"
+            ],
+            "build_diagnostics": "",
+            "stderr": "",
+            "bytes": 48,
+            "sha256": "7c082b1f0d90c6a03ce86e8d1923e8810453946712ab1510a2593aa67d0ed085"
+          },
+          {
+            "variant": "candidate",
+            "build_argv": [
+              "clang++",
+              "-std=c++17",
+              "-O2",
+              "-isystem",
+              "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1",
+              "-I/private/tmp/fatstack-r4-046",
+              "-I/private/tmp/fatstack-r4-046/dsp-lab/src/dsp_lab/include",
+              "/private/tmp/fatstack-r4-046/probe.cpp",
+              "-o",
+              "/private/var/folders/9c/br0hh9tn2wx7drvspng5pv5r0000gp/T/plugin-audio-test-xnikvd2b/candidate/probe"
+            ],
+            "build_diagnostics": "",
+            "stderr": "",
+            "bytes": 48,
+            "sha256": "7c082b1f0d90c6a03ce86e8d1923e8810453946712ab1510a2593aa67d0ed085"
+          }
+        ]
+      }
+    }
+  ],
+  "initial_runs": [
+    {
+      "policy": "off",
+      "command": [
+        "clang++",
+        "-std=c++17",
+        "-O2",
+        "-isystem",
+        "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1",
+        "-I/private/tmp/fatstack-r4-046/dsp-lab/src/dsp_lab/include",
+        "-I/private/tmp/fatstack-r4-046",
+        "-ffp-contract=off",
+        "-fno-fast-math",
+        "/private/tmp/fatstack-r4-046/probe.cpp",
+        "-o",
+        "/private/tmp/fatstack-r4-046/off"
+      ],
+      "compile_exit": 0,
+      "stderr": "",
+      "exit": 0,
+      "stdout": "{\"checks\":3840,\"mismatches\":0,\"nonzero\":3252}\n",
+      "stderr_run": ""
+    },
+    {
+      "policy": "sdkdefault",
+      "command": [
+        "clang++",
+        "-std=c++17",
+        "-O2",
+        "-isystem",
+        "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1",
+        "-I/private/tmp/fatstack-r4-046/dsp-lab/src/dsp_lab/include",
+        "-I/private/tmp/fatstack-r4-046",
+        "/private/tmp/fatstack-r4-046/probe.cpp",
+        "-o",
+        "/private/tmp/fatstack-r4-046/sdkdefault"
+      ],
+      "compile_exit": 0,
+      "stderr": "",
+      "exit": 1,
+      "stdout": "{\"checks\":3840,\"mismatches\":779,\"nonzero\":3252}\n",
+      "stderr_run": ""
+    }
+  ],
+  "conclusion": "Actual multistage execution reaches32frame pair delay. Five of six response records fail old isolated gates; only48k2x passes. SDK-default independent paths differ779/3840 words, so no transparent replacement or CPU benefit established.",
+  "hashes": {
+    "/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/fatstack-mpc/experiments/oversampling-efficiency-round4/agents/046/PLAN.json": "e6a1d93fa68ffcbb1aa03856f8b59440ed33de1154ffb4d8d5ebf7ed6eb014c2",
+    "/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/fatstack-mpc/experiments/oversampling-efficiency-round4/agents/046/probe.cpp": "8a1caa01b6661e62a1e74c4bc9160c3f0abcb298c58711a102e3125f935c63b2",
+    "/private/tmp/fatstack-r4-046/coeffs.hpp": "7470935b1a16bddd397dc786b3ead6cfb56fe918103499f9bef9e2076c1fe07a",
+    "/private/tmp/fatstack-r4-046/dsp-lab/src/dsp_lab/include/dsp_lab/runtime_halfband_chain.hpp": "bbda3fa09c5505347ab7046ca0296687e685c4b268c255ee761b2ac3cc827e1e",
+    "experiments/oversampling-efficiency-round4/agents/046/run.py": "6d5a86fbf7e466c6dd5f7ca9a646155847de98f012e7226c1c68f08384007d07",
+    "experiments/oversampling-efficiency-round4/agents/046/PLAN.json": "e6a1d93fa68ffcbb1aa03856f8b59440ed33de1154ffb4d8d5ebf7ed6eb014c2",
+    "experiments/oversampling-efficiency-round4/agents/046/LOCK.json": "2689580083b4f3500750b0b7ba046e129708a6ad58ea5366c723084f26ea482e",
+    "experiments/oversampling-efficiency-round4/agents/046/probe.cpp": "8a1caa01b6661e62a1e74c4bc9160c3f0abcb298c58711a102e3125f935c63b2",
+    "experiments/oversampling-efficiency-round4/agents/046/attempt1-runs.json": "8d0d33e56595cb3662f5c2292c2e912c46b5ec279b192e2b8e78456764c0f22d",
+    "experiments/oversampling-efficiency-round4/agents/046/coeffs.hpp": "7470935b1a16bddd397dc786b3ead6cfb56fe918103499f9bef9e2076c1fe07a",
+    "experiments/oversampling-efficiency-round4/agents/046/CONTRACT.md": "945f2fb1acbfb92a9c0fc3c1f569dce066da8e6675778f1288af215524e034a3",
+    "experiments/oversampling-efficiency-round4/agents/046/dsp-lab.patch": "ae353ceed3737a600336137965b0be83e81880c07337d43a78b599883d462006",
+    "experiments/oversampling-efficiency-round4/agents/046/runtime_halfband_chain.hpp": "bbda3fa09c5505347ab7046ca0296687e685c4b268c255ee761b2ac3cc827e1e",
+    "experiments/oversampling-efficiency-round4/agents/046/attempt1-PLAN.json": "148ae86d23312dd436b309117bbef8bb33523823880413e9742a63da73fb3ef1",
+    "experiments/oversampling-efficiency-round4/agents/046/attempt1-LOCK.json": "51f4fd65eb063606a87cfb85e59b72bbc3380bb4d7bfa8c3d6a97096282fcfe8",
+    "experiments/oversampling-efficiency-round4/agents/046/attempt1-run.py": "ecda45c7bf15e9c5b6cbc9f5f0d07698c3e5b5918b25cd185608c7d3e71438c3",
+    "experiments/oversampling-efficiency-round4/agents/046/halfband_design.py": "567f79ba9f39c2f8edb0a2e132b6a650ae1773386cd2ee7232bd8a0b776faf0f",
+    "experiments/oversampling-efficiency-round4/agents/046/runs.json": "481cc7ff57450a5dea5d852c8d507ff5506cf3581e2b3725d6e7fd8707c3ec02",
+    "experiments/oversampling-efficiency-round4/agents/046/attempt1-probe.cpp": "965e5b04e0b548a96e30d69f838090ff21961b22f470d3e2f7557580d3e0fdd2",
+    "experiments/oversampling-efficiency-round4/agents/046/AMENDMENT.json": "553a75676ed473f9cbf18e2e1d875c210309da1e58adbc2d91c4af8556fae7b6"
+  },
+  "report_corrections": [
+    "Initial serialization failure retained as attempt1; reporting-only harness derivative preserves coefficients/arithmetic.",
+    "Initial summary incorrectly said all response records fail;48k2x passes, all other5fail. Original result retained as attempt2-result.json; no response rerender/retuning."
+  ],
+  "limits": [
+    "Mono separable resampling-pair probe only, not complete stereo plugin acceptance",
+    "Portable FIR, not actual CMSIS arithmetic",
+    "No nonlinear path/postgain/state/17IDs/wrapper/hardware or CPU qualification",
+    "Halfband first-image projection is not a complete multirate alias or nonlinear-fidelity oracle",
+    "Current baseline high-frequency/8kColor/44.1startup failures remain unresolved"
+  ],
+  "scalar_streams": [
+    {
+      "policy": "off",
+      "stdout": "{\"checks\":3840,\"mismatches\":0,\"nonzero\":3252}\n",
+      "sha256": "6bfc43af2fcb5c7b016e568d934c059cab9b79646601a00c9416737b03807077",
+      "reporting_derivative_stdout_hash_matches": true
+    },
+    {
+      "policy": "sdkdefault",
+      "stdout": "{\"checks\":3840,\"mismatches\":779,\"nonzero\":3252}\n",
+      "sha256": "7c082b1f0d90c6a03ce86e8d1923e8810453946712ab1510a2593aa67d0ed085",
+      "reporting_derivative_stdout_hash_matches": true
+    }
+  ]
+}

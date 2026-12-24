@@ -1,0 +1,35 @@
+--- /dev/null
++++ b/src/dsp_lab/include/dsp_lab/runtime_phase_ramp_cache.hpp
+@@ -0,0 +1,24 @@
++#pragma once
++#include <array>
++#include <cstddef>
++#include <cstring>
++namespace dsp_lab { namespace runtime {
++// An exact input-keyed cache; no approximation, phase reassociation or allocation.
++class PhaseRampCache {
++ std::array<float,65> keys_{};
++ std::array<float,512> values_{};
++ unsigned factor_=0,count_=0; bool valid_=false;
++public:
++ struct Result {const float* values; bool hit;};
++ void invalidate() noexcept {valid_=false;}
++ Result materialize(const float* endpoints,unsigned count,unsigned factor) noexcept {
++  if(!endpoints||!count||count>64||(factor!=2&&factor!=4&&factor!=8))return {nullptr,false};
++  const auto bytes=std::size_t(count+1)*sizeof(float);
++  if(valid_&&factor_==factor&&count_==count&&std::memcmp(keys_.data(),endpoints,bytes)==0)return {values_.data(),true};
++  for(unsigned n=0;n<count;++n)for(unsigned phase=0;phase<factor;++phase)
++   values_[n*factor+phase]=float(double(endpoints[n])+(double(endpoints[n+1])-endpoints[n])*double(phase)/factor);
++  std::memcpy(keys_.data(),endpoints,bytes);factor_=factor;count_=count;valid_=true;
++  return {values_.data(),false};
++ }
++};
++}}
+--- /dev/null
++++ b/docs/proposals/phase-ramp-cache.md
+@@ -0,0 +1,5 @@
++# PhaseRampCache private proposal
++
++`materialize(endpoints,count,factor)` accepts count+1 consecutive Float32 endpoints, count 1..64 and factor 2/4/8. Values are endpoint units (e.g. linear knee), with count*factor Float32 phase values. Returns null on invalid dimensions without modifying prior valid state. It preserves the original double interpolation expression and final float conversion. Cache keys use exact bytes, including signed zero and NaN payload. No allocation, external ownership or latency; not thread safe. Returned data belongs to the instance and remains valid until the next miss or destruction. Call invalidate on reset or numerical environment changes. Numerical environment and compiler policy must remain constant for an instance. The caller must pass readable count+1 endpoints; overlap with internal output is unsupported.
++
++This does not remove stereo duplication in Fatstack: the baseline already builds one ramp shared across stereo. It only reuses an identical complete endpoint sequence on later requests; key scan/copy/storage may cost more than recomputation. It does not cache constant-knee fast-path clipping and adds no fidelity or CPU guarantee. Run the round-four024 probe for bitwise examples and stale-key negative controls.

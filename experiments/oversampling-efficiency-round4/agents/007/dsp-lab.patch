@@ -1,0 +1,59 @@
+--- /dev/null
++++ b/src/dsp_lab/include/dsp_lab/runtime_constant_run_ring.hpp
+@@ -0,0 +1,31 @@
++#pragma once
++#include <array>
++#include <cstddef>
++#include <cstdint>
++#include <cmath>
++namespace dsp_lab { namespace runtime {
++// Append-only chronological constant-range certificate. No audio arithmetic changes.
++template<class T, std::size_t Capacity> class ConstantRunRing {
++    static_assert(Capacity > 0, "nonempty ring required");
++    struct Entry { T value{}; std::uint64_t tag=0, run=0; bool valid=false; };
++    std::array<Entry,Capacity> entries_{};
++    std::uint64_t next_=0, run_=0;
++    T previous_{};
++    bool have_=false;
++public:
++    void reset() { for(auto& e:entries_)e.valid=false; next_=run_=0; have_=false; }
++    void append(T value) {
++        if(!have_ || !(value==previous_))run_=next_;
++        entries_[next_%Capacity]={value,next_,run_,true};
++        previous_=value;have_=true;++next_;
++    }
++    // Inclusive endpoints; invalid requests fail closed, without reading a range.
++    bool positiveFiniteConstant(std::uint64_t first,std::uint64_t last,T& value) const {
++        if(first>last || last-first>=Capacity || last>=next_)return false;
++        const auto& a=entries_[first%Capacity];const auto& b=entries_[last%Capacity];
++        if(!a.valid||!b.valid||a.tag!=first||b.tag!=last)return false;
++        if(!(a.value>T(0))||!std::isfinite(a.value)||b.run>first)return false;
++        value=a.value;return true;
++    }
++};
++}}
+--- /dev/null
++++ b/docs/proposals/constant-run-ring.md
+@@ -0,0 +1,22 @@
++# ConstantRunRing proposal
++
++`ConstantRunRing<T,Capacity>` stores chronological scalar metadata. `append(value)`
++assigns monotonically increasing zero-based sample indices. `reset()` invalidates
++all entries and restarts indexing. `positiveFiniteConstant(first,last,value)`
++accepts inclusive endpoints and returns true only for a complete retained run
++whose first value is finite and strictly positive. It writes `value` only on
++success. Equality uses the native `==` operation; no interpolation is performed.
++NaN/Inf/zero/negative runs are rejected. Signed zero cannot pass positivity.
++
++Storage is fixed, caller-owned, allocation-free; methods throw no intentional
++exceptions. Capacity must be positive. Caller must reset before uint64 index
++wrap. Append chronology cannot skip indices; missing history must be appended
++explicitly. Startup padding is an adapter responsibility. Queries beyond stored
++capacity, into the future or into stale generations fail closed. This mechanism
++adds no audio delay; timing belongs to the adapter. No thread synchronization.
++
++Fatstack adapter proposal: append each captured knee exactly once along with its
++committed history frame; seed 128 default `.9f` knees after reset and translate
++absolute history times by +128. Query `[start-16,start+count-16]`, inclusive,
++instead of scanning `count+1` knees. Retain the original ramp expression on false.
++Apply only after whole-consumer/reset/warm-replay chronology qualification.

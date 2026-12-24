@@ -1,0 +1,79 @@
+{
+  "worker_id": "089",
+  "status": "complete_with_failure_witness",
+  "question": "Allocation failure and capacity-boundary behavior probe",
+  "skills": [
+    "fatstack",
+    "dsp-lab"
+  ],
+  "actual_private_dsp_lab": "/private/tmp/fatstack-r4-089/dsp-lab",
+  "source_basis": "corrected CMSIS baseline from resources plus private worker022 PreparedCeilingBank header",
+  "commands": [
+    "mkdir -p agents/089 and fresh /private/tmp/fatstack-r4-089; copy corrected-baseline private DSP Lab; copy worker022 bank header and contract (first contract copy failed; directory created and retried)",
+    "/private/tmp/fatstack-1.3-release-venv/bin/python experiments/oversampling-efficiency-round4/agents/089/run.py"
+  ],
+  "compiler": "Apple clang version 21.0.0 (clang-2100.3.34.2)",
+  "instrumentation": {
+    "probe_and_headers": "-fsanitize=address,undefined -O1 -g -fno-omit-frame-pointer",
+    "external_CMSIS_objects": "existing uninstrumented f32 objects, hashes in LOCK.json",
+    "policies": [
+      "-ffp-contract=off -fno-fast-math",
+      "native compiler-default contraction"
+    ],
+    "scope": "native macOS probe; not full consumer, vendor-instrumented, ARM/MPC or real-time qualification"
+  },
+  "scalar_results": [
+    {
+      "checks": 202,
+      "failures": 0,
+      "invalid_process_rejections": 11,
+      "failed_reconfigure_changes_output": 1,
+      "tracked_process_allocations": 0
+    },
+    {
+      "checks": 202,
+      "failures": 0,
+      "invalid_process_rejections": 11,
+      "failed_reconfigure_changes_output": 1,
+      "tracked_process_allocations": 0
+    }
+  ],
+  "findings": [
+    "Configured zero-count null calls accepted; overmax/nondivisible/nonzero-null rejected before output writes or state mutation, demonstrated by sentinel buffers and subsequent exact reference continuation for strides 1/2/4.",
+    "Injected bad_alloc during reserve(1024) retained exact subsequent reference continuation from an active maximum16 filter. Empty-coefficient and zero-capacity configure rejection and reserve(0)/reserve(16) retained continuation.",
+    "Negative control: same-length changed coefficients then configure growth to1024 with injected allocation failure changes subsequent output versus original active filter; witness=1 in both policies. No claim that configure offers strong exception safety.",
+    "PreparedCeilingBank count0 succeeds, invalid count/selection reject, injected builder allocation failure retains original selection and readyCount1. Later null builder retains preceding successful addition: readyCount2, original selected path reference continuation exact."
+  ],
+  "failure_retention": {
+    "setup_copy": "attempts.json records missing docs/proposals directory and retry",
+    "original_outputs_and_source": "attempt1-probe.cpp, attempt1-LOCK.json, attempt1-runs.json",
+    "negative_control": "failed_reconfigure_changes_output=1 is expected falsifying evidence, not hidden as a pass",
+    "build_failures": []
+  },
+  "limits": [
+    "No undefined null invocation; no process after a known dangling-pointer failure path. The continuation witness deliberately reuses existing same-length coefficient capacity.",
+    "ASan/UBSan did not instrument prebuilt vendor CMSIS objects. No allocation-failure exhaustive sweep.",
+    "Zero allocations counts cover rejected/zero processing calls; this worker does not newly establish all legal processing callback allocation counts.",
+    "No transparent failure recovery patch implemented; proposed docs explicitly delimit the existing setup contract.",
+    "Polyphase configure/reserve multi-allocation failure atomicity and full wrapper prepare failure recovery not established.",
+    "stdout equality in the final runs is empty; use the explicitly parsed stderr scalar assertions. No waveform cross-policy equality claim.",
+    "No clocks, CPU, listening, complete fidelity, device or production claims. Prior 8k Color/44.1k startup/high-frequency failures remain open."
+  ],
+  "jobs_remaining": false,
+  "hashes": {
+    "LOCK.json": "6b63720230c881b03ea23e318be9617e6e55682720fe71b274340aa9734af911",
+    "allocation-contract.md": "feea3f9d112d658347991e76ac20b28f8688132decfb59b9a9c3977f313eccf0",
+    "attempt1-LOCK.json": "ecabc1ae1be425a940f7f05fb5fdfbbabb49b7ae85a4fcf06d9a2ec9f93c2017",
+    "attempt1-probe.cpp": "438401166f7e01a3c9fe906acc78ba2e6b355fc04742335bb492c1c1d5b3a77b",
+    "attempt1-runs.json": "40c9663c95b0a144097d63d95e2d42017192ef6f797d7a5680ad4c31dc4d4edc",
+    "attempts.json": "10af5bfbcb82566775753f22bf321440be76a9d9bb90004d034cc4e697fdec2a",
+    "dsp-lab-docs.patch": "66f95fda447560cc7d9f6cbe58b590e824b125976419dfe303dfc65fe01f433b",
+    "headers/runtime_cmsis_fir_f32.hpp": "998ed4abe975aa38e55629f6c84e9e7fe6a0d72db250b7d8e07b25dc781b2147",
+    "headers/runtime_fir_f32.hpp": "9d437f12b5acf54dcaf816cea537a572b6b1f428e3b1991e2c5d5a4f084db087",
+    "headers/runtime_prepared_ceiling_bank.hpp": "db2bd758652db836261d79fd8315befcf6b98e6991dc67eb01a21cc317c9b139",
+    "probe.cpp": "4856897b1944535eedb129b0864006d8abda27373589b1a1bd561fba8d89e3a0",
+    "run.py": "c6d32cf31beb89e2b1cb66f5d4c7515ff90416798b29cf1c0bd95703d5643355",
+    "runs.json": "7b87dc0bf8e97afc9c348670bfddae6ac33cd100628f56dbca865ad33f4231c8",
+    "README.md": "ac4d5eb7c87091257e094dba27a2c05e2f9030ac7b6c22915e0689a234f76aab"
+  }
+}

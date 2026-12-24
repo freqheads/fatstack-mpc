@@ -1,0 +1,146 @@
+--- /dev/null
++++ b/src/dsp_lab/include/dsp_lab/runtime_route_ledger.hpp
+@@ -0,0 +1,48 @@
++#pragma once
++#include <array>
++#include <cstdint>
++namespace dsp_lab { namespace runtime {
++// Route IDs are opaque. Caller defines native/FIR mapping and keeps signal state.
++template<unsigned Routes, unsigned Channels> class RouteLedger {
++    static_assert(Routes>0 && Routes<=32 && Channels>0 && Channels<=32,"bounded masks");
++public:
++    struct Action { bool valid=false, startFade=false, cancelFade=false; std::uint32_t warm=0, required=0; unsigned current=0, previous=0, pending=0; };
++private:
++    unsigned current_=0,previous_=0,pending_=0;
++    std::uint64_t epoch_=0,frame_=0;
++    bool open_=false;
++    std::uint32_t required_=0;
++    std::array<std::uint32_t,Routes> ready_{};
++    static std::uint32_t bit(unsigned r) {return std::uint32_t(1)<<r;}
++public:
++    bool reset(unsigned route,std::uint64_t epoch) {
++        if(route>=Routes)return false;
++        current_=previous_=pending_=route;epoch_=epoch;frame_=0;open_=false;required_=0;ready_={};return true;
++    }
++    Action begin(unsigned request,bool fading,bool unsafe,unsigned safety,std::uint64_t epoch,std::uint64_t frame) {
++        Action a;
++        if(open_ || request>=Routes || safety>=Routes || epoch!=epoch_)return a;
++        pending_=request;
++        if(unsafe) {
++            const bool live=current_==safety || (fading && previous_==safety);
++            a.warm=live?0:bit(safety);
++            current_=previous_=pending_=safety;a.cancelFade=true;fading=false;
++        } else if(!fading && current_!=pending_) {
++            previous_=current_;current_=pending_;a.startFade=true;fading=true;a.warm=bit(current_);
++        }
++        required_=bit(current_)|(fading?bit(previous_):0);
++        frame_=frame;ready_={};open_=true;
++        a.valid=true;a.required=required_;a.current=current_;a.previous=previous_;a.pending=pending_;return a;
++    }
++    bool submit(unsigned route,unsigned channel,std::uint64_t epoch,std::uint64_t frame) {
++        if(!open_ || route>=Routes || channel>=Channels || epoch!=epoch_ || frame!=frame_ || !(required_&bit(route)))return false;
++        ready_[route]|=std::uint32_t(1)<<channel;return true;
++    }
++    bool finish() {
++        if(!open_)return false;
++        constexpr std::uint32_t all=std::uint32_t(~std::uint32_t(0))>>(32-Channels);
++        for(unsigned r=0;r<Routes;++r)if((required_&bit(r)) && ready_[r]!=all)return false;
++        open_=false;return true;
++    }
++};
++}}
+--- /dev/null
++++ b/examples/route_ledger.cpp
+@@ -0,0 +1,44 @@
++#include <dsp_lab/runtime_route_ledger.hpp>
++#include <iostream>
++#include <cstdint>
++#include <cstdlib>
++#include <sstream>
++using Ledger=dsp_lab::runtime::RouteLedger<7,2>;
++std::uint64_t checks=0, failures=0, partial=0, stale=0, pending=0, safetyLive=0,safetyCold=0,resets=0,frames=0,negativePending=0,negativeStereo=0;
++void check(bool b){++checks;if(!b)++failures;}
++// Independent declarative FSM oracle: explicit idle/fading from/to state.
++struct Oracle {
++ unsigned from=4,to=4,want=4;int left=0;
++ void reset(){from=to=want=4;left=0;}
++};
++int main(){
++ for(int block:{1,37,128,511}) {
++ Ledger d;Oracle o;std::uint64_t epoch=1;check(d.reset(4,epoch));
++ for(int base=0;base<20011;base+=block)for(int f=base;f<base+block && f<20011;++f){
++   if(f && f%541==0){++epoch;check(d.reset(4,epoch));o.reset();++resets;}
++   unsigned request=unsigned((f/13)%7);bool unsafe=(f%97)==19;unsigned safety=1+unsigned((f/313)%3);
++   bool fade=o.left>0;unsigned warm=0;bool start=false,cancel=false;
++   o.want=request;
++   if(unsafe){bool live=(o.to==safety)||(fade && o.from==safety);live?++safetyLive:++safetyCold;warm=live?0:1u<<safety;o.from=o.to=o.want=safety;o.left=0;cancel=true;}
++   else if(!fade && o.to!=request){o.from=o.to;o.to=request;o.left=7;warm=1u<<request;start=true;}
++   const unsigned required=(1u<<o.to)|(o.left?1u<<o.from:0);
++   auto a=d.begin(request,fade,unsafe,safety,epoch,f);
++   check(a.valid && a.current==o.to && a.previous==o.from && a.pending==o.want && a.warm==warm && a.startFade==start && a.cancelFade==cancel && a.required==required);
++   check(!d.begin(request,fade,false,safety,epoch,f).valid);
++   check(!d.finish());
++   if(fade && !unsafe && request!=o.to){++pending;if(!(required&(1u<<request)))++negativePending;}
++   check(!d.submit(o.to,0,epoch-1,f));check(!d.submit(o.to,0,epoch,f+1));stale+=2;
++   for(unsigned r=0;r<7;++r)if(required&(1u<<r))check(d.submit(r,0,epoch,f));
++   check(!d.finish());++partial;++negativeStereo;
++   for(unsigned r=0;r<7;++r)if(required&(1u<<r))check(d.submit(r,1,epoch,f));
++   check(!d.submit(7,1,epoch,f));check(!d.submit(o.to,2,epoch,f));
++   check(d.finish());check(!d.finish());check(!d.submit(o.to,1,epoch,f));
++   if(o.left)--o.left;++frames;
++ }
++ }
++ // Reset aborts an unfinished stereo frame and rejects its epoch proof.
++ Ledger r;check(r.reset(4,100));auto a=r.begin(1,false,false,3,100,77);check(a.valid);check(r.submit(1,0,100,77));check(r.reset(4,101));check(!r.submit(1,1,100,77));check(!r.finish());check(!r.begin(1,false,false,3,100,77).valid);check(!r.reset(7,102));check(r.begin(4,false,false,3,101,0).valid);check(r.submit(4,0,101,0));check(r.submit(4,1,101,0));check(r.finish());
++ std::ostringstream os; os<<"{\"checks\":"<<checks<<",\"failures\":"<<failures<<",\"frames\":"<<frames<<",\"partial_channel_rejections\":"<<partial<<",\"stale_proof_rejections\":"<<stale<<",\"pending_requests\":"<<pending<<",\"safety_live\":"<<safetyLive<<",\"safety_cold\":"<<safetyCold<<",\"resets\":"<<resets<<",\"pending_lane_negative_witnesses\":"<<negativePending<<",\"left_only_negative_witnesses\":"<<negativeStereo<<"}\n";
++ std::cout<<os.str();std::cerr<<os.str();
++ return failures?1:0;
++}
+--- /dev/null
++++ b/docs/proposals/route-ledger.md
+@@ -0,0 +1,45 @@
++# Private proposal: route ownership and frame readiness
++
++`RouteLedger<Routes,Channels>` is a bounded allocation-free single-audio-thread
++bookkeeper. Route IDs are opaque integers below Routes, dimensions are 1..32.
++The plugin owns native/oversampled route mapping, coefficients, signal histories,
++plan compatibility, actual warmup, latency policy, fade arithmetic and fade clock.
++The ledger owns current/previous/pending route IDs and per-channel proof masks.
++It never reads or alters audio, filter state, gain, post gain or a control clock.
++
++`reset(route,epoch)` aborts partial frames, clears all evidence and assigns all
++route IDs. Invalid route returns false without mutation. The caller supplies a
++new epoch after every signal-state reset; resetting with a reused epoch cannot
++protect against old proofs carrying that same epoch.
++
++`begin(request,fading,unsafe,safety,epoch,frame)` returns an Action. It fails
++without mutation for an already open frame, invalid IDs, or wrong epoch. Call
++once per base-rate frame before rendering. `fading` is the caller's current
++clock state. Pending requests do not replace current/previous during a fade.
++An idle changed request emits startFade and asks to warm the new current route.
++Unsafe forces current/previous/pending to safety and emits cancelFade; warming
++is requested unless the safety lane is already live as current or fading
++previous. This is policy supplied explicitly by the caller, not a quality
++certificate. Different ceiling actions belong in the consumer adapter.
++
++Action.required is the union of current and, while fading, previous. Even the
++first zero-weight frame requires both routes: arithmetic endpoints belong to
++the fade operator, not this bookkeeper. Duplicate routes need rendering once.
++Every begin clears every ready mask. `submit(route,channel,epoch,frame)` records
++that the caller produced this frame's output after honoring warm actions;
++wrong tags/IDs and inactive routes reject. `finish()` succeeds only when every
++required route has all channels, then closes the frame. An unsuccessful finish
++retains partial evidence so the missing channels can be submitted. The caller
++advances its fade clock once after a successful finish, not per channel.
++
++There are no allocations, exceptions, synchronization, duration units, signal
++arithmetic or algorithmic latency. Begin/submit are O(1); finish is O(Routes).
++Unsigned epoch/frame wrap, fabricated readiness, warmup correctness, duplicate
++same-tag submission, monotonically increasing frames and truthful fading are
++caller responsibilities. A missing proof prevents completion; it does not
++supply fallback audio. No output buffer ownership or DSP-state equivalence is
++proved by readiness. Caller storage remains live and immutable until finished.
++
++Run `examples/route_ledger.cpp` with this tree's include directory. The independent
++oracle owns an explicit seven-frame from/to FSM and compares all actions across
++callback partitions 1/37/128/511. This does not validate a complete consumer.

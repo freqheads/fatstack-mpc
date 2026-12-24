@@ -1,0 +1,11 @@
+--- a/src/LimiterIsland.h
++++ b/src/LimiterIsland.h
+@@ -61,7 +61,7 @@
+                 if(std::memcmp(&l,&r,sizeof(float))!=0){equalSinceReset=false;break;}}
+             for(int c=0;c<2;++c){
+                 if(c==1 && equalSinceReset){
+-                    bool copied=up[1].copySignalStateFrom(up[0])&&down[1].copySignalStateFrom(down[0]);
++                    bool copied=up[1].signalPlanCompatibleWith(up[0])&&down[1].signalPlanCompatibleWith(down[0])&&up[1].copySignalHistoryFrom(up[0])&&down[1].copySignalHistoryFrom(down[0]);
+                     if(copied){sharedFrames+=count;std::copy(output[0].begin(),output[0].begin()+count,output[1].begin());continue;}
+                     equalSinceReset=false;
+                 }

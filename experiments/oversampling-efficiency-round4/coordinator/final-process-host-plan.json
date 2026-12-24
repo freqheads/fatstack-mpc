@@ -1,0 +1,54 @@
+{
+  "utc": "2026-12-24T17:57:16.874989+00:00",
+  "objective": "Before final CPU clocks, verify actual prepacked operation over exact three-clip+64callback+iteration schedule against original Run.process, including wraps, partial callbacks, input immutability and full current-output words. No timing performed.",
+  "source_hashes": {
+    "process_call_host_final.cpp": "a681e96a68c360fc0c32d29522b6691ba4cbde871c4077fb7d248f6e81995856",
+    "host.cpp": "efd0affaa342270682eab67dd9861bc44f2372a9adc34c0fad50ac183738f7dc",
+    "qualify_final_process_host.py": "b25d1a334119f26aa07b03a7891890748395d5885a75f5c7de55895cbcf85e1a"
+  },
+  "plugins": {
+    "released1x": {
+      "path": "/private/tmp/fatstack-1.3.0/Fatstack/build/native/fatstack.dylib",
+      "sha256": "fb7e2e86915b2444e9af16d3e766a6b6238e6807fe4b9b7e5640f1ac178a55e2"
+    },
+    "long": {
+      "path": "/private/tmp/fatstack-r4-noise-package/wheel-long-adaptive-off.dylib",
+      "sha256": "ce1ab1a7071afa227707f198cbf53623658f13088c8f2ecccf7b761275f9aade"
+    },
+    "support": {
+      "path": "/private/tmp/fatstack-r4-noise-package/wheel-support-adaptive-off.dylib",
+      "sha256": "e454cc7566f88ef7dd5704ecfa47f471330bde0efd6bdacd0a38d1ac50748cb9"
+    }
+  },
+  "anchor_scope": "Released artifact is exercised only at host1x; current prototype ceilings1/2/4/8 tested.",
+  "rate": 48000,
+  "frames": 16397,
+  "blocks": [
+    1,
+    37,
+    128,
+    511
+  ],
+  "ceilings": [
+    1,
+    2,
+    4,
+    8
+  ],
+  "profiles": [
+    "quiet_bass",
+    "busy_transients"
+  ],
+  "iterations": "ceil(frames/block)+7 after3complete clips and64warmcallbacks",
+  "negative_controls": [
+    "corrupt prepared input",
+    "treat partial block as full"
+  ],
+  "limits": [
+    "16-byte starts only, no64-byte equality.",
+    "Prepacked memory/cache footprint differs; no subtraction.",
+    "Checksum may include stale suffix, is not complete-record verification.",
+    "Original performance records use prior host binary; final source/binary identities differ explicitly.",
+    "No machinewide exclusivity/MPC/listening claim."
+  ]
+}

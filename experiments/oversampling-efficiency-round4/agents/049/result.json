@@ -1,0 +1,83 @@
+{
+  "schema": 1,
+  "worker": "049",
+  "status": "bounded exact schedule; one-call fusion falsified",
+  "question": "Dual-channel CMSIS block grouping without channel state mixing",
+  "mechanism": "Private DSP Lab CmsisStereoBlocksF32 changes channel-major/block-minor to block-major/channel-minor scheduling, retaining per-channel state and per-call sizes; distinct from worker009 stereo input/phase packing and worker048 decimator scratch layout.",
+  "files": {
+    "private_tree": "/private/tmp/fatstack-r4-049/dsp-lab",
+    "header": "src/dsp_lab/include/dsp_lab/runtime_cmsis_stereo_blocks_f32.hpp",
+    "contract": "docs/proposals/cmsis-stereo-blocks-f32.md",
+    "patch": "experiments/oversampling-efficiency-round4/agents/049/dsp-lab.patch",
+    "lock": "experiments/oversampling-efficiency-round4/agents/049/LOCK.json"
+  },
+  "command": "python3 experiments/oversampling-efficiency-round4/agents/049/run.py",
+  "reproduction": "run.py requires absent /private/tmp/fatstack-r4-049; preserve stage or use a fresh equivalent stage path in a named derivative. Dependencies and exact compiler argv are in LOCK.json. Patch applies additions to the copied corrected-baseline DSP Lab source tree.",
+  "results": {
+    "off": {
+      "compile_returncode": 0,
+      "compiler_stderr": "",
+      "returncode": 0,
+      "stdout": "{\"compared_words\":417792,\"word_mismatches\":0,\"baseline_cmsis_calls\":12288,\"grouped_cmsis_calls\":12288,\"output_fnv1a64\":\"50ec2906985b48dd\",\"fused_right_mismatches\":2,\"fused_right_first\":0.25,\"independent_right_first\":0}\n",
+      "stderr": "",
+      "binary_sha256": "c5708646514a70fb34197161090f637f904298f95f934d7dc64493425fdb02a6",
+      "scalars": {
+        "compared_words": 417792,
+        "word_mismatches": 0,
+        "baseline_cmsis_calls": 12288,
+        "grouped_cmsis_calls": 12288,
+        "output_fnv1a64": "50ec2906985b48dd",
+        "fused_right_mismatches": 2,
+        "fused_right_first": 0.25,
+        "independent_right_first": 0
+      }
+    },
+    "default": {
+      "compile_returncode": 0,
+      "compiler_stderr": "",
+      "returncode": 0,
+      "stdout": "{\"compared_words\":417792,\"word_mismatches\":0,\"baseline_cmsis_calls\":12288,\"grouped_cmsis_calls\":12288,\"output_fnv1a64\":\"50ec2906985b48dd\",\"fused_right_mismatches\":2,\"fused_right_first\":0.25,\"independent_right_first\":0}\n",
+      "stderr": "",
+      "binary_sha256": "f79c6f59792155692d04722ddcef0c029d82dd0d7509656d693363793a6d7c5d",
+      "scalars": {
+        "compared_words": 417792,
+        "word_mismatches": 0,
+        "baseline_cmsis_calls": 12288,
+        "grouped_cmsis_calls": 12288,
+        "output_fnv1a64": "50ec2906985b48dd",
+        "fused_right_mismatches": 2,
+        "fused_right_first": 0.25,
+        "independent_right_first": 0
+      }
+    }
+  },
+  "failures": [
+    {
+      "candidate": "single-call concatenated stereo",
+      "reason": "CMSIS FIR accepts a single state/input stream, so L tail becomes R history",
+      "right_first_expected": 0.0,
+      "right_first_actual": 0.25,
+      "mismatched_right_words": 2
+    }
+  ],
+  "limits": [
+    "Kernel-level block scheduling only, no complete plugin/adaptive selector integration.",
+    "Still two CMSIS calls per stereo block: no call reduction or CPU benefit established; no clock measurements.",
+    "No original stereo music/audio corpus or listening test: deterministic diagnostic original stereo includes independent channels, equality then divergence, reset, startup silence, tails, signed zeros, subnormals, NaN and infinity.",
+    "Current-policy exact comparisons rebuild caller/header only; linked prebuilt vendor CMSIS objects retain their recorded policy. SDK-default caller evidence is not target/vendor policy parity.",
+    "Sound-specific 33-tap diagnostic FIR, not the corrected production filter coefficients or full oversampling pipeline. Corrected unconditional postgain is unchanged and not exercised.",
+    "No state/preset, parameter17, trim, latency32, allocation instrumentation, package/wheel or ARM/device qualification.",
+    "Known inherited 8kHz Color,44.1kHz startup and high-frequency response failures remain; no fidelity over1x claim.",
+    "Temporary source/binaries are available now but may be removed; dense arrays exist only in memory."
+  ],
+  "jobs_remaining": false,
+  "source_sha256": {
+    "experiments/oversampling-efficiency-round4/agents/049/run.py": "b26afa421cdd5bad113f9f3682027363ec6f941128c2037cf553f7496293f267",
+    "experiments/oversampling-efficiency-round4/agents/049/LOCK.json": "dec3050e44ea2df4e6af9bbd705681cde5ce05af103bfc0622bb7ccbc250af85",
+    "experiments/oversampling-efficiency-round4/agents/049/measurements.json": "ecac67cf75d544e8bbd504fa62b2403c09c4fe7c982ca38db2c7068ba93f6760",
+    "experiments/oversampling-efficiency-round4/agents/049/probe.cpp": "d57915ed9c0e4ae8a8468bb4b246c3180c1967fd8e6231023ce53e16ddaee4fe",
+    "experiments/oversampling-efficiency-round4/agents/049/CONTRACT.md": "cf5e82cc1b0dbed73e42db5a1321afe044f63ce653ea2a698d0b1885888a530b",
+    "experiments/oversampling-efficiency-round4/agents/049/dsp-lab.patch": "4bf2f9cae8a97ccd90d326d59acbb118fb2033d5c26aecad0f7a8f525f1438e3",
+    "experiments/oversampling-efficiency-round4/agents/049/runtime_cmsis_stereo_blocks_f32.hpp": "eb60e4e3c90c2df190efca62c55eb63b7da4516cb607dd2fde015a3257b63e2d"
+  }
+}

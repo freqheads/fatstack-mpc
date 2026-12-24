@@ -1,0 +1,34 @@
+--- a/src/dsp_lab/include/dsp_lab/runtime_cmsis_fir_f32.hpp
++++ b/src/dsp_lab/include/dsp_lab/runtime_cmsis_fir_f32.hpp
+@@ -39,6 +39,11 @@
+         if(maximum_!=other.maximum_ || stride_!=other.stride_ || reversed_.size()!=other.reversed_.size() || std::memcmp(reversed_.data(),other.reversed_.data(),reversed_.size()*sizeof(float))!=0 || state_.size()!=other.state_.size())return false;
+         std::copy(other.state_.begin(),other.state_.end(),state_.begin());return true;
+     }
++    bool copyNegatedSignalStateFrom(const CmsisFirF32& other) noexcept {
++        if(!copySignalStateFrom(other))return false;
++        for(auto& value:state_)value=-value;
++        return true;
++    }
+     void reset() noexcept {std::fill(state_.begin(),state_.end(),0.);}
+     std::size_t storageBytes() const noexcept {return (reversed_.capacity()+state_.capacity())*sizeof(float);}
+     bool process(const float* input,float* output,std::size_t count) noexcept {
+--- a/src/dsp_lab/include/dsp_lab/runtime_fir_f32.hpp
++++ b/src/dsp_lab/include/dsp_lab/runtime_fir_f32.hpp
+@@ -109,6 +109,11 @@
+         for(std::size_t i=0;i<phases_.size();++i)if(!phases_[i].copySignalStateFrom(other.phases_[i]))return false;
+         return true;
+     }
++    bool copyNegatedSignalStateFrom(const PolyphaseFirF32& other) noexcept {
++        if(maximum_!=other.maximum_ || phases_.size()!=other.phases_.size())return false;
++        for(std::size_t i=0;i<phases_.size();++i)if(!phases_[i].copyNegatedSignalStateFrom(other.phases_[i]))return false;
++        return true;
++    }
+     void reset() noexcept {for(auto& phase:phases_)phase.reset();std::fill(scratch_.begin(),scratch_.end(),0.);}
+     std::size_t storageBytes() const noexcept {
+         std::size_t bytes=scratch_.capacity()*sizeof(float);
+--- /dev/null
++++ b/docs/RUNTIME_ANTIPHASE_EXPERIMENT.md
+@@ -0,0 +1,3 @@
++# Experimental negated signal-state transport
++
++`CmsisFirF32::copyNegatedSignalStateFrom(const CmsisFirF32&) noexcept -> bool` checks the existing exact configuration compatibility contract, copies signal storage, then flips each float sign. No allocation, I/O, coefficient change or added latency. Source and destination must be distinct configured kernels; same-object use flips in place. Reset retains the baseline positive-zero initialization. Nonfinite state is transported without sanitization. `PolyphaseFirF32<Kernel>` delegates to this optional kernel operation; scratch is overwritten before use. Failure can partially update phases, matching existing copy behavior; callers must reset/fallback on failure. Configure/reset belong outside processing. This is a candidate operation, not a guarantee that independent negative inputs create bitwise-negated states: zero accumulation and sanitization violate that inference. Do not enable antiphase output sharing without an independent exactness certificate. Postgain remains caller-owned and must be applied independently per channel after transport. Example: `bool ok = right.copyNegatedSignalStateFrom(left);`.

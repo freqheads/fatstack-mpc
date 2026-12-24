@@ -1,0 +1,11 @@
+# Worker 048: direct CMSIS phase scatter
+
+Implemented a private DSP Lab extension in `/private/tmp/fatstack-r4-048/dsp-lab`. It preserves the pinned CMSIS NEON FIR arithmetic and histories while replacing contiguous phase-result stores with destination-strided stores into the final high-rate buffer. This changes neither stereo packing nor nonlinear placement; worker 009 owns stereo layout.
+
+Both strict contraction-off and compiler-default native builds pass 12 cases each: 378,560 high-rate words, 81,120 decimator output words, and 1,800,320 state words compared, with zero differences. Startup, independently driven channels, knee ramps, silence/tails, reset, 1/7/8/13/37/64/3/31-frame and fixed-64 partitions are included. All 12 missing-write poison controls trigger in each policy; guards pass. Structural counters remove 378,560 scratch stores and reads per policy. Scalar lane stores replace vector destination stores, so this establishes no speedup.
+
+`metrics.json` retains exact scalar results; `commands.json` contains argv and diagnostics; `source-lock.json` and `result.json` retain hashes and limitations. The two policies have different stream hashes; parity is strictly within policy. `dsp-lab.patch` applies against the actual shared tree, includes corrected baseline Float32 headers, adds the generic API and pinned Apache-2.0 NEON derivative, and documents contracts in its runtime API reference.
+
+Reproduce from repo root using `python3 experiments/oversampling-efficiency-round4/agents/048/prepare.py` in a fresh stage and then `/private/tmp/fatstack-1.3-release-venv/bin/python experiments/oversampling-efficiency-round4/agents/048/run.py`. The prepare script originally emits the initial code-only patch; the retained full patch adds maintained API docs. To recreate the complete private proposal, apply the retained patch to a fresh copy of the recorded actual DSP Lab parent instead.
+
+This is a bounded kernel result. The diagnostic nonlinearity uses std::tanh, not the production Hermite table. Whole-plugin preservation, CPU benefit, hardware, listening and target architecture acceptance remain untested. No known fidelity failure is resolved. No production/shared source, device, Git or network operations were performed. All jobs have finished.

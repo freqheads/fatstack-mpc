@@ -1,0 +1,21 @@
+--- /dev/null
++++ b/src/dsp_lab/include/dsp_lab/runtime_paired_load_fir.hpp
+@@ -0,0 +1,11 @@
++#pragma once
++#include <cstddef>
++namespace dsp_lab { namespace runtime {
++// Scratch length >= count; disjoint from input/coefficients; newest first.
++// Pair mirrored sample loads, then preserve ascending multiply/add order.
++inline float pairedLoadFir(const float* x,const float* c,float* scratch,std::size_t count) noexcept {
++ for(std::size_t i=0;i<count/2;++i){const float a=x[i],b=x[count-1-i];scratch[i]=a;scratch[count-1-i]=b;}
++ if(count%2)scratch[count/2]=x[count/2];
++ float y=0;for(std::size_t i=0;i<count;++i)y+=scratch[i]*c[i];return y;
++}
++}}
+--- /dev/null
++++ b/docs/PAIRED_LOAD_FIR.md
+@@ -0,0 +1,4 @@
++# Private paired-load FIR proposal
++`float pairedLoadFir(const float* x, const float* c, float* scratch, size_t count) noexcept`
++Inputs are count newest-first Float32 samples and coefficients. Caller provides disjoint writable scratch of count floats. Count zero accepts null pointers and returns +0; nonzero requires valid pointers. No allocation, state, reset, latency or validation occurs. Caller owns streaming histories, coefficients and exception/nonfinite policy. Every multiplication and ascending accumulation remains; mirrored loads do not exploit coefficient symmetry algebraically. Contraction follows caller flags. No speed benefit or full-consumer parity claimed.
++Runnable contract: worker047 probe compiles this header and compares to a same-policy ordered control; includes finite rounding and FLT_MAX overflow negative controls.

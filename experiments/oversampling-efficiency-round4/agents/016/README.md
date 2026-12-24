@@ -1,0 +1,11 @@
+# Worker 016: epoch-tagged history reset
+
+The private DSP Lab `EpochHistory` avoids clearing the value array on ordinary resets. Each read checks a per-slot epoch and returns the immutable reset value when stale. Epoch rollover explicitly clears tags before reuse, so old slots cannot reappear. The standalone probe uses a nonzero reset value to catch accidental zero substitution.
+
+Both contraction-off and compiler-default native builds pass **1,408,457 exact read checks**, including startup, ring wrapping through a continuous position counter, replay/lookbacks, 1,000 resets, signed zeros, subnormals, infinities and NaN payloads. A uint8 epoch forces three rollovers, performing 384 tag clear assignments versus 128,000 eager value clear assignments. The unsafe stale-storage negative yields 127,642 differing reads. Default uint64 tags require 1,024 bytes for 128 slots, and every normal write/read adds a tag store/check. These operation counts are not CPU or cache-traffic measurements.
+
+Only the history mechanism is tested. It does not reset CMSIS state or provide a contiguous FIR state buffer; direct substitution into CMSIS is invalid. Fatstack's Frame defaults include knee/gain values, so integration must supply the exact reset object and preserve every consumer access. No wrapper, complete audio record, FIR gain, parameter, state, latency, ARM, package-wheel, hardware or listening claim is made. Existing 8 kHz Color, 44.1 kHz startup and passband failures remain open.
+
+Implementation and contract were compiled from the actual copied private DSP Lab tree at `/private/tmp/fatstack-r4-016/dsp-lab`. Snapshots and a reproducible additive patch are retained here. `run.py` uses maintained DSP Lab `compare_programs`, provenance and disposable workspace support. First-run stdout hashes alone did not retain scalar bytes; the original lock/report and a prospective amendment remain, and the unchanged-result derivative mirrors scalar output to retained stderr. No generic harness was added to Fatstack.
+
+Run `/private/tmp/fatstack-1.3-release-venv/bin/python experiments/oversampling-efficiency-round4/agents/016/run.py` from the repository root. No CPU clocks were run and no jobs remain.

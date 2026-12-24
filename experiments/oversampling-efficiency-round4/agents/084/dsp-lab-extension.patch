@@ -1,0 +1,32 @@
+--- /dev/null
++++ b/src/dsp_lab/state_graph_audit.py
+@@ -0,0 +1,16 @@
++"""Explicit finite directed-graph closure; caller owns state semantics."""
++def reachable(edges, initial):
++    """Return reachable hashable states. Missing adjacency means terminal.
++
++    Inputs are finite adjacency mappings and an iterable of initial states.
++    No mutation, I/O, clocks, DSP execution or numerical policy is introduced.
++    Memory/time are O(V+E); malformed/unhashable inputs raise native errors.
++    """
++    seen=set(initial)
++    pending=list(seen)
++    while pending:
++        for state in edges.get(pending.pop(), ()):
++            if state not in seen:
++                seen.add(state)
++                pending.append(state)
++    return seen
+--- /dev/null
++++ b/docs/STATE_GRAPH_AUDIT.md
+@@ -0,0 +1,10 @@
++# Explicit state-graph audit (private worker 084 proposal)
++
++`reachable(edges, initial) -> set` computes finite directed reachability for
++caller-supplied hashable states. The caller must derive and validate the graph;
++this API does not parse source, prove source correspondence, model guards, or
++infer DSP routes. Missing adjacency is terminal. Inputs remain owned by callers
++and are not mutated. It allocates sets/lists; no real-time use or latency claim.
++No clocks, signal processing or arithmetic changes. Native TypeError propagates
++for unhashable states. Example: `reachable({2: [2, 5], 5: [2, 5]}, [5]) == {2, 5}`.
++A synthetic extra edge to 1 must make an exclusivity assertion fail.

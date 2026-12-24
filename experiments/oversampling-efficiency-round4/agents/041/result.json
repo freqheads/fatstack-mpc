@@ -1,0 +1,111 @@
+{
+  "worker": "041",
+  "status": "complete",
+  "classification": "private DSP Lab reset-generation cache implementation and bounded negative witnesses",
+  "private_tree": "/private/tmp/fatstack-r4-041/dsp-lab",
+  "run_command": "/private/tmp/fatstack-1.3-release-venv/bin/python experiments/oversampling-efficiency-round4/agents/041/run.py",
+  "commands": [
+    {
+      "argv": [
+        "clang++",
+        "-std=c++17",
+        "-O2",
+        "-isystem",
+        "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1",
+        "-I/private/tmp/fatstack-r4-041/dsp-lab/src/dsp_lab/include",
+        "-ffp-contract=off",
+        "-fno-fast-math",
+        "/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/fatstack-mpc/experiments/oversampling-efficiency-round4/agents/041/probe-v2.cpp",
+        "-o",
+        "/private/tmp/fatstack-r4-041/probe-v2-off"
+      ],
+      "exit": 0,
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "/private/tmp/fatstack-r4-041/probe-v2-off"
+      ],
+      "exit": 0,
+      "stdout": "{\"checks\":8209,\"failures\":0,\"computes\":4106,\"negative_controls_detected\":2,\"uint8_resets\":4353}\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "clang++",
+        "-std=c++17",
+        "-O2",
+        "-isystem",
+        "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1",
+        "-I/private/tmp/fatstack-r4-041/dsp-lab/src/dsp_lab/include",
+        "/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/fatstack-mpc/experiments/oversampling-efficiency-round4/agents/041/probe-v2.cpp",
+        "-o",
+        "/private/tmp/fatstack-r4-041/probe-v2-default"
+      ],
+      "exit": 0,
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "/private/tmp/fatstack-r4-041/probe-v2-default"
+      ],
+      "exit": 0,
+      "stdout": "{\"checks\":8209,\"failures\":0,\"computes\":4106,\"negative_controls_detected\":2,\"uint8_resets\":4353}\n",
+      "stderr": ""
+    }
+  ],
+  "scalars": [
+    {
+      "policy": "off",
+      "checks": 8209,
+      "failures": 0,
+      "computes": 4106,
+      "negative_controls_detected": 2,
+      "uint8_resets": 4353,
+      "binary_sha256": "12e0e74c1f0131c5b0af721f65dd8d9405e4c3e95deb536578b6d625ddf239db"
+    },
+    {
+      "policy": "default",
+      "checks": 8209,
+      "failures": 0,
+      "computes": 4106,
+      "negative_controls_detected": 2,
+      "uint8_resets": 4353,
+      "binary_sha256": "79fed14b06f88d03c37fff369895f721860ab22d07ccc515c97e4017bf098067"
+    }
+  ],
+  "initial_error": "Original probe reported reset count 4352 as a literal; corrected measured counter is 4353. Original frozen lock/probe/runs retained; derivative probe-v2 and V2-LOCK preserve amendment.",
+  "root_findings": [
+    "Root native-cache.patch stores validity with each captured Frame, clears history on reset, and overwrites nativeValid per capture. No separate external generation handle exists; no proven root reset defect.",
+    "003 uses explicit per-entry validity clear on reset; 026 does the same and adds caller source revision. Both already cover reset reuse without generation wrapping.",
+    "New private generic cache adds bounded generation-wrap scrub and global observed-source-epoch invalidation; no root adoption is needed or recommended from this witness alone."
+  ],
+  "negative_controls": [
+    "255 uint8 generation advances without scrub resurrect a stale entry",
+    "unchanged frame/source epoch without reset returns stale mutable source; changing source epoch corrects it"
+  ],
+  "limits": [
+    "Standalone memoization probe; no complete plugin or actual hardware execution",
+    "Source epoch must identify immutable frames; an unobserved complete epoch alias remains caller contract",
+    "Generation wrap does O(Capacity) tag clearing; no CPU or real-time deadline claim",
+    "Not an audio history or event-permit implementation; does not overlap workers 016/038 policies",
+    "No fidelity, listening, ARM, packaging or production acceptance established; known rate/Color/startup limits unchanged",
+    "Temporary compiler workspaces from DSP Lab compare_programs are disposed; private tree and v2 binaries remain under owned scratch",
+    "No clocks, network, Git, device operations, production edits, shared checkout changes, audio or dense corpus"
+  ],
+  "jobs_remaining": false,
+  "artifact_sha256": {
+    "runtime_reset_generation_value_cache.hpp": "18bc87c3192f1866511b53245b6c1e785e986f1f26d8784eb95bde8471c2275e",
+    "run.py": "eb1eba151dcaaa0d62e98a289989a5eeadeea7c187327809223d22b578c6a182",
+    "LOCK.json": "8aa8a0dc31aee3520b01bf481bcee6912678db6726c6e334dbaf63c72a8dc353",
+    "probe.cpp": "f64a2297f420d7691ac4a72753326d0ef61bb15c048c1c959be96eb4dc830286",
+    "run-v2.py": "da08b9fc4be0b656ffed6d76706081b3e86683c4c96e4a08954c3089e4a243d0",
+    "CONTRACT.md": "a7b9e728745b138b9490190adca0dd5e1581becea6adef8160f9135179f84182",
+    "dsp-lab.patch": "024bf3e2067b7e65c4f4efc77126e6160773c5d66055cfc9344b91d57b902b19",
+    "V2-LOCK.json": "78be22a1efdd9286147af425da44e259fa55f676e22efe67eee544b23fc54b3e",
+    "README.md": "069748a41e75e4321af59c8393574077abbbb1e3a177332501366c185fd92bf3",
+    "probe-v2.cpp": "e53a71f7be8a061ab3ce683424636b85bd4a081b9feb22399a82d3a4302b9cfe",
+    "runs.json": "44090097b15d0de6f6f0c25879b24fbce82ee399fd4cfa849520d450ee57ba51"
+  },
+  "corrected_run_command": "/private/tmp/fatstack-1.3-release-venv/bin/python experiments/oversampling-efficiency-round4/agents/041/run-v2.py"
+}

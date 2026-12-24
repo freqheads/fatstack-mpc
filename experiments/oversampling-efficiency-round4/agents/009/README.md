@@ -1,0 +1,11 @@
+# Worker 009: stereo phase scheduling
+
+The private `StereoPhaseF32<Kernel>` proposal reads each source stereo frame once, packs both channel inputs together, then executes existing CMSIS FIR kernels in phase-major/channel-minor order. The control executes channel-major/phase-minor. Signal state stays independent. One scratch phase buffer serves both channels. This is a different execution layout, not the earlier sparse backend.
+
+Both contraction-off and compiler-default wrapper policies produced **zero mismatches in 1,103,028 compared Float32 words each** over 2,880 blocks. The pipeline compares interpolated words and existing Hermite-clipped/decimated output. The cohort includes independent stereo, sign-flipped independent stereo, equal channels, signed zeros, later divergence, subnormals, startup silence, reset and tails, with block sizes 1/37/64 and factors 2/4/8. A scalar knee changes between blocks.
+
+Counted source-frame visits fall from 194,652 to 97,326 per policy. Required sample conversions and FIR arithmetic do not decrease. Added packed storage and changed cache/compiler behavior may erase any advantage. **No CPU saving is claimed.**
+
+The class was compiled only from the actual private DSP Lab source tree at `/private/tmp/fatstack-r4-009/dsp-lab/src/dsp_lab/include/dsp_lab/runtime_stereo_phase_f32.hpp`. Its API contract is in that tree's docs/proposals; this directory retains identical snapshots and a reproducible addition patch. `run.py` freezes its declared source/input/compiler lock before running. No build failed.
+
+This is a bounded shared-kernel pipeline probe, not complete-wrapper acceptance. It does not integrate adaptive routing, mono state-copy optimization, knee interpolation, gain scheduling, parameters, Output trim or latency. Corrected unconditional FIR postgain is untouched and untested by this probe. Existing 8 kHz Color, 44.1 kHz startup and passband failures remain open. Vendor objects are prebuilt and unchanged; default-policy coverage is wrapper/header compilation only. ARM/device execution, packaged-wheel closure, exhaustive transitive source closure, fidelity over 1x and listening remain unqualified. No output audio or dense arrays are retained.

@@ -1,0 +1,42 @@
+--- a/src/LimiterIsland.h
++++ b/src/LimiterIsland.h
+@@ -9,6 +9,7 @@
+ #include "GuardbandCoefficients.h"
+ #include <dsp_lab/runtime_monotonic_window.hpp>
+ #include <cstring>
++#include <dsp_lab/runtime_tagged_value_cache.hpp>
+ #include <array>
+ #include <vector>
+ #include <algorithm>
+@@ -79,6 +80,7 @@
+     dsp_lab::runtime::MonotonicWindow<double,81> peakWindow;
+     dsp_lab::runtime::MonotonicWindow<float,81,std::less_equal<float>> kneeWindow;
+     std::array<Frame,128> history{};
++    mutable std::array<dsp_lab::runtime::TaggedValueCache<float,128>,2> nativeCache;
+     std::array<Path,3> paths;
+     std::array<std::vector<float>,2> output;
+     std::uint64_t cursor=0,epochStart=0;
+@@ -146,9 +148,11 @@
+     float value(int selected,int channel,int n,std::uint64_t start)const {
+         const auto& delayed=history[(start+std::uint64_t(n)-32)&127];
+         if(selected==0 || selected>=4){
+-            const double clipped=delayed.active?fatstackDynamics::softClip(float(delayed.input[channel]),delayed.knee):delayed.input[channel];
+-            const double post=delayed.post?fatstackDynamics::multiply(float(clipped),fatstackMath::decibels(-.1f)):clipped;
+-            return float(post*delayed.gain);
++            return nativeCache[channel].getOrCompute(start+std::uint64_t(n)-32,[&](){
++                const double clipped=delayed.active?fatstackDynamics::softClip(float(delayed.input[channel]),delayed.knee):delayed.input[channel];
++                const double post=delayed.post?fatstackDynamics::multiply(float(clipped),fatstackMath::decibels(-.1f)):clipped;
++                return float(post*delayed.gain);
++            });
+         }
+         const float x=float(paths[std::size_t(selected-1)].output[channel][n]);
+         const double y=fatstackDynamics::multiply(x,fatstackMath::decibels(-.1f));
+@@ -162,7 +166,7 @@
+ public:
+     void reserve(int capacity){for(auto& v:output)v.resize(std::size_t(capacity));}
+     void prepare(int capacity,double rate){sampleRate=rate;interpolationBound=1;for(int i=0;i<3;++i){paths[std::size_t(i)].configure(2<<(i%3));interpolationBound=std::max(interpolationBound,paths[std::size_t(i)].interpolationL1);}reserve(capacity);reset(0);}
+-    void reset(int initial){peakWindow.reset();kneeWindow.reset();history={};cursor=epochStart=0;mode=previous=requested=ceiling=initial;
++    void reset(int initial){for(auto& c:nativeCache)c.reset();peakWindow.reset();kneeWindow.reset();history={};cursor=epochStart=0;mode=previous=requested=ceiling=initial;
+ #ifdef FATSTACK_ISLAND_AUTO
+         initialLinearPermit=true;if(initial)mode=previous=requested=initial+3;
+ #endif

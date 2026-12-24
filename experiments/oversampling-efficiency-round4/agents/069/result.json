@@ -1,0 +1,93 @@
+{
+  "worker": "069",
+  "status": "semantic_gap_reproduced",
+  "question": "Nonfinite state semantic validator negative controls",
+  "build_exit": 0,
+  "run_exit": 0,
+  "scalar_metrics": {
+    "cases": 48,
+    "framing_success": 48,
+    "semantic_invalid_cases": 30,
+    "invalid_restores_accepted": 30,
+    "invalid_nonfinite_readbacks": 4,
+    "valid_controls": 18,
+    "valid_controls_accepted": 18,
+    "audio_process_calls": 0
+  },
+  "commands": [
+    [
+      "clang++",
+      "-I/private/tmp/fatstack-r4-069/dsp-lab/src/dsp_lab/include",
+      "-DFATSTACK_ISLAND_AUTO=1",
+      "-DFATSTACK_LIMITER_ISLAND=1",
+      "-std=c++17",
+      "-O2",
+      "-ffp-contract=off",
+      "-fno-fast-math",
+      "-isystem",
+      "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1",
+      "-I/Users/cnolet/Documents/New project 2/FATSTACK-build/mpc-plugin-builder-sdk/framework",
+      "-DFATSTACK_FIR_BACKEND=2",
+      "-D__GNUC_PYTHON__",
+      "-DDISABLEFLOAT16",
+      "-DARM_MATH_NEON",
+      "-DARM_MATH_LOOPUNROLL",
+      "-I/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/CMSIS-DSP/Include",
+      "-I/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/CMSIS-DSP/PrivateInclude",
+      "-I/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/CMSIS-DSP/ComputeLibrary/Include",
+      "/private/tmp/fatstack-r4-069/probe.cpp",
+      "/private/tmp/fatstack-1.3.0/Fatstack/cmsis-objects/native/arm_fir_f64.o",
+      "/private/tmp/fatstack-1.3.0/Fatstack/cmsis-objects/native/arm_fir_init_f64.o",
+      "/private/tmp/fatstack-1.3.0/Fatstack/cmsis-objects/native/arm_fir_decimate_f64.o",
+      "/private/tmp/fatstack-1.3.0/Fatstack/cmsis-objects/native/arm_fir_decimate_init_f64.o",
+      "/private/tmp/fatstack-r2-023/objects/arm_fir_f32.o",
+      "/private/tmp/fatstack-r2-023/objects/arm_fir_init_f32.o",
+      "/private/tmp/fatstack-r2-023/objects/arm_fir_decimate_f32.o",
+      "/private/tmp/fatstack-r2-023/objects/arm_fir_decimate_init_f32.o",
+      "-o",
+      "/private/tmp/fatstack-r4-069/probe"
+    ],
+    [
+      "/private/tmp/fatstack-r4-069/probe"
+    ]
+  ],
+  "binary_sha256": "30142b1ce7e993767109658f29d81421f920689173f14e30918a9554cc04e790",
+  "evidence": [
+    "plan.json",
+    "observations.json",
+    "build.log",
+    "run.log"
+  ],
+  "limits": [
+    "Only corrected CMSIS adaptive translation unit, native macOS, same-thread restore/readback.",
+    "No audio from invalid state; no crash, DSP recovery, CPU, hardware, fidelity or production claims.",
+    "Pair expectation is test-only and checks finite/range properties; it does not check v2 plain/normalized consistency and is not a proposed parser or deployed validator.",
+    "No legacy state rejection policy or production change introduced; malformed-ID cases belong to worker070.",
+    "Temporary private copied sources are required for executable rebuild; immutable plan hashes retain identities."
+  ],
+  "failures": [
+    {
+      "phase": "setup",
+      "detail": "Initial tool timeout interrupted source copying before plan/build; removed only owned temporary stage and restarted."
+    },
+    {
+      "phase": "setup",
+      "detail": "Runner initially selected repository parent one level too shallow; FileNotFoundError before compile. Corrected parents[2] to parents[3], recreated owned stage and reran successfully."
+    },
+    {
+      "phase": "environment_inspection",
+      "detail": "ps process inspection denied by sandbox; no background jobs were launched and subprocess build/run returned."
+    },
+    {
+      "phase": "semantic_negative_controls",
+      "detail": "All 30 finite/range-invalid pairs accepted by actual dispatcher. This is the retained validation gap, not an unexpected harness failure."
+    }
+  ],
+  "no_jobs": true,
+  "additional_hashes": {
+    "experiments/oversampling-efficiency-round4/agents/069/README.md": "7b8c35a22b762015d2faf74fe87dcc4eacce0829945ae4f659394543239bfdf8",
+    "experiments/oversampling-efficiency-round4/agents/069/observations.json": "c7b4d768c89264706de3a80367d5ad81ccee5686584d49192ae7326fcc742773",
+    "experiments/oversampling-efficiency-round4/agents/069/build.log": "534632090f69ee223ffecb764b55b36a8ae3cdf9a5ecee116769a619617010a4",
+    "/Users/cnolet/Documents/New project 2/FATSTACK-build/mpc-plugin-builder-sdk/framework/mpc_plugin.h": "d77aaf02e97d1e25ca852e4577c22f1a3edbae06d7c597fcb3c69ea296e27492"
+  }
+}

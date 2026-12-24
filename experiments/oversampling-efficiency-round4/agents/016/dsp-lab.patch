@@ -1,0 +1,50 @@
+--- /dev/null
++++ b/src/dsp_lab/include/dsp_lab/runtime_epoch_history.hpp
+@@ -0,0 +1,37 @@
++#pragma once
++#include <array>
++#include <cstddef>
++#include <cstdint>
++#include <limits>
++#include <type_traits>
++namespace dsp_lab { namespace runtime {
++// Private proposal: owned logical history; stale reads return the supplied reset value.
++template<class T,std::size_t Capacity,class Epoch=std::uint64_t>
++class EpochHistory {
++    static_assert(Capacity>0,"nonzero history capacity");
++    static_assert(std::is_unsigned<Epoch>::value,"unsigned epoch required");
++    std::array<T,Capacity> values_{};
++    std::array<Epoch,Capacity> tags_{};
++    T resetValue_{};
++    Epoch epoch_=1;
++    std::uint64_t resetCount_=0,tagClears_=0;
++public:
++    explicit EpochHistory(T resetValue=T{}):resetValue_(resetValue){}
++    void reset() noexcept {
++        ++resetCount_;
++        if(epoch_==std::numeric_limits<Epoch>::max()) {
++            tags_.fill(Epoch(0));tagClears_+=Capacity;epoch_=1;
++        } else ++epoch_;
++    }
++    void write(std::uint64_t position,const T& value) noexcept {
++        const auto slot=std::size_t(position%Capacity);
++        values_[slot]=value;tags_[slot]=epoch_;
++    }
++    T read(std::uint64_t position)const noexcept {
++        const auto slot=std::size_t(position%Capacity);
++        return tags_[slot]==epoch_?values_[slot]:resetValue_;
++    }
++    std::uint64_t resets()const noexcept{return resetCount_;}
++    std::uint64_t tagClears()const noexcept{return tagClears_;}
++};
++}}
+--- /dev/null
++++ b/docs/proposals/epoch-history.md
+@@ -0,0 +1,7 @@
++# Private EpochHistory proposal
++
++`EpochHistory<T, Capacity, Epoch=uint64_t>` owns a fixed-capacity circular history. `write(position,value)` and `read(position)` address `position % Capacity`; positions have caller-defined frame units. It has the same overwrite semantics as an ordinary ring, not random-access age validation. `reset()` logically fills all slots with the immutable constructor reset value. Reads of stale tags return that value by value, with no arithmetic. This preserves finite and nonfinite floating words in tested trivially copyable scalar types. It does not expose a mutable reference or contiguous view.
++
++Capacity must be positive, Epoch unsigned. Construction zero-initializes storage once. Ordinary reset increments an epoch, performing no value-array clear. At Epoch maximum, reset clears all tags before epoch reuse, preventing resurrected stale values; this uncommon reset is O(Capacity). `tagClears()` counts slot tag writes, not bytes or CPU. `resets()` is diagnostic only and may wrap naturally. No allocation, locks, exceptions or external ownership; storage includes one tag per slot, and each read adds a tag branch. Single-thread access is required. Caller owns chronology, delays, replay, processing latency and complete reset of other algorithm state. The template does not reset CMSIS FIR internals and cannot replace an externally addressed FIR state buffer.
++
++Example: create `EpochHistory<float,128> h; h.write(3,-0.f); h.reset(); assert(h.read(3)==0.f);`. Callers needing nonzero default Frame fields must supply an exact value; zero initialization is not an acceptable substitute for e.g. knee0.9/gain1. This standalone mechanism is not integrated into Fatstack and changes no gain, FIR, controls or latency. Build the retained probe to compare uint8 rollover against eager clearing.

@@ -1,0 +1,9 @@
+# Dirty live-history handover (private experimental proposal)
+
+`bool CmsisFirF32::copySignalHistoryDirtyFrom(const CmsisFirF32&) noexcept` requires configured equal coefficient words, maximum block, stride and storage extent. Rejects incompatibility without writes. Compares exact Float32 words in the first `numTaps-1` delay cells and copies contiguous unequal runs, preserving signed zero and NaN payload bytes. No allocation, arithmetic or latency. Caller owns distinct instances and must not process concurrently. Cumulative public diagnostic counters count comparison attempts and copied words; reset clears state but not counters.
+
+CMSIS state is allocated as `numTaps + maximumBlock - 1 + 8` words by the baseline. This experiment qualifies the hypothesis that only the prefix `numTaps-1` survives the next process call; scratch and padding are not copied. The current native object tests establish this only for their declared finite cohort, not a vendor-wide layout proof. Historical f32 source hashes remain available but f32 C sources are absent from the shared sparse checkout. Do not promote to another backend, compiler object or ARM execution without its layout/source proof and whole consumer checks.
+
+Dirty history is not merely the most recent block: block-size1 can still need every preceding tap. The negative implementation intentionally copies only one live word. After divergent histories the candidate may copy the entire live prefix. It always scans that prefix and existing coefficient compatibility still scans all coefficients. No CPU improvement follows from fewer copied words.
+
+Configure and reserve/reset retain the baseline contracts. Existing full-state `copySignalStateFrom` is unchanged. No wrapper, control, gain, reported latency or topology change. Run the Fatstack worker019 adapter for a reproducible example and negative controls.

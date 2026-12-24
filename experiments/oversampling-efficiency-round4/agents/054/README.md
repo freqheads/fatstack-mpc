@@ -1,0 +1,9 @@
+# Worker 054: selected 1× setup deferral is not RT transparent
+
+The actual copied corrected CMSIS wrapper already avoids detector observations at ceiling 0 (selected 1×). Detector queues are inline members and do not individually allocate. All FIR factors are nevertheless configured during prepare.
+
+The candidate conditionally defers that bank using a private DSP Lab PreparationGate. Prepare falls from 587 allocations / 317,144 requested bytes to 287 / 248,904. Initial 1× callbacks allocate zero for both. The first live upshift incurs **300 candidate audio-callback allocations**, versus zero baseline. Remaining tested callbacks allocate zero. This rejects naive allocation deferral for arbitrary live changes. It does not demonstrate CPU savings.
+
+Both contraction-off and native compiler-default builds produce byte-identical complete candidate/baseline output across 10,752 stereo frames with live ceilings 1×→8×→1×→2×→4×→1×→8×, startup silence and driven stereo. SHA256: `295f7ca1a6d5d8bc32ca0c3074cc1e631e7cf70d19721b70f17d59bc84bac7e8`. Existing 17 parameters and 32-frame source latency constant remain. No fresh release, actual MPC, rate/reset, listening or complete-fidelity acceptance was performed. Detector bypass is source-derived; allocation counters execute actual wrapper code.
+
+`consumer.patch` and `dsp-lab.patch` reproduce the isolated implementation and generic API contract. `run.py` builds and runs both policies using the preserved CMSIS recipe. Run with `/private/tmp/fatstack-1.3-release-venv/bin/python experiments/oversampling-efficiency-round4/agents/054/run.py` after moving/removing this worker’s owned `/private/tmp/fatstack-r4-054` scratch stage; it refuses reuse. Dense outputs were hashed then deleted. `result.json` retains commands, scalars, limitations and hashes. No production/shared edits, jobs, device operations or clocks.

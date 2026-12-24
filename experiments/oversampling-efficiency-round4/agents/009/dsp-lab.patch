@@ -1,0 +1,55 @@
+--- /dev/null
++++ b/src/dsp_lab/include/dsp_lab/runtime_stereo_phase_f32.hpp
+@@ -0,0 +1,40 @@
++#pragma once
++#include "runtime_fir_f32.hpp"
++#include <array>
++namespace dsp_lab { namespace runtime {
++// Independent channel state; phase-major scheduling with one stereo source visit.
++template<class Kernel> class StereoPhaseF32 {
++    std::array<std::vector<Kernel>,2> kernels_;
++    std::array<std::vector<float>,2> packed_;
++    std::vector<float> scratch_;
++    std::size_t maximum_=0;
++    unsigned factor_=0;
++public:
++    void configure(const std::vector<float>& coefficients,unsigned factor,std::size_t maximum) {
++        if(!factor||factor>255||coefficients.size()<factor||!maximum||maximum>UINT32_MAX/factor)
++            throw std::invalid_argument("Invalid stereo polyphase dimensions");
++        fir32_detail::stateSize(coefficients.size(),maximum*factor,factor);
++        factor_=factor;maximum_=maximum;scratch_.assign(maximum,0.f);
++        for(unsigned c=0;c<2;++c){
++            kernels_[c]=std::vector<Kernel>(factor);packed_[c].assign(maximum,0.f);
++            for(unsigned p=0;p<factor;++p){std::vector<float> taps;
++                for(std::size_t k=p;k<coefficients.size();k+=factor)taps.push_back(coefficients[k]);
++                kernels_[c][p].configure(taps,maximum);
++            }
++        }
++    }
++    void reset() noexcept {for(auto& bank:kernels_)for(auto& k:bank)k.reset();}
++    // Reader(n) yields an indexable stereo pair. Called exactly count times.
++    // No allocation; outputs must be distinct, valid for count*factor floats.
++    template<class Reader> bool process(Reader read,float* left,float* right,std::size_t count) {
++        if(!factor_||count>maximum_||(!left&&count)||(!right&&count)||left==right)return false;
++        for(std::size_t n=0;n<count;++n){const auto x=read(n);packed_[0][n]=float(x[0]);packed_[1][n]=float(x[1]);}
++        std::array<float*,2> out{left,right};
++        for(unsigned p=0;p<factor_;++p)for(unsigned c=0;c<2;++c){
++            if(!kernels_[c][p].process(packed_[c].data(),scratch_.data(),count))return false;
++            for(std::size_t n=0;n<count;++n)out[c][n*factor_+p]=scratch_[n];
++        }
++        return true;
++    }
++};
++}}
+--- /dev/null
++++ b/docs/proposals/stereo-phase-f32.md
+@@ -0,0 +1,9 @@
++# StereoPhaseF32 private proposal
++
++`StereoPhaseF32<Kernel>::configure(coefficients, factor, maximum)` accepts newest-first interpolation coefficients, integer factor 1–255 and maximum base-rate block frames. Coefficient scale belongs to the caller. Dimensions use the existing FIR validation. Configuration allocates; process/reset do not allocate. Each channel has independent existing Kernel instances for each phase. No shared signal state or channel equality assumption is introduced.
++
++`process(reader, left, right, count)` obtains each stereo source pair exactly once, casts each component to Float32 once and executes phase-major/channel-minor FIR calls. Reader returns an indexable value pair and must not throw; it cannot mutate output/state. Output buffers each hold `count*factor` floats and must be nonoverlapping; input storage exposed by reader must not alias output. Pointer identity is checked but arbitrary overlapping ranges remain a caller precondition. Count must be at most configured maximum. Invalid dimensions throw; invalid processing returns false. If a Kernel fails after processing begins the state is not transactional. No allocation or implicit latency is added; interpolation timing and arithmetic are those of the supplied Kernel. Reset zeroes every kernel; packed/scratch values are overwritten before use. Instances are non-reentrant and single-owner; move/copy behavior follows members.
++
++The proposal visits ring/AoS input frames once versus one visit per channel. It also shares one phase scratch buffer across both channel banks. This changes scheduling and scratch layout, not taps, summation order, clipping, gain or latency policy. It does not reduce the two required Float32 conversions per stereo frame. No generic performance claim follows from source-visit counts; cache/compiler effects and extra packing storage require later serial timings.
++
++Runnable example: the retained `agents/009/probe.cpp` configures identical CMSIS controls and this class, processes stereo source pairs, runs the existing Hermite clipper and decimator, and compares exact Float32 words. Whole-wrapper behavior, mono state sharing and full-consumer clocks remain outside that example.

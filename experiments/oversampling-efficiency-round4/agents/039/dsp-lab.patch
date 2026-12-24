@@ -1,0 +1,28 @@
+--- /dev/null
++++ b/src/dsp_lab/include/dsp_lab/runtime_stereo_equality_f32.hpp
+@@ -0,0 +1,17 @@
++#pragma once
++#include <cstddef>
++#include <cstring>
++namespace dsp_lab { namespace runtime {
++// Caller owns paired identical processing/state and must observe every FIR input.
++class StereoEqualitySinceResetF32 {
++    bool equal_=true;
++public:
++    void resetAfterPairedStateReset() noexcept { equal_=true; }
++    void invalidate() noexcept { equal_=false; }
++    bool valid() const noexcept { return equal_; }
++    bool observe(float left,float right) noexcept {
++        if(equal_ && std::memcmp(&left,&right,sizeof(float))!=0)equal_=false;
++        return equal_;
++    }
++};
++}}
+--- /dev/null
++++ b/docs/STEREO_EQUALITY_F32.md
+@@ -0,0 +1,5 @@
++# StereoEqualitySinceResetF32 (private proposal)
++
++observe(float,float) consumes one pair at the actual Float32 FIR boundary. Comparison is object-bit equality, including signed zero and NaN payloads. valid() latches false on divergence and never rejoins merely because recent samples match. Observe all warm/replay inputs. Identical processing, coefficients, controls, arithmetic and paired initial state are caller preconditions. Every shared render must copy ALL FIR signal states, not only output. ResetAfterPairedStateReset is permitted only after both actual channel states are reset identically; invalidate handles failed compatibility copies. No allocation, exceptions, ownership transfer or added latency. Nonfinite audio processing is outside this proposal's qualification.
++
++Example: reset both FIRs; resetAfterPairedStateReset(); observe each input pair; process left; if valid(), copy the left FIR state to right and output; otherwise process right. Resetting the token alone while states diverge is a caller contract violation.

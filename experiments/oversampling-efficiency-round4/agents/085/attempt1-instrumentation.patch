@@ -1,0 +1,21 @@
+--- LimiterIsland.h
++++ LimiterIsland-probe.h
+@@ -18,7 +18,8 @@
+ #include <cmath>
+ #include <cstdint>
+ 
+-class FatstackLimiterIsland {
++inline unsigned long long auditRendered[9]{};
++class FatstackLimiterIsland { public:
+     using Kernel=dsp_lab::runtime::CmsisFirF32;
+     struct Frame {
+         double input[2]{};
+@@ -44,7 +45,7 @@
+             for(int c=0;c<2;++c){up[c].configure(up32,unsigned(f),64);down[c].configure(down32,std::size_t(64*f),unsigned(f));}
+         }
+         void reset(){equalSinceReset=true;sharedFrames=0;for(int c=0;c<2;++c){up[c].reset();down[c].reset();}}
+-        void render(const std::array<Frame,128>& history,std::uint64_t start,int count) {
++        void render(const std::array<Frame,128>& history,std::uint64_t start,int count) { auditRendered[factor]+=count;
+             // Both channels use the same knee timeline. Keep the original
+             // double expression for ramps; finite positive constants cast exactly.
+             const float firstKnee=history[(start-16)&127].knee;

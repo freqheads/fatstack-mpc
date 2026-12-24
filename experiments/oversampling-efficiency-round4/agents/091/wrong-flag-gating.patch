@@ -1,0 +1,11 @@
+--- a/src/LimiterIsland.h
++++ b/src/LimiterIsland.h
+@@ -142,7 +142,7 @@
+             return float(post*delayed.gain);
+         }
+         const float x=float(paths[std::size_t(selected-1)].output[channel][n]);
+-        const double y=fatstackDynamics::multiply(x,fatstackMath::decibels(-.1f));
++        const double y=delayed.post?fatstackDynamics::multiply(x,fatstackMath::decibels(-.1f)):x;
+         return float(y*delayed.gain);
+     }
+     void change() {

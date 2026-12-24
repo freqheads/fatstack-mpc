@@ -1,0 +1,35 @@
+{
+  "utc": "2026-12-24T16:52:36.947065+00:00",
+  "objective": "Test full compiled physically retimed reference convergence, not only clipper.",
+  "valid_domain": "48k base, integer8/16 expansion, internal factor1, native48k retained compressor/HP decay anchor; Color/HP bias32base periods and64base chunk count scaled. Float control states retained intentionally; not a Double oracle.",
+  "cases": [
+    "held",
+    "automation"
+  ],
+  "base_frames": 40800,
+  "base_rate": 48000,
+  "factors": [
+    8,
+    16
+  ],
+  "block_base": 128,
+  "policies": [
+    "off",
+    "sdkdefault"
+  ],
+  "controls": [
+    90,
+    70,
+    6
+  ],
+  "events": "Historical actual host applies Fatness90 Color95 Gain12 before sample .75*rate, split callbacks exactly. Output/Mix/AutoGain host defaults unchanged.",
+  "signal": "Globalphase0 sin997*.5 +sin10501*.24 stereo right\u2212.61, startup0.025s, activeuntil0.79s, injected impulses2048:2052 +.7, complete tail.",
+  "resampling": "Blackman firwin128*f+1 cutoff.98/f; centered SciPy resample_poly; inputFloat32/outputFloat32. No fit, normalization or trimming; raw and separate analytical32base zero-padding retained as scalar scores.",
+  "gate": "Existing complete-record score engineering gates RMS\u221270/peak\u221245/worst10ms\u221255/SNR60; no hearing threshold.",
+  "limits": [
+    "Native48k anchor differs from nominal continuous-time design.",
+    "Float control smoothing and coefficient rounding may prevent convergence.",
+    "44.1k constructor HP startup remains outside valid domain.",
+    "State topology and fastapprox remain shared, so even convergence is not independent ideal truth."
+  ]
+}

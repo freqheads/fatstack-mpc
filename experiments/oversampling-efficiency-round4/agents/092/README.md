@@ -1,0 +1,11 @@
+# Worker 092: signed-zero and nonfinite provenance
+
+The current root candidate is `/private/tmp/fatstack-r4-transparency-holds`, with `long` and `support` source snapshots and a shared private DSP Lab tree. PLAN.json freezes exact source hashes before this worker's compilation; this is not a final root execution lock.
+
+The compiled witness rejects a zero-normalized comparator: `-0` versus `+0` compares numerically equal but word-unequal. Float narrowing, finiteSaturate and the LUT retain negative zero in the tested case (`0x80000000`); signed quiet NaNs both clip to `0x00000000`, so exact NaN odd symmetry fails. The actual variation guard rejects NaN and remains invalid for 80 subsequent finite frames, accepting the 81st. These are boundary tests, not whole-plugin processing or hardware evidence.
+
+[source-graph.json](source-graph.json) traces input containment, casts, stereo sharing, LUT, detector, FIR calls, output containment and state restoration. Worker040's actual CMSIS antiphase witness rejected signed-zero sharing; worker042 classifies witness eligibility (not a source-path proof); worker069 actually restored/read back state but made zero audio calls; worker071 demonstrated compiler expression sensitivity while external CMSIS objects remained separately compiled. Those are prior records, not rerun results here. Invalid-state audio was never attempted.
+
+The private DSP Lab addition supplies exactFloatWord with API and contract documentation and a reproducible additive patch. No production/shared sources changed. Run `python3 experiments/oversampling-efficiency-round4/agents/092/run.py` only with a fresh owned stage; it deliberately refuses to replace the existing stage. Sources in temporary paths are currently required. `finish.py` writes the source graph and final result. No timing, network, Git, device operations, corpus, active jobs, or promotion claims.
+
+Retained gap: the CMSIS source path in resources was unavailable during audit; no vendor nonfinite or denormal execution was done. Compiler policy is contraction-off/no-fast-math only. Current root state semantics and full detector/island/wrapper processing were source-audited, not newly executed. The signed-zero comparator is a sensitive negative control, not a proposed policy relaxation.

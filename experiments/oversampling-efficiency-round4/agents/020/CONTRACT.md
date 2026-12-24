@@ -1,0 +1,7 @@
+# Cascaded finite-support replay
+
+`size_t cascadeReplayFrames(size_t upLast, size_t downLast, unsigned factor)` returns a conservative base-frame replay count for a phase-aligned zero-insert interpolation FIR, a memoryless map, and phase-zero decimation FIR. Arguments are high-rate last possibly nonzero tap indices and a positive integer rate factor. It returns ceil((upLast+downLast)/factor), rejects zero factor or support-addition overflow with invalid_argument, allocates nothing and owns no state. It is not a bound for stateful nonlinear stages, different decimation phase, arbitrary rate converters or recursive filters. Conservatively counting nominal support is allowed; omitting nonzero edge taps is not.
+
+Warm from zero state using the exact original inputs, per-phase controls and numerical policy for at least the returned number of preceding base frames before consuming output. Missing startup history must mean the same exact zero/control padding as the original engine. Output latency and arithmetic are untouched. This API establishes a support bound, not a measured CPU benefit, fidelity or a claim of minimality for arbitrary coefficients.
+
+Example: two FIRs of length 32*factor+1 return 64 base frames at factors 2,4,8. The accompanying Fatstack-owned probe uses actual CMSIS objects and its sound-specific taps and control timeline. Replaying 63 fails the nonzero earliest-support witness. The existing64-frame warmup is therefore not shortened.

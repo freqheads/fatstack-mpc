@@ -1,0 +1,26 @@
+{
+  "utc": "2026-12-24T17:01:43.188507+00:00",
+  "assignment": "035 state-divergence sentinel before handover",
+  "question": "Can exact current state/output checks reject stale, reset, phase and hidden-state handovers without inventing a sonic cutoff?",
+  "scope": "Standalone same-representation exact Float32 snapshots and caller attestations, not actual CMSIS or factor equivalence",
+  "cases": 2000,
+  "required_keys": [
+    "epoch",
+    "frame",
+    "plan",
+    "layout",
+    "sample_rate",
+    "factor",
+    "phase"
+  ],
+  "criteria": "All declared negative controls must reject, exact finite snapshots accept once only, hidden delay state divergence must reject despite equal present outputs",
+  "policies": [
+    "contraction-off/no-fast-math",
+    "SDK-default wrapper header policy"
+  ],
+  "limits": [
+    "No cross-factor state mapping supplied: differing factors reject",
+    "Complete state attestation is caller precondition, not mechanically proven",
+    "No CPU, fidelity, actual wrapper, MPC or listening claim"
+  ]
+}

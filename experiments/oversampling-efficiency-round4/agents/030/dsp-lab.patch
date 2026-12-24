@@ -1,0 +1,36 @@
+--- /dev/null
++++ b/src/dsp_lab/include/dsp_lab/runtime_phase_step_bound.hpp
+@@ -0,0 +1,23 @@
++#pragma once
++#include <algorithm>
++#include <cmath>
++#include <stdexcept>
++#include <vector>
++namespace dsp_lab { namespace runtime {
++// A real-arithmetic FIR model bound. Does not include implementation rounding.
++class PhaseStepBound {
++ double dc_=0,l1_=0,derivative_=0;
++public:
++ PhaseStepBound(const std::vector<double>& a,const std::vector<double>& b){
++  if(a.empty()||a.size()!=b.size())throw std::invalid_argument("phase support mismatch");
++  std::vector<double> d(a.size());
++  for(std::size_t k=0;k<a.size();++k){if(!std::isfinite(a[k])||!std::isfinite(b[k]))throw std::invalid_argument("nonfinite coefficient");d[k]=b[k]-a[k];dc_+=d[k];l1_+=std::abs(d[k]);}
++  double tail=0;for(std::size_t k=d.size();k-->1;){tail+=d[k];derivative_+=std::abs(tail);}
++ }
++ double bound(double peak,double slope,double anchor)const{
++  if(!std::isfinite(peak)||!std::isfinite(slope)||!std::isfinite(anchor)||peak<0||slope<0||std::abs(anchor)>peak)throw std::invalid_argument("invalid observation");
++  return std::min(peak*l1_,std::abs(dc_)*std::abs(anchor)+slope*derivative_);
++ }
++ double dcLeak()const{return dc_;} double coefficientL1()const{return l1_;} double derivativeL1()const{return derivative_;}
++};
++}}
+--- /dev/null
++++ b/docs/phase-step-bound.md
+@@ -0,0 +1,7 @@
++# PhaseStepBound proposal
++
++`PhaseStepBound(a,b)` accepts equal, nonempty finite double FIR rows representing adjacent phases on the same current/past input support. It allocates only during configuration. `bound(peak,slope,anchor)` requires finite nonnegative peak and slope, and `abs(anchor)<=peak`. Peak bounds all support samples; slope bounds every adjacent input difference through that support. The result bounds the real-arithmetic absolute difference between the two FIR phase outputs. Constructor and invalid observations throw `invalid_argument`. No processing allocation, mutable history, reset, ownership transfer, or added signal latency exists. Inputs are copied into scalar plan values.
++
++Writing `d=b-a`, the identity is `sum(d*x)=sum(d)*x0-sum(tail(d)*delta(x))`. Thus phase DC leakage must remain: a slope-only bound can be zero for constant input even when phase sums differ. The peak-only triangle bound is also valid, so the API returns the minimum. This is a mathematical FIR model, not directed interval arithmetic. The probe separately permits a declared double-rounding diagnostic slack; the API includes no CMSIS Float/FMA rounding budget. It cannot certify aliasing, clipping, knee automation, fidelity, or switching between factors. The final phase-to-next-frame edge needs the next input and is outside a past-only caller's domain. It does not broaden finite-only contracts.
++
++Example: `PhaseStepBound({.25,.75},{.5,.5}).bound(1,.1,.4)` returns a model derivative bound. Build the retained `probe.cpp` against the private source tree. A real selector additionally needs complete support, filter/clipper/knee/downsampler/state error bounds, explicit acceptance policy and complete-consumer validation. No hearing threshold is selected here.

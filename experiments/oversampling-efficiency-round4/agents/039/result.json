@@ -1,0 +1,137 @@
+{
+  "worker": "039",
+  "status": "bounded-kernel-probe",
+  "source_hashes": {
+    "/private/tmp/fatstack-r3-post-balanced/src/LimiterIsland.h": "96f2d0fa1169157b754c072c152e89f5a9db55e4a35cf196caa90fe72c4c6741",
+    "/private/tmp/fatstack-r3-post-balanced/src/GuardbandCoefficients.h": "f5086d763beda288b1d171c80edef31a92bcf1c68f175183ff4f668906db423d",
+    "/private/tmp/fatstack-r4-039/dsp-lab/src/dsp_lab/include/dsp_lab/runtime_cmsis_fir_f32.hpp": "998ed4abe975aa38e55629f6c84e9e7fe6a0d72db250b7d8e07b25dc781b2147",
+    "/private/tmp/fatstack-r4-039/dsp-lab/src/dsp_lab/include/dsp_lab/runtime_fir_f32.hpp": "9d437f12b5acf54dcaf816cea537a572b6b1f428e3b1991e2c5d5a4f084db087",
+    "/private/tmp/fatstack-r4-039/dsp-lab/src/dsp_lab/include/dsp_lab/runtime_stereo_equality_f32.hpp": "c706eea95e1d06610527d7c3ffc94401f2870d9a38dcad36a356aff0910f42b5",
+    "/private/tmp/fatstack-r4-039/PathProbe.hpp": "f49cdceb0faa4bfbed40f45b7fe3fb8a61dfd1e445e663bb72aaf301728eb3c1"
+  },
+  "commands": [
+    "/private/tmp/fatstack-1.3-release-venv/bin/python /private/tmp/fatstack-r4-039/create.py",
+    "/private/tmp/fatstack-1.3-release-venv/bin/python experiments/oversampling-efficiency-round4/agents/039/run.py"
+  ],
+  "results": [
+    {
+      "policy": "contract-off",
+      "compile_argv": [
+        "clang++",
+        "-std=c++17",
+        "-isystem",
+        "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1",
+        "-O2",
+        "-ffp-contract=off",
+        "-fno-fast-math",
+        "-D__GNUC_PYTHON__",
+        "-DDISABLEFLOAT16",
+        "-DARM_MATH_NEON",
+        "-DARM_MATH_LOOPUNROLL",
+        "-I/private/tmp/fatstack-r4-039/dsp-lab/src/dsp_lab/include",
+        "-I/private/tmp/fatstack-r2-cmsis/Include",
+        "-I/private/tmp/fatstack-r2-cmsis/PrivateInclude",
+        "-I/private/tmp/fatstack-r2-cmsis/ComputeLibrary/Include",
+        "/private/tmp/fatstack-r4-039/probe.cpp",
+        "/private/tmp/fatstack-r2-023/objects/arm_fir_f32.o",
+        "/private/tmp/fatstack-r2-023/objects/arm_fir_init_f32.o",
+        "/private/tmp/fatstack-r2-023/objects/arm_fir_decimate_f32.o",
+        "/private/tmp/fatstack-r2-023/objects/arm_fir_decimate_init_f32.o",
+        "-o",
+        "/private/tmp/fatstack-r4-039/contract-off"
+      ],
+      "build_returncode": 0,
+      "diagnostics": "",
+      "run_returncode": 0,
+      "scalars": {
+        "exact_mismatches": 0,
+        "naive_rejoin_mismatches": 269,
+        "shared_frames": 1677,
+        "shared_after_divergence_before_reset": 0,
+        "shared_after_reset": 1101,
+        "signed_zero_rejections": 9,
+        "output_fnv1a64": 11417576798454765663
+      },
+      "binary_sha256": "8e5d042087639e61997c3af618f9e901e11432beb3dc47f0432e11380fce3324"
+    },
+    {
+      "policy": "native-default",
+      "compile_argv": [
+        "clang++",
+        "-std=c++17",
+        "-isystem",
+        "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1",
+        "-O2",
+        "-D__GNUC_PYTHON__",
+        "-DDISABLEFLOAT16",
+        "-DARM_MATH_NEON",
+        "-DARM_MATH_LOOPUNROLL",
+        "-I/private/tmp/fatstack-r4-039/dsp-lab/src/dsp_lab/include",
+        "-I/private/tmp/fatstack-r2-cmsis/Include",
+        "-I/private/tmp/fatstack-r2-cmsis/PrivateInclude",
+        "-I/private/tmp/fatstack-r2-cmsis/ComputeLibrary/Include",
+        "/private/tmp/fatstack-r4-039/probe.cpp",
+        "/private/tmp/fatstack-r2-023/objects/arm_fir_f32.o",
+        "/private/tmp/fatstack-r2-023/objects/arm_fir_init_f32.o",
+        "/private/tmp/fatstack-r2-023/objects/arm_fir_decimate_f32.o",
+        "/private/tmp/fatstack-r2-023/objects/arm_fir_decimate_init_f32.o",
+        "-o",
+        "/private/tmp/fatstack-r4-039/native-default"
+      ],
+      "build_returncode": 0,
+      "diagnostics": "",
+      "run_returncode": 0,
+      "scalars": {
+        "exact_mismatches": 0,
+        "naive_rejoin_mismatches": 269,
+        "shared_frames": 1677,
+        "shared_after_divergence_before_reset": 0,
+        "shared_after_reset": 1101,
+        "signed_zero_rejections": 9,
+        "output_fnv1a64": 11417576798454765663
+      },
+      "binary_sha256": "21dbbac9a8adf51aaf9f37f492693a10abf81f2b12d0d14bed181aae055a383f"
+    }
+  ],
+  "limits": [
+    "Extracted actual Path with real CMSIS up/down FIR and production guardband/clipper; no full plugin qualification.",
+    "Native-default C++ policy uses prebuilt contraction-off CMSIS objects; not a rebuilt SDK-default complete control.",
+    "No clocks, CPU claim, hardware, music or retained audio corpus.",
+    "No production edits: unconditional FIR postgain, 17 IDs, Output trim and 32-frame latency are outside this extracted path and untouched.",
+    "No opportunistic finite-history rejoin: only paired actual FIR reset re-enables sharing.",
+    "Nonfinite processing unqualified."
+  ],
+  "jobs_running": false,
+  "retained_file_sha256": {
+    "run.py": "e9560ca37ef818e8fdb7d7c9f3e98fa5af36d4397b76d382aa5dd2f61536805a",
+    "GuardbandCoefficients.h": "f5086d763beda288b1d171c80edef31a92bcf1c68f175183ff4f668906db423d",
+    "create.py": "b90e3733ca41eced17962b8ad3392694a24668e693f38fed873eafc3715c9a0c",
+    "probe.cpp": "6bb7bfded6972e81700cf9592d9b127c0b49058b1d25f75af8d2f48af0dd1a87",
+    "dsp-lab.patch": "a4f912f97754d9415cfc8ab4de42f5419d28887f4f02b95c16daea11bab19718",
+    "PathProbe.hpp": "f49cdceb0faa4bfbed40f45b7fe3fb8a61dfd1e445e663bb72aaf301728eb3c1",
+    "initial-build-failure.json": "8acf69f54c82014c651eb7e05bdd46a9ffda915bd6b3cda3a57f96fee1be34e4",
+    "source-lock.json": "e028045d56a3204fb6f55f8adc8f5c83985b72ea1a18f4d79e6ee382b631b083",
+    "private-dsp-lab/docs/STEREO_EQUALITY_F32.md": "d75931adcd749666fead79ad79607ad0535841c0b143860cbc7ac673fcc9fa9d",
+    "private-dsp-lab/src/dsp_lab/include/dsp_lab/runtime_stereo_equality_f32.hpp": "c706eea95e1d06610527d7c3ffc94401f2870d9a38dcad36a356aff0910f42b5"
+  },
+  "freeze_note": "Baseline and candidate Path/header hashes locked before probe compilation. Probe/run script hashes retained after execution; not a prospective input-byte lock.",
+  "initial_failure": "initial-build-failure.json: missing standard C++ header path; fixed with explicit SDK isystem include.",
+  "cohort": {
+    "factors": [
+      2,
+      4,
+      8
+    ],
+    "callback_frames": [
+      1,
+      37,
+      64
+    ],
+    "frames_per_case": 512,
+    "reset_frame": 256,
+    "divergence_frame": 64,
+    "signed_zero_frame": 384,
+    "full_stereo_samples_per_policy": 9216
+  },
+  "reproduce": "Run retained create.py to stage copied actual baseline DSP Lab and extracted Path; copy retained probe.cpp into /private/tmp/fatstack-r4-039; run retained run.py. Baseline/objects are temporary dependencies and may later disappear."
+}

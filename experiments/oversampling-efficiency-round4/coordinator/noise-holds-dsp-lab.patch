@@ -1,0 +1,15 @@
+--- a/src/dsp_lab/include/dsp_lab/runtime_lti_variation_guard.hpp
++++ b/src/dsp_lab/include/dsp_lab/runtime_lti_variation_guard.hpp
+@@ -42,9 +42,9 @@
+  double errorBound(const VariationSummary& s)const {
+   return (mass+roundingRelative)*s.peak+firstMoment*s.slope+curvatureL1*s.curvature;
+  }
+- bool allows(const VariationSummary& s,double relativeBudget,double absoluteBudget)const {
+-  if(!s.finite||!std::isfinite(s.peak)||!std::isfinite(s.slope)||!std::isfinite(s.curvature)||s.peak<0||s.slope<0||s.curvature<0||!std::isfinite(relativeBudget)||!std::isfinite(absoluteBudget)||relativeBudget<0||absoluteBudget<0)return false;
+-  const double bound=errorBound(s);return std::isfinite(bound)&&bound<=absoluteBudget&&bound<=relativeBudget*s.peak;
++ bool allows(const VariationSummary& s,double relativeBudget,double absoluteBudget,double referenceFloor=0)const {
++  if(!s.finite||!std::isfinite(s.peak)||!std::isfinite(s.slope)||!std::isfinite(s.curvature)||s.peak<0||s.slope<0||s.curvature<0||!std::isfinite(relativeBudget)||!std::isfinite(absoluteBudget)||relativeBudget<0||absoluteBudget<0||!std::isfinite(referenceFloor)||referenceFloor<0)return false;
++  const double bound=errorBound(s);return std::isfinite(bound)&&bound<=absoluteBudget&&bound<=relativeBudget*std::max(s.peak,referenceFloor);
+  }
+ };
+ inline LtiSecondDifferenceModel makeLtiSecondDifferenceModel(const std::vector<float>& up,const std::vector<float>& down,unsigned factor,std::size_t nativeDelay){

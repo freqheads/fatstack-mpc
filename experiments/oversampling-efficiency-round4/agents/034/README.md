@@ -1,0 +1,11 @@
+# Worker 034: interval softclip around a biased operating point
+
+The private shared proposal bounds the **analytic fixed-knee tanh softclip model**, using the smallest absolute input in the entire bias±radius interval. It falls back to the global derivative bound of one whenever the interval crosses the knee. A center-only derivative is unsafe when moving toward the knee, even for a small signal riding on DC.
+
+Both contraction-off and SDK-default native header policies pass 46,666 long-double model sample checks with zero diagnostic interval violations. Center-only derivative bounds miss 3,018 samples; assuming a small zero-centered excursion is linear while ignoring its DC bias misses 20,367. Eight malformed/nonfinite/domain inputs reject. A changing-knee witness escapes the fixed-knee interval, so the contract explicitly forbids knee automation within one bound. The phase-varying biased HF probe is included; no rendered audio is retained.
+
+This is **not** a formal outward-rounded interval implementation: double libm and a predeclared 64-epsilon diagnostic allowance remain assumptions. It does not bound the production Float LUT/Hermite clipper, FIR state/rounding, aliasing, factor changes, full-plugin output or CPU. Model success is not fidelity improvement over 1×, a hearing threshold or hardware acceptance. Existing 8 kHz Color, 44.1 kHz startup and response failures remain untouched.
+
+The compiled generic header and contract are in the actual private DSP Lab source tree `/private/tmp/fatstack-r4-034/dsp-lab`; the reproducible addition-only patch also contains a runnable example. No production/shared SDK/shared checkout or dependency pin changed. First successful hash-only reporting is preserved as `attempt1-*`; the prospective reporting amendment only mirrors identical JSON to stderr. Both attempts have identical output hashes, and final scalar streams are retained in `runs.json`.
+
+Run `/private/tmp/fatstack-1.3-release-venv/bin/python experiments/oversampling-efficiency-round4/agents/034/run.py` from the repository. It uses maintained DSP Lab compiler and temporary workspace APIs, compiles only against the actual private source tree, and runs no timing. Temporary binaries are disposed by that API.

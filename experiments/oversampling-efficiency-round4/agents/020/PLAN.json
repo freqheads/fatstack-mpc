@@ -1,0 +1,28 @@
+{
+  "utc": "2026-12-24T16:26:29.773034+00:00",
+  "question": "Can actual cascaded FIR support justify less than existing64baseframes replay?",
+  "factors": [
+    2,
+    4,
+    8
+  ],
+  "replay_frames": [
+    0,
+    16,
+    32,
+    63,
+    64
+  ],
+  "signals": [
+    "signed earliest-support impulse",
+    "biased HF",
+    "driven pseudo-random stereo",
+    "silence-tail"
+  ],
+  "knee": "positive .35+.05*((t/7)%9) with linear phase interpolation at t-16",
+  "switch_frame": 256,
+  "future_frames": 128,
+  "scoring": "Complete128futureframes stereo exact Float words; no fit/trim; replay outputs excluded because they are intentionally discarded warmup, not selected record samples",
+  "controls": "Actual CMSIS interpolation+memoryless softclip+decimator with unconditional Float minus0.1dB then double delayed gain",
+  "scope": "Kernel state warmup only, not wrapper/livehandover/CPU or quality; old8k44.1k failures remain"
+}

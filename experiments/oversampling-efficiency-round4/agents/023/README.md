@@ -1,0 +1,13 @@
+# Worker 023: finite-triplet detector mask
+
+A private DSP Lab `FiniteTripletMask<64>` snapshots the left/right/knee finite flags for an immutable pending block. Detector consumers may reuse those flags while keeping the original sequential queue pushes and comparison grouping. Token and bounds checks reject stale requests; caller-owned tokens require unique live identities and unchanged source bytes.
+
+Both contraction-off and compiler-default header builds pass 131,072 detector decisions and 262,144 mask lookups each with zero mismatches. The probe includes stereo asymmetry, knee changes, quiet NaN/Inf, signed zero, subnormals, startup/reset and up to 64 pre-observed frames before commitment. Each policy retains 28,401 invalid-request rejections, 146 resets and 846 nonfinite triplets. Omitting the right finite check changes 506 classifications, establishing a sensitive negative control. This negative is at the classification boundary, not a reported count of changed plugin output samples.
+
+The mask performs 393,216 component classifications. The reported 786,432 `two_consumer_direct_calls` is only an upper bound on source classification slots for two consumers: original short-circuit checks can execute fewer. Actual repeated consumers in the current plugin are not demonstrated, and mask writes, lookups and guards add work. **No CPU improvement is established.**
+
+The compiled include is only `/private/tmp/fatstack-r4-023/dsp-lab/src/dsp_lab/include`, in an actual copied DSP Lab source tree. The patch and byte-identical header/contract snapshots are retained here. `run.py` composes maintained DSP Lab `compare_programs`, provenance and disposable compilation workspaces; no binaries, generated audio or dense output corpus are retained by the probe.
+
+This is standalone detector evidence, not complete wrapper/audio, wheel, ARM or device qualification. The monotonic queue API specifies finite inputs; agreement on bounded quiet-NaN/Inf cases does not broaden that contract. Signaling-NaN exception timing is untested. The original 8 kHz Color, 44.1 kHz startup, passband and full-chain-reference limits remain open. No production, shared checkout, pin, UI, state, 17 IDs, Output trim, gain or 32-frame latency changes were made.
+
+Reproduce from the repository with `/private/tmp/fatstack-1.3-release-venv/bin/python experiments/oversampling-efficiency-round4/agents/023/run.py`. `LOCK.json` freezes source, plan, contract and flags before capture; `runs.json` retains exact commands, compiler identity, scalar streams and output hashes. No performance clock was used. No jobs remain.

@@ -1,0 +1,78 @@
+{
+  "worker_id": "048",
+  "status": "bounded_direct_scatter_equivalence_pass",
+  "question": "Polyphase phase-major scratch to contiguous decimator input; distinct from 009 stereo packing",
+  "mechanism": "Private DSP Lab PolyphaseScatterFirF32 and CmsisFirF32::processScattered write each phase directly into final time-interleaved high-rate buffer. CMSIS NEON destination stores change; coefficient/sample accumulation and history updates are retained. Standard decimation still receives contiguous high-rate input after nonlinear stage.",
+  "stage": "/private/tmp/fatstack-r4-048",
+  "private_dsp_lab": "/private/tmp/fatstack-r4-048/dsp-lab",
+  "runs": [
+    {
+      "policy": "strict",
+      "metrics": {
+        "cases": 12,
+        "high_rate_words_compared": 378560,
+        "output_words_compared": 81120,
+        "state_words_compared": 1800320,
+        "mismatches": 0,
+        "poison_failures": 0,
+        "negative_controls_detected": 12,
+        "baseline_scratch_stores": 378560,
+        "baseline_scratch_reads": 378560,
+        "candidate_scratch_stores": 0,
+        "candidate_scratch_reads": 0,
+        "stream_fnv1a64": "96cfeff5f10df7e7"
+      },
+      "binary_sha256": "fd6afa5e2c8b968dfef584318941af26339bfd9004332bf51a743716133abc19"
+    },
+    {
+      "policy": "default",
+      "metrics": {
+        "cases": 12,
+        "high_rate_words_compared": 378560,
+        "output_words_compared": 81120,
+        "state_words_compared": 1800320,
+        "mismatches": 0,
+        "poison_failures": 0,
+        "negative_controls_detected": 12,
+        "baseline_scratch_stores": 378560,
+        "baseline_scratch_reads": 378560,
+        "candidate_scratch_stores": 0,
+        "candidate_scratch_reads": 0,
+        "stream_fnv1a64": "fc775100643b3beb"
+      },
+      "binary_sha256": "a92ff933901c87e1e45401bc4f6763890f68c8f5ca02fa3da2a00f2ad1aa798a"
+    }
+  ],
+  "counters": "Structural executed sample counters, not hardware counters; each baseline phase result entails one scratch store/read, absent in candidate. Destination vector stores become scalar lane stores; no speedup inferred.",
+  "commands": [
+    "python3 agents/048/prepare.py",
+    "/private/tmp/fatstack-1.3-release-venv/bin/python agents/048/run.py"
+  ],
+  "exact_commands_file": "commands.json",
+  "failures_retained": [
+    "Initial run.py imported nonexistent sha256_file; corrected to actual dsp_lab.provenance.sha256 before measurements.",
+    "Initial C++ compile could not locate algorithm; explicit local SDK libc++ include fixed before measurements.",
+    "Post-probe review replaced destination pointer increments with size_t output indexing, avoiding formation of beyond-allocation pointers for final phase stores; both policies rerun with unchanged stream hashes."
+  ],
+  "limits": [
+    "No clocks or timing; no CPU speedup claim.",
+    "Kernel-only diagnostic clip uses std::tanh; exact production Hermite clip/full wrapper not run. Nonlinear placement is maintained, but sound/whole-consumer acceptance is not established.",
+    "Strict and compiler-default outputs have distinct hashes; only within-policy exactness claimed.",
+    "No MPC/ARM32 execution, hardware, listening, whole-plugin state/control/latency validation, or deployment.",
+    "No changes to known 8 kHz Color, 44.1 kHz startup or high-frequency response failures.",
+    "Diagnostic state snapshots allocate in probe only; production scatter path does not.",
+    "Temporary stage and input CMSIS source availability required; no network fallback.",
+    "Generic private API supports only pinned NEON body; output capacity/disjointness are caller preconditions for raw scatter."
+  ],
+  "no_jobs_running": true,
+  "artifacts": {
+    "metrics.json": "59a0ad5bb268bf116466d96d5adde1d4ffb0c5d5a92d888fda73bb92d686fdec",
+    "run.py": "6454dbd8de042b2b7bad24e4e5965a2a1e05ed2ace61e9838cf7b8935131a10b",
+    "probe.cpp": "9281654b92e9f90f232e5da7f661e5b62e30abfd8d6bd66d21362df29107d9cf",
+    "dsp-lab.patch": "2a0f12966336f5451f7a19f44edf88af46717835c5164e99bda7e1a5edbe34e8",
+    "commands.json": "04cfb0917d34fdab495537ddad7635c7a27b9b520b3c85f08b8da76de2b4df3e",
+    "README.md": "43d6fa775c052862c67d42d32f512301f69edc6280c631dd19cd11f3eaada85f",
+    "prepare.py": "9ff36738d3b6c4b5e2bd8b5bf3cc71e283ac9733c024a63dcb87a67d6f88e4c1",
+    "source-lock.json": "30a6d05d81c99081a804fd4bf5fcc3917ba8923979d179a31839c2e2ee6f79d1"
+  }
+}

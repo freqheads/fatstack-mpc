@@ -1,0 +1,86 @@
+--- a/src/dsp_lab/include/dsp_lab/runtime_cmsis_fir_f32.hpp
++++ b/src/dsp_lab/include/dsp_lab/runtime_cmsis_fir_f32.hpp
+@@ -4,13 +4,30 @@
+ #include "runtime_fir_f32.hpp"
+ #include <dsp/filtering_functions.h>
+ #include <cstring>
++#include <memory>
++#include <mutex>
+ 
+ namespace dsp_lab { namespace runtime {
+ // Owns coefficient/state storage. API matches FirF32, including phase-0 stride.
+ // CMSIS expects reversed coefficients and accumulates in a different order;
+ // this backend does NOT promise bitwise equivalence to FirF32.
+ class CmsisFirF32 {
+-    std::vector<float> reversed_,state_;
++    using Coefficients=std::vector<float>;
++    std::shared_ptr<const Coefficients> coefficients_;
++    static std::shared_ptr<const Coefficients> intern(Coefficients c) {
++        static std::mutex mutex;
++        static std::vector<std::weak_ptr<const Coefficients>> registry;
++        std::lock_guard<std::mutex> guard(mutex);
++        for(auto it=registry.begin();it!=registry.end();) {
++            auto live=it->lock();
++            if(!live){it=registry.erase(it);continue;}
++            if(live->size()==c.size()&&std::memcmp(live->data(),c.data(),c.size()*sizeof(float))==0)return live;
++            ++it;
++        }
++        auto plan=std::make_shared<const Coefficients>(std::move(c));registry.push_back(plan);return plan;
++    }
++    const Coefficients& reversed() const noexcept {static const Coefficients empty;return coefficients_?*coefficients_:empty;}
++    std::vector<float> state_;
+     arm_fir_instance_f32 fir_{};
+     arm_fir_decimate_instance_f32 decimator_{};
+     std::size_t maximum_=0;
+@@ -23,26 +40,30 @@
+     CmsisFirF32& operator=(CmsisFirF32&&)=default;
+     void configure(const std::vector<float>& coeffs,std::size_t maximum,unsigned stride=1) {
+         const auto extent=fir32_detail::stateSize(coeffs.size(),maximum,stride);
+-        reversed_.assign(coeffs.rbegin(),coeffs.rend());reversed_.resize(coeffs.size()+4,0.f);state_.assign(extent+8,0.f);
++        Coefficients reversedCoefficients(coeffs.rbegin(),coeffs.rend());reversedCoefficients.resize(coeffs.size()+4,0.f);
++        coefficients_=intern(std::move(reversedCoefficients));state_.assign(extent+8,0.f);
+         maximum_=maximum;stride_=stride;
+-        if(stride==1)arm_fir_init_f32(&fir_,uint16_t(coeffs.size()),reversed_.data(),state_.data(),uint32_t(maximum));
+-        else if(arm_fir_decimate_init_f32(&decimator_,uint16_t(coeffs.size()),uint8_t(stride),reversed_.data(),state_.data(),uint32_t(maximum))!=ARM_MATH_SUCCESS)
++        if(stride==1)arm_fir_init_f32(&fir_,uint16_t(coeffs.size()),reversed().data(),state_.data(),uint32_t(maximum));
++        else if(arm_fir_decimate_init_f32(&decimator_,uint16_t(coeffs.size()),uint8_t(stride),reversed().data(),state_.data(),uint32_t(maximum))!=ARM_MATH_SUCCESS)
+             throw std::invalid_argument("CMSIS decimator rejected dimensions");
+     }
+     void reserve(std::size_t maximum) {
+         if(maximum<=maximum_)return;
+-        const auto extent=fir32_detail::stateSize(reversed_.size(),maximum,stride_);
++        const auto extent=fir32_detail::stateSize(reversed().size(),maximum,stride_);
+         state_.resize(extent+8,0.f);maximum_=maximum;
+         if(stride_==1)fir_.pState=state_.data();else decimator_.pState=state_.data();
+     }
+     bool copySignalStateFrom(const CmsisFirF32& other) noexcept {
+-        if(maximum_!=other.maximum_ || stride_!=other.stride_ || reversed_.size()!=other.reversed_.size() || std::memcmp(reversed_.data(),other.reversed_.data(),reversed_.size()*sizeof(float))!=0 || state_.size()!=other.state_.size())return false;
++        if(maximum_!=other.maximum_ || stride_!=other.stride_ || reversed().size()!=other.reversed().size() || std::memcmp(reversed().data(),other.reversed().data(),reversed().size()*sizeof(float))!=0 || state_.size()!=other.state_.size())return false;
+         std::copy(other.state_.begin(),other.state_.end(),state_.begin());return true;
+     }
+     void reset() noexcept {std::fill(state_.begin(),state_.end(),0.);}
+-    std::size_t storageBytes() const noexcept {return (reversed_.capacity()+state_.capacity())*sizeof(float);}
++    const void* coefficientStorageIdentity() const noexcept {return coefficients_.get();}
++    std::size_t coefficientStorageBytes() const noexcept {return reversed().capacity()*sizeof(float);}
++    std::size_t exclusiveStateBytes() const noexcept {return state_.capacity()*sizeof(float);}
++    std::size_t storageBytes() const noexcept {return (reversed().capacity()+state_.capacity())*sizeof(float);}
+     bool process(const float* input,float* output,std::size_t count) noexcept {
+-        if(reversed_.empty() || count>maximum_ || count%stride_)return false;
++        if(reversed().empty() || count>maximum_ || count%stride_)return false;
+         if(!count)return true;
+         if(!input || !output)return false;
+         if(stride_==1)arm_fir_f32(&fir_,input,output,uint32_t(count));
+--- /dev/null
++++ b/docs/proposals/immutable-cmsis-coefficient-storage.md
+@@ -0,0 +1,11 @@
++# Immutable CMSIS coefficient storage proposal
++
++`CmsisFirF32::configure(coefficients, maximumFrames, stride=1)` reverses and zero-pads the exact supplied Float32 coefficient words as before. The resulting vector is interned by exact byte comparison into shared immutable ownership. No approximate hash is used; positive and negative zero remain distinct. Each instance exclusively owns its CMSIS mutable state and instance descriptors. FIR and decimator arithmetic, coefficient pointer contents, dimensions, original reserve extent calculation, reset and latency are unchanged.
++
++Configure may allocate a temporary coefficient vector and scan a process-local weak registry under a mutex. Configure and reserve remain off-audio-thread operations. No registry access, allocation, locking or reference-count change occurs in `process` or `reset`. Expired weak references are pruned at later configure calls. Coefficient ownership survives destruction, reconfiguration or move of a peer. The original configure allocation-failure guarantees are not strengthened; caller must successfully reconfigure before processing after an exception. Concurrent process/reset on one instance remains unsupported. Shared plans are internal to one C++ ODR domain, not transport tokens across modules.
++
++`coefficientStorageIdentity() noexcept` exposes an opaque address for diagnostic identity only; never persist or dereference it. `coefficientStorageBytes()` reports one plan's vector capacity bytes. `exclusiveStateBytes()` reports the instance's own mutable-state capacity. Existing `storageBytes()` remains a logical per-instance sum, so summing it double-counts a shared plan. Registry/control-block/mutex memory and transient configure allocations are additional and are not included. The demonstrated avoided duplicate vectors do not establish total process-memory or CPU reduction.
++
++Example: configure independent left and right kernels with identical coefficient words. Their identities match but `process` and `reset` affect only each kernel's own history. A different maximum or stride may share coefficient bytes yet remains incompatible for `copySignalStateFrom`, which retains its original dimension/coefficient/state-range checks. Reconfiguring one kernel leaves its peer's coefficients and state intact.
++
++Bounded native FIR/decimator tests cover process, independent stereo histories, silence tails, separate resets, reconfiguration, signed-zero coefficients, differing capacities, reserve, move and destruction. They compare the complete generated sample streams directly against the corrected-baseline CMSIS class. They do not qualify the wrapper, Polyphase composition, installed wheel, ARM execution, allocation-fault behavior, concurrency, full consumer startup/automation, known 8 kHz Color or 44.1 kHz failures, fidelity, listening or CPU. Existing vendor objects are reused unchanged under both header compiler policies.

@@ -1,0 +1,31 @@
+--- /dev/null
++++ b/src/dsp_lab/include/dsp_lab/runtime_phase_l1_bound.hpp
+@@ -0,0 +1,22 @@
++#pragma once
++#include <algorithm>
++#include <cmath>
++#include <cstddef>
++#include <stdexcept>
++namespace dsp_lab::runtime {
++// Coefficients must be the actual interpolator's stored finite values.
++// Returns an absolute-amplitude bound for every phase of a zero-stuffed FIR.
++inline double interpolationPhaseL1Bound(const float* taps, std::size_t count, unsigned phases) {
++    if (!taps || !count || !phases) throw std::invalid_argument("empty interpolation plan");
++    double bound = 1.;
++    for (unsigned p=0; p<phases; ++p) {
++        double sum=0.;
++        for (std::size_t k=p; k<count; k+=phases) {
++            if (!std::isfinite(taps[k])) throw std::invalid_argument("nonfinite interpolation coefficient");
++            sum += std::abs(double(taps[k]));
++        }
++        bound=std::max(bound,sum);
++    }
++    return bound;
++}
++}
+--- /dev/null
++++ b/docs/proposals/phase-l1-bound.md
+@@ -0,0 +1,3 @@
++# Interpolation phase L1 bound (private proposal)
++
++`interpolationPhaseL1Bound(const float* taps,size_t count,unsigned phases)` accepts actual stored finite FIR coefficients, count in taps and zero-stuffing factor. Returns max(1, largest phase absolute sum), a dimensionless amplitude multiplier. Caller retains ownership; no allocation/state/reset, no added latency, invalid arguments throw. Arithmetic uses ordered double addition per phase; does not compensate floating-point convolution roundoff. Safety use needs a separately justified arithmetic guard margin. This is a mathematical peak bound, not a fidelity or audible-quality test. The plugin owns coefficient selection, thresholds, supported ceilings and nonfinite-input behavior. Example: float h[]={.5f,1.f,.5f}; bound(h,3,2)==1.

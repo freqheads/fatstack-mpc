@@ -1,0 +1,61 @@
+{
+  "worker_id": "015",
+  "status": "complete",
+  "completed_utc": "2026-12-24T16:21:27.062906+00:00",
+  "kind": "bounded_changed_mechanism_proposal",
+  "question": "Block-constant postgain dispatch preserving unconditional FIR gain",
+  "actual_source_tree": "/private/tmp/fatstack-r4-015/dsp-lab",
+  "compiled_header": "/private/tmp/fatstack-r4-015/dsp-lab/src/dsp_lab/include/dsp_lab/runtime_fir_postgain_block.hpp",
+  "contract": "/private/tmp/fatstack-r4-015/dsp-lab/docs/proposals/fir-postgain-block.md",
+  "arithmetic": "Every FIR sample: double y=finiteSaturatingFloatMultiply(x,fixedFloatPostGain); output=float(y*delayedDoubleGain). Fixed postgain is Fatstack decibels(-.1f). No activity gate.",
+  "changed_execution": "One stereo block; bitwise-constant double gain timeline dispatch loads one gain, varying timeline retains frame loads. Additional classification scan is counted as a limitation, no CPU advantage inferred.",
+  "same_policy_results": {
+    "off": {
+      "words": 524672,
+      "mismatches": 0,
+      "constant_blocks": 66748,
+      "varying_blocks": 1284,
+      "wrong_activity_gate_mismatches": 161676,
+      "regrouped_gain_mismatches": 59580,
+      "nonfinite_words": 115468,
+      "actual_fir_tail_words": 16384,
+      "zero_count_ok": true,
+      "output_fingerprint": "565810bd758f6bcb"
+    },
+    "sdkdefault": {
+      "words": 524672,
+      "mismatches": 0,
+      "constant_blocks": 66748,
+      "varying_blocks": 1284,
+      "wrong_activity_gate_mismatches": 161676,
+      "regrouped_gain_mismatches": 59580,
+      "nonfinite_words": 115468,
+      "actual_fir_tail_words": 16384,
+      "zero_count_ok": true,
+      "output_fingerprint": "565810bd758f6bcb"
+    }
+  },
+  "command": "python3 experiments/oversampling-efficiency-round4/agents/015/run.py",
+  "commands_file": "runs.json",
+  "source_lock": "LOCK.json",
+  "failed_attempts": [],
+  "limits": [
+    "Standalone actual CMSIS FIR output-stage test, no full wrapper integration",
+    "Unchanged CMSIS vendor object arithmetic; default policy qualifies helper compilation only",
+    "No CPU clocks or savings; gain scan costs and compiler hoisting may dominate",
+    "No wheel/source package closure, ARM runtime, listening or independent fidelity qualification",
+    "Known 8k Color,44.1k startup and passband failures remain unchanged",
+    "No parameter/state/latency behavior change made or newly verified"
+  ],
+  "jobs_remaining": false,
+  "files": {
+    "runtime_fir_postgain_block.hpp": "59b455ddc9f8733636ed4ab6bf1b568fea8b492819d9824e34adeaf59d9d7078",
+    "run.py": "1f6bcab9b8a12a3a46026cb6e6cedd5d15f76fe2604cd6c770e15515da3f36cf",
+    "LOCK.json": "370953bff68a1571fd688004f0f9ec522979526ccd2a29537fd644be1c9bc0e3",
+    "probe.cpp": "6a4edfc1b3afe09bbdc69a986ff3de33fd0e271e5e63c0da5fc1e8cb924dd123",
+    "CONTRACT.md": "90800b76a23c878adc23e8c4a05bbe824773d0a78a857b31a96d2a3bb5cc50b1",
+    "dsp-lab.patch": "89048c9fd4e6bd350dbce60eb3a7c655df380b1ca7bb86b32b7a83d9fe86a2f1",
+    "README.md": "71ff02c284a99db07ebdd933b10ee0d7d4b7aa6c09e1e35fedafd262c7bf8c67",
+    "runs.json": "e729d68a5168bbf7353e41c2f382118df161bf130b9847cf0c12ba61228accc1"
+  }
+}

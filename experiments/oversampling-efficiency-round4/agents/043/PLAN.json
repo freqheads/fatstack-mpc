@@ -1,0 +1,40 @@
+{
+  "worker": "043",
+  "utc": "2026-12-24T16:49:34.165077+00:00",
+  "objective": "Physical 20kHz pass edge at 44.1/48k, mirror stop edge at base_rate minus 20kHz; same 32-frame pair group delay and support. Offline response experiment only.",
+  "rates": [
+    44100,
+    48000
+  ],
+  "factors": [
+    2,
+    4,
+    8
+  ],
+  "prototype_taps": 257,
+  "nested_taps": "take every8/factor prototype coefficient and multiply by8/factor, Float32 quantized",
+  "design": "Existing private DSP Lab phase_constrained_lowpass; 1025 pass grid points,4097 stop points, stop weight100; no after-output tuning",
+  "physical_pass_hz": 20000,
+  "physical_stop_hz": "base_rate-20000",
+  "historical_engineering_gates": {
+    "pair_pass_max_abs_db": 0.1,
+    "individual_stop_max_db": -75,
+    "phase_dc_error": 1e-06
+  },
+  "gate_scope": "Same old isolated engineering criteria only, not approved audible/product thresholds. Preserve failures without retuning.",
+  "response_grid_points": 131073,
+  "measurements": [
+    "perfilter and pair response, 18/18.375/20/20.05/22.05/24/28k where meaningful, phase DC sums,L1,symmetry,support,analytic delay"
+  ],
+  "controls": "Corrected CMSIS baseline coefficient header only; no plugin output; unconditional minus0.1dB FIR postgain unchanged, latency32 and IDs untouched.",
+  "invalid_controls": [
+    "base_rate<=40000 cannot preserve20k strictly below Nyquist; reject",
+    "factor outside2/4/8 reject"
+  ],
+  "limits": [
+    "Float32 coefficients with Float64 freqz analysis; no actual CMSIS arithmetic",
+    "Intentional response change, no exact-output preservation claim",
+    "No nonlinear clipper/full-chain oracle/CPU/listening/ARM/device claims",
+    "Rate change needs filter reprepare and state handover; not integrated"
+  ]
+}

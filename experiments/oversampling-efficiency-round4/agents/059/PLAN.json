@@ -1,0 +1,13 @@
+{
+  "question": "Implement and lock the previously frozen multitone_sparse_edges prospective input without candidate rendering.",
+  "parent_definition": "agents/100/PROSPECTIVE-INPUT-DEFINITIONS.json",
+  "phase_convention": "dsp_lab.signals.tone uses amplitude*sin(2*pi*frequency*time); time_axis is arange(frames)/rate. All phases are zero at global sample zero and run continuously across masked bursts.",
+  "arithmetic": "Float64 frequency/time and ordered left-to-right tone sums, then multiplier; dsp_lab.signals.stereo performs the single Float32 cast, output explicitly little endian.",
+  "window_convention": "Hot windows are [start,start+width). First1024 and final2048 frames are overwritten by positive-zero silence; they override quiet/hot multipliers.",
+  "scope": "Input-only reproducibility, negative recipe controls and hashes. No plugin, candidate, CPU, fidelity, listening or hardware evidence.",
+  "rates": [8000,44100,48000,96000],
+  "frames": 16397,
+  "callbacks_declared_by_parent": [1,37,128,511],
+  "candidate_outputs_authorized": false,
+  "retention": "Generate one case at a time, hash a temporary raw interleaved Float32 file with DSP Lab provenance, release workspace and retain scalar/hash records only."
+}

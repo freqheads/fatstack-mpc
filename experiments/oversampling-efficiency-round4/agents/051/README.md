@@ -1,0 +1,13 @@
+# Worker 051: cross-factor history transport
+
+Naive 2x↔4x FIR-state truncation/zero-padding fails all six actual limiter-Path cases under both compiler policies. It changes 64–119 of 512 complete stereo output words per case, with peak errors 1.28–2.37. Fresh/reset and deliberately divergent histories also fail. Same-factor copies and 64-frame target-factor replay each match every output word exactly: 3,072 words per strategy per policy, 120 assertions and zero final assertion failures per policy.
+
+This uses copied corrected production-study Path code, real sound-specific guardband taps, shared polyphase/CMSIS FIR, actual retained CMSIS objects and original knee/clipping arithmetic. Cases cover 2→4 and 4→2 at frames 64/128/256, reset at 192 in the final case, different stereo inputs, changing knee and silence tails. The 128-frame switch tests a genuinely longer continuously running target against just 64 replay frames. Replay recomputes the target; it does not reuse incompatible source states.
+
+The private DSP Lab extension adds read-only exact compatibility preflight APIs and documents cross-factor rejection. Contract, snapshots and reproducible patch are retained here; actual tree is `/private/tmp/fatstack-r4-051/dsp-lab`. Test-only friend access intentionally bypasses this guard for negative witnesses. No production/shared source changes were made.
+
+Run with the campaign interpreter using `run.py`; it uses DSP Lab disposable C++ comparison workspaces and preserves scalar stderr/stream hashes in `runs.json`. `LOCK.json` fixes actual source/input/settings before outputs. Original PLAN switch matrix was expanded with frame 128 in the final source lock to test finite-history replay beyond startup; no old results were rewritten. Commands and complete scalar streams are in `result.json`. `prepare.py` is a reconstruction recipe, not needed while the staged tree exists.
+
+Failed development attempts are retained: missing unrelated full-class includes; and an accidentally nondivergent startup control (corrected by negating its prior input, without changing any exact acceptance gate). Header contraction policies produce different output hashes; both separately pass against their own continuous targets. There is no cross-policy parity claim.
+
+No CPU or full-consumer improvement, 1x fidelity, switching audibility, device acceptance or production promotion is established. Post-Path fixed gain, reported wrapper latency and parameter/state contracts were untouched and are outside this path-only test. Known prior fidelity failures remain. No clocks, Git/network/device operations, descendants or ongoing jobs.

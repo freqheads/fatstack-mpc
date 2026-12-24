@@ -1,0 +1,110 @@
+{
+  "worker": "038",
+  "status": "standalone extension implemented and probed; consumer integration deferred",
+  "plan": {
+    "frozen_utc": "2026-12-24T17:07:18.229316+00:00",
+    "objective": "event-boundary cache correctness, not fidelity or CPU",
+    "header_sha256": "e72a42c2b69c85fb48bf88e9921622676f6951a5f721cae6ff319fd22115c584",
+    "probe_sha256": "941276060d747df5ed0409a8efb0d1389e8af227616b97c0ea1e192252e9e737",
+    "inputs": "2048 deterministic scalar window observations, no audio output",
+    "policies": [
+      "contraction-off",
+      "SDK-default-native"
+    ],
+    "baseline": "corrected CMSIS post-balanced source tree",
+    "no_audio_arithmetic_changes": true
+  },
+  "commands": [
+    [
+      "clang++",
+      "-std=c++17",
+      "-O2",
+      "-fno-fast-math",
+      "-isystem",
+      "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1",
+      "-ffp-contract=off",
+      "-I/private/tmp/fatstack-r4-038/dsp-lab/src/dsp_lab/include",
+      "/private/tmp/fatstack-r4-038/probe.cpp",
+      "-o",
+      "/private/tmp/fatstack-r4-038/contraction-off"
+    ],
+    [
+      "/private/tmp/fatstack-r4-038/contraction-off"
+    ],
+    [
+      "clang++",
+      "-std=c++17",
+      "-O2",
+      "-fno-fast-math",
+      "-isystem",
+      "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1",
+      "-I/private/tmp/fatstack-r4-038/dsp-lab/src/dsp_lab/include",
+      "/private/tmp/fatstack-r4-038/probe.cpp",
+      "-o",
+      "/private/tmp/fatstack-r4-038/SDK-default-native"
+    ],
+    [
+      "/private/tmp/fatstack-r4-038/SDK-default-native"
+    ]
+  ],
+  "results": [
+    {
+      "policy": "contraction-off",
+      "build_exit": 0,
+      "stderr": "",
+      "run_exit": 0,
+      "stdout": "{\"checks\":8234,\"event_invalidations\":18,\"initial_hits\":5,\"negative_hits\":1,\"direct_observations\":2048,\"reuses\":6144,\"permits\":1358,\"denials\":690,\"mismatches\":0,\"naive_stale_accepts\":4,\"guarded_stale_accepts\":0}\n",
+      "binary_sha256": "daff2a7cbc3c0ab328db4152e01e4182ae8f86640e434b8069b1a63e63ffbc9c",
+      "scalars": {
+        "checks": 8234,
+        "event_invalidations": 18,
+        "initial_hits": 5,
+        "negative_hits": 1,
+        "direct_observations": 2048,
+        "reuses": 6144,
+        "permits": 1358,
+        "denials": 690,
+        "mismatches": 0,
+        "naive_stale_accepts": 4,
+        "guarded_stale_accepts": 0
+      }
+    },
+    {
+      "policy": "SDK-default-native",
+      "build_exit": 0,
+      "stderr": "",
+      "run_exit": 0,
+      "stdout": "{\"checks\":8234,\"event_invalidations\":18,\"initial_hits\":5,\"negative_hits\":1,\"direct_observations\":2048,\"reuses\":6144,\"permits\":1358,\"denials\":690,\"mismatches\":0,\"naive_stale_accepts\":4,\"guarded_stale_accepts\":0}\n",
+      "binary_sha256": "43017171ac7be8340ab8060bcc44988be0eb865d287b2f7379dc5479d910380a",
+      "scalars": {
+        "checks": 8234,
+        "event_invalidations": 18,
+        "initial_hits": 5,
+        "negative_hits": 1,
+        "direct_observations": 2048,
+        "reuses": 6144,
+        "permits": 1358,
+        "denials": 690,
+        "mismatches": 0,
+        "naive_stale_accepts": 4,
+        "guarded_stale_accepts": 0
+      }
+    }
+  ],
+  "hashes": {
+    "patch": "ad1545a21f79042fbf35c54189c13e636a9526d8de043664e28c8b5560324e4f",
+    "baseline_limiter": "96f2d0fa1169157b754c072c152e89f5a9db55e4a35cf196caa90fe72c4c6741",
+    "copied_limiter": "96f2d0fa1169157b754c072c152e89f5a9db55e4a35cf196caa90fe72c4c6741",
+    "baseline_monotonic_window": "8dc6eeedf929a907227ea2cc0dae56e1ddc14f78b379c0fb80c161eebcdbe4b5"
+  },
+  "failures": [],
+  "limits": [
+    "No full-plugin integration, waveform render, fidelity claim, CPU timing, target build or hardware execution.",
+    "Cache correctness depends on complete caller event delivery and observation identity; no automatic mutation detection.",
+    "Overflow implementation reviewed but not dynamically reached.",
+    "17 IDs, preset Output trim, fixed FIR -0.1 dB gain and 32-frame latency are untouched copied source contracts, not freshly executed wrapper checks.",
+    "Known prior 8 kHz Color, 44.1 kHz startup, HF response and sustained quiet/replay failures remain unresolved.",
+    "Same-instance serial protects event ABA; keys cannot cross cache instances."
+  ],
+  "no_jobs_remaining": true
+}

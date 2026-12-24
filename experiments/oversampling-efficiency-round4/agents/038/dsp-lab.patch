@@ -1,0 +1,64 @@
+--- /dev/null
++++ b/src/dsp_lab/include/dsp_lab/runtime_detector_permit_cache.hpp
+@@ -0,0 +1,30 @@
++#pragma once
++#include <array>
++#include <cstdint>
++#include <limits>
++namespace dsp_lab::runtime {
++// Caller owns observation identity and event delivery. Single audio-thread use.
++class DetectorPermitCache {
++public:
++ enum class Event : unsigned {control,rate,reset,event};
++ struct Key {
++  std::array<std::uint64_t,4> generations{};
++  std::uint64_t serial=0,observation=0,first=0,count=0;
++  bool operator==(const Key& b)const {return generations==b.generations && serial==b.serial && observation==b.observation && first==b.first && count==b.count;}
++ };
++private:
++ std::array<std::uint64_t,4> generations{};
++ std::uint64_t serial=0;
++ Key saved{};
++ bool valid=false,value=false,pending=false,poisoned=false;
++ void advance(std::uint64_t& n){if(n==std::numeric_limits<std::uint64_t>::max())poisoned=true;else ++n;}
++ bool current(const Key& k)const {return !poisoned && !pending && k.serial==serial && k.generations==generations && k.count && k.first<=std::numeric_limits<std::uint64_t>::max()-k.count;}
++public:
++ void invalidate(Event e){valid=false;advance(generations[unsigned(e)]);advance(serial);}
++ void setPending(bool p){if(p!=pending){valid=false;advance(serial);pending=p;}}
++ Key key(std::uint64_t observation,std::uint64_t first,std::uint64_t count)const {return {generations,serial,observation,first,count};}
++ bool store(const Key& k,bool permit){if(!current(k))return false;saved=k;value=permit;valid=true;return true;}
++ // A hit may contain a negative result; the return value means found, not permit.
++ bool lookup(const Key& k,bool& permit)const {permit=false;if(!valid||!current(k)||!(saved==k))return false;permit=value;return true;}
++};
++}
+--- a/docs/RUNTIME_DSP.md
++++ b/docs/RUNTIME_DSP.md
+@@ -467,3 +467,28 @@
+ ## Vector cubic-Hermite clipping proposal
+ 
+ See [HermiteTanhBlock API](api/hermite_tanh_block.md) for the private table/evaluation policy, memory, ownership, latency, contracts and limits. This is an optional approximation, not a production replacement.
++
++## Private DetectorPermitCache proposal (worker 038)
++
++`key(observation, first, count)` snapshots control/rate/reset/event generations.
++`store(key, permit)` accepts only a current nonempty, nonoverflowing span.
++`lookup(key, bool&)` returns hit status and always writes false on a miss; cached
++false is a hit. `invalidate(Event)` revokes all old keys before changed controls,
++rate, reset or transport/event semantics take effect. `setPending(bool)` revokes
++keys on each pending transition and blocks stores/lookups while pending.
++
++Caller must deliver every relevant event, split spans at event boundaries and
++assign a new observation identity whenever samples, history, knee or other
++detector inputs change (pointer identity is insufficient). Caller owns detector
++math, generations of observed buffers, and boundary scheduling; this API is not
++a detector or authorization to skip future input inspection. Keys cannot be
++reused across cache instances. Single-thread use; no allocations/exceptions,
++integer comparison only, no audio arithmetic or latency. Overflow poisons cache
++until destruction/recreation; no reset can resurrect a key. Recreate only when
++no outstanding keys survive. Count is frames; first is an absolute frame index.
++
++Example: snapshot `auto k=cache.key(observationGeneration,first,count)`, compute
++detector result on a miss, then `cache.store(k,result)`. A pending precomputed
++observation requires `setPending(true)` before any boundary operation and
++`setPending(false)` once consumed or discarded; recompute the key afterward.
++Run worker038/run.py for positive, negative and event-boundary behavior checks.

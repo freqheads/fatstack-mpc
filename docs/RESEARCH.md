@@ -42,6 +42,16 @@ No controlled listening study establishing universal indistinguishability is
 recorded. The 1.1 release was separately user-verified on MPC XL (Gen2); Gen1 and
 a measured hardware CPU benchmark remain unverified.
 
+## Adaptive oversampling research
+
+The [fourth oversampling study](../experiments/oversampling-efficiency-round4/README.md)
+fixes a tested mismatch when an experimental adaptive path returns to native
+processing in a tail. Its two candidates pass their fresh fixed-path screens,
+but driven 8× still costs about twice released 1× in native Mac measurements.
+The general fidelity/CPU objective remains open; neither candidate changes the
+released plugin or its defaults. These oversampling experiments are separate
+from the sample-exact reference-matching panels above.
+
 ## What made the difference
 
 Early versions had substantial level and waveform errors. Correcting the

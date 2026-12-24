@@ -1,0 +1,86 @@
+{
+  "worker": "070",
+  "status": "semantic_id_behavior_reproduced",
+  "question": "Duplicate unknown state ID malformed-state evidence",
+  "build_exit": 0,
+  "run_exit": 0,
+  "scalar_metrics": {
+    "full_restores": 14,
+    "known_unique_controls": 2,
+    "nonunique_or_unknown_restores": 12,
+    "nonunique_or_unknown_accepted": 12,
+    "framing_success": 14,
+    "proper_prefixes": 2453,
+    "prefixes_rejected": 2453,
+    "prefix_output_unchanged": 2453,
+    "expectation_failures": 0,
+    "audio_process_calls": 0
+  },
+  "commands": [
+    [
+      "clang++",
+      "-I/private/tmp/fatstack-r4-070/dsp-lab/src/dsp_lab/include",
+      "-DFATSTACK_ISLAND_AUTO=1",
+      "-DFATSTACK_LIMITER_ISLAND=1",
+      "-std=c++17",
+      "-O2",
+      "-ffp-contract=off",
+      "-fno-fast-math",
+      "-isystem",
+      "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1",
+      "-I/Users/cnolet/Documents/New project 2/FATSTACK-build/mpc-plugin-builder-sdk/framework",
+      "-DFATSTACK_FIR_BACKEND=2",
+      "-D__GNUC_PYTHON__",
+      "-DDISABLEFLOAT16",
+      "-DARM_MATH_NEON",
+      "-DARM_MATH_LOOPUNROLL",
+      "-I/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/CMSIS-DSP/Include",
+      "-I/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/CMSIS-DSP/PrivateInclude",
+      "-I/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/CMSIS-DSP/ComputeLibrary/Include",
+      "/private/tmp/fatstack-r4-070/probe.cpp",
+      "/private/tmp/fatstack-1.3.0/Fatstack/cmsis-objects/native/arm_fir_f64.o",
+      "/private/tmp/fatstack-1.3.0/Fatstack/cmsis-objects/native/arm_fir_init_f64.o",
+      "/private/tmp/fatstack-1.3.0/Fatstack/cmsis-objects/native/arm_fir_decimate_f64.o",
+      "/private/tmp/fatstack-1.3.0/Fatstack/cmsis-objects/native/arm_fir_decimate_init_f64.o",
+      "/private/tmp/fatstack-r2-023/objects/arm_fir_f32.o",
+      "/private/tmp/fatstack-r2-023/objects/arm_fir_init_f32.o",
+      "/private/tmp/fatstack-r2-023/objects/arm_fir_decimate_f32.o",
+      "/private/tmp/fatstack-r2-023/objects/arm_fir_decimate_init_f32.o",
+      "-o",
+      "/private/tmp/fatstack-r4-070/probe"
+    ],
+    [
+      "/private/tmp/fatstack-r4-070/probe"
+    ]
+  ],
+  "binary_sha256": "bc4a2ffd17e0b2d7ce2ece431ae8b0181f9c0d673fbcf2e5347b0552580a608f",
+  "input_sha256": {
+    "/private/tmp/fatstack-r4-070/duplicate_minus5_then_minus7.bin": "3b6bf08eef1a0cd108705cb63fa3e0defd68724388fa60c46778554e0a3bc586",
+    "/private/tmp/fatstack-r4-070/unknown_replaces_output.bin": "7d6e073a3ad56cb5e28c848393cddb18c33c8bb40ef8715deea19312436cc806",
+    "/private/tmp/fatstack-r4-070/unknown_prepended.bin": "289c0dc385aade75f2262f07e294621ab1781e2244b9e10971c8dfffecfb1df9",
+    "/private/tmp/fatstack-r4-070/valid_control.bin": "139818f0788f6dd543a54994637346c4a2ed0c6682aedb19808ff904178014a2",
+    "/private/tmp/fatstack-r4-070/duplicate_minus7_then_minus5.bin": "cc3c61e41039b1f00345bff32ba2a6cfc2a73d080da0b4df0fe4c7cd55fd57a3",
+    "/private/tmp/fatstack-r4-070/unknown_between_duplicates.bin": "eee5a5f7afe5fda7b2e23f1542374aab71eacb7c9b7197409a4c778aea600df0",
+    "/private/tmp/fatstack-r4-070/unknown_appended.bin": "2e2b10a295c29b8bdd4e1fc5e2ed9522fa46a3f07bff78f134aba18583ca5a34"
+  },
+  "evidence": [
+    "plan.json",
+    "observations.json",
+    "build.log",
+    "run.log"
+  ],
+  "failures": [],
+  "setup_notes": [
+    "One exploratory rg command used a nonexistent framework/mpc/* glob and exited 1; the actual mpc_plugin.h path was subsequently found. No build or probe affected."
+  ],
+  "limits": [
+    "Corrected CMSIS adaptive translation unit only; native macOS, same-thread restore/readback, MPCP v2, chunk indices 0/1.",
+    "ID known/unique label is a test property, not proof of full semantic validity. Unknown skipping may support forward compatibility; acceptance alone does not prove a bug.",
+    "Finite consistent plain/normalized Output entries only, distinct from worker069 nonfinite/range cases.",
+    "No malformed-state audio processing, CPU timing, hardware, concurrent restore, crash/recovery, fidelity or production changes.",
+    "No shared DSP Lab extension was needed: native state encoding and expectations are Fatstack/SDK-specific; existing DSP Lab provenance APIs used.",
+    "Private copied sources and CMSIS objects must remain available for executable rebuild; hashes preserve input identities.",
+    "No tolerance relaxation or production rejection policy proposed."
+  ],
+  "no_jobs": true
+}

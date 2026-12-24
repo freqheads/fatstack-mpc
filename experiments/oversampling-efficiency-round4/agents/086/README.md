@@ -1,0 +1,14 @@
+# Worker 086: complete stereo automation/lifecycle audit
+
+The retained records support complete original-stereo scoring, with limits below. This is a source/metadata audit, not a new audio render or sound-quality verdict. Run `audit.py` using the command in `result.json`; it uses DSP Lab provenance and writes scalar evidence only. No jobs remain.
+
+- Earlier handover: 384/384 full-word exact; planned-history: 128/128. Their actual Output values are −6 dB initially/restored and +1.2 dB at sample 20011. The original 0 dB label is wrong and is explicitly corrected in the root erratum, not silently rewritten.
+- Latest noise handover: 256/256 prefix-exact at prefix 28001; only 16/256 full-word exact. Prefix consistency does not establish complete preservation. Every trace retains all ten events, including Color/Output at 20011 and final factor/rate restore at 28001, and all 32003 frames. Output/control nonfinite counts are zero despite retained nonfinite-input profiles; word hashes remain available.
+- Noise holds: 2560 full stereo metric records and 64 tail records retain original=compared frames, two-channel statistics, zero offset, no normalization, and exactly two float words per frame. All 2560 pass the existing engineering screen, 1600 are word exact, and 64/64 tail-local checks are exact. Tail-local checks are supplemental to complete scores.
+- Corrected prospective host: 32 echo cases and 32 actual-plugin no-event parity cases pass. Initial Output 2/3 maps to 0 dB using the experimental −24…+12 dB range. All seven initial normalized controls and event Color readback are checked; deliberately wrong readback is rejected before output. Handover traces only independently read back factor/latency; their Color/Output values are source-derived.
+
+Concrete negative controls reject four corrupted copies of retained metadata: 408 dropped tail frames, mono-only statistics, omitted sample-20011 event, and a 28001-frame prefix offered as the full record. No render matrix was rerun. The initial broad inspection had truncated console output; the final parser reads full JSON records directly.
+
+Lifecycle coverage is explicit: in-range rate changes at 8191/16003/24001/28001, suspend/resume at 12001, and factor sequence 1→8→1→4→2→8→1→4→8→1. Source clamps rates to 8000…384000 and replaces nonfinite rates with 44100, but these retained schedules do not test clamp boundaries. Suspend/resume is not proof of a full DSP-state reset. Driven/nonfinite profiles have a zero-input tail from 25000; stereo-divergence adds subnormal words at 29000; quiet-native remains a tone.
+
+Source/report hashes, exact command, scalar counts and limits are in `result.json`. Missing audio is not reconstructed, and no audio hash is represented as newly verified. Known 8 kHz Color, 44.1 kHz startup and high-frequency response failures remain. No MPC, listening, timing, fidelity-over-1×, or promotion claim follows.

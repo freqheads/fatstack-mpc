@@ -1,0 +1,85 @@
+--- a/src/LimiterIsland.h
++++ b/src/LimiterIsland.h
+@@ -30,7 +30,7 @@
+         std::array<dsp_lab::runtime::PolyphaseFirF32<Kernel>,2> up;
+         std::array<Kernel,2> down;
+         std::array<std::array<float,64>,2> output{};
+-        void configure(int f) {
++        void configure(int f) { audit082.add(0);
+             factor=f;auto taps=fatstackGuardband::taps(f);auto interpolation=taps;for(auto& t:interpolation)t*=f;
+             for(auto& tap:interpolation)tap=double(float(tap));
+             interpolationL1=1;
+@@ -110,7 +110,7 @@
+             peakWindow.push(std::max(std::abs(f.input[0]),std::abs(f.input[1])));kneeWindow.push(f.knee);}
+         queuesDirty=false;++rebuilds;
+     }
+-    bool permitsLinear(const double* left,const double* right,const float* knees,int count){
++    bool permitsLinear(const double* left,const double* right,const float* knees,int count){ audit082.add(3);
+         if(remaining||mode<4||mode!=ceiling+3||requested!=mode||
+            safeFrames<std::uint64_t(sampleRate*.25)||safeFrames<81||cursor<80)return false;
+         double peak=0;float knee=1;
+@@ -123,7 +123,7 @@
+         return peak*interpolationBound<double(knee)*.98;
+     }
+     struct Observation {bool linear; int request;};
+-    Observation observeFrame(double left,double right,float kneeValue){
++    Observation observeFrame(double left,double right,float kneeValue){ audit082.add(1);
+         rebuildQueues();
+         const double peak=peakWindow.push(std::max(std::abs(left),std::abs(right)));
+         const float knee=std::min(1.f,kneeWindow.push(kneeValue));
+@@ -138,7 +138,7 @@
+             if(!highPathIsLive)warm(ceiling);
+             mode=previous=ceiling;remaining=0;++switches;++safetyUpshifts;}
+     }
+-    void automatic(const double* left,const double* right,const float* knees,int count) {
++    void automatic(const double* left,const double* right,const float* knees,int count) { audit082.add(2);
+         if(ceiling==0){requested=0;safeFrames=0;return;}
+         (void)count;applyObservation(observeFrame(left[0],right[0],knees[0]));
+     }
+@@ -201,7 +201,8 @@
+     }
+     void capture(const double* left,const double* right,const float* knees,
+                  const float* legacyL,const float* legacyR,const double* gains,bool active,bool post,int count){
+-        if(ceiling==0){renderSpan(left,right,knees,legacyL,legacyR,gains,active,post,count);return;}
++        audit082.add(4);audit082.add(5,count);
++        if(ceiling==0 && !negative082){renderSpan(left,right,knees,legacyL,legacyR,gains,active,post,count);return;}
+         if(count>1){
+             int done=0;
+ #ifdef FATSTACK_ISLAND_AUTO
+@@ -251,7 +252,7 @@
+         // Decide every current/past frame; one unchanged-route span never crosses
+         // hold eligibility, safety request or an existing fade completion.
+ #ifdef FATSTACK_ISLAND_AUTO
+-        if(ceiling==0){requested=0;safeFrames=0;}
++        if(ceiling==0 && !negative082){requested=0;safeFrames=0;}
+         else if(!certifiedLinear)for(int n=0;n<count;++n){if(observations)applyObservation(observations[n]);else automatic(left+n,right+n,knees+n,1);}
+ #endif
+         change();
+@@ -268,6 +269,6 @@
+                 output[c][std::size_t(writeOffset+n)]=remaining?float(value(previous,c,n,cursor)*(1-fade)+y*fade):y;}
+             if(remaining)--remaining;
+         }
+-        cursor+=std::uint64_t(count);writeOffset+=count;
++        audit082.add(6,count);cursor+=std::uint64_t(count);writeOffset+=count;
+     }
+ };
+--- a/src/FatstackCore.h
++++ b/src/FatstackCore.h
+@@ -266,7 +266,7 @@
+                         const auto t=colorFilter(sampleRate,p[n].colorFrequency,p[n].colorGain);
+                         colorStorage.refresh({t.b0,t.b1,t.b2,t.a1,t.a2},first);
+                     }
+-                    p[n].colorBias=colorStorage.ramp.bias();p[n].eq=colorStorage.emitAndAdvance();++colorFrames;
++                    p[n].colorBias=colorStorage.ramp.bias();p[n].eq=colorStorage.emitAndAdvance();++colorFrames;audit082.add(7);
+                 }
+ 
+                 float hpCurrentBias[64]={};
+@@ -359,7 +359,7 @@
+             for(int ch=0;ch<2;++ch)for(int n=0;n<count;++n)
+                 b[ch][n]=limitAwake?(
+ #ifdef FATSTACK_LIMITER_ISLAND
+-                    limiterObserver && std::abs(a[ch][n])>IdleGate::threshold*2 ? std::copysign(1.0,a[ch][n]) :
++                    limiterObserver && std::abs(a[ch][n])>IdleGate::threshold*2 ? (audit082.add(8),std::copysign(1.0,a[ch][n])) :
+ #endif
+                     fatstackDynamics::softClip(static_cast<float>(a[ch][n]),p[n].knee)):a[ch][n];
+             idleGates[6].end(a[0],a[1],b[0],b[1],count,sampleRate);

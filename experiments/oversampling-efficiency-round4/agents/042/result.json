@@ -1,0 +1,103 @@
+{
+  "worker_id": "042",
+  "status": "complete_bounded_private_proposal",
+  "question": "Subnormal-safe witness classification preserving denormal semantics",
+  "baseline": "180d1cca7fcc454ef07cc7e8c1f64539f8f36bc9",
+  "shared_source_commit": "a88aeb1fca6d05d12e6ce8818a9e3cb279d9127a",
+  "commands": [
+    [
+      "clang++",
+      "-std=c++17",
+      "-O2",
+      "-fno-fast-math",
+      "-ffp-contract=off",
+      "-isystem",
+      "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1",
+      "-I/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/fatstack-mpc/experiments/oversampling-efficiency-round4/agents/042/private-dsp-lab/src/dsp_lab/include",
+      "/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/fatstack-mpc/experiments/oversampling-efficiency-round4/agents/042/probe.cpp",
+      "-o",
+      "/private/tmp/fatstack-r4-042/probe-contraction_off"
+    ],
+    [
+      "/private/tmp/fatstack-r4-042/probe-contraction_off"
+    ],
+    [
+      "clang++",
+      "-std=c++17",
+      "-O2",
+      "-isystem",
+      "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1",
+      "-I/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/fatstack-mpc/experiments/oversampling-efficiency-round4/agents/042/private-dsp-lab/src/dsp_lab/include",
+      "/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/fatstack-mpc/experiments/oversampling-efficiency-round4/agents/042/probe.cpp",
+      "-o",
+      "/private/tmp/fatstack-r4-042/probe-native_compiler_default"
+    ],
+    [
+      "/private/tmp/fatstack-r4-042/probe-native_compiler_default"
+    ]
+  ],
+  "source_lock": {
+    "probe.cpp": "803c3c0f120d50eb9aa3cdf9f2287ea8c46bf895108c7b0af17dacf86de608f1",
+    "private-dsp-lab/src/dsp_lab/include/dsp_lab/runtime_witness_classes.hpp": "45816f70b54869e527d940e29511219fbcf6c82338fd8b88cdeec2b9b7efe59e",
+    "private-dsp-lab/API.md": "05ed9d63b6ab9e188638e717210f96c4f6293bbf9390dbbf1ccf551bb606729e",
+    "run.py": "a0ee8b2714805f5793d11aeae22124b44d742f85502a4d4131d8e628b7ea0662"
+  },
+  "records": [
+    {
+      "build_policy": "contraction_off",
+      "binary_sha256": "b519623b17813a82338a93a3d73088ccafd6eb4bd620d9e224653f485f60ce0e",
+      "stdout_sha256": "07c85a67d09c2d369a3f3ede942f13385e64fe25bc4af11404e23eb898878e4c",
+      "scalars": {
+        "checks": 59,
+        "input_words": 16,
+        "candidates": 5,
+        "fallbacks": 11,
+        "arch": 2,
+        "environment_known": true,
+        "controls": 0,
+        "subnormal_input_times_two_bits": 2,
+        "minimum_normal_times_half_bits": 4194304,
+        "environment_unchanged": true
+      }
+    },
+    {
+      "build_policy": "native_compiler_default",
+      "binary_sha256": "f17cfdb1ee3c82b7a20d4d1622546a3737bbeb84cf90b33388030c1b7e98e619",
+      "stdout_sha256": "07c85a67d09c2d369a3f3ede942f13385e64fe25bc4af11404e23eb898878e4c",
+      "scalars": {
+        "checks": 59,
+        "input_words": 16,
+        "candidates": 5,
+        "fallbacks": 11,
+        "arch": 2,
+        "environment_known": true,
+        "controls": 0,
+        "subnormal_input_times_two_bits": 2,
+        "minimum_normal_times_half_bits": 4194304,
+        "environment_unchanged": true
+      }
+    }
+  ],
+  "failures_retained": [
+    "Initial native compiler attempts failed because cstdint was not found; explicit SDK libc++ include repaired compilation. Initial attempted executions had no binary.",
+    "No FTZ/DAZ-on process observed or modified; x86 branch unexecuted."
+  ],
+  "negative_controls": [
+    "All four positive/negative minimum/maximum subnormal encodings fall back",
+    "Both signed infinity encodings, qNaN signs, sNaN and negative zero fall back",
+    "Environment mismatch, unknown environment, arithmetic-policy mismatch fall back",
+    "Zero, subnormal, NaN, infinity and negative bounds fall back"
+  ],
+  "limits": [
+    "Only standalone ARM64 classification/arithmetic checks, not production process capture",
+    "Original corrected CMSIS baseline is unchanged; no plugin path modified or rebuilt",
+    "The SDK-default recipe is not executed: second binary uses native compiler defaults only",
+    "WitnessArithmetic is an explicit caller declaration; probe tests token mismatch, not compiled expression equivalence",
+    "No changes to FP environment; current process only",
+    "No clocks, CPU result, hardware acceptance, listening result or promotion",
+    "No full-core tail/reset/filter proof; true is necessary classification only",
+    "No audio or dense arrays retained"
+  ],
+  "private_patch_sha256": "af8be81aa28093a5952a48285998e2d0c8a8a860f290ed0e2890a55b1d67be1a",
+  "no_jobs": true
+}

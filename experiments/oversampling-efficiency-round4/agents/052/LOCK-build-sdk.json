@@ -1,0 +1,61 @@
+{
+  "objective": "Bitwise preservation of actual source smoothing arithmetic and caller-owned cadence; no audio fidelity or CPU claim",
+  "baseline_source": "/private/tmp/fatstack-r3-post-balanced/src/FatstackCore.h",
+  "baseline_sha256": "925b484d977dcbaacc066df04aa8c300fb16a58538b9e94975d5c3290ab243f9",
+  "shared_smoothing_sha256": "604a824ec3980adf16dd5854e87f898e5eea53d26c53f58ade0cafb61301ad13",
+  "candidate_header_sha256": "bcbf30183c75df0e0212f421be9da3b8f2baf3590a124776c24b87d301ea9ed7",
+  "probe_sha256": "e25d8789b1f72a8e66145c37dc641feb794ce3292eb250914fc9e9c393d53af1",
+  "patch_sha256": "0b65a27d55d755be564973e8f920f1de49416eb9e476394b5a33eb094bbf5fa4",
+  "commands": [
+    [
+      "clang++",
+      "-std=c++17",
+      "-O2",
+      "-fno-fast-math",
+      "-isysroot",
+      "/Library/Developer/CommandLineTools/SDKs/MacOSX26.5.sdk",
+      "-isystem",
+      "/Library/Developer/CommandLineTools/SDKs/MacOSX26.5.sdk/usr/include/c++/v1",
+      "-I/private/tmp/fatstack-r4-052/dsp-lab/src/dsp_lab/include",
+      "-I/private/tmp/fatstack-r4-052",
+      "-ffp-contract=off",
+      "/private/tmp/fatstack-r4-052/probe.cpp",
+      "-o",
+      "/private/tmp/fatstack-r4-052/contraction_off"
+    ],
+    [
+      "clang++",
+      "-std=c++17",
+      "-O2",
+      "-fno-fast-math",
+      "-isysroot",
+      "/Library/Developer/CommandLineTools/SDKs/MacOSX26.5.sdk",
+      "-isystem",
+      "/Library/Developer/CommandLineTools/SDKs/MacOSX26.5.sdk/usr/include/c++/v1",
+      "-I/private/tmp/fatstack-r4-052/dsp-lab/src/dsp_lab/include",
+      "-I/private/tmp/fatstack-r4-052",
+      "/private/tmp/fatstack-r4-052/probe.cpp",
+      "-o",
+      "/private/tmp/fatstack-r4-052/sdk_default_native"
+    ]
+  ],
+  "conditions": {
+    "rates": [
+      8000,
+      44100,
+      48000,
+      96000,
+      192000
+    ],
+    "callbacks": [
+      1,
+      37,
+      128,
+      511
+    ],
+    "internal_chunks": 64,
+    "frames_per_case": 32768,
+    "no_gain_delay_fitting": true,
+    "comparisons": "every emitted control state, startup through tail; bitwise including signed zero"
+  }
+}

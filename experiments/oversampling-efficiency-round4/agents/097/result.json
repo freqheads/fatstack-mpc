@@ -1,0 +1,2896 @@
+{
+  "worker": "097",
+  "status": "bounded_contract_census_complete_with_gaps",
+  "plan_sha256": "1bb457bf569bb4e7324fd10980e47d119fb2d56e64d35206cd93f1608ba42459",
+  "commands": [
+    "python3 experiments/oversampling-efficiency-round4/agents/097/audit.py"
+  ],
+  "scalars": {
+    "headers": 30,
+    "proposal_docs": 5,
+    "negative_controls": 1,
+    "missing_field_detected": 1,
+    "wheel_header_byte_mismatches": 0
+  },
+  "headers": [
+    {
+      "header": "benchmark.hpp",
+      "sha256": "9f558d88c2a3e1f22c59384fc3153ebf6aa7445162032bb25e2660f574441a4b",
+      "owner": "DSP Lab generic mechanism",
+      "evidence": {
+        "units": [
+          {
+            "line": 13,
+            "text": "double minimumNanoseconds=0,medianNanoseconds=0,maximumNanoseconds=0;"
+          },
+          {
+            "line": 14,
+            "text": "std::size_t iterations=0,repeats=0;"
+          },
+          {
+            "line": 21,
+            "text": "double wallSeconds=0,cpuSeconds=0;"
+          }
+        ],
+        "bounds": [
+          {
+            "line": 18,
+            "text": "// owns no buffers; operation owns its state and must not allocate if allocation"
+          },
+          {
+            "line": 48,
+            "text": "if(iterations==0)throw std::invalid_argument(\"Iterations must be positive\");"
+          },
+          {
+            "line": 58,
+            "text": "throw std::runtime_error(\"Invalid elapsed benchmark time\");"
+          }
+        ],
+        "arithmetic": [
+          {
+            "line": 13,
+            "text": "double minimumNanoseconds=0,medianNanoseconds=0,maximumNanoseconds=0;"
+          },
+          {
+            "line": 21,
+            "text": "double wallSeconds=0,cpuSeconds=0;"
+          },
+          {
+            "line": 31,
+            "text": "inline double process_cpu_seconds() {"
+          }
+        ],
+        "state_reset": [
+          {
+            "line": 18,
+            "text": "// owns no buffers; operation owns its state and must not allocate if allocation"
+          },
+          {
+            "line": 43,
+            "text": "// No allocation, sorting, reset or I/O occurs in the measured loop. Compiler"
+          },
+          {
+            "line": 61,
+            "text": "// Operation mutates externally owned state/output buffers. Compiler fences"
+          }
+        ],
+        "ownership": [
+          {
+            "line": 18,
+            "text": "// owns no buffers; operation owns its state and must not allocate if allocation"
+          },
+          {
+            "line": 19,
+            "text": "// freedom is part of the caller's benchmark objective."
+          },
+          {
+            "line": 63,
+            "text": "// the caller too. Times include call/fence overhead; compare like workloads."
+          }
+        ],
+        "allocation_error": [
+          {
+            "line": 18,
+            "text": "// owns no buffers; operation owns its state and must not allocate if allocation"
+          },
+          {
+            "line": 24,
+            "text": "inline const char* process_cpu_clock_name() noexcept {"
+          },
+          {
+            "line": 35,
+            "text": "throw std::runtime_error(\"Process CPU clock unavailable\");"
+          }
+        ],
+        "latency": [],
+        "consumer_dependencies": [
+          {
+            "line": 3,
+            "text": "#include <algorithm>"
+          },
+          {
+            "line": 4,
+            "text": "#include <atomic>"
+          },
+          {
+            "line": 5,
+            "text": "#include <chrono>"
+          }
+        ]
+      },
+      "not_explicit_in_header": [
+        "latency"
+      ],
+      "internal_dependencies": [
+        "algorithm",
+        "atomic",
+        "chrono",
+        "cmath",
+        "cstddef",
+        "ctime",
+        "stdexcept",
+        "vector"
+      ]
+    },
+    {
+      "header": "rt_resource.hpp",
+      "sha256": "0984265b44f13cb159108de3265187c963b202e6daa19ea5d48ecd7500b35663",
+      "owner": "DSP Lab generic mechanism",
+      "evidence": {
+        "units": [],
+        "bounds": [
+          {
+            "line": 10,
+            "text": "// lifetime only: the consumer must separately synchronize accesses to T's data."
+          },
+          {
+            "line": 11,
+            "text": "// The worker must outlive every Lease, and both actors must be quiescent before"
+          },
+          {
+            "line": 16,
+            "text": "\"SpscResource requires always-lock-free pointer atomics\");"
+          }
+        ],
+        "arithmetic": [],
+        "state_reset": [
+          {
+            "line": 111,
+            "text": "// an already acquired lease remains valid. Returns prior publication state."
+          },
+          {
+            "line": 122,
+            "text": "owner_.reset();"
+          }
+        ],
+        "ownership": [
+          {
+            "line": 9,
+            "text": "// One worker owns the object; one real-time reader may borrow it. This protects"
+          },
+          {
+            "line": 10,
+            "text": "// lifetime only: the consumer must separately synchronize accesses to T's data."
+          },
+          {
+            "line": 12,
+            "text": "// destruction. See docs/RT_RESOURCE.md for the complete ownership contract."
+          }
+        ],
+        "allocation_error": [
+          {
+            "line": 23,
+            "text": "Lease() noexcept = default;"
+          },
+          {
+            "line": 27,
+            "text": "Lease(Lease&& other) noexcept"
+          },
+          {
+            "line": 31,
+            "text": "Lease& operator=(Lease&& other) noexcept {"
+          }
+        ],
+        "latency": [],
+        "consumer_dependencies": [
+          {
+            "line": 3,
+            "text": "#include <atomic>"
+          },
+          {
+            "line": 4,
+            "text": "#include <memory>"
+          },
+          {
+            "line": 5,
+            "text": "#include <utility>"
+          }
+        ]
+      },
+      "not_explicit_in_header": [
+        "units",
+        "arithmetic",
+        "latency"
+      ],
+      "internal_dependencies": [
+        "atomic",
+        "memory",
+        "utility"
+      ]
+    },
+    {
+      "header": "runtime.hpp",
+      "sha256": "0aefbd2faa405a49e55908dc802343f39b5d7a0227f5d61b4d98d26002e8be7d",
+      "owner": "DSP Lab generic mechanism",
+      "evidence": {
+        "units": [],
+        "bounds": [],
+        "arithmetic": [],
+        "state_reset": [],
+        "ownership": [],
+        "allocation_error": [],
+        "latency": [],
+        "consumer_dependencies": [
+          {
+            "line": 3,
+            "text": "#include \"runtime_delay.hpp\""
+          },
+          {
+            "line": 4,
+            "text": "#include \"runtime_dynamics.hpp\""
+          },
+          {
+            "line": 5,
+            "text": "#include \"runtime_fft.hpp\""
+          }
+        ]
+      },
+      "not_explicit_in_header": [
+        "units",
+        "bounds",
+        "arithmetic",
+        "state_reset",
+        "ownership",
+        "allocation_error",
+        "latency"
+      ],
+      "internal_dependencies": [
+        "runtime_delay.hpp",
+        "runtime_dynamics.hpp",
+        "runtime_fft.hpp",
+        "runtime_filters.hpp",
+        "runtime_blocks.hpp",
+        "runtime_limiter.hpp",
+        "runtime_smoothing.hpp",
+        "runtime_pair.hpp",
+        "runtime_idle.hpp"
+      ]
+    },
+    {
+      "header": "runtime_blocks.hpp",
+      "sha256": "f66b5151a8d81854f0f4dca42549d4ef22c7d60ce61e8a4c6d1bfdeb3054f274",
+      "owner": "DSP Lab generic mechanism",
+      "evidence": {
+        "units": [
+          {
+            "line": 14,
+            "text": "void cmsisBiquadF64(std::uint8_t stages, const double* coefficients, double* state,"
+          },
+          {
+            "line": 15,
+            "text": "const double* input, double* output, std::uint32_t frames) noexcept;"
+          },
+          {
+            "line": 16,
+            "text": "void cmsisMultiplyF32(const float* first, const float* second, float* output,"
+          }
+        ],
+        "bounds": [
+          {
+            "line": 19,
+            "text": "// Explicitly mirrors the NEON DF2T state-update order. Positive feedback signs"
+          },
+          {
+            "line": 35,
+            "text": "// Caller serializes state/coefficients and supplies stable finite normalized"
+          },
+          {
+            "line": 41,
+            "text": "static_assert(Stages >= 1 && Stages <= 255, \"stage count must be 1..255\");"
+          }
+        ],
+        "arithmetic": [
+          {
+            "line": 14,
+            "text": "void cmsisBiquadF64(std::uint8_t stages, const double* coefficients, double* state,"
+          },
+          {
+            "line": 15,
+            "text": "const double* input, double* output, std::uint32_t frames) noexcept;"
+          },
+          {
+            "line": 16,
+            "text": "void cmsisMultiplyF32(const float* first, const float* second, float* output,"
+          }
+        ],
+        "state_reset": [
+          {
+            "line": 14,
+            "text": "void cmsisBiquadF64(std::uint8_t stages, const double* coefficients, double* state,"
+          },
+          {
+            "line": 19,
+            "text": "// Explicitly mirrors the NEON DF2T state-update order. Positive feedback signs"
+          },
+          {
+            "line": 35,
+            "text": "// Caller serializes state/coefficients and supplies stable finite normalized"
+          }
+        ],
+        "ownership": [
+          {
+            "line": 35,
+            "text": "// Caller serializes state/coefficients and supplies stable finite normalized"
+          }
+        ],
+        "allocation_error": [
+          {
+            "line": 15,
+            "text": "const double* input, double* output, std::uint32_t frames) noexcept;"
+          },
+          {
+            "line": 17,
+            "text": "std::uint32_t frames) noexcept;"
+          },
+          {
+            "line": 21,
+            "text": "inline double transposedFused(double input, const double* c, double& z1, double& z2) noexcept {"
+          }
+        ],
+        "latency": [],
+        "consumer_dependencies": [
+          {
+            "line": 3,
+            "text": "#include \"runtime_filters.hpp\""
+          },
+          {
+            "line": 4,
+            "text": "#include <array>"
+          },
+          {
+            "line": 5,
+            "text": "#include <cstddef>"
+          }
+        ]
+      },
+      "not_explicit_in_header": [
+        "latency"
+      ],
+      "internal_dependencies": [
+        "runtime_filters.hpp",
+        "array",
+        "cstddef",
+        "cstdint",
+        "limits"
+      ]
+    },
+    {
+      "header": "runtime_cmsis_fir.hpp",
+      "sha256": "2a820c5ec25655f8102e450615d0784613e13bf6a8616758f2b652151221c963",
+      "owner": "DSP Lab generic mechanism",
+      "evidence": {
+        "units": [
+          {
+            "line": 12,
+            "text": "std::vector<double> reversed_,state_;"
+          },
+          {
+            "line": 15,
+            "text": "std::size_t maximum_=0;"
+          },
+          {
+            "line": 23,
+            "text": "void configure(const std::vector<double>& coeffs,std::size_t maximum,unsigned stride=1) {"
+          }
+        ],
+        "bounds": [
+          {
+            "line": 23,
+            "text": "void configure(const std::vector<double>& coeffs,std::size_t maximum,unsigned stride=1) {"
+          },
+          {
+            "line": 24,
+            "text": "const auto extent=fir_detail::stateSize(coeffs.size(),maximum,stride);"
+          },
+          {
+            "line": 26,
+            "text": "maximum_=maximum;stride_=stride;"
+          }
+        ],
+        "arithmetic": [
+          {
+            "line": 8,
+            "text": "// Owns coefficient/state storage. API matches FirF64, including phase-0 stride."
+          },
+          {
+            "line": 10,
+            "text": "// this backend does NOT promise bitwise equivalence to FirF64."
+          },
+          {
+            "line": 12,
+            "text": "std::vector<double> reversed_,state_;"
+          }
+        ],
+        "state_reset": [
+          {
+            "line": 8,
+            "text": "// Owns coefficient/state storage. API matches FirF64, including phase-0 stride."
+          },
+          {
+            "line": 37,
+            "text": "void reset() noexcept {std::fill(state_.begin(),state_.end(),0.);}"
+          }
+        ],
+        "ownership": [
+          {
+            "line": 8,
+            "text": "// Owns coefficient/state storage. API matches FirF64, including phase-0 stride."
+          }
+        ],
+        "allocation_error": [
+          {
+            "line": 29,
+            "text": "throw std::invalid_argument(\"CMSIS decimator rejected dimensions\");"
+          },
+          {
+            "line": 37,
+            "text": "void reset() noexcept {std::fill(state_.begin(),state_.end(),0.);}"
+          },
+          {
+            "line": 38,
+            "text": "std::size_t storageBytes() const noexcept {return (reversed_.capacity()+state_.capacity())*sizeof(double);}"
+          }
+        ],
+        "latency": [],
+        "consumer_dependencies": [
+          {
+            "line": 2,
+            "text": "// Optional dependency: compile/link CMSIS-DSP's f64 FIR + decimator kernels"
+          },
+          {
+            "line": 4,
+            "text": "#include \"runtime_fir.hpp\""
+          },
+          {
+            "line": 5,
+            "text": "#include <dsp/filtering_functions.h>"
+          }
+        ]
+      },
+      "not_explicit_in_header": [
+        "latency"
+      ],
+      "internal_dependencies": [
+        "runtime_fir.hpp",
+        "dsp/filtering_functions.h"
+      ]
+    },
+    {
+      "header": "runtime_cmsis_fir_f32.hpp",
+      "sha256": "3a277b5f00541ef01e6de126ae171e5dbbc0da55c1459a09220a8cd6641fd308",
+      "owner": "DSP Lab generic mechanism",
+      "evidence": {
+        "units": [
+          {
+            "line": 17,
+            "text": "struct SignalPlan {std::vector<float> coefficients;std::size_t maximum,stateSize;unsigned stride;};"
+          },
+          {
+            "line": 19,
+            "text": "static std::shared_ptr<const SignalPlan> intern(const std::vector<float>& c,std::size_t m,unsigned stride,std::size_t extent){"
+          },
+          {
+            "line": 25,
+            "text": "std::memcmp(p->coefficients.data(),c.data(),c.size()*sizeof(float))==0)return p;"
+          }
+        ],
+        "bounds": [
+          {
+            "line": 17,
+            "text": "struct SignalPlan {std::vector<float> coefficients;std::size_t maximum,stateSize;unsigned stride;};"
+          },
+          {
+            "line": 24,
+            "text": "if(p->maximum==m&&p->stride==stride&&p->stateSize==extent&&p->coefficients.size()==c.size()&&"
+          },
+          {
+            "line": 41,
+            "text": "void configure(const std::vector<float>& coeffs,std::size_t maximum,unsigned stride=1) {"
+          }
+        ],
+        "arithmetic": [
+          {
+            "line": 11,
+            "text": "// Owns coefficient/state storage. API matches FirF32, including phase-0 stride."
+          },
+          {
+            "line": 13,
+            "text": "// this backend does NOT promise bitwise equivalence to FirF32."
+          },
+          {
+            "line": 17,
+            "text": "struct SignalPlan {std::vector<float> coefficients;std::size_t maximum,stateSize;unsigned stride;};"
+          }
+        ],
+        "state_reset": [
+          {
+            "line": 11,
+            "text": "// Owns coefficient/state storage. API matches FirF32, including phase-0 stride."
+          },
+          {
+            "line": 42,
+            "text": "plan_.reset(); // Failed reconfiguration must never retain an old permit."
+          },
+          {
+            "line": 53,
+            "text": "plan_.reset();"
+          }
+        ],
+        "ownership": [
+          {
+            "line": 11,
+            "text": "// Owns coefficient/state storage. API matches FirF32, including phase-0 stride."
+          }
+        ],
+        "allocation_error": [
+          {
+            "line": 48,
+            "text": "throw std::invalid_argument(\"CMSIS decimator rejected dimensions\");"
+          },
+          {
+            "line": 59,
+            "text": "bool signalPlanCompatibleWith(const CmsisFirF32& other) const noexcept {"
+          },
+          {
+            "line": 62,
+            "text": "bool copySignalHistoryFrom(const CmsisFirF32& other) noexcept {"
+          }
+        ],
+        "latency": [],
+        "consumer_dependencies": [
+          {
+            "line": 2,
+            "text": "// Optional dependency: compile/link CMSIS-DSP's f32 FIR + decimator kernels"
+          },
+          {
+            "line": 4,
+            "text": "#include \"runtime_fir_f32.hpp\""
+          },
+          {
+            "line": 5,
+            "text": "#include <dsp/filtering_functions.h>"
+          }
+        ]
+      },
+      "not_explicit_in_header": [
+        "latency"
+      ],
+      "internal_dependencies": [
+        "runtime_fir_f32.hpp",
+        "dsp/filtering_functions.h",
+        "cstring",
+        "memory",
+        "mutex"
+      ]
+    },
+    {
+      "header": "runtime_delay.hpp",
+      "sha256": "9b47dd4c97ddd1450793c0f3ee9efd68cc42d7ceb38e9699efec9f474010f12a",
+      "owner": "DSP Lab generic mechanism",
+      "evidence": {
+        "units": [
+          {
+            "line": 8,
+            "text": "// Owning fractional delay. Only prepare allocates. Delays use samples and"
+          },
+          {
+            "line": 9,
+            "text": "// clamp to [1, capacity-2]; nonfinite requests read one sample ago."
+          },
+          {
+            "line": 10,
+            "text": "// read precedes write for a one-sample minimum delay; reset clears all state."
+          }
+        ],
+        "bounds": [
+          {
+            "line": 9,
+            "text": "// clamp to [1, capacity-2]; nonfinite requests read one sample ago."
+          },
+          {
+            "line": 17,
+            "text": "void prepare(std::size_t capacity) {"
+          },
+          {
+            "line": 18,
+            "text": "samples_.assign(std::max<std::size_t>(capacity, 4), T(0));"
+          }
+        ],
+        "arithmetic": [
+          {
+            "line": 12,
+            "text": "template <class T = double> class DelayLine {"
+          }
+        ],
+        "state_reset": [
+          {
+            "line": 10,
+            "text": "// read precedes write for a one-sample minimum delay; reset clears all state."
+          },
+          {
+            "line": 16,
+            "text": "// Setup only: allocation can throw; clears state/cursor after successful assign."
+          },
+          {
+            "line": 22,
+            "text": "void reset() {"
+          }
+        ],
+        "ownership": [
+          {
+            "line": 57,
+            "text": "// Caller-owned integer delay/ring, preserving read-before-write order."
+          }
+        ],
+        "allocation_error": [
+          {
+            "line": 8,
+            "text": "// Owning fractional delay. Only prepare allocates. Delays use samples and"
+          },
+          {
+            "line": 16,
+            "text": "// Setup only: allocation can throw; clears state/cursor after successful assign."
+          },
+          {
+            "line": 21,
+            "text": "// No allocation; retain capacity and the write-side floor."
+          }
+        ],
+        "latency": [
+          {
+            "line": 8,
+            "text": "// Owning fractional delay. Only prepare allocates. Delays use samples and"
+          },
+          {
+            "line": 10,
+            "text": "// read precedes write for a one-sample minimum delay; reset clears all state."
+          },
+          {
+            "line": 30,
+            "text": "const T delay = std::isfinite(delaySamples)"
+          }
+        ],
+        "consumer_dependencies": [
+          {
+            "line": 3,
+            "text": "#include <algorithm>"
+          },
+          {
+            "line": 4,
+            "text": "#include <cmath>"
+          },
+          {
+            "line": 5,
+            "text": "#include <cstddef>"
+          }
+        ]
+      },
+      "not_explicit_in_header": [],
+      "internal_dependencies": [
+        "algorithm",
+        "cmath",
+        "cstddef",
+        "vector"
+      ]
+    },
+    {
+      "header": "runtime_dynamics.hpp",
+      "sha256": "4a6236ea2270d8d3efb7a0e2ca9a3331b9d6ebc6808f059201d87b0d88783726",
+      "owner": "DSP Lab generic mechanism",
+      "evidence": {
+        "units": [],
+        "bounds": [
+          {
+            "line": 8,
+            "text": "// Finite audio is unchanged; NaN becomes zero, infinity saturates to T max."
+          },
+          {
+            "line": 16,
+            "text": "// Rectified linked detector. Inputs must be finite (contain them upstream)."
+          }
+        ],
+        "arithmetic": [
+          {
+            "line": 33,
+            "text": "return exp2(std::fma(inverseRatio, logarithm, -logarithm));"
+          },
+          {
+            "line": 45,
+            "text": "const T magnitude = std::fma(std::tanh(above), span, knee);"
+          }
+        ],
+        "state_reset": [],
+        "ownership": [
+          {
+            "line": 20,
+            "text": "// Log/exp callbacks allow the caller to preserve its chosen approximation."
+          },
+          {
+            "line": 56,
+            "text": "// Envelope-controlled reciprocal gain law; settings/units belong to the caller."
+          }
+        ],
+        "allocation_error": [
+          {
+            "line": 9,
+            "text": "template <class T> inline T finiteSaturate(T input) noexcept {"
+          },
+          {
+            "line": 17,
+            "text": "template <class T> inline T stereoPeak(T left, T right) noexcept {"
+          },
+          {
+            "line": 23,
+            "text": "inline T compressorReduction(T level, T threshold, T inverseRatio, Log2 log2, Exp2 exp2) noexcept {"
+          }
+        ],
+        "latency": [],
+        "consumer_dependencies": [
+          {
+            "line": 3,
+            "text": "#include \"runtime_smoothing.hpp\""
+          },
+          {
+            "line": 4,
+            "text": "#include <algorithm>"
+          },
+          {
+            "line": 5,
+            "text": "#include <cmath>"
+          }
+        ]
+      },
+      "not_explicit_in_header": [
+        "units",
+        "state_reset",
+        "latency"
+      ],
+      "internal_dependencies": [
+        "runtime_smoothing.hpp",
+        "algorithm",
+        "cmath",
+        "limits"
+      ]
+    },
+    {
+      "header": "runtime_fft.hpp",
+      "sha256": "d5057c6d565673268d227895c7befe7b6dc361fcc87cab156c0ba432b86e81b3",
+      "owner": "DSP Lab generic mechanism",
+      "evidence": {
+        "units": [
+          {
+            "line": 13,
+            "text": "inline void fftButterflies(Values &values, std::size_t size, const Roots &roots,"
+          },
+          {
+            "line": 15,
+            "text": "for (std::size_t length = 2; length <= size; length *= 2) {"
+          },
+          {
+            "line": 17,
+            "text": "for (std::size_t offset = 0; offset < size; offset += length)"
+          }
+        ],
+        "bounds": [
+          {
+            "line": 41,
+            "text": "static_assert(Size>=2 && (Size&(Size-1))==0,\"FFT size must be a power of two\");"
+          }
+        ],
+        "arithmetic": [
+          {
+            "line": 36,
+            "text": "// complex-arithmetic lowering in some complete engines, even when isolated FFT"
+          },
+          {
+            "line": 40,
+            "text": "template <int Size, class T=float> class Radix2FFT {"
+          },
+          {
+            "line": 48,
+            "text": "// Forward twiddles use T arithmetic throughout, matching the selected"
+          }
+        ],
+        "state_reset": [
+          {
+            "line": 57,
+            "text": "// The plan owns no signal history and needs no reset. Buffer ownership and"
+          }
+        ],
+        "ownership": [
+          {
+            "line": 10,
+            "text": "// has size/2 forward twiddles. Caller owns tables, windowing and permutation."
+          },
+          {
+            "line": 27,
+            "text": "// Apply a valid caller-owned bit-reversal permutation in place."
+          },
+          {
+            "line": 57,
+            "text": "// The plan owns no signal history and needs no reset. Buffer ownership and"
+          }
+        ],
+        "allocation_error": [
+          {
+            "line": 11,
+            "text": "// No allocation, normalization, or changes to entries beyond size."
+          },
+          {
+            "line": 14,
+            "text": "bool inverse = false) noexcept {"
+          },
+          {
+            "line": 29,
+            "text": "inline void fftBitReverse(Values &values, std::size_t size, const Indices &reverse) noexcept {"
+          }
+        ],
+        "latency": [],
+        "consumer_dependencies": [
+          {
+            "line": 3,
+            "text": "#include <array>"
+          },
+          {
+            "line": 4,
+            "text": "#include <limits>"
+          },
+          {
+            "line": 5,
+            "text": "#include <complex>"
+          }
+        ]
+      },
+      "not_explicit_in_header": [
+        "latency"
+      ],
+      "internal_dependencies": [
+        "array",
+        "limits",
+        "complex",
+        "cstddef",
+        "utility"
+      ]
+    },
+    {
+      "header": "runtime_filters.hpp",
+      "sha256": "8b2236875fa898af216e7ef222681804b16ab59a05d8b53aeb1ccb223df8dc26",
+      "owner": "DSP Lab generic mechanism",
+      "evidence": {
+        "units": [
+          {
+            "line": 47,
+            "text": "// is added. Input/output storage contains count samples, with no extra latency."
+          },
+          {
+            "line": 50,
+            "text": "inline void biquadDf1DelayedLastBlock(T* samples, std::size_t count,"
+          },
+          {
+            "line": 57,
+            "text": "for(std::size_t i=0;i<count;++i) {"
+          }
+        ],
+        "bounds": [
+          {
+            "line": 8,
+            "text": "// History commits and invalid-output policy remain with the caller so a filter"
+          }
+        ],
+        "arithmetic": [
+          {
+            "line": 7,
+            "text": "// Five normalized coefficients (a0=1), with explicit arithmetic policy."
+          },
+          {
+            "line": 14,
+            "text": "y = std::fma(b1, x1, y);"
+          },
+          {
+            "line": 15,
+            "text": "y = std::fma(b2, x2, y);"
+          }
+        ],
+        "state_reset": [
+          {
+            "line": 8,
+            "text": "// History commits and invalid-output policy remain with the caller so a filter"
+          },
+          {
+            "line": 9,
+            "text": "// can retain separate biased current input and unbiased input history."
+          },
+          {
+            "line": 38,
+            "text": "// One-pole DC rejection; state updates intentionally follow the output sum."
+          }
+        ],
+        "ownership": [
+          {
+            "line": 8,
+            "text": "// History commits and invalid-output policy remain with the caller so a filter"
+          },
+          {
+            "line": 48,
+            "text": "// The caller owns normalized coefficients, history, allocation and containment."
+          }
+        ],
+        "allocation_error": [
+          {
+            "line": 11,
+            "text": "inline T biquadValue(T x, T b0, T b1, T b2, T a1, T a2, T x1, T x2, T y1, T y2) noexcept {"
+          },
+          {
+            "line": 28,
+            "text": "T zeroBelow = T(0)) noexcept {"
+          },
+          {
+            "line": 38,
+            "text": "// One-pole DC rejection; state updates intentionally follow the output sum."
+          }
+        ],
+        "latency": [
+          {
+            "line": 47,
+            "text": "// is added. Input/output storage contains count samples, with no extra latency."
+          }
+        ],
+        "consumer_dependencies": [
+          {
+            "line": 3,
+            "text": "#include <cmath>"
+          },
+          {
+            "line": 4,
+            "text": "#include <cstddef>"
+          }
+        ]
+      },
+      "not_explicit_in_header": [],
+      "internal_dependencies": [
+        "cmath",
+        "cstddef"
+      ]
+    },
+    {
+      "header": "runtime_fir.hpp",
+      "sha256": "14821c2e84503493efc91d9a1ab69892a466248d8299017ac0848a0ca549f0dc",
+      "owner": "DSP Lab generic mechanism",
+      "evidence": {
+        "units": [
+          {
+            "line": 12,
+            "text": "inline std::size_t stateSize(std::size_t taps,std::size_t block,unsigned stride) {"
+          },
+          {
+            "line": 15,
+            "text": "const auto limit=std::numeric_limits<std::size_t>::max()/sizeof(double);"
+          },
+          {
+            "line": 27,
+            "text": "std::vector<double> coeffs_,state_;"
+          }
+        ],
+        "bounds": [
+          {
+            "line": 14,
+            "text": "throw std::invalid_argument(\"FIR requires 1..65535 taps, 1..UINT32_MAX block, and a dividing stride 1..255\");"
+          },
+          {
+            "line": 31,
+            "text": "void configure(const std::vector<double>& coeffs,std::size_t maximum,unsigned stride=1) {"
+          },
+          {
+            "line": 32,
+            "text": "const auto extent=fir_detail::stateSize(coeffs.size(),maximum,stride);"
+          }
+        ],
+        "arithmetic": [
+          {
+            "line": 15,
+            "text": "const auto limit=std::numeric_limits<std::size_t>::max()/sizeof(double);"
+          },
+          {
+            "line": 27,
+            "text": "std::vector<double> coeffs_,state_;"
+          },
+          {
+            "line": 31,
+            "text": "void configure(const std::vector<double>& coeffs,std::size_t maximum,unsigned stride=1) {"
+          }
+        ],
+        "state_reset": [
+          {
+            "line": 16,
+            "text": "if(taps>limit || block>limit-taps+1)throw std::length_error(\"FIR state too large\");"
+          },
+          {
+            "line": 21,
+            "text": "// Configure/reserve/reset outside processing. No allocations in process()."
+          },
+          {
+            "line": 40,
+            "text": "void reset() noexcept {std::fill(state_.begin(),state_.end(),0.);}"
+          }
+        ],
+        "ownership": [
+          {
+            "line": 25,
+            "text": "// order. Strict FP flags (including ffp-contract=off) are a caller policy."
+          },
+          {
+            "line": 75,
+            "text": "// explicit and belongs to the caller. Kernel follows FirF64's interface."
+          }
+        ],
+        "allocation_error": [
+          {
+            "line": 14,
+            "text": "throw std::invalid_argument(\"FIR requires 1..65535 taps, 1..UINT32_MAX block, and a dividing stride 1..255\");"
+          },
+          {
+            "line": 16,
+            "text": "if(taps>limit || block>limit-taps+1)throw std::length_error(\"FIR state too large\");"
+          },
+          {
+            "line": 21,
+            "text": "// Configure/reserve/reset outside processing. No allocations in process()."
+          }
+        ],
+        "latency": [],
+        "consumer_dependencies": [
+          {
+            "line": 2,
+            "text": "#include <algorithm>"
+          },
+          {
+            "line": 3,
+            "text": "#include <cstddef>"
+          },
+          {
+            "line": 4,
+            "text": "#include <cstdint>"
+          }
+        ]
+      },
+      "not_explicit_in_header": [
+        "latency"
+      ],
+      "internal_dependencies": [
+        "algorithm",
+        "cstddef",
+        "cstdint",
+        "cstring",
+        "limits",
+        "stdexcept",
+        "vector"
+      ]
+    },
+    {
+      "header": "runtime_fir_f32.hpp",
+      "sha256": "3c1a1c2deac742eb0f8a5704d8998f445a480a4d12915bc46687cd63b9450937",
+      "owner": "DSP Lab generic mechanism",
+      "evidence": {
+        "units": [
+          {
+            "line": 12,
+            "text": "inline std::size_t stateSize(std::size_t taps,std::size_t block,unsigned stride) {"
+          },
+          {
+            "line": 15,
+            "text": "const auto limit=std::numeric_limits<std::size_t>::max()/sizeof(float);"
+          },
+          {
+            "line": 27,
+            "text": "std::vector<float> coeffs_,state_;"
+          }
+        ],
+        "bounds": [
+          {
+            "line": 14,
+            "text": "throw std::invalid_argument(\"FIR requires 1..65535 taps, 1..UINT32_MAX block, and a dividing stride 1..255\");"
+          },
+          {
+            "line": 31,
+            "text": "void configure(const std::vector<float>& coeffs,std::size_t maximum,unsigned stride=1) {"
+          },
+          {
+            "line": 32,
+            "text": "const auto extent=fir32_detail::stateSize(coeffs.size(),maximum,stride);"
+          }
+        ],
+        "arithmetic": [
+          {
+            "line": 15,
+            "text": "const auto limit=std::numeric_limits<std::size_t>::max()/sizeof(float);"
+          },
+          {
+            "line": 27,
+            "text": "std::vector<float> coeffs_,state_;"
+          },
+          {
+            "line": 31,
+            "text": "void configure(const std::vector<float>& coeffs,std::size_t maximum,unsigned stride=1) {"
+          }
+        ],
+        "state_reset": [
+          {
+            "line": 16,
+            "text": "if(taps>limit || block>limit-taps+1)throw std::length_error(\"FIR state too large\");"
+          },
+          {
+            "line": 21,
+            "text": "// Configure/reserve/reset outside processing. No allocations in process()."
+          },
+          {
+            "line": 45,
+            "text": "void reset() noexcept {std::fill(state_.begin(),state_.end(),0.);}"
+          }
+        ],
+        "ownership": [
+          {
+            "line": 25,
+            "text": "// order. Strict FP flags (including ffp-contract=off) are a caller policy."
+          },
+          {
+            "line": 80,
+            "text": "// explicit and belongs to the caller. Kernel follows FirF32's interface."
+          }
+        ],
+        "allocation_error": [
+          {
+            "line": 14,
+            "text": "throw std::invalid_argument(\"FIR requires 1..65535 taps, 1..UINT32_MAX block, and a dividing stride 1..255\");"
+          },
+          {
+            "line": 16,
+            "text": "if(taps>limit || block>limit-taps+1)throw std::length_error(\"FIR state too large\");"
+          },
+          {
+            "line": 21,
+            "text": "// Configure/reserve/reset outside processing. No allocations in process()."
+          }
+        ],
+        "latency": [],
+        "consumer_dependencies": [
+          {
+            "line": 2,
+            "text": "#include <algorithm>"
+          },
+          {
+            "line": 3,
+            "text": "#include <cstddef>"
+          },
+          {
+            "line": 4,
+            "text": "#include <cstdint>"
+          }
+        ]
+      },
+      "not_explicit_in_header": [
+        "latency"
+      ],
+      "internal_dependencies": [
+        "algorithm",
+        "cstddef",
+        "cstdint",
+        "cstring",
+        "limits",
+        "stdexcept",
+        "vector"
+      ]
+    },
+    {
+      "header": "runtime_hermite_tanh_block.hpp",
+      "sha256": "d664ed8aa209219b811b7ca8f3f6316d2c0815c7cb427443bb9e66103bf9c666",
+      "owner": "DSP Lab generic mechanism",
+      "evidence": {
+        "units": [
+          {
+            "line": 11,
+            "text": "// Private approximation: [0,10] Hermite table, explicit Float FMA Horner;"
+          },
+          {
+            "line": 15,
+            "text": "std::array<std::array<float,4>,Cells> table_{};"
+          },
+          {
+            "line": 18,
+            "text": "for(unsigned i=0;i<Cells;++i){double x=double(i)*10/Cells,y=double(i+1)*10/Cells;"
+          }
+        ],
+        "bounds": [],
+        "arithmetic": [
+          {
+            "line": 11,
+            "text": "// Private approximation: [0,10] Hermite table, explicit Float FMA Horner;"
+          },
+          {
+            "line": 15,
+            "text": "std::array<std::array<float,4>,Cells> table_{};"
+          },
+          {
+            "line": 18,
+            "text": "for(unsigned i=0;i<Cells;++i){double x=double(i)*10/Cells,y=double(i+1)*10/Cells;"
+          }
+        ],
+        "state_reset": [],
+        "ownership": [],
+        "allocation_error": [
+          {
+            "line": 17,
+            "text": "HermiteTanhBlock() noexcept {"
+          },
+          {
+            "line": 24,
+            "text": "float operator()(float input) const noexcept {"
+          },
+          {
+            "line": 29,
+            "text": "void softClip(float* values,std::size_t count,float knee) const noexcept {"
+          }
+        ],
+        "latency": [],
+        "consumer_dependencies": [
+          {
+            "line": 2,
+            "text": "#include <dsp_lab/runtime_tanh_lut.hpp>"
+          },
+          {
+            "line": 3,
+            "text": "#include <array>"
+          },
+          {
+            "line": 4,
+            "text": "#include <cmath>"
+          }
+        ]
+      },
+      "not_explicit_in_header": [
+        "bounds",
+        "state_reset",
+        "ownership",
+        "latency"
+      ],
+      "internal_dependencies": [
+        "dsp_lab/runtime_tanh_lut.hpp",
+        "array",
+        "cmath",
+        "cstddef",
+        "limits",
+        "arm_neon.h"
+      ]
+    },
+    {
+      "header": "runtime_idle.hpp",
+      "sha256": "b7e38495dfb44093fe918714c305e856c16d9487237f4bd987ff3c79baac43c1",
+      "owner": "DSP Lab generic mechanism",
+      "evidence": {
+        "units": [],
+        "bounds": [
+          {
+            "line": 9,
+            "text": "// The caller must compare ALL state and invalidate whenever coefficients,"
+          }
+        ],
+        "arithmetic": [
+          {
+            "line": 10,
+            "text": "// state, arithmetic policy or other recurrence dependencies change. No epsilon,"
+          }
+        ],
+        "state_reset": [
+          {
+            "line": 9,
+            "text": "// The caller must compare ALL state and invalidate whenever coefficients,"
+          },
+          {
+            "line": 10,
+            "text": "// state, arithmetic policy or other recurrence dependencies change. No epsilon,"
+          },
+          {
+            "line": 11,
+            "text": "// tail reset, state extrapolation or timing assumptions are involved."
+          }
+        ],
+        "ownership": [
+          {
+            "line": 8,
+            "text": "// Certify one exact zero-input fixed point of a caller-owned recurrence."
+          },
+          {
+            "line": 9,
+            "text": "// The caller must compare ALL state and invalidate whenever coefficients,"
+          }
+        ],
+        "allocation_error": [
+          {
+            "line": 16,
+            "text": "bool canReuse(Input input) const noexcept {"
+          },
+          {
+            "line": 19,
+            "text": "const Result& output() const noexcept {return held;}"
+          },
+          {
+            "line": 20,
+            "text": "bool valid() const noexcept {return certified;}"
+          }
+        ],
+        "latency": [],
+        "consumer_dependencies": [
+          {
+            "line": 3,
+            "text": "#include <cmath>"
+          },
+          {
+            "line": 4,
+            "text": "#include <cstring>"
+          },
+          {
+            "line": 5,
+            "text": "#include <type_traits>"
+          }
+        ]
+      },
+      "not_explicit_in_header": [
+        "units",
+        "latency"
+      ],
+      "internal_dependencies": [
+        "cmath",
+        "cstring",
+        "type_traits"
+      ]
+    },
+    {
+      "header": "runtime_limiter.hpp",
+      "sha256": "3933995d31e9b3f1060db6bc4a16b49eb1e33f7223dad1a05dd4304784f2f9ae",
+      "owner": "DSP Lab generic mechanism",
+      "evidence": {
+        "units": [
+          {
+            "line": 13,
+            "text": "template <std::size_t PeakCapacity = 1024, std::size_t AudioCapacity = 512,"
+          },
+          {
+            "line": 14,
+            "text": "std::size_t WindowCapacity = 129>"
+          },
+          {
+            "line": 21,
+            "text": "static constexpr float ceiling = .98855555f;"
+          }
+        ],
+        "bounds": [
+          {
+            "line": 17,
+            "text": "static_assert(WindowCapacity >= 2, \"limiter requires gain window storage\");"
+          },
+          {
+            "line": 46,
+            "text": "// Finite, distinct stereo sample references; no allocation or exceptions."
+          },
+          {
+            "line": 62,
+            "text": "// Cascade two finite boxcar windows on required gain, then apply it"
+          }
+        ],
+        "arithmetic": [
+          {
+            "line": 21,
+            "text": "static constexpr float ceiling = .98855555f;"
+          },
+          {
+            "line": 24,
+            "text": "void prepare(int scale, float requestedCeiling = ceiling, int halfWindow = 32) {"
+          },
+          {
+            "line": 40,
+            "text": "sumFirst = sumSecond = double(boxLength);"
+          }
+        ],
+        "state_reset": [
+          {
+            "line": 22,
+            "text": "// prepare is not an audio callback. Throws before changing state if the"
+          }
+        ],
+        "ownership": [],
+        "allocation_error": [
+          {
+            "line": 12,
+            "text": "// The delay provides the required future context without allocating in process."
+          },
+          {
+            "line": 22,
+            "text": "// prepare is not an audio callback. Throws before changing state if the"
+          },
+          {
+            "line": 29,
+            "text": "throw std::invalid_argument(\"limiter window/ceiling exceeds storage\");"
+          }
+        ],
+        "latency": [
+          {
+            "line": 12,
+            "text": "// The delay provides the required future context without allocating in process."
+          },
+          {
+            "line": 34,
+            "text": "delay = 2 * half;"
+          },
+          {
+            "line": 44,
+            "text": "// Report the actual audio ring delay in samples; call after prepare."
+          }
+        ],
+        "consumer_dependencies": [
+          {
+            "line": 3,
+            "text": "#include <algorithm>"
+          },
+          {
+            "line": 4,
+            "text": "#include <array>"
+          },
+          {
+            "line": 5,
+            "text": "#include <cmath>"
+          }
+        ]
+      },
+      "not_explicit_in_header": [
+        "ownership"
+      ],
+      "internal_dependencies": [
+        "algorithm",
+        "array",
+        "cmath",
+        "cstddef",
+        "cstdint",
+        "stdexcept"
+      ]
+    },
+    {
+      "header": "runtime_lived_unsafe_extrema.hpp",
+      "sha256": "f9d31f9861cff460a635671632aba34210fca43057a473952ac60cce6b705015",
+      "owner": "DSP Lab generic mechanism",
+      "evidence": {
+        "units": [
+          {
+            "line": 7,
+            "text": "// Explicit caller-certified lifetime: witness at t remains valid for N frames."
+          },
+          {
+            "line": 9,
+            "text": "template<class A,class B,std::size_t N> class LivedUnsafeExtrema {"
+          },
+          {
+            "line": 15,
+            "text": "std::size_t write=0,used=0,finiteRun=0;"
+          }
+        ],
+        "bounds": [
+          {
+            "line": 24,
+            "text": "Result push(A a,B b,bool witness,bool finite){"
+          },
+          {
+            "line": 25,
+            "text": "if(!finite){unsafeEnd=0;finiteRun=0;}"
+          },
+          {
+            "line": 27,
+            "text": "// A fully finite trailing window is required before deferred operation."
+          }
+        ],
+        "arithmetic": [],
+        "state_reset": [
+          {
+            "line": 19,
+            "text": "void flush(){if(!dirty)return;maxima.reset();minima.reset();const auto count=std::min(used,N-1),first=(write+N-count)%N;for(std::size_t i=0;i<count;++i){auto p=ring[(first+i)%N];ma"
+          },
+          {
+            "line": 23,
+            "text": "void reset(){write=used=finiteRun=0;clock=unsafeEnd=0;dirty=false;maxima.reset();minima.reset();elisions=rebuilds=queuePushes=certified=0;}"
+          },
+          {
+            "line": 33,
+            "text": "// This updates observation chronology even if committed audio history lags."
+          }
+        ],
+        "ownership": [
+          {
+            "line": 7,
+            "text": "// Explicit caller-certified lifetime: witness at t remains valid for N frames."
+          },
+          {
+            "line": 8,
+            "text": "// Only valid when caller's decision is monotone under max increase/min decrease."
+          },
+          {
+            "line": 32,
+            "text": "// Caller has independently certified current classification from complete input."
+          }
+        ],
+        "allocation_error": [],
+        "latency": [],
+        "consumer_dependencies": [
+          {
+            "line": 2,
+            "text": "#include <dsp_lab/runtime_monotonic_window.hpp>"
+          },
+          {
+            "line": 3,
+            "text": "#include <array>"
+          },
+          {
+            "line": 4,
+            "text": "#include <algorithm>"
+          }
+        ]
+      },
+      "not_explicit_in_header": [
+        "arithmetic",
+        "allocation_error",
+        "latency"
+      ],
+      "internal_dependencies": [
+        "dsp_lab/runtime_monotonic_window.hpp",
+        "array",
+        "algorithm",
+        "cstdint"
+      ]
+    },
+    {
+      "header": "runtime_lti_variation_guard.hpp",
+      "sha256": "3ba3c40fad42c763ad752bfdae39c34b454845e92d358047b981e92844f4e969",
+      "owner": "DSP Lab generic mechanism",
+      "evidence": {
+        "units": [
+          {
+            "line": 10,
+            "text": "struct VariationSummary {double peak=0,slope=0,curvature=0;bool finite=true;};"
+          },
+          {
+            "line": 11,
+            "text": "template<std::size_t Channels> class VariationAccumulator {"
+          },
+          {
+            "line": 13,
+            "text": "std::array<double,Channels> previous{},older{};std::size_t seen=0;VariationSummary summary;"
+          }
+        ],
+        "bounds": [
+          {
+            "line": 10,
+            "text": "struct VariationSummary {double peak=0,slope=0,curvature=0;bool finite=true;};"
+          },
+          {
+            "line": 17,
+            "text": "for(double x:frame)if(!std::isfinite(x)){summary.finite=false;return;}"
+          },
+          {
+            "line": 29,
+            "text": "MonotonicWindow<double,Window> magnitudes,slopes,curvatures;std::size_t invalid=0;"
+          }
+        ],
+        "arithmetic": [
+          {
+            "line": 10,
+            "text": "struct VariationSummary {double peak=0,slope=0,curvature=0;bool finite=true;};"
+          },
+          {
+            "line": 13,
+            "text": "std::array<double,Channels> previous{},older{};std::size_t seen=0;VariationSummary summary;"
+          },
+          {
+            "line": 16,
+            "text": "void push(const std::array<double,Channels>& frame){"
+          }
+        ],
+        "state_reset": [
+          {
+            "line": 15,
+            "text": "void reset(){previous={};older={};seen=0;summary={};}"
+          },
+          {
+            "line": 31,
+            "text": "void reset(){previous={};older={};magnitudes.reset();slopes.reset();curvatures.reset();invalid=0;}"
+          },
+          {
+            "line": 33,
+            "text": "for(double x:frame)if(!std::isfinite(x)){reset();invalid=Window;return {0,0,0,false};}"
+          }
+        ],
+        "ownership": [],
+        "allocation_error": [
+          {
+            "line": 51,
+            "text": "if(up.empty()||down.empty()||!factor)throw std::invalid_argument(\"Nonempty FIR coefficients and positive phase stride required\");"
+          },
+          {
+            "line": 52,
+            "text": "for(float v:up)if(!std::isfinite(v))throw std::invalid_argument(\"Finite FIR coefficients required\");"
+          },
+          {
+            "line": 53,
+            "text": "for(float v:down)if(!std::isfinite(v))throw std::invalid_argument(\"Finite FIR coefficients required\");"
+          }
+        ],
+        "latency": [
+          {
+            "line": 55,
+            "text": "if(nativeDelay>=response.size())throw std::invalid_argument(\"Native delay outside response support\");"
+          }
+        ],
+        "consumer_dependencies": [
+          {
+            "line": 2,
+            "text": "#include <dsp_lab/runtime_monotonic_window.hpp>"
+          },
+          {
+            "line": 3,
+            "text": "#include <algorithm>"
+          },
+          {
+            "line": 4,
+            "text": "#include <array>"
+          }
+        ]
+      },
+      "not_explicit_in_header": [
+        "ownership"
+      ],
+      "internal_dependencies": [
+        "dsp_lab/runtime_monotonic_window.hpp",
+        "algorithm",
+        "array",
+        "cmath",
+        "cstddef",
+        "stdexcept",
+        "vector"
+      ]
+    },
+    {
+      "header": "runtime_monotonic_window.hpp",
+      "sha256": "8dc6eeedf929a907227ea2cc0dae56e1ddc14f78b379c0fb80c161eebcdbe4b5",
+      "owner": "DSP Lab generic mechanism",
+      "evidence": {
+        "units": [
+          {
+            "line": 7,
+            "text": "// Call once per frame. Window includes the newest value and N-1 predecessors."
+          },
+          {
+            "line": 9,
+            "text": "template<class T,std::size_t N,class Compare=std::greater_equal<T>>"
+          },
+          {
+            "line": 13,
+            "text": "std::size_t first=0,count=0;std::uint64_t clock=0;Compare dominates{};"
+          }
+        ],
+        "bounds": [
+          {
+            "line": 8,
+            "text": "// Compare(a,b) means a dominates b. Finite ordered values only; no allocation."
+          }
+        ],
+        "arithmetic": [],
+        "state_reset": [
+          {
+            "line": 15,
+            "text": "void reset(){first=count=0;clock=0;}"
+          }
+        ],
+        "ownership": [],
+        "allocation_error": [
+          {
+            "line": 8,
+            "text": "// Compare(a,b) means a dominates b. Finite ordered values only; no allocation."
+          }
+        ],
+        "latency": [],
+        "consumer_dependencies": [
+          {
+            "line": 2,
+            "text": "#include <array>"
+          },
+          {
+            "line": 3,
+            "text": "#include <cstddef>"
+          },
+          {
+            "line": 4,
+            "text": "#include <cstdint>"
+          }
+        ]
+      },
+      "not_explicit_in_header": [
+        "arithmetic",
+        "ownership",
+        "latency"
+      ],
+      "internal_dependencies": [
+        "array",
+        "cstddef",
+        "cstdint",
+        "functional"
+      ]
+    },
+    {
+      "header": "runtime_pair.hpp",
+      "sha256": "99797ef7ef311d19a2d92bdc593a3e729c95941444708c64ef1ae507af343394",
+      "owner": "DSP Lab generic mechanism",
+      "evidence": {
+        "units": [
+          {
+            "line": 13,
+            "text": "explicit DoublePair(double value) noexcept : values{value,value} {}"
+          },
+          {
+            "line": 14,
+            "text": "DoublePair(double first,double second) noexcept : values{first,second} {}"
+          },
+          {
+            "line": 15,
+            "text": "double operator[](std::size_t lane) const noexcept {return values[lane];}"
+          }
+        ],
+        "bounds": [
+          {
+            "line": 46,
+            "text": "friend DoublePair maximum(DoublePair a,DoublePair b) noexcept {"
+          }
+        ],
+        "arithmetic": [
+          {
+            "line": 7,
+            "text": "// and contraction policy. Clang/GCC expose vector arithmetic to the backend;"
+          },
+          {
+            "line": 13,
+            "text": "explicit DoublePair(double value) noexcept : values{value,value} {}"
+          },
+          {
+            "line": 14,
+            "text": "DoublePair(double first,double second) noexcept : values{first,second} {}"
+          }
+        ],
+        "state_reset": [
+          {
+            "line": 9,
+            "text": "// No dynamic allocation, alignment requirement on caller storage, state or IO."
+          }
+        ],
+        "ownership": [
+          {
+            "line": 6,
+            "text": "// Two independent binary64 lanes. Expressions preserve the caller's grouping"
+          },
+          {
+            "line": 9,
+            "text": "// No dynamic allocation, alignment requirement on caller storage, state or IO."
+          }
+        ],
+        "allocation_error": [
+          {
+            "line": 9,
+            "text": "// No dynamic allocation, alignment requirement on caller storage, state or IO."
+          },
+          {
+            "line": 12,
+            "text": "DoublePair() noexcept : values{0.,0.} {}"
+          },
+          {
+            "line": 13,
+            "text": "explicit DoublePair(double value) noexcept : values{value,value} {}"
+          }
+        ],
+        "latency": [],
+        "consumer_dependencies": [
+          {
+            "line": 3,
+            "text": "#include <cstddef>"
+          },
+          {
+            "line": 8,
+            "text": "// other compilers (or the explicit scalar policy) use the same lane equations."
+          }
+        ]
+      },
+      "not_explicit_in_header": [
+        "latency"
+      ],
+      "internal_dependencies": [
+        "cstddef"
+      ]
+    },
+    {
+      "header": "runtime_planar_output_view.hpp",
+      "sha256": "b47b86da0d25bdc8f6b8d04b3cf35f97b70602dbd9413d5c950815086e89f5ba",
+      "owner": "DSP Lab generic mechanism",
+      "evidence": {
+        "units": [
+          {
+            "line": 5,
+            "text": "template<class Sample, std::size_t Channels> class PlanarOutputView {"
+          },
+          {
+            "line": 6,
+            "text": "Sample* pointers[Channels]{}; std::size_t frames=0;"
+          },
+          {
+            "line": 8,
+            "text": "bool bind(Sample* const* p,std::size_t n) noexcept {clear();if(!p||!n)return false;for(std::size_t c=0;c<Channels;++c)if(!p[c])return false;for(std::size_t c=0;c<Channels;++c)point"
+          }
+        ],
+        "bounds": [
+          {
+            "line": 12,
+            "text": "std::size_t capacity()const noexcept{return frames;}"
+          }
+        ],
+        "arithmetic": [],
+        "state_reset": [],
+        "ownership": [
+          {
+            "line": 4,
+            "text": "// Nonowning prepared planar sink; caller retains buffers through unbind."
+          }
+        ],
+        "allocation_error": [
+          {
+            "line": 8,
+            "text": "bool bind(Sample* const* p,std::size_t n) noexcept {clear();if(!p||!n)return false;for(std::size_t c=0;c<Channels;++c)if(!p[c])return false;for(std::size_t c=0;c<Channels;++c)point"
+          },
+          {
+            "line": 9,
+            "text": "void clear() noexcept {for(auto& p:pointers)p=nullptr;frames=0;}"
+          },
+          {
+            "line": 10,
+            "text": "bool valid()const noexcept{return frames!=0;}"
+          }
+        ],
+        "latency": [],
+        "consumer_dependencies": [
+          {
+            "line": 2,
+            "text": "#include <cstddef>"
+          }
+        ]
+      },
+      "not_explicit_in_header": [
+        "arithmetic",
+        "state_reset",
+        "latency"
+      ],
+      "internal_dependencies": [
+        "cstddef"
+      ]
+    },
+    {
+      "header": "runtime_profile.hpp",
+      "sha256": "98930cba8b6442f8414cd3d3466c42e280b0ba014966de4dddaef2856ec5f658",
+      "owner": "DSP Lab generic mechanism",
+      "evidence": {
+        "units": [
+          {
+            "line": 48,
+            "text": "// Worker-only whole-process sample; includes all code in the host process."
+          },
+          {
+            "line": 76,
+            "text": "inline void jsonNumber(std::ostream& out,double value,bool valid=true) {"
+          },
+          {
+            "line": 82,
+            "text": "template<std::size_t Contexts,std::size_t Settings,std::size_t Capacity=1024,class Clock=ThreadClock>"
+          }
+        ],
+        "bounds": [
+          {
+            "line": 68,
+            "text": "case Role::profilerService:return \"profiler_service\";default:return \"invalid\";}"
+          },
+          {
+            "line": 80,
+            "text": "// Reset/destruction require both actors quiescent. No audio actor may call"
+          },
+          {
+            "line": 82,
+            "text": "template<std::size_t Contexts,std::size_t Settings,std::size_t Capacity=1024,class Clock=ThreadClock>"
+          }
+        ],
+        "arithmetic": [
+          {
+            "line": 76,
+            "text": "inline void jsonNumber(std::ostream& out,double value,bool valid=true) {"
+          },
+          {
+            "line": 88,
+            "text": "using Values=std::array<double,Settings>;"
+          },
+          {
+            "line": 101,
+            "text": "double cpuBudgetNs=0,wallBudgetNs=0,maxCpuPercent=0,maxWallPercent=0;"
+          }
+        ],
+        "state_reset": [
+          {
+            "line": 80,
+            "text": "// Reset/destruction require both actors quiescent. No audio actor may call"
+          }
+        ],
+        "ownership": [
+          {
+            "line": 79,
+            "text": "// One audio producer; one serialized worker owns draining, statistics and IO."
+          },
+          {
+            "line": 216,
+            "text": "// Worker only. No files are touched until service/finish; labels own copies."
+          }
+        ],
+        "allocation_error": [
+          {
+            "line": 23,
+            "text": "inline Span between(Stamp begin,Stamp end) noexcept {"
+          },
+          {
+            "line": 32,
+            "text": "static Stamp now() noexcept {"
+          },
+          {
+            "line": 49,
+            "text": "static Stamp processNow() noexcept {"
+          }
+        ],
+        "latency": [],
+        "consumer_dependencies": [
+          {
+            "line": 3,
+            "text": "#include <array>"
+          },
+          {
+            "line": 4,
+            "text": "#include <atomic>"
+          },
+          {
+            "line": 5,
+            "text": "#include <algorithm>"
+          }
+        ]
+      },
+      "not_explicit_in_header": [
+        "latency"
+      ],
+      "internal_dependencies": [
+        "array",
+        "atomic",
+        "algorithm",
+        "chrono",
+        "cmath",
+        "cstdint",
+        "filesystem",
+        "fstream",
+        "iomanip",
+        "limits",
+        "locale",
+        "stdexcept",
+        "utility",
+        "sstream",
+        "string",
+        "time.h"
+      ]
+    },
+    {
+      "header": "runtime_smoothing.hpp",
+      "sha256": "604a824ec3980adf16dd5854e87f898e5eea53d26c53f58ade0cafb61301ad13",
+      "owner": "DSP Lab generic mechanism",
+      "evidence": {
+        "units": [
+          {
+            "line": 35,
+            "text": "template <class T> inline T elapsedDecay(T decay, std::uint64_t frames) noexcept {"
+          },
+          {
+            "line": 37,
+            "text": "while (frames) {"
+          },
+          {
+            "line": 38,
+            "text": "if (frames & 1u)"
+          }
+        ],
+        "bounds": [],
+        "arithmetic": [
+          {
+            "line": 7,
+            "text": "// Explicit forms preserve rounding; compile without fast-math/reassociation."
+          },
+          {
+            "line": 11,
+            "text": "inline T smooth(T state, T target, T coefficient, T tolerance = T(0)) noexcept {"
+          },
+          {
+            "line": 17,
+            "text": "state += coefficient * (target - state);"
+          }
+        ],
+        "state_reset": [
+          {
+            "line": 11,
+            "text": "inline T smooth(T state, T target, T coefficient, T tolerance = T(0)) noexcept {"
+          },
+          {
+            "line": 17,
+            "text": "state += coefficient * (target - state);"
+          },
+          {
+            "line": 18,
+            "text": "next = state;"
+          }
+        ],
+        "ownership": [
+          {
+            "line": 6,
+            "text": "// Coefficients are supplied by the caller, which owns units and update cadence."
+          }
+        ],
+        "allocation_error": [
+          {
+            "line": 11,
+            "text": "inline T smooth(T state, T target, T coefficient, T tolerance = T(0)) noexcept {"
+          },
+          {
+            "line": 35,
+            "text": "template <class T> inline T elapsedDecay(T decay, std::uint64_t frames) noexcept {"
+          },
+          {
+            "line": 46,
+            "text": "template <class T> inline T asymmetricEnvelope(T state, T input, T attack, T release) noexcept {"
+          }
+        ],
+        "latency": [],
+        "consumer_dependencies": [
+          {
+            "line": 3,
+            "text": "#include <cmath>"
+          },
+          {
+            "line": 4,
+            "text": "#include <cstdint>"
+          },
+          {
+            "line": 7,
+            "text": "// Explicit forms preserve rounding; compile without fast-math/reassociation."
+          }
+        ]
+      },
+      "not_explicit_in_header": [
+        "bounds",
+        "latency"
+      ],
+      "internal_dependencies": [
+        "cmath",
+        "cstdint"
+      ]
+    },
+    {
+      "header": "runtime_softclip_block.hpp",
+      "sha256": "be378d34fb370b526b4d5f639d63ab8a97f9d689af2226d27b5525eb95cada7d",
+      "owner": "DSP Lab generic mechanism",
+      "evidence": {
+        "units": [
+          {
+            "line": 10,
+            "text": "// Private experimental constant-knee block; explicit Float FMA policy."
+          },
+          {
+            "line": 11,
+            "text": "template<bool UniformRegions=false> inline void softClipReducedBlockPolicy(float* values,std::size_t count,float knee) noexcept {"
+          },
+          {
+            "line": 13,
+            "text": "const float span=1.f-knee;"
+          }
+        ],
+        "bounds": [],
+        "arithmetic": [
+          {
+            "line": 10,
+            "text": "// Private experimental constant-knee block; explicit Float FMA policy."
+          },
+          {
+            "line": 11,
+            "text": "template<bool UniformRegions=false> inline void softClipReducedBlockPolicy(float* values,std::size_t count,float knee) noexcept {"
+          },
+          {
+            "line": 13,
+            "text": "const float span=1.f-knee;"
+          }
+        ],
+        "state_reset": [],
+        "ownership": [],
+        "allocation_error": [
+          {
+            "line": 11,
+            "text": "template<bool UniformRegions=false> inline void softClipReducedBlockPolicy(float* values,std::size_t count,float knee) noexcept {"
+          },
+          {
+            "line": 53,
+            "text": "inline void softClipReducedBlock(float* values,std::size_t count,float knee) noexcept {"
+          }
+        ],
+        "latency": [],
+        "consumer_dependencies": [
+          {
+            "line": 2,
+            "text": "#include <dsp_lab/runtime_tanh_reduced.hpp>"
+          },
+          {
+            "line": 3,
+            "text": "#include <dsp_lab/runtime_tanh_lut.hpp>"
+          },
+          {
+            "line": 4,
+            "text": "#include <cstddef>"
+          }
+        ]
+      },
+      "not_explicit_in_header": [
+        "bounds",
+        "state_reset",
+        "ownership",
+        "latency"
+      ],
+      "internal_dependencies": [
+        "dsp_lab/runtime_tanh_reduced.hpp",
+        "dsp_lab/runtime_tanh_lut.hpp",
+        "cstddef",
+        "limits",
+        "arm_neon.h"
+      ]
+    },
+    {
+      "header": "runtime_tanh_lut.hpp",
+      "sha256": "c1515d259326c8b6d03d5af561101c98fd5c538adb4cd09cd6c9cf72826ff565",
+      "owner": "DSP Lab generic mechanism",
+      "evidence": {
+        "units": [
+          {
+            "line": 10,
+            "text": "static_assert(N>0); std::array<float,N+1> value{},slope{};"
+          },
+          {
+            "line": 12,
+            "text": "CubicTanhLut() noexcept { for(unsigned i=0;i<=N;++i){double t=std::tanh(double(i)*10./N);value[i]=float(t);slope[i]=float((1.-t*t)*10./N);} }"
+          },
+          {
+            "line": 13,
+            "text": "float operator()(float input) const noexcept {"
+          }
+        ],
+        "bounds": [],
+        "arithmetic": [
+          {
+            "line": 10,
+            "text": "static_assert(N>0); std::array<float,N+1> value{},slope{};"
+          },
+          {
+            "line": 12,
+            "text": "CubicTanhLut() noexcept { for(unsigned i=0;i<=N;++i){double t=std::tanh(double(i)*10./N);value[i]=float(t);slope[i]=float((1.-t*t)*10./N);} }"
+          },
+          {
+            "line": 13,
+            "text": "float operator()(float input) const noexcept {"
+          }
+        ],
+        "state_reset": [],
+        "ownership": [],
+        "allocation_error": [
+          {
+            "line": 7,
+            "text": "// Hermite interpolation of tanh on [0,10]; odd extension. No allocation."
+          },
+          {
+            "line": 12,
+            "text": "CubicTanhLut() noexcept { for(unsigned i=0;i<=N;++i){double t=std::tanh(double(i)*10./N);value[i]=float(t);slope[i]=float((1.-t*t)*10./N);} }"
+          },
+          {
+            "line": 13,
+            "text": "float operator()(float input) const noexcept {"
+          }
+        ],
+        "latency": [],
+        "consumer_dependencies": [
+          {
+            "line": 2,
+            "text": "#include <array>"
+          },
+          {
+            "line": 3,
+            "text": "#include <cmath>"
+          },
+          {
+            "line": 4,
+            "text": "#include <algorithm>"
+          }
+        ]
+      },
+      "not_explicit_in_header": [
+        "bounds",
+        "state_reset",
+        "ownership",
+        "latency"
+      ],
+      "internal_dependencies": [
+        "array",
+        "cmath",
+        "algorithm",
+        "dsp_lab/runtime_dynamics.hpp"
+      ]
+    },
+    {
+      "header": "runtime_tanh_reduced.hpp",
+      "sha256": "e0b384c84fec05d0e3aed768a41af23b2204bb2ef6d868667e4bc886ffc950a8",
+      "owner": "DSP Lab generic mechanism",
+      "evidence": {
+        "units": [
+          {
+            "line": 5,
+            "text": "inline float tanhReducedFloat(float x) noexcept {"
+          },
+          {
+            "line": 7,
+            "text": "const float a=std::abs(x);"
+          },
+          {
+            "line": 10,
+            "text": "const float q=a*.25f,z=q*q;"
+          }
+        ],
+        "bounds": [],
+        "arithmetic": [
+          {
+            "line": 5,
+            "text": "inline float tanhReducedFloat(float x) noexcept {"
+          },
+          {
+            "line": 7,
+            "text": "const float a=std::abs(x);"
+          },
+          {
+            "line": 10,
+            "text": "const float q=a*.25f,z=q*q;"
+          }
+        ],
+        "state_reset": [],
+        "ownership": [
+          {
+            "line": 4,
+            "text": "// Dimensionless signed input; caller retains the sound-specific knee mapping."
+          }
+        ],
+        "allocation_error": [
+          {
+            "line": 5,
+            "text": "inline float tanhReducedFloat(float x) noexcept {"
+          }
+        ],
+        "latency": [],
+        "consumer_dependencies": [
+          {
+            "line": 2,
+            "text": "#include <cmath>"
+          }
+        ]
+      },
+      "not_explicit_in_header": [
+        "bounds",
+        "state_reset",
+        "latency"
+      ],
+      "internal_dependencies": [
+        "cmath"
+      ]
+    },
+    {
+      "header": "runtime_vital.hpp",
+      "sha256": "343367d0afdc595ff68933e0d74556573bbeb655d11b56211d513fdb1aa9e81d",
+      "owner": "DSP Lab generic mechanism",
+      "evidence": {
+        "units": [
+          {
+            "line": 72,
+            "text": "// The caller owns nonfinite/overflow/denormal policy and any double conversion."
+          },
+          {
+            "line": 73,
+            "text": "[[nodiscard]] inline std::array<float, 4> vitalInterpolate4("
+          },
+          {
+            "line": 74,
+            "text": "const std::array<float, 4>& from,"
+          }
+        ],
+        "bounds": [
+          {
+            "line": 2,
+            "text": "// This adapter requires the separately supplied GPL-3.0-or-later Vital header."
+          },
+          {
+            "line": 3,
+            "text": "// Distributing a program using it requires complying with Vital's GPL terms."
+          },
+          {
+            "line": 7,
+            "text": "#error \"runtime_vital.hpp requires explicit DSP_LAB_ENABLE_VITAL=1 opt-in\""
+          }
+        ],
+        "arithmetic": [
+          {
+            "line": 72,
+            "text": "// The caller owns nonfinite/overflow/denormal policy and any double conversion."
+          },
+          {
+            "line": 73,
+            "text": "[[nodiscard]] inline std::array<float, 4> vitalInterpolate4("
+          },
+          {
+            "line": 74,
+            "text": "const std::array<float, 4>& from,"
+          }
+        ],
+        "state_reset": [
+          {
+            "line": 15,
+            "text": "// Restore caller macro state after processing the external header."
+          },
+          {
+            "line": 70,
+            "text": "// Four independent float32 interpolations, with no clamp or state. Compile with"
+          }
+        ],
+        "ownership": [
+          {
+            "line": 15,
+            "text": "// Restore caller macro state after processing the external header."
+          },
+          {
+            "line": 72,
+            "text": "// The caller owns nonfinite/overflow/denormal policy and any double conversion."
+          }
+        ],
+        "allocation_error": [
+          {
+            "line": 31,
+            "text": "// Limit that external warning exception to its include, retaining consumer"
+          },
+          {
+            "line": 76,
+            "text": "const std::array<float, 4>& fraction) noexcept {"
+          }
+        ],
+        "latency": [],
+        "consumer_dependencies": [
+          {
+            "line": 10,
+            "text": "#include <array>"
+          },
+          {
+            "line": 11,
+            "text": "#include <cstddef>"
+          },
+          {
+            "line": 12,
+            "text": "#include <limits>"
+          }
+        ]
+      },
+      "not_explicit_in_header": [
+        "latency"
+      ],
+      "internal_dependencies": [
+        "array",
+        "cstddef",
+        "limits",
+        "poly_values.h"
+      ]
+    },
+    {
+      "header": "ui_plotter.hpp",
+      "sha256": "0f5d91aef37d0de8fdb4b956005f23647d61925b1553520ebfe5408d94f41ddf",
+      "owner": "DSP Lab generic mechanism",
+      "evidence": {
+        "units": [
+          {
+            "line": 10,
+            "text": "double x = 0.;"
+          },
+          {
+            "line": 11,
+            "text": "double y = 0.;"
+          },
+          {
+            "line": 15,
+            "text": "double x = 0.;"
+          }
+        ],
+        "bounds": [
+          {
+            "line": 28,
+            "text": "// DEPRECATED FOR MPC PREVIEWS: native MPC Plotter requires vector-buffer data;"
+          },
+          {
+            "line": 34,
+            "text": "// Coordinates are local pixels: origin top-left, x right, y down. Positive"
+          },
+          {
+            "line": 35,
+            "text": "// finite width/height and an increasing finite span are required. Out-of-range"
+          }
+        ],
+        "arithmetic": [
+          {
+            "line": 10,
+            "text": "double x = 0.;"
+          },
+          {
+            "line": 11,
+            "text": "double y = 0.;"
+          },
+          {
+            "line": 15,
+            "text": "double x = 0.;"
+          }
+        ],
+        "state_reset": [
+          {
+            "line": 37,
+            "text": "// invalid result. No state, allocation, rounding, stroke width or clipping."
+          }
+        ],
+        "ownership": [
+          {
+            "line": 33,
+            "text": "// Values and fillZero share the caller's dataMin/dataMax units (usually 0..1)."
+          }
+        ],
+        "allocation_error": [
+          {
+            "line": 37,
+            "text": "// invalid result. No state, allocation, rounding, stroke width or clipping."
+          },
+          {
+            "line": 40,
+            "text": "double width, double height, PlotterDirection direction) noexcept {"
+          },
+          {
+            "line": 48,
+            "text": "const auto position = [dataMin, dataMax, span](double value) noexcept {"
+          }
+        ],
+        "latency": [],
+        "consumer_dependencies": [
+          {
+            "line": 3,
+            "text": "#include <cmath>"
+          }
+        ]
+      },
+      "not_explicit_in_header": [
+        "latency"
+      ],
+      "internal_dependencies": [
+        "cmath"
+      ]
+    },
+    {
+      "header": "ui_scalar_widgets.hpp",
+      "sha256": "ba9d4e97e658241d7fe669980f9e05c418f1203bad40dbe15ba9c49e1a1cf1c2",
+      "owner": "DSP Lab generic mechanism",
+      "evidence": {
+        "units": [
+          {
+            "line": 11,
+            "text": "double x = 0.;"
+          },
+          {
+            "line": 12,
+            "text": "double y = 0.;"
+          },
+          {
+            "line": 13,
+            "text": "double width = 0.;"
+          }
+        ],
+        "bounds": [
+          {
+            "line": 23,
+            "text": "inline double unitPosition(double value, double minimum, double maximum,"
+          },
+          {
+            "line": 27,
+            "text": "if (value >= maximum)"
+          },
+          {
+            "line": 35,
+            "text": "// quantization. Finite outliers clamp to minimum/maximum before normalization."
+          }
+        ],
+        "arithmetic": [
+          {
+            "line": 11,
+            "text": "double x = 0.;"
+          },
+          {
+            "line": 12,
+            "text": "double y = 0.;"
+          },
+          {
+            "line": 13,
+            "text": "double width = 0.;"
+          }
+        ],
+        "state_reset": [
+          {
+            "line": 37,
+            "text": "// Invalid inputs return an all-zero invalid aggregate. No state/allocation/GUI."
+          }
+        ],
+        "ownership": [
+          {
+            "line": 78,
+            "text": "// clip the returned rectangle, and own host integer-bound quantization."
+          }
+        ],
+        "allocation_error": [
+          {
+            "line": 24,
+            "text": "double span) noexcept {"
+          },
+          {
+            "line": 37,
+            "text": "// Invalid inputs return an all-zero invalid aggregate. No state/allocation/GUI."
+          },
+          {
+            "line": 40,
+            "text": "ScalarDirection direction, double capSize, bool invert = false) noexcept {"
+          }
+        ],
+        "latency": [],
+        "consumer_dependencies": [
+          {
+            "line": 3,
+            "text": "#include <algorithm>"
+          },
+          {
+            "line": 4,
+            "text": "#include <cmath>"
+          }
+        ]
+      },
+      "not_explicit_in_header": [
+        "latency"
+      ],
+      "internal_dependencies": [
+        "algorithm",
+        "cmath"
+      ]
+    },
+    {
+      "header": "ui_spectrum.hpp",
+      "sha256": "bfc8a40f0672716e2b27c1b7914f7e9f96f11b352d934ecd91ebafbaaa6f2aa4",
+      "owner": "DSP Lab generic mechanism",
+      "evidence": {
+        "units": [
+          {
+            "line": 13,
+            "text": "inline bool overlaps(const void* first, std::size_t firstBytes,"
+          },
+          {
+            "line": 14,
+            "text": "const void* second, std::size_t secondBytes) noexcept {"
+          },
+          {
+            "line": 16,
+            "text": "const auto b = reinterpret_cast<std::uintptr_t>(second);"
+          }
+        ],
+        "bounds": [
+          {
+            "line": 17,
+            "text": "// Invalid wrapping spans are rejected as overlapping, before dereference."
+          },
+          {
+            "line": 18,
+            "text": "const auto maximum = std::numeric_limits<std::uintptr_t>::max();"
+          },
+          {
+            "line": 19,
+            "text": "if (firstBytes > maximum - a || secondBytes > maximum - b)"
+          }
+        ],
+        "arithmetic": [
+          {
+            "line": 55,
+            "text": "const double* source, std::size_t count, const double* weights,"
+          },
+          {
+            "line": 56,
+            "text": "std::size_t radius, double* destination, SpectrumBoundary boundary) noexcept {"
+          },
+          {
+            "line": 60,
+            "text": "if (!source || !weights || !destination || count > maximum / sizeof(double) ||"
+          }
+        ],
+        "state_reset": [
+          {
+            "line": 52,
+            "text": "// O(count*kernel size), fixed scratch, no allocation or retained state. See"
+          }
+        ],
+        "ownership": [
+          {
+            "line": 48,
+            "text": "// Caller supplies count source/output doubles and 2*radius+1 kernel doubles."
+          }
+        ],
+        "allocation_error": [
+          {
+            "line": 14,
+            "text": "const void* second, std::size_t secondBytes) noexcept {"
+          },
+          {
+            "line": 17,
+            "text": "// Invalid wrapping spans are rejected as overlapping, before dereference."
+          },
+          {
+            "line": 25,
+            "text": "std::size_t& result) noexcept {"
+          }
+        ],
+        "latency": [],
+        "consumer_dependencies": [
+          {
+            "line": 3,
+            "text": "#include <cmath>"
+          },
+          {
+            "line": 4,
+            "text": "#include <cstddef>"
+          },
+          {
+            "line": 5,
+            "text": "#include <cstdint>"
+          }
+        ]
+      },
+      "not_explicit_in_header": [
+        "latency"
+      ],
+      "internal_dependencies": [
+        "cmath",
+        "cstddef",
+        "cstdint",
+        "limits"
+      ]
+    },
+    {
+      "header": "words.hpp",
+      "sha256": "ae1f633a277602cb2291b300171c0b476c5efa4f9b4a0ccf5cea8fb3b8663433",
+      "owner": "DSP Lab generic mechanism",
+      "evidence": {
+        "units": [
+          {
+            "line": 42,
+            "text": "inline std::uint64_t read_unsigned_word(const std::uint8_t* data, std::size_t size,"
+          },
+          {
+            "line": 43,
+            "text": "std::size_t index, WordFormat format) {"
+          },
+          {
+            "line": 46,
+            "text": "throw std::out_of_range(\"Word index or byte count outside the image\");"
+          }
+        ],
+        "bounds": [
+          {
+            "line": 28,
+            "text": "if (bits < 1 || bits > 64) throw std::invalid_argument(\"Word width must be 1..64\");"
+          }
+        ],
+        "arithmetic": [],
+        "state_reset": [],
+        "ownership": [],
+        "allocation_error": [
+          {
+            "line": 24,
+            "text": "throw std::invalid_argument(\"Payload does not fit its storage slot\");"
+          },
+          {
+            "line": 28,
+            "text": "if (bits < 1 || bits > 64) throw std::invalid_argument(\"Word width must be 1..64\");"
+          },
+          {
+            "line": 35,
+            "text": "if (value & ~mask) throw std::invalid_argument(\"Word contains non-payload bits\");"
+          }
+        ],
+        "latency": [],
+        "consumer_dependencies": [
+          {
+            "line": 3,
+            "text": "#include <cstddef>"
+          },
+          {
+            "line": 4,
+            "text": "#include <cstdint>"
+          },
+          {
+            "line": 5,
+            "text": "#include <limits>"
+          }
+        ]
+      },
+      "not_explicit_in_header": [
+        "arithmetic",
+        "state_reset",
+        "ownership",
+        "latency"
+      ],
+      "internal_dependencies": [
+        "cstddef",
+        "cstdint",
+        "limits",
+        "stdexcept"
+      ]
+    }
+  ],
+  "package": {
+    "wheel": "/private/tmp/fatstack-r4-noise-package/dist/freqheads_dsp_lab-1.2.0.dev6-py3-none-any.whl",
+    "sha256": "b6331044a2503f8bd8524dfce994c7247f64c752a4c9e6e1c22d4379eec98ea8",
+    "headers": 30,
+    "header_byte_mismatches": []
+  },
+  "proposal_docs": [
+    {
+      "path": "/private/tmp/fatstack-r4-transparency-holds/dsp-lab/docs/proposals/configure-token.md",
+      "sha256": "0b0445819e1e769de1a8918c72982a6120fff93b5f66966bde46b3e4aa6e651f",
+      "example_mentions": []
+    },
+    {
+      "path": "/private/tmp/fatstack-r4-transparency-holds/dsp-lab/docs/proposals/lived-unsafe-extrema.md",
+      "sha256": "a3471fd01696dd26e35acf8a27492f1df32df00323e443e4c664690797d327cb",
+      "example_mentions": []
+    },
+    {
+      "path": "/private/tmp/fatstack-r4-transparency-holds/dsp-lab/docs/proposals/lti-variation-guard.md",
+      "sha256": "0c6d2043a84bf08a08910fe391779e276f9c6b9afb125556e7c56c855bf781c9",
+      "example_mentions": [
+        "examples/runtime_lti_variation_guard.cpp."
+      ]
+    },
+    {
+      "path": "/private/tmp/fatstack-r4-transparency-holds/dsp-lab/docs/proposals/planar-output-view.md",
+      "sha256": "335f642736b3004d462054d041109868fdd32a12ed2037d45771f2e590e90dc7",
+      "example_mentions": []
+    },
+    {
+      "path": "/private/tmp/fatstack-r4-transparency-holds/dsp-lab/docs/proposals/planned-history.md",
+      "sha256": "1f20416617656532ec469c0af2651e773b6ea4d5d4551308fb5d5d9bfd337e21",
+      "example_mentions": []
+    }
+  ],
+  "contract_negative": {
+    "complete_missing": [],
+    "deleted_allocation_error_missing": [
+      "allocation_error"
+    ]
+  },
+  "ownership_boundary": {
+    "DSP_Lab": "FIR kernels, exact-plan interning/state copies, rolling chronology/extrema, planar views, LTI finite-difference model; parameterized generic APIs",
+    "Fatstack": "Topology, knee/peak witness predicate, FIR coefficient design, selected-ceiling mapping, 81-frame policy support, 250ms/support hold choice,64 replay,512 fade,32 reported frames, engineering acceptance budgets and old-state controls"
+  },
+  "key_contracts": {
+    "cmsis_f32": "Float coeffs/counts in frames; phase0 stride; own coefficient/state vectors; reset zeros state; copy exact words and same live interned plan only; setup allocates/locks/throws; hot copy no alloc/lock; CMSIS accumulation order differs from scalar FIR; CMSIS f32 FIR/decimator init+process objects required with matching ARM_MATH_NEON, MVE history layout unqualified",
+    "lived_extrema": "Caller supplies ordered finite magnitudes/knees and sound-specific negative witness; owns N chronology; reset before unsigned wrap; no allocation or signal delay; appendCertified requires preceding finite window and every chronological observation; nonfinite empirical agreement cannot expand underlying finite-only MonotonicWindow guarantee",
+    "planar_view": "Nonowning Sample Channels pointer array; writable frame capacity and lifetime/alias ordering caller-owned; invalid bind clears; no sample arithmetic/allocation/exceptions/delay",
+    "lti_guard": "Finite nonnegative amplitude/difference/budget summaries; owns fixed-size history, setup vector model allocates/throws; Float allowance and Double triangle arithmetic are not outward-rounded proof; no signal latency; chronological complete FIR support required"
+  },
+  "gaps": [
+    "Worker089 bad_alloc witness changes subsequent output after failed changed-coefficient configure: no strong exception guarantee; successful reconfigure required before processing. configure-token docs correctly require this; reserve-only continuation evidence does not prove all configure failure recovery.",
+    "Worker002 deferred_extrema_pair remains a separate standalone mechanism: full consumer/source closure gap cannot inherit root lived_extrema package receipts; 7.122x queue pushes is not speedup.",
+    "Finite-only ordered-value domain remains: nonfinite tests bound observed behavior only.",
+    "Noise referenceFloor1e-6 relaxes relative predicate to relativeBudget*max(peak,floor); 2.5e-10 lowlevel allowance with relative2.5e-4, absolute2e-5 cap. Default0 compatibility does not make consumer predicate unchanged.",
+    "Proposal docs still state full-consumer/package/fault tests unqualified even where later retained receipts exist: reconcile qualified cohort/version references before public API promotion.",
+    "Header lexical field gaps indicate missing local discoverability only; wider API docs may cover them. No semantic completeness certificate is claimed.",
+    "CmsisFirF32 configure exposes uint16_t tap/uint8_t stride casts: representability contract needs explicit caller bounds/backend validation before general API promotion.",
+    "No universal failure atomicity for multi-phase configure/reserve or wrapper prepare established."
+  ],
+  "inputs": {
+    "agents/089/result.json": {
+      "exists": true,
+      "sha256": "a83bcdb2bbea8f4a65a0262abf4779583bcf202393b567f233b91adac4b89a55"
+    },
+    "agents/002/result.json": {
+      "exists": true,
+      "sha256": "ee873a453115121982e252c5e35ae633a52030254b382c4b826692ec0adb132b"
+    },
+    "agents/073/result.json": {
+      "exists": true,
+      "sha256": "bd254c5159416da33651252af7e4e220b52b01e9487ddeda3754a47609fdab95"
+    },
+    "agents/096/result.json": {
+      "exists": true,
+      "sha256": "0857846ef68f173303cb23f5cdfcd768fdfe8f283da44b7009eedf3768b4dbfc"
+    },
+    "coordinator/noise-holds-plan.json": {
+      "exists": true,
+      "sha256": "9e2464f92174b419e03868d8115f46f8f95bab6ba03aa6ee3bdf8c55f58a29a2"
+    },
+    "coordinator/noise-holds-contract.md": {
+      "exists": true,
+      "sha256": "6230b62b8bb38252ed3324b1131748d0c4f39bc4c785a31ca936e973e0b6dae7"
+    },
+    "coordinator/results/planned-package.json": {
+      "exists": true,
+      "sha256": "c8705a3f659ac3987b4afdc3f835c28204ca67044ec11d4ab4567878209d55ac"
+    },
+    "coordinator/results/noise-package.json": {
+      "exists": true,
+      "sha256": "1ae774aa70ad7ab320478a5353e7765d701f0886f060ffa72a8187d72550b946"
+    },
+    "experiments/oversampling-fidelity-round3/agents/087/result.json": {
+      "sha256": "2c150b97514c47e7f3f9a0445e73be42288d4cef27999994ce94625795239822",
+      "failure_context": "[{'fixture': 'positive_hot', 'mode': 'fixed', 'factor': '2x', 'observer': {'frame': {'unequal_words': 0, 'first_frame': None, 'max_abs': 0.0}, 'left': {'unequal_words': 9083, 'first_frame': 37, 'max_abs': 3.5005331966431186e-13}, 'right': {'unequal_words': 9831, 'first_frame': 37, 'max_abs': 1.0669243266647754e-12}, 'knee': {'unequal_words': 0, 'first_frame': None, 'max_abs': 0.0}, 'gain': {'unequal_words': 0, 'first_frame': None, 'max_abs': 0.0}, 'active': {'unequal_words': 31, 'first_frame': 481, 'max_abs': 1.0}, 'post': {'unequal_words': 31, 'first_frame': 481, 'max_abs': 1.0}}, 'first_observer_values': [[37.0, 1.000000045813705e-18, 1.000000045813705e-18, 0.8999999761581421, 1.0, 0.0, 0.0], [37.0, -1.000000045813705e-18, -1.000000045813705e-18, 0.8999999761581421, 1.0, 0.0, 0.0]], 'path': [{'channel': 0, 'common_frames': 16384, 'first_difference': 40, 'unequal_values': 9238, 'peak': 3.5005331966431186e-13}, {'channel': 1, 'common_frames': 15872, 'first_difference': 512, 'unequal_values': 9516, 'peak': 1.0673684158746255e-12}], 'audio': {'original_frames': 16384, 'compared_frames': 16384, 'candidate_offset_frames': 0, 'sample_rate': 48000, 'reference': {'rms_dbfs': -40.176245255"
+    },
+    "experiments/oversampling-fidelity-round3/agents/093/result.json": {
+      "sha256": "1de9d70eaaf6694165ecf148ba911f81a808f73065f7b93c545b2f6925616eb5",
+      "failure_context": "Frozen inputs expose 24 retained same-ceiling preservation failures across both candidates: sustained_quiet and replay_islands fail at2/4/8x,128/511. All28 selected1x records are word exact; the other five cohorts pass all screens. These are engineering outcomes, not audibility or quality-over1x decisions. No timing occurred."
+    },
+    "experiments/oversampling-fidelity-round3/agents/097/result.json": {
+      "sha256": "993394a09aaca931127aa92dbfee3d9a0bdb02fc67a4daa6a1b23a42dcf80488",
+      "failure_context": "failures.json"
+    }
+  },
+  "limits": [
+    "No builds, timings, network, Git, production edits, hardware, audio or listening checks",
+    "All source and wheel files are temporary available inputs; hashes retained, not durable source publication",
+    "30-header census is source/doc structural evidence, not full semantic API verification"
+  ],
+  "jobs_remaining": false,
+  "hashes": {
+    "PLAN.json": "1bb457bf569bb4e7324fd10980e47d119fb2d56e64d35206cd93f1608ba42459",
+    "audit.py": "e02608afce7cdd4a5aac55b2f7e6a3fac59680ba2d9fc99f3e08119b1b87be8e",
+    "README.md": "75d7af94568daca2d46da2cec2055c368b61ebf2ea78d89e725368ccb5b45b7d",
+    "PLAN.sha256": "e9124e3c8a0a12077cf66554ea1cb5b40f5050eb1d4b3bb933c6de23bd20a092"
+  }
+}

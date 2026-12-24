@@ -1,0 +1,73 @@
+--- /dev/null
++++ b/src/dsp_lab/include/dsp_lab/runtime_biased_clip_interval.hpp
+@@ -0,0 +1,25 @@
++#pragma once
++#include <algorithm>
++#include <cmath>
++#include <limits>
++namespace dsp_lab::runtime {
++struct BiasedClipInterval { double lower=0,upper=0,lipschitz=1; bool valid=false; };
++// Analytic tanh softclip model only, fixed knee per interval, no allocation/state.
++inline double analyticSoftclip(double x,double knee) noexcept {
++ const double a=std::abs(x);if(a<=knee)return x;
++ return std::copysign(knee+(1-knee)*std::tanh((a-knee)/(1-knee)),x);
++}
++inline BiasedClipInterval biasedClipInterval(double bias,double radius,double knee) noexcept {
++ if(!std::isfinite(bias)||!std::isfinite(radius)||!std::isfinite(knee)||radius<0||knee<0||knee>=1||1-knee<1e-6||std::abs(bias)+radius>16)return {};
++ const double nearest=std::max(0.,std::abs(bias)-radius);
++ double L=1;
++ if(nearest>knee){const double u=(nearest-knee)/(1-knee);
++  // sech^2(u)<=4exp(-2u); use 1 on extreme range rather than underflow a bound.
++  if(u<=350)L=std::min(1.,4*std::exp(-2*u));
++ }
++ const double middle=analyticSoftclip(bias,knee);
++ // Diagnostic numeric allowance, NOT a formal directed-rounding/libm guarantee.
++ const double allowance=64*std::numeric_limits<double>::epsilon()*(1+std::abs(middle)+radius);
++ return {middle-L*radius-allowance,middle+L*radius+allowance,L,true};
++}
++}
+--- /dev/null
++++ b/docs/proposals/biased-clip-interval.md
+@@ -0,0 +1,9 @@
++# Biased analytic softclip interval proposal
++
++`BiasedClipInterval biasedClipInterval(double bias, double radius, double knee) noexcept` returns a diagnostic interval for `analyticSoftclip(bias + d, knee)` for `abs(d) <= radius`. Inputs/output are unitless linear amplitude. Knee is fixed throughout this interval, finite, `0 <= knee < 1`, and span at least 1e-6. Radius is finite/nonnegative; `abs(bias)+radius <= 16`. Invalid input returns `valid=false`; no fallback processing, allocation, state, latency or ownership transfer occurs.
++
++For ideal real tanh softclip, derivative is 1 in the linear region and sech²((abs(x)-knee)/(1-knee)) outside. Let nearest=max(0,abs(bias)-radius). If nearest crosses the knee use L=1; otherwise sech²(u)<=min(1,4exp(-2u)) supplies an interval-wide upper derivative bound. Extreme u>350 falls back to L=1 to avoid underflowing a conservative bound. The mean value theorem gives f(bias)±L*radius. This explicitly keeps DC bias and the crossing-knee domain; the derivative only at bias is NOT a bound on the entire interval.
++
++The implementation uses standard double libm and a fixed 64-epsilon diagnostic allowance. This is not formal outward-rounded interval arithmetic, a Float LUT/Hermite bound, a CMSIS/filter alias bound, a changing-knee certificate or a factor selector. It makes no audio, CPU, listening, hardware or full-plugin claim. Invalid/nonfinite cases are rejected instead of modeling production sanitization. No existing plugin/API is modified.
++
++Runnable example/probe: worker034 probe.cpp, compiled against this actual private tree; use both contraction-off/no-fast-math and SDK-default wrapper policies. Counterexample: center-only derivative can underbound an interval crossing toward the knee even when input slope/crest is small.
+--- /dev/null
++++ b/examples/biased_clip_interval.cpp
+@@ -0,0 +1,30 @@
++#include <dsp_lab/runtime_biased_clip_interval.hpp>
++#include <cmath>
++#include <cstdio>
++#include <limits>
++#include <algorithm>
++using namespace dsp_lab::runtime;
++static long double oracle(long double x,long double k){const long double a=std::abs(x);if(a<=k)return x;return std::copysign(k+(1-k)*std::tanh((a-k)/(1-k)),x);}
++int main(){
++ unsigned long checks=0,violations=0,centerNegative=0,absentDcNegative=0,tighter=0,crossing=0;
++ long double maxExcess=0;double maxTightRatio=1;
++ const double biases[]={-2,-1.1,-.95,-.8,-.2,0,.2,.8,.95,1.1,2};
++ const double radii[]={0,1e-8,.001,.03,.2,.8};const double knees[]={0,.25,.8,.9,.999};
++ auto check=[&](double b,double r,double k,double x){auto q=biasedClipInterval(b,r,k);if(!q.valid){++violations;return;}const long double y=oracle(x,k);++checks;
++  long double excess=std::max((long double)q.lower-y,y-(long double)q.upper);maxExcess=std::max(maxExcess,excess);if(excess>0)++violations;
++  const double z=std::max(0.,(std::abs(b)-k)/(1-k));const double t=std::tanh(z),localL=1-t*t;
++  const double mid=analyticSoftclip(b,k),pad=64*std::numeric_limits<double>::epsilon()*(1+std::abs(mid)+r);
++  if(y<mid-localL*r-pad||y>mid+localL*r+pad)++centerNegative;
++  if(r<k&&std::abs(double(y)-x)>1e-8)++absentDcNegative;
++ };
++ for(double b:biases)for(double r:radii)for(double k:knees){auto q=biasedClipInterval(b,r,k);if(q.lipschitz<1){++tighter;maxTightRatio=std::min(maxTightRatio,q.lipschitz);}if(std::max(0.,std::abs(b)-r)<=k&&std::abs(b)+r>k)++crossing;
++  for(int i=0;i<=128;++i){double x=b+r*(2.*i/128-1);check(b,r,k,x);}}
++ for(int i=0;i<4096;++i){double x=1.05+.31*std::sin(2*3.141592653589793*.473*i);check(1.05,.31,.8,x);}
++ unsigned invalid=0;const double nan=std::numeric_limits<double>::quiet_NaN(),inf=std::numeric_limits<double>::infinity();
++ const double bad[][3]={{nan,.1,.8},{0,inf,.8},{0,-.1,.8},{0,.1,nan},{0,.1,1},{0,.1,-.1},{16,1,.8},{0,.1,.9999999}};
++ for(auto &v:bad)if(!biasedClipInterval(v[0],v[1],v[2]).valid)++invalid;
++ // Fixed interval says nothing about an automated knee outside the declared k.
++ const auto frozen=biasedClipInterval(1.05,0,.8);const auto changed=oracle(1.05,.95);bool kneeNegative=changed<frozen.lower||changed>frozen.upper;
++ char report[1024];std::snprintf(report,sizeof(report),"{\"checks\":%lu,\"violations\":%lu,\"center_derivative_negative\":%lu,\"absent_dc_linear_negative\":%lu,\"tighter_intervals\":%lu,\"crossing_intervals\":%lu,\"minimum_L\":%.17g,\"max_positive_excess\":%.17Lg,\"invalid_rejections\":%u,\"automated_knee_outside_fixed_interval\":%s}\n",checks,violations,centerNegative,absentDcNegative,tighter,crossing,maxTightRatio,maxExcess,invalid,kneeNegative?"true":"false");std::fputs(report,stdout);std::fputs(report,stderr);
++ return violations||invalid!=8||centerNegative==0||absentDcNegative==0||!kneeNegative;
++}

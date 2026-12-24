@@ -1,0 +1,11 @@
+# Worker 013: valid-prefix output ownership
+
+The private DSP Lab `ValidPrefixOutput<float,2>` allocates uninitialized prepared storage and exposes only complete committed prefixes. Begin/reset invalidates prior contents without clearing samples; partial appends commit both channels after pointer/count checks. Invalid reads return false without touching destinations. Float words, including signed zeros, subnormals, infinities and NaN payloads, are copied without arithmetic.
+
+Both contraction-off and compiler-default native policies pass 42,137 assertions, 1,014,000 exact-word checks and 12,001 invalid-operation rejections over 2,000 blocks, 30 preparations and 106 resets. A deliberately unsafe storage model retaining previous samples across reset differs from its intended zero-reset reference in 619,562 words. This negative model is separate from the proposal.
+
+**No recurring Fatstack output clear was found to optimize.** The corrected baseline island uses `vector.resize` only during reserve/setup/growth; renderSpan assigns all frames later copied. Consequently this mechanism only avoids initialization of new prepared allocation and adds ownership bookkeeping. No hot-path CPU, total-memory, complete-consumer, gain, latency, state, ARM or listening improvement is established. It does not touch FIR output or the unconditional minus 0.1 dB gain. Existing sample-rate and fidelity failures remain.
+
+The actual header and contract were compiled from `/private/tmp/fatstack-r4-013/dsp-lab/src/dsp_lab/include/dsp_lab` and `docs/proposals`; retained agent files are snapshots and `dsp-lab.patch`. The runner uses maintained `dsp_lab.cpp.compare_programs` and its disposable workspace; no audio/dense arrays or binaries survive that workspace. Wheel/package and sanitizer closure were not tested.
+
+Run `/private/tmp/fatstack-1.3-release-venv/bin/python experiments/oversampling-efficiency-round4/agents/013/run.py`. `LOCK.json` freezes exact source/protocol before compilation. Initial hash-only scalar reporting and an inadequate negative-control interpretation were retained in attempt records; append-only amendments explain corrected derivatives. No CPU clocks were run. No jobs remain.

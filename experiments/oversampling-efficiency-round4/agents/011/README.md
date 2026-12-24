@@ -1,0 +1,9 @@
+# Worker 011: delay already-complete native output
+
+The private adapter uses existing DSP Lab `exchangeDelay` to transport two completed Float outputs for exactly 32 frames. It does not duplicate the root native-cache experiment or Core proxy changes. The native expression is copied verbatim from the corrected island; clipping, conditional native post gain, Float casts and final double gain occur before transport. Read-back performs no arithmetic.
+
+Both contraction-off and compiler-default probes compare 131,152 Float words, including startup, 24 resets, callbacks 1/37/128/511, gain/knee/activity automation, silence, tails, signed zeros, subnormals and 80 nonfinite words. There are zero mismatches in either policy. Reapplying gain creates 101,768 mismatches; reapplying post gain creates 98,464; substituting current gain for delayed gain creates 109,192. These sensitive negative controls reject common gain-boundary mistakes.
+
+This is an isolated source-expression transport test, not a full plugin render. It does not establish that Core-provided values are real rather than proxies; root owns that validity-tag implementation. Live FIR/native transitions, the 8 kHz Color failure, 44.1 kHz startup failure, CPU, ARM execution, fidelity and listening remain unqualified. No FIR output or its unconditional minus0.1 dB post gain was changed. No new generic API was needed: the existing shared primitive suffices.
+
+`LOCK.json` freezes sources, input recipe and settings before outputs. `dsp-lab.patch` adds the private example and contract; the actual compiled example resides under `/private/tmp/fatstack-r4-011/dsp-lab/examples/`. It needs the copied Fatstack math headers specified in the retained commands; it is not a wheel-only closure claim. No generated audio or dense arrays are retained.

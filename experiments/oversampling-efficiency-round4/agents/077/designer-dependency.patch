@@ -1,0 +1,38 @@
+--- /dev/null
++++ b/src/dsp_lab/constrained_fir.py
+@@ -0,0 +1,35 @@
++"""Private offline constrained symmetric FIR least-squares proposal."""
++import numpy as np
++from scipy.linalg import null_space, lstsq
++
++
++def phase_constrained_lowpass(taps, factor, pass_edge, stop_edge, *, pass_points=1025,
++                              stop_points=4097, stop_weight=100.):
++    """Return owned Float64 unity-DC symmetric FIR and solver diagnostics.
++
++    Edges are cycles per base sample; sample rate is factor. Odd taps and integer
++    factor >=2 required; 0 < pass < stop < factor/2. Enforce each residue-class
++    coefficient sum=1/factor, hence zero-stuff interpolation with gain factor
++    has unit steady DC at every phase. Dense-grid weighted amplitude LS is not
++    minimax and does not guarantee between-grid response. No runtime state,
++    timing, files or hidden tuning; allocates offline. Group delay=(taps-1)/2
++    high-rate samples. Quantization and consumer response gates belong outside.
++    """
++    if (not isinstance(taps,int) or taps<3 or taps%2!=1 or not isinstance(factor,int)
++        or factor<2 or not 0<pass_edge<stop_edge<factor/2 or min(pass_points,stop_points)<2
++        or not np.isfinite(stop_weight) or stop_weight<=0):
++        raise ValueError('Invalid geometry, edges, grid or weight')
++    m=taps//2; b=np.zeros((taps,m+1))
++    for j in range(m):b[j,j]=b[taps-1-j,j]=1
++    b[m,m]=1
++    c=np.stack([b[r::factor].sum(axis=0) for r in range(factor)])
++    target=np.full(factor,1/factor)
++    q=lstsq(c,target)[0]; z=null_space(c)
++    f=np.r_[np.linspace(0,pass_edge,pass_points),np.linspace(stop_edge,factor/2,stop_points)]
++    a=np.cos(2*np.pi/factor*f[:,None]*(np.arange(taps)-m))@b
++    y=np.r_[np.ones(pass_points),np.zeros(stop_points)]
++    w=np.r_[np.ones(pass_points),np.full(stop_points,stop_weight)]
++    v=lstsq((a@z)*w[:,None],(y-a@q)*w)[0]
++    h=b@(q+z@v)
++    return h,{'equality_max_error':float(abs(c@(q+z@v)-target).max()),
++              'nullspace_columns':int(z.shape[1]),'solver':'scipy.linalg.lstsq SVD default'}

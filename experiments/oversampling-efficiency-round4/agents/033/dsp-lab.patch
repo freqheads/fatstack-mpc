@@ -1,0 +1,41 @@
+--- /dev/null
++++ b/src/dsp_lab/include/dsp_lab/runtime_derivative_tail.hpp
+@@ -0,0 +1,30 @@
++#pragma once
++#include <array>
++#include <cmath>
++#include <cstddef>
++#include <limits>
++#include <stdexcept>
++#include <vector>
++namespace dsp_lab::runtime {
++// Absolute FIR derivative envelope, including an explicit older-support tail.
++template<std::size_t Capacity> class DerivativeTailEnvelope {
++ std::array<double,Capacity> weights{},differences{}; std::size_t size_=0,cursor=0; bool poisoned=false;
++ public:
++ struct Bound { double recent,tail; bool valid; double total()const{return recent+tail;} };
++ void configure(const std::vector<double>& coefficients){
++  if(coefficients.empty()||coefficients.size()>Capacity)throw std::invalid_argument("coefficient capacity");
++  for(double x:coefficients)if(!std::isfinite(x))throw std::invalid_argument("finite coefficients required");
++  size_=coefficients.size();for(std::size_t k=0;k<size_;++k)weights[k]=std::abs(coefficients[k]);reset();
++ }
++ void reset(){differences.fill(0);cursor=0;poisoned=false;}
++ Bound push(double difference,std::size_t recentFrames){
++  if(!size_||recentFrames>size_)throw std::invalid_argument("unconfigured or invalid recent support");
++  if(!std::isfinite(difference))poisoned=true;
++  if(poisoned)return {std::numeric_limits<double>::infinity(),0,false};
++  differences[cursor]=std::abs(difference);double recent=0,tail=0;
++  for(std::size_t k=0;k<size_;++k){double term=weights[k]*differences[(cursor+size_-k)%size_];if(k<recentFrames)recent+=term;else tail+=term;}
++  cursor=(cursor+1)%size_;return {recent,tail,true};
++ }
++ std::size_t support()const{return size_;}
++};
++}
+--- /dev/null
++++ b/docs/derivative-tail-envelope.md
+@@ -0,0 +1,5 @@
++# DerivativeTailEnvelope proposal
++
++`DerivativeTailEnvelope<Capacity>::configure(vector<double> h)` accepts a finite nonempty FIR no longer than Capacity, stores absolute coefficients, and clears state. Invalid configure leaves the previous state unchanged. `push(delta, recentFrames)` accepts the current input difference x[n]-x[n-1] and a recent-support length 0..N, returning separate recent and older-tail nonnegative sums. Mathematically, |y[n]-y[n-1]| <= recent+tail for causal y=h*x and zero initial history. Both parts use the current and N-1 prior differences; no future samples or allocation in push/reset. Reset restores zero difference history. Nonfinite difference poisons the instance until reset and produces valid=false with infinite recent bound; callers must never interpret it as a permit. Coefficients, input differences and bounds are in consistent linear amplitude units per sample. No latency is added to an audio path because this is observation only.
++
++Double arithmetic is not outward-rounded; the API supplies a mathematical-model bound, not a strict CMSIS/Float/FMA interval proof. The probe allows a declared 128-epsilon convolution diagnostic margin. This is not a listening tolerance or selector threshold. Full-support scanning and 2*Capacity double storage add costs; no CPU saving follows. A zero derivative does not prove zero DC or FIR amplitude, and this mechanism cannot certify nonlinear knee automation, resampling equivalence, state handover or a complete plugin. Generic source belongs in this actual private DSP Lab tree; agent files are snapshots/patches only.

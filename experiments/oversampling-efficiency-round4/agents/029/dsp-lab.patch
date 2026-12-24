@@ -1,0 +1,39 @@
+--- /dev/null
++++ b/src/dsp_lab/include/dsp_lab/runtime_fir_difference_envelope.hpp
+@@ -0,0 +1,27 @@
++#pragma once
++#include <cmath>
++#include <cstddef>
++#include <vector>
++namespace dsp_lab { namespace runtime {
++// Explicit finite FIR plan. Setup only; no allocations or state in query.
++class FirDifferenceEnvelope {
++ long double sum_=0,moment_=0;bool valid_=false;
++public:
++ bool configure(const std::vector<float>& coefficients,std::size_t anchor){
++  valid_=false;sum_=moment_=0;
++  if(coefficients.empty()||anchor>=coefficients.size())return false;
++  for(std::size_t j=0;j<coefficients.size();++j){
++   if(!std::isfinite(coefficients[j]))return false;
++   sum_+=coefficients[j];
++   moment_+=std::abs(static_cast<long double>(coefficients[j]))*static_cast<long double>(j>anchor?j-anchor:anchor-j);
++  }
++  valid_=std::isfinite(sum_)&&std::isfinite(moment_);return valid_;
++ }
++ bool bound(long double anchorValue,long double adjacentDifference,long double& amplitude,long double& excursion)const{
++  if(!valid_||!std::isfinite(anchorValue)||!std::isfinite(adjacentDifference)||adjacentDifference<0)return false;
++  excursion=adjacentDifference*moment_;amplitude=std::abs(sum_*anchorValue)+excursion;
++  return std::isfinite(amplitude)&&std::isfinite(excursion);
++ }
++ long double coefficientSum()const{return sum_;}
++};
++}}
+--- /dev/null
++++ b/docs/proposals/fir-difference-envelope.md
+@@ -0,0 +1,6 @@
++# FIR difference envelope proposal
++`FirDifferenceEnvelope::configure(vector<float> coefficients, size_t anchor)` accepts a finite nonempty scalar FIR plan and an in-range anchor. It copies no coefficients and stores its long-double sum and absolute first moment. Failed configuration invalidates the plan. Configuration allocates no storage; the caller owns the supplied vector. Queries allocate nothing.
++
++`bound(long double anchorValue, long double adjacentDifference, long double& amplitude, long double& excursion)` returns false for an invalid plan, negative/nonfinite difference, nonfinite anchor or overflow. On success, excursion is D times the absolute coefficient moment and amplitude additionally includes the coefficient-sum times absolute anchor. The caller must establish D bounds EVERY adjacent difference in the whole input support. Units are input/output amplitude; no sample-rate or scheduling assumption is hidden. It is stateless, has no reset, transport, latency or thread-mutable runtime state after configure.
++
++The real-arithmetic triangle inequality follows by telescoping every sample to the selected anchor. Long-double evaluation is not outward-rounded interval arithmetic and does not certify another FIR implementation's rounding. This cannot alone certify factor changes, alias energy, knee interpolation, downstream filtering, or audibility. High DC invalidates a difference-only amplitude permit. Example and negative controls live in the consumer's frozen engineering probe, compiled against this actual private source tree.

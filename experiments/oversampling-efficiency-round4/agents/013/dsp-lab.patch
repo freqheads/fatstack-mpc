@@ -1,0 +1,50 @@
+--- /dev/null
++++ b/src/dsp_lab/include/dsp_lab/runtime_valid_prefix_output.hpp
+@@ -0,0 +1,39 @@
++#pragma once
++#include <array>
++#include <cstddef>
++#include <cstring>
++#include <memory>
++#include <type_traits>
++namespace dsp_lab { namespace runtime {
++// Prepared storage is deliberately uninitialized. Only committed prefixes may escape.
++template<class T, std::size_t Channels> class ValidPrefixOutput {
++ static_assert(std::is_trivially_copyable<T>::value,"bit-copy samples required");
++ std::array<std::unique_ptr<T[]>,Channels> data_;
++ std::size_t capacity_=0,requested_=0,valid_=0;
++public:
++ void prepare(std::size_t capacity) {
++  std::array<std::unique_ptr<T[]>,Channels> replacement;
++  if(capacity)for(auto& p:replacement)p.reset(new T[capacity]);
++  data_=std::move(replacement);capacity_=capacity;reset();
++ }
++ void reset() noexcept {requested_=valid_=0;}
++ bool begin(std::size_t requested) noexcept {
++  reset(); if(requested>capacity_)return false;requested_=requested;return true;
++ }
++ bool append(const T*const* source,std::size_t count) noexcept {
++  if(count>requested_-valid_)return false;
++  if(count){if(!source)return false;for(std::size_t c=0;c<Channels;++c)if(!source[c])return false;
++   for(std::size_t c=0;c<Channels;++c)std::memcpy(data_[c].get()+valid_,source[c],count*sizeof(T));}
++  valid_+=count;return true;
++ }
++ bool copyPrefix(T*const* target,std::size_t count) const noexcept {
++  if(count>valid_)return false;
++  if(count){if(!target)return false;for(std::size_t c=0;c<Channels;++c)if(!target[c])return false;
++   for(std::size_t c=0;c<Channels;++c)std::memcpy(target[c],data_[c].get(),count*sizeof(T));}
++  return true;
++ }
++ std::size_t valid()const noexcept{return valid_;}
++ std::size_t requested()const noexcept{return requested_;}
++ std::size_t capacity()const noexcept{return capacity_;}
++};
++}}
+--- /dev/null
++++ b/docs/proposals/valid-prefix-output.md
+@@ -0,0 +1,5 @@
++# ValidPrefixOutput private proposal
++
++`ValidPrefixOutput<T,Channels>` owns planar prepared storage. `T` must be trivially copyable. Counts are frames. `prepare(capacity)` allocates uninitialized storage outside processing and invalidates all prior content; allocation errors propagate with original object preserved. `begin(requested)` invalidates the previous prefix, accepts only requested <= capacity, and allocates nothing. `append(source,count)` copies a contiguous prefix across every channel and commits only after validating every pointer and count. Source and internal storage must not overlap. `copyPrefix(target,count)` rejects count beyond committed valid frames before touching destinations; destination channels must not overlap each other/internal storage. Zero-count null pointers are allowed. Reset only invalidates metadata. Arithmetic, normalization, fitting and sample conversion are absent; signed zero and nonfinite payload bits are copied. No thread safety or outstanding raw views. No latency is introduced. No implicit zeros or stale samples are returned for unwritten portions. A caller needing silence must append actual zeros. Prepared capacity may grow/shrink only via prepare.
++
++The proposal avoids initialization only for newly allocated storage; it does not itself eliminate a demonstrated per-callback Fatstack clear. Corrected island reserve uses vector.resize at setup/growth, while renderSpan overwrites every copied output frame. Whole-consumer integration, allocation instrumentation, sanitizers, wheel packaging and CPU benefit are unqualified.

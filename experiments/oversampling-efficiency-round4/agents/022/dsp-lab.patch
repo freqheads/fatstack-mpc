@@ -1,0 +1,45 @@
+--- /dev/null
++++ b/src/dsp_lab/include/dsp_lab/runtime_prepared_ceiling_bank.hpp
+@@ -0,0 +1,30 @@
++#pragma once
++#include <array>
++#include <memory>
++#include <cstddef>
++namespace dsp_lab { namespace runtime {
++// Path owns its mutable state. Builder(size_t index) returns unique_ptr<Path>.
++// prepareThrough is a non-realtime setup call. No allocation in select/get/reset.
++template<class Path, std::size_t N> class PreparedCeilingBank {
++    std::array<std::unique_ptr<Path>,N> paths_{};
++    std::size_t selected_=N;
++public:
++    template<class Builder> bool prepareThrough(std::size_t count, Builder&& builder) {
++        if(count>N)return false;
++        for(std::size_t i=0;i<count;++i)if(!paths_[i]) {
++            auto candidate=builder(i);if(!candidate)return false;
++            paths_[i]=std::move(candidate);
++        }
++        return true;
++    }
++    bool select(std::size_t index) noexcept {
++        if(index>=N||!paths_[index])return false;
++        selected_=index;return true;
++    }
++    Path* selected() noexcept{return selected_<N?paths_[selected_].get():nullptr;}
++    Path* get(std::size_t index) noexcept{return index<N?paths_[index].get():nullptr;}
++    const Path* get(std::size_t index) const noexcept{return index<N?paths_[index].get():nullptr;}
++    std::size_t readyCount() const noexcept {std::size_t n=0;for(const auto& p:paths_)n+=bool(p);return n;}
++    void reset() noexcept {for(auto& p:paths_)if(p)p->reset();}
++};
++}}
+--- /dev/null
++++ b/docs/proposals/prepared-ceiling-bank.md
+@@ -0,0 +1,9 @@
++# PreparedCeilingBank<Path,N>
++
++prepareThrough(count,builder) prepares missing paths [0,count) outside the audio callback. Indices and count are dimensionless; Fatstack maps indices 0/1/2 to factors 2/4/8. Builder returns unique ownership and may allocate or throw. Existing path state and selection are retained; earlier successful additions remain if a later builder fails. A null result or count>N returns false. Builder exceptions propagate. No internal thread synchronization: caller serializes preparation/selection/process/reset. All ownership ends with the bank. Construction creates no Path objects, though fixed pointer storage is present.
++
++select(index) returns false for an invalid/unprepared factor and preserves the preceding selection. It performs no setup, allocation, reset, warmup or crossfade. get and selected expose nonowning pointers, stable until bank destruction. reset calls reset() on prepared paths; Path::reset must be noexcept/nonallocating. Bank move/copy are governed by unique_ptr ownership; no plugin-specific topology or coefficients enter the generic API. The bank adds no audio latency. Caller owns state handover, warming, routes and failure policy.
++
++This is deliberately a two-phase setup contract. An unannounced rise to an unprepared ceiling cannot be supported transparently: caller must preflight outside audio or retain an already-prepared fallback. Arbitrary sample-accurate automation requires all possible paths preprepared. Allocation reduction at low ceilings is not a hot CPU reduction.
++
++Example: PreparedCeilingBank<MyPath,3> bank; bank.prepareThrough(1, builder); bank.select(0); // 2x. A later outside-callback prepareThrough(3,builder) permits select(2) at 8x without callback allocation. Never call prepareThrough from the audio callback.

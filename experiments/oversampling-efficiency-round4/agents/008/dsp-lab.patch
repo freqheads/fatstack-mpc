@@ -1,0 +1,73 @@
+--- a/src/dsp_lab/include/dsp_lab/runtime_cmsis_fir_f32.hpp
++++ b/src/dsp_lab/include/dsp_lab/runtime_cmsis_fir_f32.hpp
+@@ -4,12 +4,29 @@
+ #include "runtime_fir_f32.hpp"
+ #include <dsp/filtering_functions.h>
+ #include <cstring>
++#include <memory>
++#include <mutex>
+ 
+ namespace dsp_lab { namespace runtime {
+ // Owns coefficient/state storage. API matches FirF32, including phase-0 stride.
+ // CMSIS expects reversed coefficients and accumulates in a different order;
+ // this backend does NOT promise bitwise equivalence to FirF32.
+ class CmsisFirF32 {
++    // Exact interning is configure-time only. Pointer identity is collision-free
++    // while a plan remains alive; weak slots never keep stale plans alive.
++    struct SignalPlan {std::vector<float> coefficients;std::size_t maximum,stateSize;unsigned stride;};
++    std::shared_ptr<const SignalPlan> plan_;
++    static std::shared_ptr<const SignalPlan> intern(const std::vector<float>& c,std::size_t m,unsigned stride,std::size_t extent){
++        static std::mutex mutex;static std::vector<std::weak_ptr<const SignalPlan>> plans;
++        const std::lock_guard<std::mutex> lock(mutex);
++        for(auto i=plans.begin();i!=plans.end();){
++            auto p=i->lock();if(!p){i=plans.erase(i);continue;}
++            if(p->maximum==m&&p->stride==stride&&p->stateSize==extent&&p->coefficients.size()==c.size()&&
++               std::memcmp(p->coefficients.data(),c.data(),c.size()*sizeof(float))==0)return p;
++            ++i;
++        }
++        auto p=std::make_shared<const SignalPlan>(SignalPlan{c,m,extent,stride});plans.push_back(p);return p;
++    }
+     std::vector<float> reversed_,state_;
+     arm_fir_instance_f32 fir_{};
+     arm_fir_decimate_instance_f32 decimator_{};
+@@ -22,21 +39,25 @@
+     CmsisFirF32(CmsisFirF32&&)=default;
+     CmsisFirF32& operator=(CmsisFirF32&&)=default;
+     void configure(const std::vector<float>& coeffs,std::size_t maximum,unsigned stride=1) {
++        plan_.reset(); // Failed reconfiguration must never retain an old permit.
+         const auto extent=fir32_detail::stateSize(coeffs.size(),maximum,stride);
+         reversed_.assign(coeffs.rbegin(),coeffs.rend());reversed_.resize(coeffs.size()+4,0.f);state_.assign(extent+8,0.f);
+         maximum_=maximum;stride_=stride;
+         if(stride==1)arm_fir_init_f32(&fir_,uint16_t(coeffs.size()),reversed_.data(),state_.data(),uint32_t(maximum));
+         else if(arm_fir_decimate_init_f32(&decimator_,uint16_t(coeffs.size()),uint8_t(stride),reversed_.data(),state_.data(),uint32_t(maximum))!=ARM_MATH_SUCCESS)
+             throw std::invalid_argument("CMSIS decimator rejected dimensions");
++        plan_=intern(reversed_,maximum_,stride_,state_.size());
+     }
+     void reserve(std::size_t maximum) {
+         if(maximum<=maximum_)return;
++        plan_.reset();
+         const auto extent=fir32_detail::stateSize(reversed_.size(),maximum,stride_);
+         state_.resize(extent+8,0.f);maximum_=maximum;
+         if(stride_==1)fir_.pState=state_.data();else decimator_.pState=state_.data();
++        plan_=intern(reversed_,maximum_,stride_,state_.size());
+     }
+     bool copySignalStateFrom(const CmsisFirF32& other) noexcept {
+-        if(maximum_!=other.maximum_ || stride_!=other.stride_ || reversed_.size()!=other.reversed_.size() || std::memcmp(reversed_.data(),other.reversed_.data(),reversed_.size()*sizeof(float))!=0 || state_.size()!=other.state_.size())return false;
++        if(!plan_ || plan_.get()!=other.plan_.get())return false;
+         std::copy(other.state_.begin(),other.state_.end(),state_.begin());return true;
+     }
+     void reset() noexcept {std::fill(state_.begin(),state_.end(),0.);}
+--- /dev/null
++++ b/docs/proposals/configure-token.md
+@@ -0,0 +1,11 @@
++# CMSIS FIR configure-time compatibility tokens
++
++`CmsisFirF32::configure(coefficients, maximumFrames, stride=1)` establishes a shared immutable signal-plan identity after exact bytewise coefficient/dimension/state-extent comparison. Equal plans intern to the same live identity. No probabilistic hash is used. Signed-zero coefficients remain distinct. Existing sample arithmetic, coefficients, reset and latency are unchanged.
++
++`copySignalStateFrom(other) noexcept` returns false unless both live plan identities match. Matching copies the existing state range with its original operation order. It allocates nothing, acquires no mutex and scans no coefficient values. Self-copy is supported. Unconfigured objects now fail closed, rather than treating two empty states as a successful copy. Output is unchanged on rejection. The method retains the source's existing concurrent-access restrictions.
++
++Configure and expanding reserve may allocate and acquire a process-local registry mutex; call them off the audio thread. Expired weak entries are pruned on configure. Interned plans duplicate coefficient storage and add shared_ptr/reference-count costs at configure/destruction. Allocation exceptions propagate; the compatibility permit is cleared before mutation so a failed operation cannot authorize a later state copy. The underlying preexisting configure failure does not guarantee a processable kernel; caller must reconfigure successfully before processing. Reset clears signal state and retains compatible plan identity. Reserve changes identity as required by exact maximum/state extent. No additional algorithmic latency. Tokens are internal to this class build/translation-unit ODR domain and are not serialized or transported across ABI modules.
++
++Example: configure left/right kernels with the same coefficients, maximum and stride; process left, then require right.copySignalStateFrom(left) to succeed before skipping right's equivalent signal work. If configurations differ, retain independent processing.
++
++This proposal has bounded native FIR and decimator state-copy probes only. Full consumer, PolyphaseFirF32 composition, allocation-fault injection, wheel-only closure, ARM execution and timing remain unqualified. Configuration registry cost may exceed removed copy-time scans for short-lived paths. This is not an automatic optimization or fidelity improvement.

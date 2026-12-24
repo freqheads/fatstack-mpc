@@ -1,0 +1,83 @@
+--- a/src/FatstackCore.h
++++ b/src/FatstackCore.h
+@@ -147,6 +147,7 @@
+     // The wrapper owns interpolation, latency and rate-specific FIR histories.
+     using LimiterObserver = void(*)(void*,const double*,const double*,const float*,
+         const float*,const float*,const double*,bool,bool,int);
++    void requireNativeLimiterOutput(bool enabled) { nativeLimiterOutput=enabled; }
+     void setLimiterObserver(LimiterObserver observer,void* state) {
+         limiterObserver=observer;limiterObserverState=state;
+     }
+@@ -359,7 +360,7 @@
+             for(int ch=0;ch<2;++ch)for(int n=0;n<count;++n)
+                 b[ch][n]=limitAwake?(
+ #ifdef FATSTACK_LIMITER_ISLAND
+-                    limiterObserver && std::abs(a[ch][n])>IdleGate::threshold*2 ? std::copysign(1.0,a[ch][n]) :
++                    limiterObserver && !nativeLimiterOutput && std::abs(a[ch][n])>IdleGate::threshold*2 ? std::copysign(1.0,a[ch][n]) :
+ #endif
+                     fatstackDynamics::softClip(static_cast<float>(a[ch][n]),p[n].knee)):a[ch][n];
+             idleGates[6].end(a[0],a[1],b[0],b[1],count,sampleRate);
+@@ -384,6 +385,7 @@
+ 
+ private:
+ #ifdef FATSTACK_LIMITER_ISLAND
++    bool nativeLimiterOutput=false;
+     LimiterObserver limiterObserver=nullptr;
+     void* limiterObserverState=nullptr;
+ #endif
+--- a/src/LimiterIsland.h
++++ b/src/LimiterIsland.h
+@@ -22,7 +22,7 @@
+         float legacy[2]{};
+         float knee=.9f;
+         double gain=1;
+-        bool active=false,post=false;
++        bool active=false,post=false,nativeValid=false;
+     };
+     struct Path {
+         int factor=2;bool equalSinceReset=true;std::uint64_t sharedFrames=0;
+@@ -84,6 +84,7 @@
+     std::uint64_t cursor=0,epochStart=0;
+     int mode=0,previous=0,requested=0,remaining=0,writeOffset=0,ceiling=0;
+     static constexpr int fadeFrames=512;
++    bool nativeInputValid=false;
+     bool initialLinearPermit=true;
+     double sampleRate=48000,interpolationBound=1;
+     std::uint64_t safeFrames=0,replayFrames=0,switches=0,safetyUpshifts=0;
+@@ -146,6 +147,7 @@
+     float value(int selected,int channel,int n,std::uint64_t start)const {
+         const auto& delayed=history[(start+std::uint64_t(n)-32)&127];
+         if(selected==0 || selected>=4){
++            if(delayed.nativeValid)return delayed.legacy[channel];
+             const double clipped=delayed.active?fatstackDynamics::softClip(float(delayed.input[channel]),delayed.knee):delayed.input[channel];
+             const double post=delayed.post?fatstackDynamics::multiply(float(clipped),fatstackMath::decibels(-.1f)):clipped;
+             return float(post*delayed.gain);
+@@ -160,6 +162,8 @@
+         warm(mode);
+     }
+ public:
++    bool wantsNativeOutput() const {return mode==0 || mode>=4 || (remaining && (previous==0 || previous>=4));}
++    void setNativeInputValid(bool valid){nativeInputValid=valid;}
+     void reserve(int capacity){for(auto& v:output)v.resize(std::size_t(capacity));}
+     void prepare(int capacity,double rate){sampleRate=rate;interpolationBound=1;for(int i=0;i<3;++i){paths[std::size_t(i)].configure(2<<(i%3));interpolationBound=std::max(interpolationBound,paths[std::size_t(i)].interpolationL1);}reserve(capacity);reset(0);}
+     void reset(int initial){peakWindow.reset();kneeWindow.reset();history={};cursor=epochStart=0;mode=previous=requested=ceiling=initial;
+@@ -256,7 +260,7 @@
+ #endif
+         change();
+         selectedFrames[std::size_t(mode>3?mode-3:mode)]+=std::uint64_t(count);
+-        for(int n=0;n<count;++n){auto& f=history[(cursor+std::uint64_t(n))&127];f.input[0]=left[n];f.input[1]=right[n];f.legacy[0]=legacyL[n];f.legacy[1]=legacyR[n];f.knee=knees[n];f.gain=gains[n];f.active=active;f.post=post;}
++        for(int n=0;n<count;++n){auto& f=history[(cursor+std::uint64_t(n))&127];f.input[0]=left[n];f.input[1]=right[n];f.legacy[0]=legacyL[n];f.legacy[1]=legacyR[n];f.knee=knees[n];f.gain=gains[n];f.active=active;f.post=post;f.nativeValid=nativeInputValid;}
+ #ifdef FATSTACK_ISLAND_SHADOW
+         for(auto& path:paths)path.render(history,cursor,count);
+ #else
+--- a/src/Fatstack.cpp
++++ b/src/Fatstack.cpp
+@@ -511,6 +511,8 @@
+ #ifdef FATSTACK_LIMITER_ISLAND
+ if(adaptiveGraph) {
+             island.begin(desired);
++            const bool actualNative=island.wantsNativeOutput();
++            commonCore.requireNativeLimiterOutput(actualNative);island.setNativeInputValid(actualNative);
+             // Match the released1x wrapper's finite-input boundary before the
+             // core adds its callback-local floor. Reuse prepared scratch only.
+             for(int ch=0;ch<2;++ch)for(int n=0;n<count;++n){

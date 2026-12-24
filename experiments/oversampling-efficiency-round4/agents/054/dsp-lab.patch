@@ -1,0 +1,18 @@
+--- /dev/null
++++ b/src/dsp_lab/include/dsp_lab/runtime_preparation_gate.hpp
+@@ -0,0 +1,10 @@
++#pragma once
++namespace dsp_lab { namespace runtime {
++// Explicit setup gate; caller owns storage and performs setup outside RT.
++class PreparationGate {
++ bool ready_=false;
++public:
++ bool ready() const noexcept { return ready_; }
++ template<class Setup> void ensure(Setup setup) { if(!ready_){setup();ready_=true;} }
++};
++}}
+--- /dev/null
++++ b/docs/PREPARATION_GATE.md
+@@ -0,0 +1,2 @@
++# PreparationGate (private proposal)
++`ready() noexcept` reports whether `ensure(setup)` completed. `ensure` executes the callable at most once after successful completion; exceptions propagate with readiness false. No allocation, locking, reset, latency or DSP arithmetic is introduced by the gate; the callable may allocate and must run outside a real-time callback. Caller owns lifetime and synchronization. Single-thread use only. Example: `gate.ensure([&]{ fir.configure(taps,64); });`. No implicit setup is safe on a real-time parameter change.

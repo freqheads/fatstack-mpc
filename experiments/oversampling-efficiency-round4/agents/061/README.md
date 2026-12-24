@@ -1,0 +1,13 @@
+# Worker 061: prospective automation, startup and tail lock
+
+The exact `automation_startup_tail` input and intended Color events are frozen before candidate output capture. The recipe uses existing DSP Lab signal, workspace, provenance and metric APIs; no shared extension is needed.
+
+Four complete stereo inputs contain 16,397 frames at 8/44.1/48/96 kHz. Global zero-phase sine oscillators use the declared Nyquist fractions, ordered Float64 sums and the half-open hot interval `[1024,11024)`, multiplied by 3. All other frames use multiplier zero. DSP Lab packs Float32 stereo; the first 1,024 and last 2,048 frames are explicitly positive zero. Intermediate silent frames can retain negative zero. There is no phase restart, normalization, fitting or trimming. The 48/96 kHz inputs happen to share bytes under this normalized-frequency recipe; the other rates have distinct local phase-rounding hashes.
+
+Color events, in plain percent, apply **before** processing their named sample: 0→0, 37→100, 1023→0, 8191→100, 14349→60. Sample 14349 is the first explicit tail frame. Set base controls first, then apply sample-zero Color before audio. Each complete record requires a fresh instance/reset, selected rate and ceiling, base-control readback and event readback before the next process call. A callback crossing an event must split there; no callback-boundary rounding is allowed. The final partial callback remains part of the record.
+
+Input verification passes repeated byte construction, raw-word round trips, all-finite checks, positive-zero startup/tail, stereo and first-active-frame negative controls, and all event boundary checks. Rounding events upward to callbacks of 1/37/128/511 changes 0/43/208/1,950 intended Color timeline frames, respectively. These are case-specific timeline counterfactuals, not plugin renders or proof of any host's event support.
+
+`PLAN.json` and `LOCK.json` freeze the interpretation, source bytes, installed DSP Lab/NumPy versions and signal-function definitions before input generation. `result.json` retains per-rate input hashes and scalars. Verification writes raw bytes only inside disposable DSP Lab workspaces under the owned temporary stage and confirms cleanup. No audio or dense arrays survive.
+
+Run `/private/tmp/fatstack-1.3-release-venv/bin/python experiments/oversampling-efficiency-round4/agents/061/verify.py` from the repository root. This package has rendered zero candidate outputs and performed no host execution or parameter readback. It establishes no fidelity, CPU, listening or hardware result; known 8 kHz Color and 44.1 kHz startup failures remain open.

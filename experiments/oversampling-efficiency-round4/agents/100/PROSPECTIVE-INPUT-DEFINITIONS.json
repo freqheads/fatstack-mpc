@@ -1,0 +1,164 @@
+{
+  "schema": 1,
+  "frozen_utc": "2026-12-24T16:02:29.025343+00:00",
+  "purpose": "Prospective engineering probes, frozen before candidate outputs. Definitions only;59\u201362 implement/check these unchanged or record prospective amendments.",
+  "rates": [
+    8000,
+    44100,
+    48000,
+    96000
+  ],
+  "callbacks": [
+    1,
+    37,
+    128,
+    511
+  ],
+  "frames": 16397,
+  "channels": 2,
+  "format": "little-endian Float32 stereo",
+  "reset": "fresh instance per complete record",
+  "startup_frames": 1024,
+  "tail_frames": 2048,
+  "inputs": [
+    {
+      "name": "multitone_sparse_edges",
+      "tones_hz_fraction_nyquist": [
+        [
+          0.017,
+          0.371,
+          0.823
+        ],
+        [
+          0.029,
+          0.433,
+          0.917
+        ]
+      ],
+      "tone_amplitudes": [
+        0.22,
+        0.13,
+        0.07
+      ],
+      "dc": [
+        0,
+        0
+      ],
+      "hot_windows": [
+        [
+          2047,
+          1
+        ],
+        [
+          4093,
+          31
+        ],
+        [
+          8191,
+          127
+        ],
+        [
+          12287,
+          511
+        ]
+      ],
+      "hot_multiplier": 5,
+      "quiet_multiplier": 0.01
+    },
+    {
+      "name": "biased_hf_polarity",
+      "tones_hz_fraction_nyquist": [
+        [
+          0.761,
+          0.947
+        ],
+        [
+          0.733,
+          0.923
+        ]
+      ],
+      "tone_amplitudes": [
+        0.21,
+        0.11
+      ],
+      "dc": [
+        0.27,
+        -0.19
+      ],
+      "polarity_switch_sample": 8191,
+      "hot_multiplier": 3,
+      "quiet_multiplier": 0.02
+    },
+    {
+      "name": "automation_startup_tail",
+      "tones_hz_fraction_nyquist": [
+        [
+          0.0031,
+          0.613
+        ],
+        [
+          0.0043,
+          0.717
+        ]
+      ],
+      "tone_amplitudes": [
+        0.36,
+        0.17
+      ],
+      "dc": [
+        0,
+        0
+      ],
+      "hot_windows": [
+        [
+          1024,
+          10000
+        ]
+      ],
+      "hot_multiplier": 3,
+      "quiet_multiplier": 0
+    }
+  ],
+  "controls": {
+    "Fatness": 65,
+    "Color": 60,
+    "Gain": 0,
+    "Output": 0,
+    "Mix": 100,
+    "AutoGain": false,
+    "ceiling": [
+      1,
+      2,
+      4,
+      8
+    ]
+  },
+  "automation": {
+    "case": "automation_startup_tail",
+    "Color": [
+      [
+        0,
+        0
+      ],
+      [
+        37,
+        100
+      ],
+      [
+        1023,
+        0
+      ],
+      [
+        8191,
+        100
+      ],
+      [
+        14349,
+        60
+      ]
+    ]
+  },
+  "scores": "Complete original stereo; exact Float words plus unfitted RMS/peak/finite counts; no fit/trim/normalization. Same-factor preservation distinct from fidelity. No approved hearing/CPU cutoff.",
+  "bounded_final_matrix": "At most two selected candidates plus explicit corrected CMSIS control. Final root must lock exact candidate hashes and supported native modes before outputs; no reduction after outputs.",
+  "limitations": "No host extension implied: arbitrary events require own host semantics verified and frozen first. Old holdouts only regressions. Exact DSP Lab tone phase definition must be frozen by59\u201362 before rendering."
+}

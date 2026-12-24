@@ -1,0 +1,5 @@
+# StereoEqualitySinceResetF32 (private proposal)
+
+observe(float,float) consumes one pair at the actual Float32 FIR boundary. Comparison is object-bit equality, including signed zero and NaN payloads. valid() latches false on divergence and never rejoins merely because recent samples match. Observe all warm/replay inputs. Identical processing, coefficients, controls, arithmetic and paired initial state are caller preconditions. Every shared render must copy ALL FIR signal states, not only output. ResetAfterPairedStateReset is permitted only after both actual channel states are reset identically; invalidate handles failed compatibility copies. No allocation, exceptions, ownership transfer or added latency. Nonfinite audio processing is outside this proposal's qualification.
+
+Example: reset both FIRs; resetAfterPairedStateReset(); observe each input pair; process left; if valid(), copy the left FIR state to right and output; otherwise process right. Resetting the token alone while states diverge is a caller contract violation.

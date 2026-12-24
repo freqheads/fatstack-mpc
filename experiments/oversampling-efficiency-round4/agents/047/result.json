@@ -1,0 +1,104 @@
+{
+  "worker_id": "047",
+  "status": "bounded_probe_complete_no_promotion",
+  "question": "First-stage symmetric FIR paired evaluation rounding falsification",
+  "changed_mechanism": "Mirrored paired sample loads into scratch, followed by unchanged original ascending MAC order. No symmetric preadd.",
+  "source_hashes": {
+    "/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/fatstack-mpc/experiments/oversampling-efficiency-round4/agents/047/probe.cpp": "24aecd8141906118f2856fe7cec1a7af3c3dc914b0ca726bf3236da51fba8953",
+    "/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/fatstack-mpc/experiments/oversampling-efficiency-round4/agents/047/run.py": "45d16126f1dce9c414d1e243ae1c622a68c0246adfa6ac43f6d07cbe477c19ec",
+    "/private/tmp/fatstack-r4-047/dsp-lab/src/dsp_lab/include/dsp_lab/runtime_paired_load_fir.hpp": "b243bb197ec03beaa9d82326364f2e7cfeed80218feef43f3848549dc41119f9",
+    "/private/tmp/fatstack-r4-047/dsp-lab/docs/PAIRED_LOAD_FIR.md": "764c9ff599fa922ea5cb866a1b1f26a0075f2dc56a2995e2cf54e227c761e53b",
+    "/private/tmp/fatstack-r4-047/GuardbandCoefficients.h": "f5086d763beda288b1d171c80edef31a92bcf1c68f175183ff4f668906db423d"
+  },
+  "commands": [
+    [
+      "clang++",
+      "-std=c++17",
+      "-O2",
+      "-ffp-contract=off",
+      "-fno-fast-math",
+      "-isystem",
+      "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1",
+      "-I/private/tmp/fatstack-r4-047/dsp-lab/src/dsp_lab/include",
+      "-I/private/tmp/fatstack-r4-047",
+      "/private/tmp/fatstack-r4-047/probe.cpp",
+      "-o",
+      "/private/tmp/fatstack-r4-047/probe-off"
+    ],
+    [
+      "/private/tmp/fatstack-r4-047/probe-off"
+    ],
+    [
+      "clang++",
+      "-std=c++17",
+      "-O2",
+      "-isystem",
+      "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1",
+      "-I/private/tmp/fatstack-r4-047/dsp-lab/src/dsp_lab/include",
+      "-I/private/tmp/fatstack-r4-047",
+      "/private/tmp/fatstack-r4-047/probe.cpp",
+      "-o",
+      "/private/tmp/fatstack-r4-047/probe-sdk-default"
+    ],
+    [
+      "/private/tmp/fatstack-r4-047/probe-sdk-default"
+    ]
+  ],
+  "scalar_results": [
+    {
+      "policy": "off",
+      "binary_sha256": "8df32584d2ec3bb2c006cd29fba93496c5ff37469ceb66138185d3e06b3142d7",
+      "windows": 12288,
+      "candidate_bit_mismatches": 0,
+      "candidate_peak": 0,
+      "old_preadd_mismatches": 8275,
+      "old_preadd_peak": 4.76837158203125e-07,
+      "ordered_overflow_finite": true,
+      "paired_overflow_finite": true,
+      "old_preadd_overflow_infinite": true,
+      "output_fnv1a_u32": "b95209b9d9424e4c"
+    },
+    {
+      "policy": "sdk-default",
+      "binary_sha256": "a38caa167a57fc56ea474fa0bed7d55321ffae5a6499f3cdad9f31ec0a271780",
+      "windows": 12288,
+      "candidate_bit_mismatches": 0,
+      "candidate_peak": 0,
+      "old_preadd_mismatches": 8265,
+      "old_preadd_peak": 4.76837158203125e-07,
+      "ordered_overflow_finite": true,
+      "paired_overflow_finite": true,
+      "old_preadd_overflow_infinite": true,
+      "output_fnv1a_u32": "70ba75de221b1fa4"
+    }
+  ],
+  "execution_failures": [],
+  "old_failures_retained": {
+    "round3_037_peak": 4.76837158203125e-07,
+    "overflow": "(FLT_MAX+FLT_MAX)*.25 is infinite; ordered .25*FLT_MAX+.25*FLT_MAX finite",
+    "full_consumer": "8k Color, 44.1k startup and HF response remain unresolved and untested here"
+  },
+  "conclusion": "Paired load scheduling is a distinct bounded candidate, not the failed symmetric pre-add mechanism. Exactness only within compiled scalar cohort; no MAC reduction or CPU claim. Reject re-running unchanged preadd mechanism as transparent optimization.",
+  "limitations": [
+    "Kernel only; no production/CMSIS replacement or complete-consumer evidence.",
+    "Full-stage symmetric taps tested; polyphase decomposition and CMSIS reduction order not established.",
+    "No CPU timing, listening, hardware, fidelity over1x, state/latency qualification.",
+    "Scratch traffic may cost more; all taps/multiplications remain.",
+    "No source changes outside owned artifacts/private tree."
+  ],
+  "artifacts": {
+    "private_dsp_lab": "/private/tmp/fatstack-r4-047/dsp-lab",
+    "patch": "/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/fatstack-mpc/experiments/oversampling-efficiency-round4/agents/047/dsp-lab.patch",
+    "lock": "/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/fatstack-mpc/experiments/oversampling-efficiency-round4/agents/047/LOCK.json"
+  },
+  "heavy_jobs_stopped": true,
+  "retained_initial_execution_failure": "initial-compile-failure.json: taps() returns vector<double>; corrected explicit Float32 conversion matches prior037",
+  "artifact_hashes": {
+    "README.md": "278a2cf2c0f5149e698b68d00c42b5748f1faabd3fa1471d3e1dfb6303c25bad",
+    "dsp-lab.patch": "8cd1802dfe6f4fe3a0dda5825959ad2217abd289bb7d7a54654f89e99f2c720c",
+    "LOCK.json": "fbc25b08f2d6ff5ad9de5f66472a465e1fed3d045bc9f37f4fc90a74f4d0f869",
+    "initial-compile-failure.json": "38a79a0de3b8f280b8e884030587d9a7e103ff79a307e60510b08b4667b1646b",
+    "initial-LOCK.json": "f4280c9eb3bca9885991cf120e67649d26a8fe499d34c661f49e0cdcf751ac25"
+  },
+  "cross_policy_comparison": "Output stream hashes differ across policies; only same-policy equality claimed."
+}

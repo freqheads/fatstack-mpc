@@ -1,0 +1,19 @@
+--- /dev/null
++++ b/src/dsp_lab/include/dsp_lab/runtime_exact_word_audit.hpp
+@@ -0,0 +1,11 @@
++#pragma once
++#include <cstdint>
++#include <cstring>
++namespace dsp_lab::runtime {
++// Exact IEEE binary32 word equality: preserves signed zero and NaN payload.
++// No FP operations, allocation, state, normalization or environment changes.
++inline bool exactFloatWord(float a,float b) noexcept {
++ static_assert(sizeof(float)==sizeof(std::uint32_t));
++ std::uint32_t x,y;std::memcpy(&x,&a,4);std::memcpy(&y,&b,4);return x==y;
++}
++}
+--- /dev/null
++++ b/docs/proposals/exact-word-audit.md
+@@ -0,0 +1,2 @@
++# Exact-word audit proposal
++`dsp_lab::runtime::exactFloatWord(float,float) noexcept` compares copied binary32 words, including zero sign and NaN payload. Caller supplies binary32 values; no numerical tolerance, normalization, FP-environment edits, ownership, allocation, reset, or latency. Same-word NaNs compare equal; different-word zeros compare unequal. This is an audit comparator, never a numerical validity certificate. Runnable example and behavioral negative control: worker092/probe.cpp. Not installed or integrated.

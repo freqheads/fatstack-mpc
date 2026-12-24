@@ -1,0 +1,73 @@
+{
+  "worker": "084",
+  "status": "complete",
+  "finding": "At selected 4x the corrected controller reaches native route 5 and FIR4x route 2 only. Intermediate FIR2x route 1 is not selected by fixed-ceiling logic. Optimal multifactor selection is unsupported.",
+  "actual_probe": {
+    "routes": {
+      "2": 12179,
+      "5": 1021
+    },
+    "ceiling_violations": 0,
+    "counters": [
+      0,
+      0,
+      13200,
+      0,
+      2,
+      64,
+      1
+    ]
+  },
+  "graph_reachable": [
+    2,
+    5
+  ],
+  "negative_illegal_2x_edge_rejected": true,
+  "commands": [
+    "clang++ -std=c++17 -O2 -ffp-contract=off -fno-fast-math -isystem /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1 -DFATSTACK_ISLAND_AUTO -I/private/tmp/fatstack-r4-084/dsp-lab/src/dsp_lab/include -I'/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/CMSIS-DSP/Include' /private/tmp/fatstack-r4-084/probe.cpp /private/tmp/fatstack-r2-023/objects/arm_fir_init_f32.o /private/tmp/fatstack-r2-023/objects/arm_fir_f32.o /private/tmp/fatstack-r2-023/objects/arm_fir_decimate_init_f32.o /private/tmp/fatstack-r2-023/objects/arm_fir_decimate_f32.o -o /private/tmp/fatstack-r4-084/probe",
+    "/private/tmp/fatstack-r4-084/probe",
+    "python3 /private/tmp/fatstack-r4-084/finalize.py"
+  ],
+  "failures": [
+    {
+      "command": "initial compile without explicit C++ system include",
+      "exit": 1,
+      "message": "cmath file not found"
+    },
+    {
+      "command": "initial run after failed compile",
+      "exit": 127,
+      "message": "probe absent"
+    }
+  ],
+  "limits": [
+    "Direct island-source probe, not whole-wrapper/device execution or new fidelity validation.",
+    "One callback size and rate; graph/source reasoning covers fixed valid ceiling control assignments, not arbitrary invalid reset arguments.",
+    "The built-in selectedFrames merges native route5 with FIR4x route2; counters[2]=13200 does not mean 13200 FIR4x frames.",
+    "Route histogram counts mode targets; during 512-frame downshift fades previous FIR4x can also execute.",
+    "No CPU clocks, quality, optimality, hardware or universal preservation claims.",
+    "Initial source and DSP Lab copied from corrected CMSIS temporary tree; retained patch is proposal, no shared tree modified.",
+    "Existing 8kHz Color, 44.1kHz startup, HF response failures remain unaffected."
+  ],
+  "hashes": {
+    "/private/tmp/fatstack-r4-084/probe": "3d56eaf3fe843873c56b4f47ba7e88350876ce0e5172e1684bed40d869078b65",
+    "/private/tmp/fatstack-r4-084/probe.cpp": "90a1ed3646857120cc0a1c955c2379d7922289f1b0627bd9928ac21b83a78a05",
+    "/private/tmp/fatstack-r4-084/src/LimiterIsland.h": "96f2d0fa1169157b754c072c152e89f5a9db55e4a35cf196caa90fe72c4c6741",
+    "/private/tmp/fatstack-r4-084/dsp-lab/src/dsp_lab/state_graph_audit.py": "db75fd2da4ef26e98cff809552bcebcfc1dcbea05d5fae124967cc05358a7d97",
+    "/private/tmp/fatstack-r2-023/objects/arm_fir_decimate_f32.o": "b4881e5e7e2ebb2967b9c773a02668990370d2c88dd176b2718be7df2c047ac7",
+    "/private/tmp/fatstack-r2-023/objects/arm_fir_decimate_init_f32.o": "3b29bd1e8d1867a3aa0246b3d03da2e60775fb075037769ac491604710a784c3",
+    "/private/tmp/fatstack-r2-023/objects/arm_fir_f32.o": "5b4bb292d1af7fd5035f7e27c983ecdd5045544728ea8fb85ee3288f01b8bfe0",
+    "/private/tmp/fatstack-r2-023/objects/arm_fir_init_f32.o": "a2d58783dd1092ac158b6d103bc1e55cc548340f179ab9b47a4abf14cc29851d"
+  },
+  "no_jobs_running": true,
+  "artifact_hashes": {
+    "PLAN.json": "e700abd128672d52bbdbd80f3bc46a2223dbfb644f289d3bc5e16529506c23bf",
+    "README.md": "2a5d83730d3e412f9d3915e863aad687d3b70f34cb4d1a4e0aac7b53909f97ae",
+    "dsp-lab-extension.patch": "0720ad605b1dcc39573ae6e906fbce925122b80615e98891ef7462a57fdf0043",
+    "finalize.py": "3fde6aaa1f9c0663259a9c52f03833a067703474f00c429e107f7fac1069350e",
+    "probe.cpp": "90a1ed3646857120cc0a1c955c2379d7922289f1b0627bd9928ac21b83a78a05",
+    "route-witness.json": "d9d743088103f43ac3c64930b20a4b1afb98b23314beb0234f2a9613f6227674",
+    "source-lock.json": "a0cdda47c6e85c4f0616b91804999876a89abd1954c1ebe5671ce3e9beba45e3",
+    "state-graph.json": "ab872653446bf9b32cd583db5abe0f9de0cd98566b3438581778a68b002e4753"
+  }
+}

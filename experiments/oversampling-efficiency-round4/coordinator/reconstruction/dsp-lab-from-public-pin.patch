@@ -1,0 +1,563 @@
+--- a/src/dsp_lab/include/dsp_lab/runtime_cmsis_fir_f32.hpp
++++ b/src/dsp_lab/include/dsp_lab/runtime_cmsis_fir_f32.hpp
+@@ -0,0 +1,89 @@
++#pragma once
++// Optional dependency: compile/link CMSIS-DSP's f32 FIR + decimator kernels
++// and initialization functions with the SAME ARM_MATH_NEON definition as here.
++#include "runtime_fir_f32.hpp"
++#include <dsp/filtering_functions.h>
++#include <cstring>
++#include <memory>
++#include <mutex>
++
++namespace dsp_lab { namespace runtime {
++// Owns coefficient/state storage. API matches FirF32, including phase-0 stride.
++// CMSIS expects reversed coefficients and accumulates in a different order;
++// this backend does NOT promise bitwise equivalence to FirF32.
++class CmsisFirF32 {
++    // Exact interning is configure-time only. Pointer identity is collision-free
++    // while a plan remains alive; weak slots never keep stale plans alive.
++    struct SignalPlan {std::vector<float> coefficients;std::size_t maximum,stateSize;unsigned stride;};
++    std::shared_ptr<const SignalPlan> plan_;
++    static std::shared_ptr<const SignalPlan> intern(const std::vector<float>& c,std::size_t m,unsigned stride,std::size_t extent){
++        static std::mutex mutex;static std::vector<std::weak_ptr<const SignalPlan>> plans;
++        const std::lock_guard<std::mutex> lock(mutex);
++        for(auto i=plans.begin();i!=plans.end();){
++            auto p=i->lock();if(!p){i=plans.erase(i);continue;}
++            if(p->maximum==m&&p->stride==stride&&p->stateSize==extent&&p->coefficients.size()==c.size()&&
++               std::memcmp(p->coefficients.data(),c.data(),c.size()*sizeof(float))==0)return p;
++            ++i;
++        }
++        auto p=std::make_shared<const SignalPlan>(SignalPlan{c,m,extent,stride});plans.push_back(p);return p;
++    }
++    std::vector<float> reversed_,state_;
++    arm_fir_instance_f32 fir_{};
++    arm_fir_decimate_instance_f32 decimator_{};
++    std::size_t maximum_=0;
++    unsigned stride_=1;
++public:
++    CmsisFirF32()=default;
++    CmsisFirF32(const CmsisFirF32&)=delete;
++    CmsisFirF32& operator=(const CmsisFirF32&)=delete;
++    CmsisFirF32(CmsisFirF32&&)=default;
++    CmsisFirF32& operator=(CmsisFirF32&&)=default;
++    void configure(const std::vector<float>& coeffs,std::size_t maximum,unsigned stride=1) {
++        plan_.reset(); // Failed reconfiguration must never retain an old permit.
++        const auto extent=fir32_detail::stateSize(coeffs.size(),maximum,stride);
++        reversed_.assign(coeffs.rbegin(),coeffs.rend());reversed_.resize(coeffs.size()+4,0.f);state_.assign(extent+8,0.f);
++        maximum_=maximum;stride_=stride;
++        if(stride==1)arm_fir_init_f32(&fir_,uint16_t(coeffs.size()),reversed_.data(),state_.data(),uint32_t(maximum));
++        else if(arm_fir_decimate_init_f32(&decimator_,uint16_t(coeffs.size()),uint8_t(stride),reversed_.data(),state_.data(),uint32_t(maximum))!=ARM_MATH_SUCCESS)
++            throw std::invalid_argument("CMSIS decimator rejected dimensions");
++        plan_=intern(reversed_,maximum_,stride_,state_.size());
++    }
++    void reserve(std::size_t maximum) {
++        if(maximum<=maximum_)return;
++        plan_.reset();
++        const auto extent=fir32_detail::stateSize(reversed_.size(),maximum,stride_);
++        state_.resize(extent+8,0.f);maximum_=maximum;
++        if(stride_==1)fir_.pState=state_.data();else decimator_.pState=state_.data();
++        plan_=intern(reversed_,maximum_,stride_,state_.size());
++    }
++    bool signalPlanCompatibleWith(const CmsisFirF32& other) const noexcept {
++        return plan_ && plan_.get()==other.plan_.get();
++    }
++    bool copySignalHistoryFrom(const CmsisFirF32& other) noexcept {
++#if defined(ARM_MATH_MVEF)
++        return copySignalStateFrom(other); // MVE prefix layout is not qualified.
++#else
++        if(!signalPlanCompatibleWith(other))return false;
++        if(this==&other)return true;
++        const auto taps=stride_==1?fir_.numTaps:decimator_.numTaps;
++        if(!taps)return false;
++        std::copy_n(other.state_.data(),std::size_t(taps-1),state_.data());
++        return true;
++#endif
++    }
++    bool copySignalStateFrom(const CmsisFirF32& other) noexcept {
++        if(!plan_ || plan_.get()!=other.plan_.get())return false;
++        std::copy(other.state_.begin(),other.state_.end(),state_.begin());return true;
++    }
++    void reset() noexcept {std::fill(state_.begin(),state_.end(),0.);}
++    std::size_t storageBytes() const noexcept {return (reversed_.capacity()+state_.capacity())*sizeof(float);}
++    bool process(const float* input,float* output,std::size_t count) noexcept {
++        if(reversed_.empty() || count>maximum_ || count%stride_)return false;
++        if(!count)return true;
++        if(!input || !output)return false;
++        if(stride_==1)arm_fir_f32(&fir_,input,output,uint32_t(count));
++        else arm_fir_decimate_f32(&decimator_,input,output,uint32_t(count));
++        return true;
++    }
++};
++}} // namespace dsp_lab::runtime
+--- a/src/dsp_lab/include/dsp_lab/runtime_fir_f32.hpp
++++ b/src/dsp_lab/include/dsp_lab/runtime_fir_f32.hpp
+@@ -0,0 +1,142 @@
++#pragma once
++#include <algorithm>
++#include <cstddef>
++#include <cstdint>
++#include <cstring>
++#include <limits>
++#include <stdexcept>
++#include <vector>
++
++namespace dsp_lab { namespace runtime {
++namespace fir32_detail {
++inline std::size_t stateSize(std::size_t taps,std::size_t block,unsigned stride) {
++    if(taps==0 || taps>65535 || block==0 || block>UINT32_MAX || stride==0 || stride>255 || block%stride)
++        throw std::invalid_argument("FIR requires 1..65535 taps, 1..UINT32_MAX block, and a dividing stride 1..255");
++    const auto limit=std::numeric_limits<std::size_t>::max()/sizeof(float);
++    if(taps>limit || block>limit-taps+1)throw std::length_error("FIR state too large");
++    return taps+block-1;
++}
++}
++
++// Configure/reserve/reset outside processing. No allocations in process().
++// Coefficients are newest-input first: y[n]=sum_k b[k]*x[n-k]. A stride M
++// produces y[0],y[M],... and consumes the COMPLETE input block, including tails.
++// Four independent output accumulators retain each output's newest-first sum
++// order. Strict FP flags (including ffp-contract=off) are a caller policy.
++class FirF32 {
++    std::vector<float> coeffs_,state_;
++    std::size_t maximum_=0;
++    unsigned stride_=1;
++public:
++    void configure(const std::vector<float>& coeffs,std::size_t maximum,unsigned stride=1) {
++        const auto extent=fir32_detail::stateSize(coeffs.size(),maximum,stride);
++        coeffs_=coeffs;state_.assign(extent,0.);maximum_=maximum;stride_=stride;
++    }
++    void reserve(std::size_t maximum) {
++        if(maximum<=maximum_)return;
++        const auto extent=fir32_detail::stateSize(coeffs_.size(),maximum,stride_);
++        state_.resize(extent,0.);maximum_=maximum;
++    }
++    bool copySignalStateFrom(const FirF32& other) noexcept {
++        if(coeffs_.empty() || maximum_!=other.maximum_ || stride_!=other.stride_ || coeffs_.size()!=other.coeffs_.size() ||
++           state_.size()!=other.state_.size() || std::memcmp(coeffs_.data(),other.coeffs_.data(),coeffs_.size()*sizeof(float))!=0)return false;
++        std::copy(other.state_.begin(),other.state_.end(),state_.begin());return true;
++    }
++    void reset() noexcept {std::fill(state_.begin(),state_.end(),0.);}
++    std::size_t storageBytes() const noexcept {return (coeffs_.capacity()+state_.capacity())*sizeof(float);}
++    bool process(const float* input,float* output,std::size_t count) noexcept {
++        if(coeffs_.empty() || count>maximum_ || count%stride_)return false;
++        if(!count)return true;
++        if(!input || !output)return false;
++        const auto history=coeffs_.size()-1;
++        std::copy_n(input,count,state_.data()+history);
++        const auto outputs=count/stride_;
++        std::size_t n=0;
++        for(;n+3<outputs;n+=4) {
++            const float* p=state_.data()+history+n*stride_;
++            float a=0,b=0,c=0,d=0;
++            for(std::size_t k=0;k<coeffs_.size();++k) {
++                const auto j=static_cast<std::ptrdiff_t>(k);
++                const float coefficient=coeffs_[k];
++                a+=p[-j]*coefficient;
++                b+=p[std::ptrdiff_t(stride_)-j]*coefficient;
++                c+=p[std::ptrdiff_t(2*stride_)-j]*coefficient;
++                d+=p[std::ptrdiff_t(3*stride_)-j]*coefficient;
++            }
++            output[n]=a;output[n+1]=b;output[n+2]=c;output[n+3]=d;
++        }
++        for(;n<outputs;++n) {
++            const float* p=state_.data()+history+n*stride_;
++            float value=0;
++            for(std::size_t k=0;k<coeffs_.size();++k)value+=p[-static_cast<std::ptrdiff_t>(k)]*coeffs_[k];
++            output[n]=value;
++        }
++        std::memmove(state_.data(),state_.data()+count,history*sizeof(float));
++        return true;
++    }
++};
++
++// Each phase receives b[phase],b[phase+factor],... . Coefficient scaling is
++// explicit and belongs to the caller. Kernel follows FirF32's interface.
++// Output is time-interleaved phase0..phaseM-1. Input/output MUST be disjoint.
++template<class Kernel> class PolyphaseFirF32 {
++    std::vector<Kernel> phases_;
++    std::vector<float> scratch_;
++    std::size_t maximum_=0;
++public:
++    void configure(const std::vector<float>& coefficients,unsigned factor,std::size_t maximum) {
++        if(factor==0 || factor>255 || coefficients.size()<factor || maximum==0 || maximum>UINT32_MAX/factor)
++            throw std::invalid_argument("Invalid polyphase factor/taps/block");
++        fir32_detail::stateSize(coefficients.size(),maximum*factor,factor);
++        std::vector<Kernel> next(factor);
++        for(unsigned phase=0;phase<factor;++phase) {
++            std::vector<float> taps;
++            for(std::size_t k=phase;k<coefficients.size();k+=factor)taps.push_back(coefficients[k]);
++            next[phase].configure(taps,maximum);
++        }
++        phases_=std::move(next);scratch_.assign(maximum,0.);maximum_=maximum;
++    }
++    void reserve(std::size_t maximum) {
++        if(maximum<=maximum_)return;
++        if(phases_.empty() || maximum>UINT32_MAX/phases_.size())throw std::invalid_argument("Invalid polyphase capacity");
++        fir32_detail::stateSize(phases_.size(),maximum*phases_.size(),unsigned(phases_.size()));
++        scratch_.resize(maximum);
++        for(auto& phase:phases_)phase.reserve(maximum);
++        maximum_=maximum;
++    }
++    // Available when the selected Kernel implements these explicit contracts.
++    bool signalPlanCompatibleWith(const PolyphaseFirF32& other) const noexcept {
++        if(maximum_!=other.maximum_ || phases_.empty() || phases_.size()!=other.phases_.size())return false;
++        for(std::size_t i=0;i<phases_.size();++i)if(!phases_[i].signalPlanCompatibleWith(other.phases_[i]))return false;
++        return true;
++    }
++    bool copySignalHistoryFrom(const PolyphaseFirF32& other) noexcept {
++        if(!signalPlanCompatibleWith(other))return false;
++        for(std::size_t i=0;i<phases_.size();++i)if(!phases_[i].copySignalHistoryFrom(other.phases_[i]))return false;
++        return true;
++    }
++    bool copySignalStateFrom(const PolyphaseFirF32& other) noexcept {
++        if(maximum_!=other.maximum_ || phases_.size()!=other.phases_.size())return false;
++        for(std::size_t i=0;i<phases_.size();++i)if(!phases_[i].copySignalStateFrom(other.phases_[i]))return false;
++        return true;
++    }
++    void reset() noexcept {for(auto& phase:phases_)phase.reset();std::fill(scratch_.begin(),scratch_.end(),0.);}
++    std::size_t storageBytes() const noexcept {
++        std::size_t bytes=scratch_.capacity()*sizeof(float);
++        for(const auto& phase:phases_)bytes+=phase.storageBytes();
++        return bytes;
++    }
++    bool process(const float* input,float* output,std::size_t count) noexcept {
++        if(phases_.empty() || count>maximum_)return false;
++        if(!count)return true;
++        if(!input || !output)return false;
++        const auto a=reinterpret_cast<std::uintptr_t>(input),b=reinterpret_cast<std::uintptr_t>(output);
++        if((a<=b && b-a<count*sizeof(float)) || (b<a && a-b<count*phases_.size()*sizeof(float)))return false;
++        for(std::size_t phase=0;phase<phases_.size();++phase) {
++            if(!phases_[phase].process(input,scratch_.data(),count))return false;
++            for(std::size_t n=0;n<count;++n)output[n*phases_.size()+phase]=scratch_[n];
++        }
++        return true;
++    }
++};
++}} // namespace dsp_lab::runtime
+--- a/src/dsp_lab/include/dsp_lab/runtime_hermite_tanh_block.hpp
++++ b/src/dsp_lab/include/dsp_lab/runtime_hermite_tanh_block.hpp
+@@ -0,0 +1,55 @@
++#pragma once
++#include <dsp_lab/runtime_tanh_lut.hpp>
++#include <array>
++#include <cmath>
++#include <cstddef>
++#include <limits>
++#if defined(__aarch64__)
++#include <arm_neon.h>
++#endif
++namespace dsp_lab::runtime {
++// Private approximation: [0,10] Hermite table, explicit Float FMA Horner;
++// odd extension, signed unit plateau >=10. Construct outside the audio callback.
++template<unsigned Cells=512> class HermiteTanhBlock {
++ static_assert(Cells>0 && Cells<=65536);
++ std::array<std::array<float,4>,Cells> table_{};
++public:
++ HermiteTanhBlock() noexcept {
++  for(unsigned i=0;i<Cells;++i){double x=double(i)*10/Cells,y=double(i+1)*10/Cells;
++   double ad=std::tanh(x),bd=std::tanh(y);
++   float a=float(ad),b=float(bd),c=float((1-ad*ad)*10/Cells),d=float((1-bd*bd)*10/Cells);
++   table_[i]={a,c,-3.f*a+3.f*b-2.f*c-d,2.f*a-2.f*b+c+d};
++  }
++ }
++ float operator()(float input) const noexcept {
++  const float x=std::abs(input);if(!(x<10.f))return std::tanh(input);
++  float pos=x*(float(Cells)/10.f);unsigned index=std::min(unsigned(pos),Cells-1);float t=pos-float(index);const auto& c=table_[index];
++  return std::copysign(std::fma(t,std::fma(t,std::fma(t,c[3],c[2]),c[1]),c[0]),input);
++ }
++ void softClip(float* values,std::size_t count,float knee) const noexcept {
++  knee=std::isfinite(knee)?std::clamp(knee,0.f,1.f):1.f;const float span=1.f-knee;std::size_t i=0;
++#if defined(__aarch64__)
++  if(span>0.f){const auto zero=vdupq_n_f32(0.f),one=vdupq_n_f32(1.f),k=vdupq_n_f32(knee),s=vdupq_n_f32(span);
++   for(;i+4<=count;i+=4){auto input=vld1q_f32(values+i);input=vbslq_f32(vceqq_f32(input,input),input,zero);
++    auto magnitude=vabsq_f32(input);auto signs=vandq_u32(vreinterpretq_u32_f32(input),vdupq_n_u32(0x80000000u));
++    input=vbslq_f32(vcgtq_f32(magnitude,vdupq_n_f32(std::numeric_limits<float>::max())),vreinterpretq_f32_u32(vorrq_u32(signs,vdupq_n_u32(0x7f7fffffu))),input);
++    magnitude=vabsq_f32(input);if(vmaxvq_f32(magnitude)<=knee){vst1q_f32(values+i,input);continue;}
++    auto above=vdivq_f32(vsubq_f32(magnitude,k),s),a=vminq_f32(vmaxq_f32(above,zero),vdupq_n_f32(10.f));
++    auto pos=vmulq_n_f32(a,float(Cells)/10.f);auto idx=vminq_u32(vcvtq_u32_f32(pos),vdupq_n_u32(Cells-1));auto t=vsubq_f32(pos,vcvtq_f32_u32(idx));
++    unsigned indices[4];vst1q_u32(indices,idx);
++    auto r0=vld1q_f32(table_[indices[0]].data()),r1=vld1q_f32(table_[indices[1]].data()),r2=vld1q_f32(table_[indices[2]].data()),r3=vld1q_f32(table_[indices[3]].data());
++    auto x01=vtrnq_f32(r0,r1),x23=vtrnq_f32(r2,r3);
++    auto c0=vcombine_f32(vget_low_f32(x01.val[0]),vget_low_f32(x23.val[0]));
++    auto c1=vcombine_f32(vget_low_f32(x01.val[1]),vget_low_f32(x23.val[1]));
++    auto c2=vcombine_f32(vget_high_f32(x01.val[0]),vget_high_f32(x23.val[0]));
++    auto c3=vcombine_f32(vget_high_f32(x01.val[1]),vget_high_f32(x23.val[1]));
++    auto tanh=vfmaq_f32(c0,t,vfmaq_f32(c1,t,vfmaq_f32(c2,t,c3)));tanh=vbslq_f32(vcgeq_f32(above,vdupq_n_f32(10.f)),one,tanh);
++    auto mag=vfmaq_f32(k,tanh,s);auto output=vreinterpretq_f32_u32(vorrq_u32(signs,vreinterpretq_u32_f32(mag)));
++    output=vbslq_f32(vcltq_f32(magnitude,k),input,output);vst1q_f32(values+i,output);
++   }
++  }
++#endif
++  for(;i<count;++i)values[i]=softClipWithTanh(values[i],knee,*this);
++ }
++};
++}
+--- a/src/dsp_lab/include/dsp_lab/runtime_lived_unsafe_extrema.hpp
++++ b/src/dsp_lab/include/dsp_lab/runtime_lived_unsafe_extrema.hpp
+@@ -0,0 +1,37 @@
++#pragma once
++#include <dsp_lab/runtime_monotonic_window.hpp>
++#include <array>
++#include <algorithm>
++#include <cstdint>
++namespace dsp_lab::runtime {
++// Explicit caller-certified lifetime: witness at t remains valid for N frames.
++// Only valid when caller's decision is monotone under max increase/min decrease.
++template<class A,class B,std::size_t N> class LivedUnsafeExtrema {
++ static_assert(N>0);
++ struct Pair {A high;B low;};
++ std::array<Pair,N> ring{};
++ MonotonicWindow<A,N> maxima;
++ MonotonicWindow<B,N,std::less_equal<B>> minima;
++ std::size_t write=0,used=0,finiteRun=0;
++ std::uint64_t clock=0,unsafeEnd=0;
++ bool dirty=false;
++ void remember(A a,B b){ring[write]={a,b};write=(write+1)%N;used=std::min(N,used+1);++clock;}
++ void flush(){if(!dirty)return;maxima.reset();minima.reset();const auto count=std::min(used,N-1),first=(write+N-count)%N;for(std::size_t i=0;i<count;++i){auto p=ring[(first+i)%N];maxima.push(p.high);minima.push(p.low);++queuePushes;}dirty=false;++rebuilds;}
++ public:
++ struct Result {bool forcedNegative;A high;B low;};
++ std::uint64_t elisions=0,rebuilds=0,queuePushes=0,certified=0;
++ void reset(){write=used=finiteRun=0;clock=unsafeEnd=0;dirty=false;maxima.reset();minima.reset();elisions=rebuilds=queuePushes=certified=0;}
++ Result push(A a,B b,bool witness,bool finite){
++  if(!finite){unsafeEnd=0;finiteRun=0;}
++  else finiteRun=std::min(N,finiteRun+1);
++  // A fully finite trailing window is required before deferred operation.
++  if(witness&&finiteRun>=N)unsafeEnd=clock+N;
++  if(finiteRun>=N&&clock<unsafeEnd){remember(a,b);dirty=true;++elisions;return {true,A{},B{}};}
++  flush();const A high=maxima.push(a);const B low=minima.push(b);++queuePushes;remember(a,b);return {false,high,low};
++ }
++ // Caller has independently certified current classification from complete input.
++ // This updates observation chronology even if committed audio history lags.
++ // Requires finite ordered operands and no outstanding nonfinite history.
++ bool appendCertified(A a,B b){if(finiteRun<N)return false;remember(a,b);dirty=true;++certified;return true;}
++};
++}
+--- a/src/dsp_lab/include/dsp_lab/runtime_lti_variation_guard.hpp
++++ b/src/dsp_lab/include/dsp_lab/runtime_lti_variation_guard.hpp
+@@ -0,0 +1,70 @@
++#pragma once
++#include <dsp_lab/runtime_monotonic_window.hpp>
++#include <algorithm>
++#include <array>
++#include <cmath>
++#include <cstddef>
++#include <stdexcept>
++#include <vector>
++namespace dsp_lab::runtime {
++struct VariationSummary {double peak=0,slope=0,curvature=0;bool finite=true;};
++template<std::size_t Channels> class VariationAccumulator {
++ static_assert(Channels>0);
++ std::array<double,Channels> previous{},older{};std::size_t seen=0;VariationSummary summary;
++public:
++ void reset(){previous={};older={};seen=0;summary={};}
++ void push(const std::array<double,Channels>& frame){
++  for(double x:frame)if(!std::isfinite(x)){summary.finite=false;return;}
++  for(std::size_t c=0;c<Channels;++c){const double x=frame[c];summary.peak=std::max(summary.peak,std::abs(x));
++   if(seen)summary.slope=std::max(summary.slope,std::abs(x-previous[c]));
++   if(seen>1)summary.curvature=std::max(summary.curvature,std::abs(x-2*previous[c]+older[c]));
++   older[c]=previous[c];previous[c]=x;
++  }++seen;
++ }
++ const VariationSummary& value()const{return summary;}
++};
++template<std::size_t Channels,std::size_t Window> class VariationWindow {
++ static_assert(Channels>0&&Window>0);
++ std::array<double,Channels> previous{},older{};
++ MonotonicWindow<double,Window> magnitudes,slopes,curvatures;std::size_t invalid=0;
++public:
++ void reset(){previous={};older={};magnitudes.reset();slopes.reset();curvatures.reset();invalid=0;}
++ VariationSummary push(const std::array<double,Channels>& frame){
++  for(double x:frame)if(!std::isfinite(x)){reset();invalid=Window;return {0,0,0,false};}
++  double peak=0,slope=0,curvature=0;
++  for(std::size_t c=0;c<Channels;++c){const double x=frame[c];peak=std::max(peak,std::abs(x));slope=std::max(slope,std::abs(x-previous[c]));curvature=std::max(curvature,std::abs(x-2*previous[c]+older[c]));older[c]=previous[c];previous[c]=x;}
++  if(invalid)--invalid;
++  return {magnitudes.push(peak),slopes.push(slope),curvatures.push(curvature),invalid==0};
++ }
++};
++struct LtiSecondDifferenceModel {
++ double mass=0,firstMoment=0,curvatureL1=0,roundingRelative=0;
++ double errorBound(const VariationSummary& s)const {
++  return (mass+roundingRelative)*s.peak+firstMoment*s.slope+curvatureL1*s.curvature;
++ }
++ bool allows(const VariationSummary& s,double relativeBudget,double absoluteBudget,double referenceFloor=0)const {
++  if(!s.finite||!std::isfinite(s.peak)||!std::isfinite(s.slope)||!std::isfinite(s.curvature)||s.peak<0||s.slope<0||s.curvature<0||!std::isfinite(relativeBudget)||!std::isfinite(absoluteBudget)||relativeBudget<0||absoluteBudget<0||!std::isfinite(referenceFloor)||referenceFloor<0)return false;
++  const double bound=errorBound(s);return std::isfinite(bound)&&bound<=absoluteBudget&&bound<=relativeBudget*std::max(s.peak,referenceFloor);
++ }
++};
++inline LtiSecondDifferenceModel makeLtiSecondDifferenceModel(const std::vector<float>& up,const std::vector<float>& down,unsigned factor,std::size_t nativeDelay){
++ if(up.empty()||down.empty()||!factor)throw std::invalid_argument("Nonempty FIR coefficients and positive phase stride required");
++ for(float v:up)if(!std::isfinite(v))throw std::invalid_argument("Finite FIR coefficients required");
++ for(float v:down)if(!std::isfinite(v))throw std::invalid_argument("Finite FIR coefficients required");
++ std::vector<double> response((up.size()+down.size()-2)/factor+1,0.);
++ if(nativeDelay>=response.size())throw std::invalid_argument("Native delay outside response support");
++ for(std::size_t i=0;i<up.size();++i)for(std::size_t j=0;j<down.size();++j)if((i+j)%factor==0)response[(i+j)/factor]+=double(up[i])*double(down[j]);
++ response[nativeDelay]-=1.;LtiSecondDifferenceModel m;
++ double mass=0,moment=0;for(std::size_t k=0;k<response.size();++k){mass+=response[k];moment+=double(k)*response[k];}
++ m.mass=std::abs(mass);m.firstMoment=std::abs(moment);
++ for(std::size_t j=2;j<response.size();++j){double term=0;for(std::size_t k=j;k<response.size();++k)term+=response[k]*double(k-j+1);m.curvatureL1+=std::abs(term);}
++ double upL1=0,downL1=0;for(unsigned phase=0;phase<factor;++phase){double sum=0;for(std::size_t i=phase;i<up.size();i+=factor)sum+=std::abs(double(up[i]));upL1=std::max(upL1,sum);}for(float v:down)downL1+=std::abs(double(v));
++ const double unit=0x1p-24;const auto count=(up.size()+factor-1)/factor;
++ const double gu=(count+1)*unit/(1-(count+1)*unit),gd=(down.size()+1)*unit/(1-(down.size()+1)*unit);
++ if(gu<0||gd<0||!std::isfinite(gu)||!std::isfinite(gd))throw std::invalid_argument("FIR length exceeds rounding model");
++ // Dot-product triangle allowance plus extra cast/post-operation margin.
++ // This model is not a directed-rounding proof of an arbitrary vendor backend.
++ m.roundingRelative=(gu+gd+gu*gd)*upL1*downL1+16*unit*(upL1*downL1+1);
++ return m;
++}
++}
+--- a/src/dsp_lab/include/dsp_lab/runtime_monotonic_window.hpp
++++ b/src/dsp_lab/include/dsp_lab/runtime_monotonic_window.hpp
+@@ -0,0 +1,23 @@
++#pragma once
++#include <array>
++#include <cstddef>
++#include <cstdint>
++#include <functional>
++namespace dsp_lab::runtime {
++// Call once per frame. Window includes the newest value and N-1 predecessors.
++// Compare(a,b) means a dominates b. Finite ordered values only; no allocation.
++template<class T,std::size_t N,class Compare=std::greater_equal<T>>
++class MonotonicWindow {
++ static_assert(N>0);
++ std::array<T,N> values{}; std::array<std::uint64_t,N> stamps{};
++ std::size_t first=0,count=0;std::uint64_t clock=0;Compare dominates{};
++ public:
++ void reset(){first=count=0;clock=0;}
++ T push(T value){
++  if(count && clock-stamps[first]>=N){first=(first+1)%N;--count;}
++  while(count && dominates(value,values[(first+count-1)%N]))--count;
++  auto slot=(first+count)%N;values[slot]=value;stamps[slot]=clock++;++count;
++  return values[first];
++ }
++};
++}
+--- a/src/dsp_lab/include/dsp_lab/runtime_planar_output_view.hpp
++++ b/src/dsp_lab/include/dsp_lab/runtime_planar_output_view.hpp
+@@ -0,0 +1,14 @@
++#pragma once
++#include <cstddef>
++namespace dsp_lab { namespace runtime {
++// Nonowning prepared planar sink; caller retains buffers through unbind.
++template<class Sample, std::size_t Channels> class PlanarOutputView {
++ Sample* pointers[Channels]{}; std::size_t frames=0;
++public:
++ bool bind(Sample* const* p,std::size_t n) noexcept {clear();if(!p||!n)return false;for(std::size_t c=0;c<Channels;++c)if(!p[c])return false;for(std::size_t c=0;c<Channels;++c)pointers[c]=p[c];frames=n;return true;}
++ void clear() noexcept {for(auto& p:pointers)p=nullptr;frames=0;}
++ bool valid()const noexcept{return frames!=0;}
++ Sample* channel(std::size_t c)const noexcept{return pointers[c];}
++ std::size_t capacity()const noexcept{return frames;}
++};
++}}
+--- a/src/dsp_lab/include/dsp_lab/runtime_softclip_block.hpp
++++ b/src/dsp_lab/include/dsp_lab/runtime_softclip_block.hpp
+@@ -0,0 +1,56 @@
++#pragma once
++#include <dsp_lab/runtime_tanh_reduced.hpp>
++#include <dsp_lab/runtime_tanh_lut.hpp>
++#include <cstddef>
++#include <limits>
++#if defined(__aarch64__)
++#include <arm_neon.h>
++#endif
++namespace dsp_lab::runtime {
++// Private experimental constant-knee block; explicit Float FMA policy.
++template<bool UniformRegions=false> inline void softClipReducedBlockPolicy(float* values,std::size_t count,float knee) noexcept {
++ knee=std::isfinite(knee)?std::clamp(knee,0.f,1.f):1.f;
++ const float span=1.f-knee;
++ std::size_t i=0;
++#if defined(__aarch64__)
++ if(span>0.f){
++  const auto one=vdupq_n_f32(1.f),zero=vdupq_n_f32(0.f),k=vdupq_n_f32(knee),s=vdupq_n_f32(span);
++  float saturationInput=0.f,saturationMagnitude=0.f;
++  if constexpr(UniformRegions){saturationInput=std::fma(16.f,span,knee);saturationMagnitude=std::fma(1.f,span,knee);}
++  for(;i+4<=count;i+=4){
++   auto input=vld1q_f32(values+i);
++   input=vbslq_f32(vceqq_f32(input,input),input,zero);
++   auto abs=vabsq_f32(input);
++   input=vbslq_f32(vcgtq_f32(abs,vdupq_n_f32(std::numeric_limits<float>::max())),
++      vreinterpretq_f32_u32(vorrq_u32(vandq_u32(vreinterpretq_u32_f32(input),vdupq_n_u32(0x80000000u)),vdupq_n_u32(0x7f7fffffu))),input);
++   abs=vabsq_f32(input);
++   if constexpr(UniformRegions){
++    if(vmaxvq_f32(abs)<=knee){vst1q_f32(values+i,input);continue;}
++    if(vminvq_f32(abs)>=saturationInput){
++     auto out=vreinterpretq_f32_u32(vorrq_u32(vandq_u32(vreinterpretq_u32_f32(input),vdupq_n_u32(0x80000000u)),vreinterpretq_u32_f32(vdupq_n_f32(saturationMagnitude))));
++     vst1q_f32(values+i,out);continue;
++    }
++   }
++   auto a=vdivq_f32(vsubq_f32(abs,k),s);
++   // Clamp only evaluator work; retain original eligibility and tiny masks.
++   auto q=vmulq_n_f32(vminq_f32(vmaxq_f32(a,zero),vdupq_n_f32(10.f)),.25f),z=vmulq_f32(q,q);
++   auto n=vfmaq_f32(vdupq_n_f32(135135.f),z,vfmaq_f32(vdupq_n_f32(17325.f),z,vaddq_f32(vdupq_n_f32(378.f),z)));
++   auto d=vfmaq_f32(vdupq_n_f32(135135.f),z,vfmaq_f32(vdupq_n_f32(62370.f),z,vfmaq_f32(vdupq_n_f32(3150.f),vdupq_n_f32(28.f),z)));
++   auto t=vdivq_f32(vmulq_f32(q,n),d);
++   t=vdivq_f32(vaddq_f32(t,t),vfmaq_f32(one,t,t));
++   t=vdivq_f32(vaddq_f32(t,t),vfmaq_f32(one,t,t));
++   t=vbslq_f32(vcltq_f32(a,vdupq_n_f32(0x1p-12f)),a,t);
++   t=vbslq_f32(vcgeq_f32(a,vdupq_n_f32(10.f)),one,t);
++   auto mag=vfmaq_f32(k,t,s);
++   auto out=vreinterpretq_f32_u32(vorrq_u32(vandq_u32(vreinterpretq_u32_f32(input),vdupq_n_u32(0x80000000u)),vreinterpretq_u32_f32(mag)));
++   out=vbslq_f32(vcltq_f32(abs,k),input,out);
++   vst1q_f32(values+i,out);
++  }
++ }
++#endif
++ for(;i<count;++i) values[i]=softClipWithTanh(values[i],knee,tanhReducedFloat);
++}
++inline void softClipReducedBlock(float* values,std::size_t count,float knee) noexcept {
++ softClipReducedBlockPolicy<false>(values,count,knee);
++}
++}
+--- a/src/dsp_lab/include/dsp_lab/runtime_tanh_lut.hpp
++++ b/src/dsp_lab/include/dsp_lab/runtime_tanh_lut.hpp
+@@ -0,0 +1,29 @@
++#pragma once
++#include <array>
++#include <cmath>
++#include <algorithm>
++#include <dsp_lab/runtime_dynamics.hpp>
++namespace dsp_lab::runtime {
++// Hermite interpolation of tanh on [0,10]; odd extension. No allocation.
++// Construct outside processing; nonfinite and outside-domain inputs use std::tanh.
++template<unsigned N=512,bool SaturateFloatPlateau=false> class CubicTanhLut {
++    static_assert(N>0); std::array<float,N+1> value{},slope{};
++public:
++    CubicTanhLut() noexcept { for(unsigned i=0;i<=N;++i){double t=std::tanh(double(i)*10./N);value[i]=float(t);slope[i]=float((1.-t*t)*10./N);} }
++    float operator()(float input) const noexcept {
++        float x=std::abs(input);if constexpr(SaturateFloatPlateau){if(x>=10.f)return std::copysign(1.f,input);}
++        if(!(x<10.f))return std::tanh(input);
++        float pos=x*(float(N)/10.f);unsigned i=std::min(unsigned(pos),N-1);float t=pos-float(i);
++        float a=value[i], b=value[i+1],c=slope[i],d=slope[i+1];
++        float y=((2.f*a-2.f*b+c+d)*t+(-3.f*a+3.f*b-2.f*c-d))*t*t+c*t+a;
++        return std::copysign(y,input);
++    }
++};
++template<class Tanh> inline float softClipWithTanh(float input,float knee,const Tanh& tanh) noexcept {
++    input=finiteSaturate(input);knee=std::isfinite(knee)?std::clamp(knee,0.f,1.f):1.f;
++    if(std::abs(input)<knee)return input;float span=1.f-knee;
++    if(!(span>0.f))return std::clamp(input,-1.f,1.f);
++    float above=(std::abs(input)-knee)/span;
++    return std::copysign(std::fma(tanh(above),span,knee),input);
++}
++}
+--- a/src/dsp_lab/include/dsp_lab/runtime_tanh_reduced.hpp
++++ b/src/dsp_lab/include/dsp_lab/runtime_tanh_reduced.hpp
+@@ -0,0 +1,18 @@
++#pragma once
++#include <cmath>
++namespace dsp_lab::runtime {
++// Dimensionless signed input; caller retains the sound-specific knee mapping.
++inline float tanhReducedFloat(float x) noexcept {
++ if (std::isnan(x)) return x;
++ const float a=std::abs(x);
++ if (a<0x1p-12f) return x; // preserve tiny/subnormal signed words
++ if (a>=10.f) return std::copysign(1.f,x);
++ const float q=a*.25f,z=q*q;
++ const float numerator=std::fma(z,std::fma(z,378.f+z,17325.f),135135.f);
++ const float denominator=std::fma(z,std::fma(z,std::fma(28.f,z,3150.f),62370.f),135135.f);
++ float t=q*numerator/denominator;
++ t=(2.f*t)/std::fma(t,t,1.f);
++ t=(2.f*t)/std::fma(t,t,1.f);
++ return std::copysign(t,x);
++}
++}

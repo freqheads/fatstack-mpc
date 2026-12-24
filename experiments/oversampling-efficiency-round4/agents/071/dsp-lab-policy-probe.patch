@@ -1,0 +1,37 @@
+--- /dev/null
++++ b/src/dsp_lab/include/dsp_lab/policy_probe.hpp
+@@ -0,0 +1,9 @@
++#pragma once
++#include <cmath>
++namespace dsp_lab { namespace policy_probe {
++// Inputs are finite sample scalars; result follows caller compiler policy.
++template<class T> inline T multiply_subtract(T a,T b,T c) noexcept { return a*b-c; }
++// Volatile forces the diagnostic reference's intermediate rounding.
++template<class T> inline T separate_reference(T a,T b,T c) noexcept { volatile T p=a*b; return p-c; }
++template<class T> inline T fused_reference(T a,T b,T c) noexcept { return std::fma(a,b,-c); }
++}}
+--- /dev/null
++++ b/docs/POLICY_PROBE.md
+@@ -0,0 +1,12 @@
++# Compiler contraction witness (private proposal)
++API: `dsp_lab::policy_probe::{multiply_subtract,separate_reference,fused_reference}<T>(T a,T b,T c) noexcept`, in `dsp_lab/policy_probe.hpp`.
++Diagnostic finite scalar inputs, scalar output in input units multiplied then subtracted.
++No allocation, state, reset, ownership transfer, latency or error path; caller owns all values.
++`multiply_subtract` deliberately follows the translation unit arithmetic policy;
++`separate_reference` rounds its product through a volatile T and `fused_reference`
++uses explicit std::fma. Neither fast math nor a particular compiler policy is enabled.
++Example: float a=0x1.000002p0f,b=0x1.fffffcp-1f,c=1;
++separate yields zero and fused yields -0x1p-46 under IEEE nearest rounding.
++This is a sensitivity control, not a consumer equivalence test. Compile and run
++examples/cpp_policy_probe.cpp under each recorded consumer policy. Include every
++vendor object's separate build recipe when describing whole-stack policy.
+--- /dev/null
++++ b/examples/cpp_policy_probe.cpp
+@@ -0,0 +1,7 @@
++#include <cstdio>
++#include <dsp_lab/policy_probe.hpp>
++__attribute__((noinline)) float expr(float a,float b,float c) {return dsp_lab::policy_probe::multiply_subtract(a,b,c);}
++int main(){volatile float a=0x1.000002p0f,b=0x1.fffffcp-1f,c=1.0f;
++float x=expr(a,b,c),s=dsp_lab::policy_probe::separate_reference(float(a),float(b),float(c)),f=dsp_lab::policy_probe::fused_reference(float(a),float(b),float(c));
++std::printf("{\"expression\":%.17g,\"separate\":%.17g,\"explicit_fused\":%.17g}\n",double(x),double(s),double(f));
++return !(s==0 && f==-0x1p-46f);}

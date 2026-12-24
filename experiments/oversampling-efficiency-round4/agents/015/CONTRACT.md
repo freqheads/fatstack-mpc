@@ -1,0 +1,7 @@
+# FIR postgain block proposal
+
+`firPostGainBlock(left,right,delayedGain,outLeft,outRight,count,fixedPostGain,postMultiply)` consumes planar Float FIR output, a per-frame double gain timeline, and writes Float planar final samples. Every sample unconditionally passes through `postMultiply(float,float)` before promotion to double and multiplication by its delayed gain. The caller supplies the numerical multiplication policy. There is deliberately no activity flag. Fixed post gain is linear amplitude, not dB.
+
+The return value indicates a bitwise constant double gain timeline; signed zero and NaN payload distinctions prevent an incorrect constant dispatch. Constant timelines load gain once. Nonconstant timelines retain the original per-frame expression. No allocation, persistent state, reset behavior or added latency. Empty spans allow null pointers; nonempty pointers must be valid for count, outputs may alias their matching input plane, other partial overlap is unsupported. No exceptions expected from the helper; callable exception behavior belongs to the caller. The additional gain scan may outweigh saved loads, and an optimizer may already hoist the original fixed gain. No CPU saving is claimed.
+
+Example: pass the existing finite-saturating Float multiplication callable and the fixed linear gain for −0.1 dB, leaving the delayed gain array untouched. This is a standalone proposal; complete-consumer callback, transition and architecture qualification remain required.

@@ -1,0 +1,47 @@
+--- a/src/Fatstack.cpp
++++ b/src/Fatstack.cpp
+@@ -1,3 +1,7 @@
++
++#if CACHE_MODE
++#include <dsp_lab/runtime_scalar_value_cache.hpp>
++#endif
+ #include "FatstackCore.h"
+ #include "FloatGainMapping.h"
+ #include <chrono>
+@@ -481,7 +485,7 @@
+         clearClipHold.store(false, std::memory_order_relaxed);
+         for (int parameter = 11; parameter < 15; ++parameter) set(parameter, 0);
+         meterUpdateFrames = meterUpdateInterval;
+-        autoLevel = 1; autoBlend = safe(5); mix = safe(6) * .01; outputLevel = db(safe(0));
++        autoLevel = 1; autoBlend = safe(5); mix = safe(6) * .01; outputLevel = cachedOutput(safe(0));
+     }
+     void process(mpc::ProcessContext& context) override {
+         if (context.numInputs < 1 || context.numOutputs < 1 || capacity <= 0) return;
+@@ -503,7 +507,7 @@
+         }
+ }
+ 
+-        const double targetMix = safe(6) * .01, targetAuto = safe(5), targetOutput = db(safe(0));
++        const double targetMix = safe(6) * .01, targetAuto = safe(5), targetOutput = cachedOutput(safe(0));
+         float* mainOutput[2] = {wet[0].data(), wet[1].data()};
+         float* priorOutput[2] = {oldWet[0].data(), oldWet[1].data()};
+         for (int offset = 0; offset < context.numFrames; offset += capacity) {
+@@ -610,6 +614,18 @@
+         }
+         else if (hold > 0) --hold;
+     }
++    double cachedOutput(float key) {
++#if CACHE_MODE == 1
++        return trimCache.get(key, [](float v){return db(v);});
++#elif CACHE_MODE == 2
++        return trimCache.get(0.f, [key](float){return db(key);});
++#else
++        return db(key);
++#endif
++    }
++#if CACHE_MODE
++    dsp_lab::runtime::ScalarValueCache<double> trimCache;
++#endif
+     float safe(int index) const { const float v = get(index); return std::isfinite(v) ? v : param(index).def; }
+ #ifdef FATSTACK_LIMITER_ISLAND
+     FatstackCore commonCore;

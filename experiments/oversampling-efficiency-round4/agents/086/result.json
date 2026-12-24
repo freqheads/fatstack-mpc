@@ -1,0 +1,181 @@
+{
+  "worker_id": "086",
+  "status": "complete_with_limits",
+  "method": "Source and retained scalar-record audit only; no matrix rerender, timing, audio corpus, device or production changes. Plugin-specific assertions compose DSP Lab provenance.",
+  "commands": [
+    "/private/tmp/fatstack-1.3-release-venv/bin/python experiments/oversampling-efficiency-round4/agents/086/audit.py"
+  ],
+  "scalars": {
+    "handover": {
+      "cases": 384,
+      "full_word_exact": 384,
+      "prefix_exact": 384,
+      "nonfinite_output_words": 0,
+      "rates": [
+        8000,
+        44100,
+        48000,
+        96000
+      ],
+      "callbacks": [
+        1,
+        37,
+        128,
+        511
+      ],
+      "profiles": [
+        "driven-transitions",
+        "nonfinite",
+        "quiet-native",
+        "stereo-divergence"
+      ]
+    },
+    "handover-planned": {
+      "cases": 128,
+      "full_word_exact": 128,
+      "prefix_exact": 128,
+      "nonfinite_output_words": 0,
+      "rates": [
+        8000,
+        44100,
+        48000,
+        96000
+      ],
+      "callbacks": [
+        1,
+        37,
+        128,
+        511
+      ],
+      "profiles": [
+        "driven-transitions",
+        "nonfinite",
+        "quiet-native",
+        "stereo-divergence"
+      ]
+    },
+    "noise-handover": {
+      "cases": 256,
+      "full_word_exact": 16,
+      "prefix_exact": 256,
+      "nonfinite_output_words": 0,
+      "rates": [
+        8000,
+        44100,
+        48000,
+        96000
+      ],
+      "callbacks": [
+        1,
+        37,
+        128,
+        511
+      ],
+      "profiles": [
+        "driven-transitions",
+        "nonfinite",
+        "quiet-native",
+        "stereo-divergence"
+      ]
+    },
+    "noise-holds": {
+      "cases": 2560,
+      "complete_stereo_metric_records": 2624,
+      "screen_pass": 2560,
+      "exact": 1600,
+      "tail_cases": 64,
+      "tail_word_exact": 64
+    },
+    "prospective-host": {
+      "fake_exact": 32,
+      "actual_parity_exact": 32,
+      "wrong_readback_rejected": true
+    }
+  },
+  "negative_controls": {
+    "dropped_tail_rejected": true,
+    "mono_only_rejected": true,
+    "dropped_20011_event_rejected": true,
+    "prefix_as_full_rejected": true
+  },
+  "physical_controls": {
+    "actual_output_mapping_db": "-24 + 36*normalized",
+    "handover_initial_and_restore_db": -6,
+    "handover_intermediate_db": 1.2,
+    "prospective_initial_output_db": 0,
+    "prospective_readback": "all 7 initial normalized values checked in host; Color events checked; wrong readback rejected before output",
+    "handover_readback_limit": "Only factor readback and latency checked; Color/Output physical values are source-derived, not independently read back in handover traces."
+  },
+  "schedule": {
+    "frames": 32003,
+    "factor_event_samples": [
+      0,
+      97,
+      1023,
+      4097,
+      8191,
+      12001,
+      16003,
+      20011,
+      24001,
+      28001
+    ],
+    "factor_sequence": [
+      1,
+      8,
+      1,
+      4,
+      2,
+      8,
+      1,
+      4,
+      8,
+      1
+    ],
+    "sample_rate_events": {
+      "8191": 44100,
+      "16003": 96000,
+      "24001": 8000,
+      "28001": "restore requested rate"
+    },
+    "suspend_resume_sample": 12001,
+    "color_output_event": 20011,
+    "prefixes": {
+      "earlier": 20011,
+      "latest_noise": 28001
+    },
+    "silence_tail": "driven and nonfinite fixture left/right zero from 25000; stereo-divergence adds positive subnormal left at 29000:29010; quiet-native continues tone, so not every profile is a silent-tail fixture",
+    "clamp": "support source clamps finite sample rate to 8000..384000, nonfinite ->44100; retained handover schedule only exercises in-range finite rates, so not a clamp-boundary validation",
+    "reset": "effMainsChanged suspend/resume at 12001; no evidence that this clears every DSP state; no separate reset call established by these records"
+  },
+  "gaps": [
+    "No retained audio arrays were rerendered or byte-rehashed; hashes are retained evidence, not new capture verification.",
+    "Full stereo complete frame counts and score policy verified from retained metadata and recipe; hashes alone cannot independently establish sample contents.",
+    "Noise-handover latest full outputs are not exact except 16/256; prefix equality is causal consistency, not complete preservation or fidelity.",
+    "No approved audibility threshold, listening, MPC/ARM runtime, timing or hardware acceptance claimed.",
+    "Original 8 kHz Color, 44.1 kHz startup and high-frequency response failures remain; these source/metadata audits do not erase them."
+  ],
+  "sha256": {
+    "/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/fatstack-mpc/experiments/oversampling-efficiency-round4/coordinator/handover_host.cpp": "2b976f9cebfbfa1478491ca075b7ad58fe28978f1f430f4d7b314813a425cc89",
+    "/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/fatstack-mpc/experiments/oversampling-efficiency-round4/coordinator/prospective_host.cpp": "3fc8cff3887546a6b81a889142bbdad803f91ecfe3006ea81296df10e4a167db",
+    "/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/fatstack-mpc/experiments/oversampling-efficiency-round4/coordinator/qualify_handover_noise.py": "eb4591ece6a948c0793996fe371d7723238c556b1fb289d49d4b80f72cb096f9",
+    "/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/fatstack-mpc/experiments/oversampling-efficiency-round4/coordinator/qualify_handover_planned.py": "be801cadb9531771856ffd3c98e1fffdd99f3d57b38aa7ff1934eb82eec28fcf",
+    "/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/fatstack-mpc/experiments/oversampling-efficiency-round4/coordinator/noise_holds.py": "96fd2937003c25e83152ef984a5cd2db8b4eb6438cdd0f73b065e4caab3ad102",
+    "/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/fatstack-mpc/experiments/oversampling-efficiency-round4/coordinator/results/output-trim-host-correction.json": "bd9770a05d1baa1222b6cb57163c7e489eeb3c99cda2bedb4db347d87eba18fe",
+    "/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/fatstack-mpc/experiments/oversampling-efficiency-round4/coordinator/results/host-source-correction.json": "4b968dbee642fb7b5fa07edfcbdad8a27b6dd211c4fa46fdfaf7ee3c70c738d8",
+    "/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/fatstack-mpc/experiments/oversampling-efficiency-round4/coordinator/handover-plan.json": "13d303cadefe31b6c06699d55a87e07305e4a884b136486d4719a49be87c329a",
+    "/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/fatstack-mpc/experiments/oversampling-efficiency-round4/coordinator/handover-planned-plan.json": "737cfce4b1a923f336c3331cca9d4f2102c1e00159632ea335aa95f8d3dc7cff",
+    "/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/fatstack-mpc/experiments/oversampling-efficiency-round4/coordinator/noise-handover-plan.json": "3086bac39d385f8ea81f7b13ee89ede587343672bfc32a5159076a0bbc0c5441",
+    "/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/fatstack-mpc/experiments/oversampling-efficiency-round4/coordinator/noise-holds-plan.json": "9e2464f92174b419e03868d8115f46f8f95bab6ba03aa6ee3bdf8c55f58a29a2",
+    "/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/fatstack-mpc/experiments/oversampling-efficiency-round4/coordinator/prospective-host-plan.json": "0f66ca243c117a3f74b1086e0c461ac3b421a943c5087ed6324010ec7c8f8659",
+    "/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/fatstack-mpc/experiments/oversampling-efficiency-round4/coordinator/results/handover.json": "94dc5a1b47649c96c1195d59dd3b96d27da2d5d2f78d886219f502c1cebca671",
+    "/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/fatstack-mpc/experiments/oversampling-efficiency-round4/coordinator/results/handover-planned.json": "34a189aea85811b71103a7c695d6769a7589a7f06618c70ddb7b650cf176b039",
+    "/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/fatstack-mpc/experiments/oversampling-efficiency-round4/coordinator/results/noise-handover.json": "30cfdd7d3e8aae58c5d1ca4f8f230a3938aa001b9f1450d484ef10d6dc623ad8",
+    "/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/fatstack-mpc/experiments/oversampling-efficiency-round4/coordinator/results/noise-holds.json": "6eebe3e91c887c4e04e1ad211573c012242b91f4be7d831fa2dcec165d8e8732",
+    "/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/fatstack-mpc/experiments/oversampling-efficiency-round4/coordinator/results/prospective-host.json": "2f09cb25d293b2fedf723a46947b805bc625a9f25a8c41ae483edac84e7c8d7a",
+    "/private/tmp/fatstack-r4-transparency-holds/support/src/Fatstack.cpp": "0db7516fc527d9e2d51ba1ca55870d254e39958f01b4f4628875d9c71287ad58",
+    "/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/fatstack-mpc/experiments/oversampling-efficiency-round4/agents/086/audit.py": "e4c70c65b148109245364f2013e72c9abb39e5eac2a7806d148d06b3e4001bfb",
+    "experiments/oversampling-efficiency-round4/agents/086/README.md": "fa0b3e5bf95e200223278a441c59f48a15eb6ed9961c956c6537c49ce4cfffbe"
+  },
+  "jobs_remaining": false
+}

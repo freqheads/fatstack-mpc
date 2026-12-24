@@ -1,0 +1,7 @@
+# PlanarOutputView proposal
+
+`PlanarOutputView<Sample, Channels>` is a nonowning prepared planar destination. `bind(Sample*const*, size_t frames)` returns false and clears the view for null outer pointer, any null channel or zero frames. Otherwise it copies channel pointers and capacity; caller retains all channels until clear/rebind/destruction and guarantees each channel has the declared writable frame capacity. Channels must not overlap unless the caller explicitly owns the resulting write ordering. `channel(c)` requires c < Channels and valid(); frame indices must be below capacity(). No bounds checks occur in the audio loop.
+
+No allocations, sample arithmetic, conversion, normalization or latency. `clear()` resets pointers/capacity; no pointed-to samples are changed. No ownership transfer or implicit reset of samples; no exceptions. The Fatstack adapter binds only ceiling0 after begin(), writes identical history-derived values after the core has finished each observed chunk, and suppresses the redundant copy(). Future core chunks write disjoint ranges. For other ceilings it clears the view.
+
+Apply proposal.patch to a private DSP Lab tree, include runtime_planar_output_view.hpp. Example: `float l[64],r[64]; float* p[2]={l,r}; PlanarOutputView<float,2> v; if(v.bind(p,64))v.channel(0)[0]=0; v.clear();`. The caller must establish stream lifetime and capacity; no concurrent rebinding or writes.

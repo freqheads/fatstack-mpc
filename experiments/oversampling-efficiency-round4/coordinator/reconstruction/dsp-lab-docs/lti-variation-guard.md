@@ -1,0 +1,14 @@
+# LTI finite-difference variation model (private proposal)
+
+`makeLtiSecondDifferenceModel(const std::vector<float>& up, const std::vector<float>& down, unsigned factor, std::size_t nativeDelay)` constructs the phase-zero cascade residual against delayed identity. Coefficients must be finite and nonempty; factor is positive, sizes must fit size_t and available memory, delay is inside computed response support. Configuration allocates and can throw for invalid arguments or allocation failure; do it outside real-time processing. The model fields are read-only to callers after construction.
+
+`LtiSecondDifferenceModel::errorBound(const VariationSummary&) const` evaluates nonnegative DC, first-difference, second-difference and Float triangle terms, in input linear amplitude units. `allows(summary, relativeBudget, absoluteBudget)` requires finite nonnegative summary/budgets and a bound below both absoluteBudget and relativeBudget*peak. Callers own their policy budgets and full-consumer acceptance. The formula follows the finite discrete Taylor expansion; Double coefficient arithmetic is not outward-rounded interval proof, and the Float allowance does not prove arbitrary vendor/state/nonlinear/gain code. No algorithmic signal delay.
+
+`VariationAccumulator<Channels>::push(std::array<double,Channels>)` owns previous samples and the maximum magnitudes/differences over a scanned finite sequence. The first two points initialize derivative context. Nonfinite input makes its summary invalid until reset. `value()` returns the summary; reset clears context. No allocation.
+
+`VariationWindow<Channels,Window>::push(...)` owns three fixed-size rolling maxima and two previous frames per channel. Both template dimensions are positive. Reset means known zero prehistory. Nonfinite input resets maxima and invalidates the next Window finite observations. Ownership is per instance with no concurrent mutation; no allocation, exceptions or signal latency in push/reset.
+
+Consumers must provide every observation in chronological order, including any externally certified spans, and sufficient older support for their complete FIR before using bounds. Cast/interpolation/gain/nonlinearity/latency and arithmetic policy remain explicit consumer responsibilities. This is an experimental numerical mechanism, not a hearing threshold, generic vendor equivalence certificate or CPU claim. Runnable bounded model and negative-control example: examples/runtime_lti_variation_guard.cpp.
+
+
+`allows` additionally accepts `referenceFloor=0` in input-amplitude units. It must be finite and nonnegative; the relative comparison becomes bound≤relativeBudget*max(summary.peak,referenceFloor). Default0 preserves earlier behavior. This optional absolute-reference mechanism requires explicit consumer policy/acceptance; it is not a hearing threshold.

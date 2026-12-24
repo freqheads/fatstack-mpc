@@ -1,0 +1,59 @@
+--- /dev/null
++++ b/src/dsp_lab/include/dsp_lab/runtime_halfband_chain.hpp
+@@ -0,0 +1,28 @@
++#pragma once
++#include "runtime_fir_f32.hpp"
++#include <array>
++namespace dsp_lab { namespace runtime {
++// Explicit caller-owned coefficients; no coefficient design hidden in runtime.
++class HalfbandChain {
++ std::vector<PolyphaseFirF32<FirF32>> up_;
++ std::vector<FirF32> down_;
++ std::array<float,8> a_{},b_{};
++public:
++ void configure(const std::vector<std::vector<float>>& stages) {
++  if(stages.empty()||stages.size()>3)throw std::invalid_argument("one to three stages required");
++  for(auto& t:stages)if(t.size()<3||!(t.size()&1))throw std::invalid_argument("odd nontrivial taps required");
++  up_.resize(stages.size());down_.resize(stages.size());
++  unsigned count=1;
++  for(std::size_t s=0;s<stages.size();++s){auto taps=stages[s];for(auto& v:taps)v*=2;
++   up_[s].configure(taps,2,count);down_[s].configure(stages[s],count*2,2);count*=2;}
++ }
++ void reset(){for(auto& f:up_)f.reset();for(auto& f:down_)f.reset();}
++ bool process(float input,float& output) noexcept {
++  if(up_.empty())return false;
++  unsigned n=1;a_[0]=input;
++  for(auto& f:up_){if(!f.process(a_.data(),b_.data(),n))return false;n*=2;std::copy_n(b_.data(),n,a_.data());}
++  for(std::size_t s=down_.size();s-->0;){if(!down_[s].process(a_.data(),b_.data(),n))return false;n/=2;std::copy_n(b_.data(),n,a_.data());}
++  output=a_[0];return true;
++ }
++};
++}}
+--- /dev/null
++++ b/src/dsp_lab/halfband_design.py
+@@ -0,0 +1,11 @@
++"""Private explicit windowed halfband design proposal; setup only."""
++import numpy as np
++from scipy.signal import firwin
++
++def windowed_halfband(length, beta=8.):
++    if length<5 or length%4!=1 or not np.isfinite(beta) or beta<0:
++        raise ValueError("length must be 4m+1 >=5 and beta finite nonnegative")
++    h=firwin(length,.5,window=('kaiser',beta),scale=False);m=length//2
++    h[np.arange(length)%2==m%2]=0;h[m]=.5
++    non=np.arange(length)!=m;h[non]*=.5/h[non].sum()
++    return h.astype(np.float32)
+--- /dev/null
++++ b/docs/proposals/halfband-chain.md
+@@ -0,0 +1,11 @@
++# Private multistage halfband proposal
++
++`dsp_lab.halfband_design.windowed_halfband(length, beta=8.)` designs setup-only Float32 newest-first coefficients. Length must be 4m+1 >=5, beta finite nonnegative; invalid arguments raise ValueError. Exact structural zeros and center0.5 are enforced; other taps normalize to a half-unit sum before Float32 conversion. SciPy is an analysis dependency, never a plugin runtime dependency.
++
++`dsp_lab::runtime::HalfbandChain::configure(vector<vector<float>> stages)` accepts one to three stages of odd >=3 taps, otherwise invalid_argument. Coefficients must be finite caller-owned halfband designs; runtime does not certify a filter. Setup allocates and may throw; no strong allocation-failure guarantee. It copies coefficients into maintained FirF32/PolyphaseFirF32 kernels. Configure/reset occurs off audio. `reset()` zeroes all kernel state. No shared mutable state or thread safety is promised.
++
++`process(float input, float& output) noexcept` consumes one base frame, interpolates through each 2x stage and decimates through reversed stages. It returns false before configuration or on underlying kernel failure; success assigns one output. Eight-sample scratch is owned per instance; no process allocation. Outputs include startup and tails. Fixed Float32 accumulate order belongs to maintained kernels and compiler policy; cross-boundary contraction can change words. The first stage pair delay is (N1-1)/2 base frames; later stage j contributes (Nj-1)/2^j. Sum determines total latency; no alignment is fitted. Physical filter targets, lengths, nonlinear placement and acceptance stay in the consumer.
++
++This prototype has no softclip or gain stage. Consequently it cannot alter or validate Fatstack's unconditional minus0.1dB FIR-output postgain. It is a resampling-pair experiment, not a plugin replacement or whole-chain reference. Both arithmetic policies have separately retained results; SDK-default failures are explicit. No CMSIS, ARM, wheel/package, listening, CPU or stereo consumer acceptance is established.
++
++Run the consumer's agents/046/run.py with the pinned experiment interpreter after restoring this patch into an actual private DSP Lab source tree. The compiled example uses that private include root and maintained DSP Lab compare_programs. Its same-source harness equality checks determinism only; the scalar mismatch count compares polyphase execution with an independent explicit zero-insertion composition. Zero mismatches off and779 mismatches default are both retained. Derived audio is never saved.

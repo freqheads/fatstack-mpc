@@ -1,0 +1,13 @@
+# Nested-grid discrepancy bound (private proposal)
+
+`PairedGridBound::configure(low, high)` accepts finite odd-support synthesis FIR taps with `high.size()==2*low.size()-1`; the named implementation targets 4× and 8×. It allocates only during configuration and rejects invalid plans with `invalid_argument`. It owns two scalar operator weights and no mutable signal state. No reported latency or audio routing changes occur.
+
+`error(peak,maxKneeSlope)` returns a sufficient exact-real absolute output discrepancy bound. Peak is the maximum absolute original input over the entire causal support, including retained history. Slope is the maximum absolute knee difference per base-rate frame over the support. Negative or nonfinite bounds return infinity. `permits(peak,slope,callerBudget)` also requires a finite nonnegative budget. No budget is supplied by this API or accepted as an audibility threshold. Caller must validate the knee domain and nonlinear map.
+
+For high-grid index k, pair the lower-grid point m=floor(k/2). Rewrite the difference as (1) synthesis weight residual times the low-grid nonlinear value and (2) each high-grid weight times the paired nonlinear-value difference. Bound the first by the input operator L1 norm times input peak. Bound the second by the L1 difference of the exact two interpolation operators times input peak, plus twice the knee variation at the odd-grid 1/8-frame separation. This requires a map that is 1-Lipschitz in input, 2-Lipschitz in knee and satisfies abs(phi(x,k))<=abs(x). The test's tanh softclip meets those conditions only on its declared 0<k<1 domain.
+
+The implementation uses ordinary double coefficient accumulation: this is not directed interval arithmetic and does not include floating-point rounding envelopes, CMSIS contraction/ordering, approximate tanh, gain multiplication, filter state migration or full-plugin controls. The direct-double model checks use a 1e-12 numerical diagnostic slack, not an audio gate. No production permit may rely on this bound until outward rounding and actual implementation discrepancy are covered.
+
+The precomputed weights expose a cheap peak/slope decision, but are likely too conservative to enable useful 4× processing. A zero budget permits only zero input with constant knee in the bounded cohort. The example intentionally retains biased HF, transients, startup and tails, and falsifies a naive zero discrepancy claim. No sound quality, CPU, ARM, hardware or listening conclusion follows.
+
+Reproduce with the worker's frozen `probe.cpp` and `run.py`; compile include paths must point to this actual private DSP Lab source tree. The consumer supplies sound-specific FIR taps and acceptance policy; this header contains no plugin names or filter designs.

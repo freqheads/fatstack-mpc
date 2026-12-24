@@ -1,0 +1,1037 @@
+{
+  "status": "offline_physical_rate_design_complete",
+  "worker": "043",
+  "plan": {
+    "worker": "043",
+    "utc": "2026-12-24T16:49:34.165077+00:00",
+    "objective": "Physical 20kHz pass edge at 44.1/48k, mirror stop edge at base_rate minus 20kHz; same 32-frame pair group delay and support. Offline response experiment only.",
+    "rates": [
+      44100,
+      48000
+    ],
+    "factors": [
+      2,
+      4,
+      8
+    ],
+    "prototype_taps": 257,
+    "nested_taps": "take every8/factor prototype coefficient and multiply by8/factor, Float32 quantized",
+    "design": "Existing private DSP Lab phase_constrained_lowpass; 1025 pass grid points,4097 stop points, stop weight100; no after-output tuning",
+    "physical_pass_hz": 20000,
+    "physical_stop_hz": "base_rate-20000",
+    "historical_engineering_gates": {
+      "pair_pass_max_abs_db": 0.1,
+      "individual_stop_max_db": -75,
+      "phase_dc_error": 1e-06
+    },
+    "gate_scope": "Same old isolated engineering criteria only, not approved audible/product thresholds. Preserve failures without retuning.",
+    "response_grid_points": 131073,
+    "measurements": [
+      "perfilter and pair response, 18/18.375/20/20.05/22.05/24/28k where meaningful, phase DC sums,L1,symmetry,support,analytic delay"
+    ],
+    "controls": "Corrected CMSIS baseline coefficient header only; no plugin output; unconditional minus0.1dB FIR postgain unchanged, latency32 and IDs untouched.",
+    "invalid_controls": [
+      "base_rate<=40000 cannot preserve20k strictly below Nyquist; reject",
+      "factor outside2/4/8 reject"
+    ],
+    "limits": [
+      "Float32 coefficients with Float64 freqz analysis; no actual CMSIS arithmetic",
+      "Intentional response change, no exact-output preservation claim",
+      "No nonlinear clipper/full-chain oracle/CPU/listening/ARM/device claims",
+      "Rate change needs filter reprepare and state handover; not integrated"
+    ]
+  },
+  "rows": [
+    {
+      "rate": 44100,
+      "factor": 2,
+      "name": "corrected_baseline",
+      "pass_hz": 20000,
+      "stop_hz": 24100,
+      "metrics": {
+        "taps": 65,
+        "pair_group_delay_base_frames": 32.0,
+        "pair_support_base_frames": 64.0,
+        "individual_pass_max_abs_db": 1.1194637537422631,
+        "pair_pass_max_abs_db": 2.2389275074845263,
+        "individual_stop_max_db": -34.930606274942576,
+        "phase_dc_error": 1.6367266653105617e-08,
+        "symmetry_max_error": 0.0,
+        "max_interpolation_phase_l1": 2.304643920082526,
+        "probes_hz": {
+          "18000": {
+            "individual_db": 0.0036290251259403702,
+            "pair_db": 0.0072580502518807405,
+            "pair_with_unconditional_postgain_db": -0.09274194974811927
+          },
+          "18375": {
+            "individual_db": -0.009251673349765524,
+            "pair_db": -0.018503346699531048,
+            "pair_with_unconditional_postgain_db": -0.11850334669953105
+          },
+          "20000": {
+            "individual_db": -1.1197735416946928,
+            "pair_db": -2.2395470833893856,
+            "pair_with_unconditional_postgain_db": -2.3395470833893857
+          },
+          "20050": {
+            "individual_db": -1.2077317322215257,
+            "pair_db": -2.4154634644430515,
+            "pair_with_unconditional_postgain_db": -2.5154634644430516
+          },
+          "22050": {
+            "individual_db": -9.770489923701698,
+            "pair_db": -19.540979847403396,
+            "pair_with_unconditional_postgain_db": -19.640979847403397
+          },
+          "24000": {
+            "individual_db": -33.082759320625044,
+            "pair_db": -66.16551864125009,
+            "pair_with_unconditional_postgain_db": -66.26551864125008
+          },
+          "24100": {
+            "individual_db": -34.927189984368965,
+            "pair_db": -69.85437996873793,
+            "pair_with_unconditional_postgain_db": -69.95437996873792
+          },
+          "28000": {
+            "individual_db": -113.15531470242809,
+            "pair_db": -226.31062940485617,
+            "pair_with_unconditional_postgain_db": -226.41062940485617
+          }
+        },
+        "coefficient_sha256": "87f9c8e914ff9bb63167f28ad7f5df91137a1485c29c50250672ea31bb031a67"
+      },
+      "solver": null,
+      "engineering_failures": [
+        {
+          "metric": "pair_pass_max_abs_db",
+          "actual": 2.2389275074845263,
+          "limit": 0.1
+        },
+        {
+          "metric": "individual_stop_max_db",
+          "actual": -34.930606274942576,
+          "limit": -75
+        }
+      ]
+    },
+    {
+      "rate": 44100,
+      "factor": 2,
+      "name": "physical_edges",
+      "pass_hz": 20000,
+      "stop_hz": 24100,
+      "metrics": {
+        "taps": 65,
+        "pair_group_delay_base_frames": 32.0,
+        "pair_support_base_frames": 64.0,
+        "individual_pass_max_abs_db": 0.39939658660486266,
+        "pair_pass_max_abs_db": 0.7987931732097253,
+        "individual_stop_max_db": -64.41229761379202,
+        "phase_dc_error": 3.259629011154175e-08,
+        "symmetry_max_error": 0.0,
+        "max_interpolation_phase_l1": 2.435393060790375,
+        "probes_hz": {
+          "18000": {
+            "individual_db": -0.0794144561624046,
+            "pair_db": -0.1588289123248092,
+            "pair_with_unconditional_postgain_db": -0.2588289123248092
+          },
+          "18375": {
+            "individual_db": -0.026726395647627046,
+            "pair_db": -0.05345279129525409,
+            "pair_with_unconditional_postgain_db": -0.1534527912952541
+          },
+          "20000": {
+            "individual_db": -0.39967535844247215,
+            "pair_db": -0.7993507168849443,
+            "pair_with_unconditional_postgain_db": -0.8993507168849443
+          },
+          "20050": {
+            "individual_db": -0.48018737547967294,
+            "pair_db": -0.9603747509593459,
+            "pair_with_unconditional_postgain_db": -1.060374750959346
+          },
+          "22050": {
+            "individual_db": -11.612552120104489,
+            "pair_db": -23.225104240208978,
+            "pair_with_unconditional_postgain_db": -23.32510424020898
+          },
+          "24000": {
+            "individual_db": -56.98361058279173,
+            "pair_db": -113.96722116558345,
+            "pair_with_unconditional_postgain_db": -114.06722116558345
+          },
+          "24100": {
+            "individual_db": -64.39565709116135,
+            "pair_db": -128.7913141823227,
+            "pair_with_unconditional_postgain_db": -128.8913141823227
+          },
+          "28000": {
+            "individual_db": -85.00330223690979,
+            "pair_db": -170.00660447381958,
+            "pair_with_unconditional_postgain_db": -170.10660447381957
+          }
+        },
+        "coefficient_sha256": "c4e6ff5a84d73dff3b5077562529a74ce92da951f0740732ccb49d06abd03790"
+      },
+      "solver": {
+        "equality_max_error": 5.551115123125783e-17,
+        "nullspace_columns": 124,
+        "solver": "scipy.linalg.lstsq SVD default"
+      },
+      "engineering_failures": [
+        {
+          "metric": "pair_pass_max_abs_db",
+          "actual": 0.7987931732097253,
+          "limit": 0.1
+        },
+        {
+          "metric": "individual_stop_max_db",
+          "actual": -64.41229761379202,
+          "limit": -75
+        }
+      ]
+    },
+    {
+      "rate": 44100,
+      "factor": 4,
+      "name": "corrected_baseline",
+      "pass_hz": 20000,
+      "stop_hz": 24100,
+      "metrics": {
+        "taps": 129,
+        "pair_group_delay_base_frames": 32.0,
+        "pair_support_base_frames": 64.0,
+        "individual_pass_max_abs_db": 1.118887078073612,
+        "pair_pass_max_abs_db": 2.237774156147224,
+        "individual_stop_max_db": -34.93061912605254,
+        "phase_dc_error": 2.06109689315781e-08,
+        "symmetry_max_error": 0.0,
+        "max_interpolation_phase_l1": 2.304643920082526,
+        "probes_hz": {
+          "18000": {
+            "individual_db": 0.0036266879563564293,
+            "pair_db": 0.007253375912712859,
+            "pair_with_unconditional_postgain_db": -0.09274662408728715
+          },
+          "18375": {
+            "individual_db": -0.009253196442476307,
+            "pair_db": -0.018506392884952615,
+            "pair_with_unconditional_postgain_db": -0.11850639288495263
+          },
+          "20000": {
+            "individual_db": -1.1197731527123111,
+            "pair_db": -2.2395463054246223,
+            "pair_with_unconditional_postgain_db": -2.3395463054246224
+          },
+          "20050": {
+            "individual_db": -1.2077316859776959,
+            "pair_db": -2.4154633719553917,
+            "pair_with_unconditional_postgain_db": -2.515463371955392
+          },
+          "22050": {
+            "individual_db": -9.770480875613778,
+            "pair_db": -19.540961751227556,
+            "pair_with_unconditional_postgain_db": -19.640961751227557
+          },
+          "24000": {
+            "individual_db": -33.08280206200392,
+            "pair_db": -66.16560412400784,
+            "pair_with_unconditional_postgain_db": -66.26560412400784
+          },
+          "24100": {
+            "individual_db": -34.927202904390086,
+            "pair_db": -69.85440580878017,
+            "pair_with_unconditional_postgain_db": -69.95440580878017
+          },
+          "28000": {
+            "individual_db": -112.34316071531495,
+            "pair_db": -224.6863214306299,
+            "pair_with_unconditional_postgain_db": -224.7863214306299
+          }
+        },
+        "coefficient_sha256": "2a8b0d71b33977e06855d1a0d4176135d2bc976407226cc5d5817ea50e06aeb0"
+      },
+      "solver": null,
+      "engineering_failures": [
+        {
+          "metric": "pair_pass_max_abs_db",
+          "actual": 2.237774156147224,
+          "limit": 0.1
+        },
+        {
+          "metric": "individual_stop_max_db",
+          "actual": -34.93061912605254,
+          "limit": -75
+        }
+      ]
+    },
+    {
+      "rate": 44100,
+      "factor": 4,
+      "name": "physical_edges",
+      "pass_hz": 20000,
+      "stop_hz": 24100,
+      "metrics": {
+        "taps": 129,
+        "pair_group_delay_base_frames": 32.0,
+        "pair_support_base_frames": 64.0,
+        "individual_pass_max_abs_db": 0.39881118073464195,
+        "pair_pass_max_abs_db": 0.7976223614692839,
+        "individual_stop_max_db": -64.53649643854881,
+        "phase_dc_error": 3.259629011154175e-08,
+        "symmetry_max_error": 0.0,
+        "max_interpolation_phase_l1": 2.435393060790375,
+        "probes_hz": {
+          "18000": {
+            "individual_db": -0.07941387817775336,
+            "pair_db": -0.15882775635550672,
+            "pair_with_unconditional_postgain_db": -0.2588277563555067
+          },
+          "18375": {
+            "individual_db": -0.026772538885867732,
+            "pair_db": -0.053545077771735464,
+            "pair_with_unconditional_postgain_db": -0.15354507777173548
+          },
+          "20000": {
+            "individual_db": -0.3996084345865935,
+            "pair_db": -0.799216869173187,
+            "pair_with_unconditional_postgain_db": -0.899216869173187
+          },
+          "20050": {
+            "individual_db": -0.4801198772317631,
+            "pair_db": -0.9602397544635262,
+            "pair_with_unconditional_postgain_db": -1.0602397544635263
+          },
+          "22050": {
+            "individual_db": -11.61253895318068,
+            "pair_db": -23.22507790636136,
+            "pair_with_unconditional_postgain_db": -23.32507790636136
+          },
+          "24000": {
+            "individual_db": -57.03618905483048,
+            "pair_db": -114.07237810966096,
+            "pair_with_unconditional_postgain_db": -114.17237810966095
+          },
+          "24100": {
+            "individual_db": -64.51962266684733,
+            "pair_db": -129.03924533369465,
+            "pair_with_unconditional_postgain_db": -129.13924533369465
+          },
+          "28000": {
+            "individual_db": -86.70515836503363,
+            "pair_db": -173.41031673006725,
+            "pair_with_unconditional_postgain_db": -173.51031673006725
+          }
+        },
+        "coefficient_sha256": "5218ccb9f1502eb555e396d2d13fcd464b49ab8eef2f0a980f73984d1a713c32"
+      },
+      "solver": {
+        "equality_max_error": 5.551115123125783e-17,
+        "nullspace_columns": 124,
+        "solver": "scipy.linalg.lstsq SVD default"
+      },
+      "engineering_failures": [
+        {
+          "metric": "pair_pass_max_abs_db",
+          "actual": 0.7976223614692839,
+          "limit": 0.1
+        },
+        {
+          "metric": "individual_stop_max_db",
+          "actual": -64.53649643854881,
+          "limit": -75
+        }
+      ]
+    },
+    {
+      "rate": 44100,
+      "factor": 8,
+      "name": "corrected_baseline",
+      "pass_hz": 20000,
+      "stop_hz": 24100,
+      "metrics": {
+        "taps": 257,
+        "pair_group_delay_base_frames": 32.0,
+        "pair_support_base_frames": 64.0,
+        "individual_pass_max_abs_db": 1.117734054191262,
+        "pair_pass_max_abs_db": 2.235468108382524,
+        "individual_stop_max_db": -34.943394570454366,
+        "phase_dc_error": 2.06109689315781e-08,
+        "symmetry_max_error": 0.0,
+        "max_interpolation_phase_l1": 2.304643920082526,
+        "probes_hz": {
+          "18000": {
+            "individual_db": 0.003628909915976883,
+            "pair_db": 0.007257819831953766,
+            "pair_with_unconditional_postgain_db": -0.09274218016804624
+          },
+          "18375": {
+            "individual_db": -0.009252794482808727,
+            "pair_db": -0.018505588965617454,
+            "pair_with_unconditional_postgain_db": -0.11850558896561746
+          },
+          "20000": {
+            "individual_db": -1.1197720765797357,
+            "pair_db": -2.2395441531594713,
+            "pair_with_unconditional_postgain_db": -2.3395441531594714
+          },
+          "20050": {
+            "individual_db": -1.207730280124196,
+            "pair_db": -2.415460560248392,
+            "pair_with_unconditional_postgain_db": -2.515460560248392
+          },
+          "22050": {
+            "individual_db": -9.770488762567147,
+            "pair_db": -19.540977525134295,
+            "pair_with_unconditional_postgain_db": -19.640977525134296
+          },
+          "24000": {
+            "individual_db": -33.082822826786426,
+            "pair_db": -66.16564565357285,
+            "pair_with_unconditional_postgain_db": -66.26564565357285
+          },
+          "24100": {
+            "individual_db": -34.92726179142158,
+            "pair_db": -69.85452358284316,
+            "pair_with_unconditional_postgain_db": -69.95452358284315
+          },
+          "28000": {
+            "individual_db": -112.43943904021418,
+            "pair_db": -224.87887808042836,
+            "pair_with_unconditional_postgain_db": -224.97887808042836
+          }
+        },
+        "coefficient_sha256": "186ecbb362c28bed356846e1ae6fdc7f62241c6758ce88494997d37b2c1f7f64"
+      },
+      "solver": null,
+      "engineering_failures": [
+        {
+          "metric": "pair_pass_max_abs_db",
+          "actual": 2.235468108382524,
+          "limit": 0.1
+        },
+        {
+          "metric": "individual_stop_max_db",
+          "actual": -34.943394570454366,
+          "limit": -75
+        }
+      ]
+    },
+    {
+      "rate": 44100,
+      "factor": 8,
+      "name": "physical_edges",
+      "pass_hz": 20000,
+      "stop_hz": 24100,
+      "metrics": {
+        "taps": 257,
+        "pair_group_delay_base_frames": 32.0,
+        "pair_support_base_frames": 64.0,
+        "individual_pass_max_abs_db": 0.39774610207432803,
+        "pair_pass_max_abs_db": 0.7954922041486561,
+        "individual_stop_max_db": -64.64460115781945,
+        "phase_dc_error": 3.259629011154175e-08,
+        "symmetry_max_error": 0.0,
+        "max_interpolation_phase_l1": 2.435393060790375,
+        "probes_hz": {
+          "18000": {
+            "individual_db": -0.07933829745511449,
+            "pair_db": -0.15867659491022898,
+            "pair_with_unconditional_postgain_db": -0.258676594910229
+          },
+          "18375": {
+            "individual_db": -0.02675234046055367,
+            "pair_db": -0.05350468092110734,
+            "pair_with_unconditional_postgain_db": -0.15350468092110736
+          },
+          "20000": {
+            "individual_db": -0.399579177347789,
+            "pair_db": -0.799158354695578,
+            "pair_with_unconditional_postgain_db": -0.899158354695578
+          },
+          "20050": {
+            "individual_db": -0.48008093484751735,
+            "pair_db": -0.9601618696950347,
+            "pair_with_unconditional_postgain_db": -1.0601618696950348
+          },
+          "22050": {
+            "individual_db": -11.612844334594296,
+            "pair_db": -23.225688669188592,
+            "pair_with_unconditional_postgain_db": -23.325688669188594
+          },
+          "24000": {
+            "individual_db": -57.04141434982831,
+            "pair_db": -114.08282869965662,
+            "pair_with_unconditional_postgain_db": -114.18282869965661
+          },
+          "24100": {
+            "individual_db": -64.56409481435783,
+            "pair_db": -129.12818962871566,
+            "pair_with_unconditional_postgain_db": -129.22818962871565
+          },
+          "28000": {
+            "individual_db": -86.39714316370728,
+            "pair_db": -172.79428632741457,
+            "pair_with_unconditional_postgain_db": -172.89428632741456
+          }
+        },
+        "coefficient_sha256": "7d0261ceede16eeaf487e2e57d68f85b53a362554df00e1329c66f7309605f42"
+      },
+      "solver": {
+        "equality_max_error": 5.551115123125783e-17,
+        "nullspace_columns": 124,
+        "solver": "scipy.linalg.lstsq SVD default"
+      },
+      "engineering_failures": [
+        {
+          "metric": "pair_pass_max_abs_db",
+          "actual": 0.7954922041486561,
+          "limit": 0.1
+        },
+        {
+          "metric": "individual_stop_max_db",
+          "actual": -64.64460115781945,
+          "limit": -75
+        }
+      ]
+    },
+    {
+      "rate": 48000,
+      "factor": 2,
+      "name": "corrected_baseline",
+      "pass_hz": 20000,
+      "stop_hz": 28000,
+      "metrics": {
+        "taps": 65,
+        "pair_group_delay_base_frames": 32.0,
+        "pair_support_base_frames": 64.0,
+        "individual_pass_max_abs_db": 0.00923255169302396,
+        "pair_pass_max_abs_db": 0.01846510338604792,
+        "individual_stop_max_db": -96.81203500332656,
+        "phase_dc_error": 1.6367266653105617e-08,
+        "symmetry_max_error": 0.0,
+        "max_interpolation_phase_l1": 2.304643920082526,
+        "probes_hz": {
+          "18000": {
+            "individual_db": -0.0002286158770799808,
+            "pair_db": -0.0004572317541599616,
+            "pair_with_unconditional_postgain_db": -0.10045723175415996
+          },
+          "18375": {
+            "individual_db": -0.0021211506843836344,
+            "pair_db": -0.004242301368767269,
+            "pair_with_unconditional_postgain_db": -0.10424230136876728
+          },
+          "20000": {
+            "individual_db": -0.009251673349765524,
+            "pair_db": -0.018503346699531048,
+            "pair_with_unconditional_postgain_db": -0.11850334669953105
+          },
+          "20050": {
+            "individual_db": -0.013054346321066305,
+            "pair_db": -0.02610869264213261,
+            "pair_with_unconditional_postgain_db": -0.12610869264213262
+          },
+          "22050": {
+            "individual_db": -1.6259262008580304,
+            "pair_db": -3.251852401716061,
+            "pair_with_unconditional_postgain_db": -3.351852401716061
+          },
+          "24000": {
+            "individual_db": -9.770489923701698,
+            "pair_db": -19.540979847403396,
+            "pair_with_unconditional_postgain_db": -19.640979847403397
+          },
+          "24100": {
+            "individual_db": -10.462636282012971,
+            "pair_db": -20.925272564025942,
+            "pair_with_unconditional_postgain_db": -21.025272564025943
+          },
+          "28000": {
+            "individual_db": -96.77667422456076,
+            "pair_db": -193.55334844912153,
+            "pair_with_unconditional_postgain_db": -193.65334844912152
+          }
+        },
+        "coefficient_sha256": "87f9c8e914ff9bb63167f28ad7f5df91137a1485c29c50250672ea31bb031a67"
+      },
+      "solver": null,
+      "engineering_failures": []
+    },
+    {
+      "rate": 48000,
+      "factor": 2,
+      "name": "physical_edges",
+      "pass_hz": 20000,
+      "stop_hz": 28000,
+      "metrics": {
+        "taps": 65,
+        "pair_group_delay_base_frames": 32.0,
+        "pair_support_base_frames": 64.0,
+        "individual_pass_max_abs_db": 0.00923255169302396,
+        "pair_pass_max_abs_db": 0.01846510338604792,
+        "individual_stop_max_db": -96.81203500332656,
+        "phase_dc_error": 1.6367266653105617e-08,
+        "symmetry_max_error": 0.0,
+        "max_interpolation_phase_l1": 2.304643920082526,
+        "probes_hz": {
+          "18000": {
+            "individual_db": -0.0002286158770799808,
+            "pair_db": -0.0004572317541599616,
+            "pair_with_unconditional_postgain_db": -0.10045723175415996
+          },
+          "18375": {
+            "individual_db": -0.0021211506843836344,
+            "pair_db": -0.004242301368767269,
+            "pair_with_unconditional_postgain_db": -0.10424230136876728
+          },
+          "20000": {
+            "individual_db": -0.009251673349765524,
+            "pair_db": -0.018503346699531048,
+            "pair_with_unconditional_postgain_db": -0.11850334669953105
+          },
+          "20050": {
+            "individual_db": -0.013054346321066305,
+            "pair_db": -0.02610869264213261,
+            "pair_with_unconditional_postgain_db": -0.12610869264213262
+          },
+          "22050": {
+            "individual_db": -1.6259262008580304,
+            "pair_db": -3.251852401716061,
+            "pair_with_unconditional_postgain_db": -3.351852401716061
+          },
+          "24000": {
+            "individual_db": -9.770489923701698,
+            "pair_db": -19.540979847403396,
+            "pair_with_unconditional_postgain_db": -19.640979847403397
+          },
+          "24100": {
+            "individual_db": -10.462636282012971,
+            "pair_db": -20.925272564025942,
+            "pair_with_unconditional_postgain_db": -21.025272564025943
+          },
+          "28000": {
+            "individual_db": -96.77667422456076,
+            "pair_db": -193.55334844912153,
+            "pair_with_unconditional_postgain_db": -193.65334844912152
+          }
+        },
+        "coefficient_sha256": "87f9c8e914ff9bb63167f28ad7f5df91137a1485c29c50250672ea31bb031a67"
+      },
+      "solver": {
+        "equality_max_error": 4.163336342344337e-17,
+        "nullspace_columns": 124,
+        "solver": "scipy.linalg.lstsq SVD default"
+      },
+      "engineering_failures": []
+    },
+    {
+      "rate": 48000,
+      "factor": 4,
+      "name": "corrected_baseline",
+      "pass_hz": 20000,
+      "stop_hz": 28000,
+      "metrics": {
+        "taps": 129,
+        "pair_group_delay_base_frames": 32.0,
+        "pair_support_base_frames": 64.0,
+        "individual_pass_max_abs_db": 0.009208610736865061,
+        "pair_pass_max_abs_db": 0.018417221473730122,
+        "individual_stop_max_db": -96.92965454626508,
+        "phase_dc_error": 2.06109689315781e-08,
+        "symmetry_max_error": 0.0,
+        "max_interpolation_phase_l1": 2.304643920082526,
+        "probes_hz": {
+          "18000": {
+            "individual_db": -0.00022639945504480998,
+            "pair_db": -0.00045279891008961995,
+            "pair_with_unconditional_postgain_db": -0.10045279891008962
+          },
+          "18375": {
+            "individual_db": -0.0021192207277013248,
+            "pair_db": -0.0042384414554026495,
+            "pair_with_unconditional_postgain_db": -0.10423844145540266
+          },
+          "20000": {
+            "individual_db": -0.009253196442476307,
+            "pair_db": -0.018506392884952615,
+            "pair_with_unconditional_postgain_db": -0.11850639288495263
+          },
+          "20050": {
+            "individual_db": -0.01305566871441506,
+            "pair_db": -0.02611133742883012,
+            "pair_with_unconditional_postgain_db": -0.12611133742883013
+          },
+          "22050": {
+            "individual_db": -1.6259276310947186,
+            "pair_db": -3.251855262189437,
+            "pair_with_unconditional_postgain_db": -3.3518552621894373
+          },
+          "24000": {
+            "individual_db": -9.770480875613778,
+            "pair_db": -19.540961751227556,
+            "pair_with_unconditional_postgain_db": -19.640961751227557
+          },
+          "24100": {
+            "individual_db": -10.46262644552847,
+            "pair_db": -20.92525289105694,
+            "pair_with_unconditional_postgain_db": -21.02525289105694
+          },
+          "28000": {
+            "individual_db": -96.8936891343204,
+            "pair_db": -193.7873782686408,
+            "pair_with_unconditional_postgain_db": -193.8873782686408
+          }
+        },
+        "coefficient_sha256": "2a8b0d71b33977e06855d1a0d4176135d2bc976407226cc5d5817ea50e06aeb0"
+      },
+      "solver": null,
+      "engineering_failures": []
+    },
+    {
+      "rate": 48000,
+      "factor": 4,
+      "name": "physical_edges",
+      "pass_hz": 20000,
+      "stop_hz": 28000,
+      "metrics": {
+        "taps": 129,
+        "pair_group_delay_base_frames": 32.0,
+        "pair_support_base_frames": 64.0,
+        "individual_pass_max_abs_db": 0.009208610736865061,
+        "pair_pass_max_abs_db": 0.018417221473730122,
+        "individual_stop_max_db": -96.92965454626508,
+        "phase_dc_error": 2.06109689315781e-08,
+        "symmetry_max_error": 0.0,
+        "max_interpolation_phase_l1": 2.304643920082526,
+        "probes_hz": {
+          "18000": {
+            "individual_db": -0.00022639945504480998,
+            "pair_db": -0.00045279891008961995,
+            "pair_with_unconditional_postgain_db": -0.10045279891008962
+          },
+          "18375": {
+            "individual_db": -0.0021192207277013248,
+            "pair_db": -0.0042384414554026495,
+            "pair_with_unconditional_postgain_db": -0.10423844145540266
+          },
+          "20000": {
+            "individual_db": -0.009253196442476307,
+            "pair_db": -0.018506392884952615,
+            "pair_with_unconditional_postgain_db": -0.11850639288495263
+          },
+          "20050": {
+            "individual_db": -0.01305566871441506,
+            "pair_db": -0.02611133742883012,
+            "pair_with_unconditional_postgain_db": -0.12611133742883013
+          },
+          "22050": {
+            "individual_db": -1.6259276310947186,
+            "pair_db": -3.251855262189437,
+            "pair_with_unconditional_postgain_db": -3.3518552621894373
+          },
+          "24000": {
+            "individual_db": -9.770480875613778,
+            "pair_db": -19.540961751227556,
+            "pair_with_unconditional_postgain_db": -19.640961751227557
+          },
+          "24100": {
+            "individual_db": -10.46262644552847,
+            "pair_db": -20.92525289105694,
+            "pair_with_unconditional_postgain_db": -21.02525289105694
+          },
+          "28000": {
+            "individual_db": -96.8936891343204,
+            "pair_db": -193.7873782686408,
+            "pair_with_unconditional_postgain_db": -193.8873782686408
+          }
+        },
+        "coefficient_sha256": "2a8b0d71b33977e06855d1a0d4176135d2bc976407226cc5d5817ea50e06aeb0"
+      },
+      "solver": {
+        "equality_max_error": 4.163336342344337e-17,
+        "nullspace_columns": 124,
+        "solver": "scipy.linalg.lstsq SVD default"
+      },
+      "engineering_failures": []
+    },
+    {
+      "rate": 48000,
+      "factor": 8,
+      "name": "corrected_baseline",
+      "pass_hz": 20000,
+      "stop_hz": 28000,
+      "metrics": {
+        "taps": 257,
+        "pair_group_delay_base_frames": 32.0,
+        "pair_support_base_frames": 64.0,
+        "individual_pass_max_abs_db": 0.009208205215548423,
+        "pair_pass_max_abs_db": 0.018416410431096847,
+        "individual_stop_max_db": -96.77433781458976,
+        "phase_dc_error": 2.06109689315781e-08,
+        "symmetry_max_error": 0.0,
+        "max_interpolation_phase_l1": 2.304643920082526,
+        "probes_hz": {
+          "18000": {
+            "individual_db": -0.0002290448859243812,
+            "pair_db": -0.0004580897718487624,
+            "pair_with_unconditional_postgain_db": -0.10045808977184877
+          },
+          "18375": {
+            "individual_db": -0.002120540902739372,
+            "pair_db": -0.004241081805478744,
+            "pair_with_unconditional_postgain_db": -0.10424108180547875
+          },
+          "20000": {
+            "individual_db": -0.009252794482808727,
+            "pair_db": -0.018505588965617454,
+            "pair_with_unconditional_postgain_db": -0.11850558896561746
+          },
+          "20050": {
+            "individual_db": -0.013055547087601335,
+            "pair_db": -0.02611109417520267,
+            "pair_with_unconditional_postgain_db": -0.12611109417520266
+          },
+          "22050": {
+            "individual_db": -1.62592503138175,
+            "pair_db": -3.2518500627635,
+            "pair_with_unconditional_postgain_db": -3.3518500627635
+          },
+          "24000": {
+            "individual_db": -9.770488762567147,
+            "pair_db": -19.540977525134295,
+            "pair_with_unconditional_postgain_db": -19.640977525134296
+          },
+          "24100": {
+            "individual_db": -10.462634078723497,
+            "pair_db": -20.925268157446993,
+            "pair_with_unconditional_postgain_db": -21.025268157446995
+          },
+          "28000": {
+            "individual_db": -96.73906930379458,
+            "pair_db": -193.47813860758916,
+            "pair_with_unconditional_postgain_db": -193.57813860758915
+          }
+        },
+        "coefficient_sha256": "186ecbb362c28bed356846e1ae6fdc7f62241c6758ce88494997d37b2c1f7f64"
+      },
+      "solver": null,
+      "engineering_failures": []
+    },
+    {
+      "rate": 48000,
+      "factor": 8,
+      "name": "physical_edges",
+      "pass_hz": 20000,
+      "stop_hz": 28000,
+      "metrics": {
+        "taps": 257,
+        "pair_group_delay_base_frames": 32.0,
+        "pair_support_base_frames": 64.0,
+        "individual_pass_max_abs_db": 0.009208205215548423,
+        "pair_pass_max_abs_db": 0.018416410431096847,
+        "individual_stop_max_db": -96.77433781458976,
+        "phase_dc_error": 2.06109689315781e-08,
+        "symmetry_max_error": 0.0,
+        "max_interpolation_phase_l1": 2.304643920082526,
+        "probes_hz": {
+          "18000": {
+            "individual_db": -0.0002290448859243812,
+            "pair_db": -0.0004580897718487624,
+            "pair_with_unconditional_postgain_db": -0.10045808977184877
+          },
+          "18375": {
+            "individual_db": -0.002120540902739372,
+            "pair_db": -0.004241081805478744,
+            "pair_with_unconditional_postgain_db": -0.10424108180547875
+          },
+          "20000": {
+            "individual_db": -0.009252794482808727,
+            "pair_db": -0.018505588965617454,
+            "pair_with_unconditional_postgain_db": -0.11850558896561746
+          },
+          "20050": {
+            "individual_db": -0.013055547087601335,
+            "pair_db": -0.02611109417520267,
+            "pair_with_unconditional_postgain_db": -0.12611109417520266
+          },
+          "22050": {
+            "individual_db": -1.62592503138175,
+            "pair_db": -3.2518500627635,
+            "pair_with_unconditional_postgain_db": -3.3518500627635
+          },
+          "24000": {
+            "individual_db": -9.770488762567147,
+            "pair_db": -19.540977525134295,
+            "pair_with_unconditional_postgain_db": -19.640977525134296
+          },
+          "24100": {
+            "individual_db": -10.462634078723497,
+            "pair_db": -20.925268157446993,
+            "pair_with_unconditional_postgain_db": -21.025268157446995
+          },
+          "28000": {
+            "individual_db": -96.73906930379458,
+            "pair_db": -193.47813860758916,
+            "pair_with_unconditional_postgain_db": -193.57813860758915
+          }
+        },
+        "coefficient_sha256": "186ecbb362c28bed356846e1ae6fdc7f62241c6758ce88494997d37b2c1f7f64"
+      },
+      "solver": {
+        "equality_max_error": 4.163336342344337e-17,
+        "nullspace_columns": 124,
+        "solver": "scipy.linalg.lstsq SVD default"
+      },
+      "engineering_failures": []
+    }
+  ],
+  "failures": [
+    {
+      "rate": 44100,
+      "factor": 2,
+      "name": "corrected_baseline",
+      "failures": [
+        {
+          "metric": "pair_pass_max_abs_db",
+          "actual": 2.2389275074845263,
+          "limit": 0.1
+        },
+        {
+          "metric": "individual_stop_max_db",
+          "actual": -34.930606274942576,
+          "limit": -75
+        }
+      ]
+    },
+    {
+      "rate": 44100,
+      "factor": 2,
+      "name": "physical_edges",
+      "failures": [
+        {
+          "metric": "pair_pass_max_abs_db",
+          "actual": 0.7987931732097253,
+          "limit": 0.1
+        },
+        {
+          "metric": "individual_stop_max_db",
+          "actual": -64.41229761379202,
+          "limit": -75
+        }
+      ]
+    },
+    {
+      "rate": 44100,
+      "factor": 4,
+      "name": "corrected_baseline",
+      "failures": [
+        {
+          "metric": "pair_pass_max_abs_db",
+          "actual": 2.237774156147224,
+          "limit": 0.1
+        },
+        {
+          "metric": "individual_stop_max_db",
+          "actual": -34.93061912605254,
+          "limit": -75
+        }
+      ]
+    },
+    {
+      "rate": 44100,
+      "factor": 4,
+      "name": "physical_edges",
+      "failures": [
+        {
+          "metric": "pair_pass_max_abs_db",
+          "actual": 0.7976223614692839,
+          "limit": 0.1
+        },
+        {
+          "metric": "individual_stop_max_db",
+          "actual": -64.53649643854881,
+          "limit": -75
+        }
+      ]
+    },
+    {
+      "rate": 44100,
+      "factor": 8,
+      "name": "corrected_baseline",
+      "failures": [
+        {
+          "metric": "pair_pass_max_abs_db",
+          "actual": 2.235468108382524,
+          "limit": 0.1
+        },
+        {
+          "metric": "individual_stop_max_db",
+          "actual": -34.943394570454366,
+          "limit": -75
+        }
+      ]
+    },
+    {
+      "rate": 44100,
+      "factor": 8,
+      "name": "physical_edges",
+      "failures": [
+        {
+          "metric": "pair_pass_max_abs_db",
+          "actual": 0.7954922041486561,
+          "limit": 0.1
+        },
+        {
+          "metric": "individual_stop_max_db",
+          "actual": -64.64460115781945,
+          "limit": -75
+        }
+      ]
+    }
+  ],
+  "invalid_controls": [
+    true,
+    true,
+    true,
+    true,
+    true
+  ],
+  "all_invalid_rejected": true,
+  "versions": {
+    "numpy": "2.5.5",
+    "scipy": "1.18.1"
+  },
+  "commands": [
+    "OPENBLAS_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 OMP_NUM_THREADS=1 /private/tmp/fatstack-1.3-release-venv/bin/python experiments/oversampling-efficiency-round4/agents/043/run.py"
+  ],
+  "limits": [
+    "Float32 coefficients with Float64 freqz analysis; no actual CMSIS arithmetic",
+    "Intentional response change, no exact-output preservation claim",
+    "No nonlinear clipper/full-chain oracle/CPU/listening/ARM/device claims",
+    "Rate change needs filter reprepare and state handover; not integrated"
+  ],
+  "files": {
+    "/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/fatstack-mpc/experiments/oversampling-efficiency-round4/agents/043/PLAN.json": "afd4a07b0f725405cd7c06270cfcd7493fb4f771ef58da386ea1b0f2aa54d5c9",
+    "/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/fatstack-mpc/experiments/oversampling-efficiency-round4/agents/043/LOCK.json": "699c28f992229fe59b3e2ad75fdbcc4cc4c86f88899aa1c20c89b8731fe3e3f3",
+    "/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/fatstack-mpc/experiments/oversampling-efficiency-round4/agents/043/run.py": "ca9ee357fb9ee261b756c3110e8b870939bb7b4b274679975ee0b3e43f526031",
+    "/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/fatstack-mpc/experiments/oversampling-efficiency-round4/agents/043/coefficients.json": "25fc8ee638adc288a7dd906cde8b23b6eb25ab3ed4d024bf15b80d499d5e12a8",
+    "/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/fatstack-mpc/experiments/oversampling-efficiency-round4/agents/043/PhysicalGuardbandCoefficients.h": "bd8929ceed68cfa7b0f0f600b93c28c895ce52be28ad23041202c931d09452cd",
+    "/private/tmp/fatstack-r4-043/dsp-lab/src/dsp_lab/constrained_fir.py": "7f0405684db51ed224e5c448482e626989636489b21ff9388adcec8e69730a12",
+    "experiments/oversampling-efficiency-round4/agents/043/README.md": "aa9161b62473c076c583e6d1a47f12221f865afa974cf6a6232e402346699f8e",
+    "experiments/oversampling-efficiency-round4/agents/043/CONTRACT.md": "552cc5ec7c606f2f4ee5d2962ada96b1792b65a9963951bfcfeb134e5f190db3",
+    "experiments/oversampling-efficiency-round4/agents/043/dsp-lab.patch": "bb417f41107169ff707e6da96855b312aedfd21ac545c6041e212aef75eda6bf",
+    "experiments/oversampling-efficiency-round4/agents/043/smoke.cpp": "84041fbaf8c27ef9f55522de2fd9a3e6750b8990f5b15358cea836ea07b0a2c1"
+  },
+  "conclusion": "Physical-rate design improves 44.1k 20kHz response but fails prior isolated pass/stop gates at all factors.48k coefficients exact baseline. Not a product qualification or universal infeasibility proof.",
+  "coefficient_header_smoke": {
+    "command": "clang++ -std=c++17 -ffp-contract=off -isystem /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1 experiments/oversampling-efficiency-round4/agents/043/smoke.cpp -o /private/tmp/fatstack-r4-043/smoke",
+    "output": "6 symmetric coefficient plans; unsupported rate rejected",
+    "scope": "Static coefficient table compile only, no DSP arithmetic"
+  },
+  "measurement_grid_limit": "Dense grid does not necessarily include exact20kHz endpoint; exact endpoint separately retained, more adverse here, no pass/fail change.",
+  "source_boundary": "Reused existing private DSP Lab constrained_fir module byte-identically in an actual copied source tree; patch and contract retained. Physical coefficient target/mapping remains Fatstack-specific."
+}

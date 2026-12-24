@@ -1,0 +1,79 @@
+--- a/src/LimiterIsland.h
++++ b/src/LimiterIsland.h
+@@ -9,6 +9,7 @@
+ #include "GuardbandCoefficients.h"
+ #include <dsp_lab/runtime_monotonic_window.hpp>
+ #include <cstring>
++#include <dsp_lab/runtime_lti_variation_guard.hpp>
+ #include <dsp_lab/runtime_planar_output_view.hpp>
+ #include <dsp_lab/runtime_lived_unsafe_extrema.hpp>
+ #include <array>
+@@ -29,6 +30,7 @@
+     struct Path {
+         int factor=2;bool equalSinceReset=true;std::uint64_t sharedFrames=0;
+         double interpolationL1=1;
++        dsp_lab::runtime::LtiSecondDifferenceModel linearResponse;
+         std::array<dsp_lab::runtime::PolyphaseFirF32<Kernel>,2> up;
+         std::array<Kernel,2> down;
+         std::array<std::array<float,64>,2> output{};
+@@ -38,6 +40,7 @@
+             interpolationL1=1;
+             for(int phase=0;phase<f;++phase){double sum=0;for(std::size_t k=std::size_t(phase);k<interpolation.size();k+=std::size_t(f))sum+=std::abs(interpolation[k]);interpolationL1=std::max(interpolationL1,sum);}
+             std::vector<float> up32(interpolation.begin(),interpolation.end()),down32(taps.begin(),taps.end());
++            linearResponse=dsp_lab::runtime::makeLtiSecondDifferenceModel(up32,down32,unsigned(f),32);
+             for(int c=0;c<2;++c){up[c].configure(up32,unsigned(f),64);down[c].configure(down32,std::size_t(64*f),unsigned(f));}
+         }
+         void reset(){equalSinceReset=true;sharedFrames=0;for(int c=0;c<2;++c){up[c].reset();down[c].reset();}}
+@@ -101,28 +104,21 @@
+     }
+ #ifdef FATSTACK_ISLAND_AUTO
+     dsp_lab::runtime::LivedUnsafeExtrema<double,float,81> livedExtrema;
++    dsp_lab::runtime::VariationWindow<2,81> variationWindow;
++    static constexpr double relativeTransparencyBudget=2.5e-4,absoluteTransparencyBudget=2e-5;
+     std::uint64_t certifiedFrames=0;
+     // Private plugin policy: a permit only; a failed bound never changes routes.
+     void rebuildQueues(){} // Independent observation ring rebuilds only at expiration.
+-    bool permitsLinear(const double* left,const double* right,const float* knees,int count){
+-        if(remaining||mode<4||mode!=ceiling+3||requested!=mode||
+-           safeFrames<std::uint64_t(sampleRate*.25)||safeFrames<81||cursor<80)return false;
+-        double peak=0;float knee=1;
+-        for(auto t=cursor-80;t<cursor;++t){const auto& f=history[t&127];
+-            if(!std::isfinite(f.input[0])||!std::isfinite(f.input[1])||!std::isfinite(f.knee))return false;
+-            peak=std::max(peak,std::max(std::abs(f.input[0]),std::abs(f.input[1])));knee=std::min(knee,f.knee);}
+-        for(int i=0;i<count;++i){
+-            if(!std::isfinite(left[i])||!std::isfinite(right[i])||!std::isfinite(knees[i]))return false;
+-            peak=std::max(peak,std::max(std::abs(left[i]),std::abs(right[i])));knee=std::min(knee,knees[i]);}
+-        return peak*interpolationBound<double(knee)*.98;
+-    }
++    bool permitsLinear(const double*,const double*,const float*,int){return false;} // Causal per-frame guard only.
+     struct Observation {bool linear; int request;};
+     Observation observeFrame(double left,double right,float kneeValue){
+         const double samplePeak=std::max(std::abs(left),std::abs(right));
+         const bool finite=std::isfinite(left)&&std::isfinite(right)&&std::isfinite(kneeValue);
+         const bool witness=finite&&samplePeak*interpolationBound>=double(std::min(1.f,kneeValue))*.98;
+         const auto extrema=livedExtrema.push(samplePeak,kneeValue,witness,finite);
+-        const bool linear=finite&&!extrema.forcedNegative&&extrema.high*interpolationBound<double(std::min(1.f,extrema.low))*.98;
++        const auto variation=variationWindow.push({double(float(left)),double(float(right))});
++        const bool transparent=paths[std::size_t(ceiling-1)].linearResponse.allows(variation,relativeTransparencyBudget,absoluteTransparencyBudget);
++        const bool linear=transparent&&finite&&!extrema.forcedNegative&&extrema.high*interpolationBound<double(std::min(1.f,extrema.low))*.98;
+         if(!linear)initialLinearPermit=false;
+         safeFrames=linear?safeFrames+1:0;
+         return {linear,linear&&(initialLinearPermit||safeFrames>=std::uint64_t(sampleRate*.25))?ceiling+3:ceiling};
+@@ -163,7 +159,7 @@
+ #endif
+         remaining=writeOffset=0;
+ #ifdef FATSTACK_ISLAND_AUTO
+-        livedExtrema.reset();certifiedFrames=0;
++        livedExtrema.reset();variationWindow.reset();certifiedFrames=0;
+ #endif
+         safeFrames=replayFrames=switches=safetyUpshifts=0;selectedFrames={};for(auto& p:paths)p.reset();}
+     void rateChanged(double rate){
+@@ -209,7 +205,7 @@
+                 const int fastSpan=std::min(64,count-done);
+                 if(!pending&&permitsLinear(left+done,right+done,knees+done,fastSpan)){
+                     safeFrames+=std::uint64_t(fastSpan);certifiedFrames+=std::uint64_t(fastSpan);
+-                    for(int i=0;i<fastSpan;++i){const int j=done+i;const double peak=std::max(std::abs(left[j]),std::abs(right[j]));
++                    for(int i=0;i<fastSpan;++i){const int j=done+i;(void)variationWindow.push({double(float(left[j])),double(float(right[j]))});const double peak=std::max(std::abs(left[j]),std::abs(right[j]));
+                         if(!livedExtrema.appendCertified(peak,knees[j]))(void)livedExtrema.push(peak,knees[j],false,true);}
+                     renderSpan(left+done,right+done,knees+done,legacyL+done,legacyR+done,gains+done,active,post,fastSpan,nullptr,true);
+                     done+=fastSpan;continue;

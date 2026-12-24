@@ -1,0 +1,65 @@
+--- a/src/dsp_lab/include/dsp_lab/runtime_cmsis_fir_f32.hpp
++++ b/src/dsp_lab/include/dsp_lab/runtime_cmsis_fir_f32.hpp
+@@ -3,6 +3,8 @@
+ // and initialization functions with the SAME ARM_MATH_NEON definition as here.
+ #include "runtime_fir_f32.hpp"
+ #include <dsp/filtering_functions.h>
++#include <cmath>
++#include <cstring>
+ #include <cstring>
+ 
+ namespace dsp_lab { namespace runtime {
+@@ -39,6 +41,17 @@
+         if(maximum_!=other.maximum_ || stride_!=other.stride_ || reversed_.size()!=other.reversed_.size() || std::memcmp(reversed_.data(),other.reversed_.data(),reversed_.size()*sizeof(float))!=0 || state_.size()!=other.state_.size())return false;
+         std::copy(other.state_.begin(),other.state_.end(),state_.begin());return true;
+     }
++    // Sufficient certificate only: active history is canonical +0 and coefficients finite.
++    // Preconditions: supported CMSIS kernel, round-to-nearest, no concurrent mutation.
++    bool canonicalZeroHistory() const noexcept {
++        const auto taps=stride_==1?fir_.numTaps:decimator_.numTaps;
++        if(!taps)return false;
++        for(std::size_t i=0;i<taps;++i)if(!std::isfinite(reversed_[i]))return false;
++        const float zero=0;
++        for(std::size_t i=0;i+1<taps;++i)
++            if(std::memcmp(&state_[i],&zero,sizeof(float))!=0)return false;
++        return true;
++    }
+     void reset() noexcept {std::fill(state_.begin(),state_.end(),0.);}
+     std::size_t storageBytes() const noexcept {return (reversed_.capacity()+state_.capacity())*sizeof(float);}
+     bool process(const float* input,float* output,std::size_t count) noexcept {
+--- a/src/dsp_lab/include/dsp_lab/runtime_cmsis_fir.hpp
++++ b/src/dsp_lab/include/dsp_lab/runtime_cmsis_fir.hpp
+@@ -3,6 +3,8 @@
+ // and initialization functions with the SAME ARM_MATH_NEON definition as here.
+ #include "runtime_fir.hpp"
+ #include <dsp/filtering_functions.h>
++#include <cmath>
++#include <cstring>
+ 
+ namespace dsp_lab { namespace runtime {
+ // Owns coefficient/state storage. API matches FirF64, including phase-0 stride.
+@@ -34,6 +36,17 @@
+         state_.resize(extent,0.);maximum_=maximum;
+         if(stride_==1)fir_.pState=state_.data();else decimator_.pState=state_.data();
+     }
++    // Sufficient certificate only: active history is canonical +0 and coefficients finite.
++    // Preconditions: supported CMSIS kernel, round-to-nearest, no concurrent mutation.
++    bool canonicalZeroHistory() const noexcept {
++        const auto taps=stride_==1?fir_.numTaps:decimator_.numTaps;
++        if(!taps)return false;
++        for(std::size_t i=0;i<taps;++i)if(!std::isfinite(reversed_[i]))return false;
++        const double zero=0;
++        for(std::size_t i=0;i+1<taps;++i)
++            if(std::memcmp(&state_[i],&zero,sizeof(double))!=0)return false;
++        return true;
++    }
+     void reset() noexcept {std::fill(state_.begin(),state_.end(),0.);}
+     std::size_t storageBytes() const noexcept {return (reversed_.capacity()+state_.capacity())*sizeof(double);}
+     bool process(const double* input,double* output,std::size_t count) noexcept {
+--- /dev/null
++++ b/docs/ZERO_STATE_CERTIFICATE.md
+@@ -0,0 +1,4 @@
++# CMSIS canonical zero history certificate
++`bool canonicalZeroHistory() const noexcept` is a sufficient, allocation-free O(taps) query on configured CmsisFirF32/F64. It scans only the first numTaps-1 active history words and finite coefficients; it rejects signed negative zero, subnormals and nonfinite history. Scratch, SIMD padding and stale block suffix do not affect future kernel output because CMSIS overwrites them before reading. Reset explicitly clears all storage. Query does not change state, latency or processing. Caller owns synchronization, valid stride-divisible blocks and round-to-nearest arithmetic. No zero input is implied by a zero history: caller must separately guarantee every forthcoming consumed input is canonical +0 and no nonfinite multiply/postgain/control creates a source. This is not a full-engine silence certificate.
++
++A finite FIR with N taps needs at most N-1 consumed canonical zero samples to remove prior active input history (rounded up to legal stride blocks). For cascades, sum finite supports at their respective rates, include phase and explicit delays, and require zero-preserving memoryless maps. An IIR or upstream Color tail has no such fixed bound. Never infer this certificate from external silence or from last output alone. Negative zero is conservatively rejected for future bit-preserving substitution; arbitrary IEEE rounding modes and target FTZ policies are not qualified. Under the tested supported kernels and nearest rounding, +0 future inputs with finite coefficients produce +0 outputs and leave zero active history. Do not clear a tail early. Continued input processing remains the control.

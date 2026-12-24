@@ -1,0 +1,59 @@
+--- /dev/null
++++ b/src/dsp_lab/include/dsp_lab/runtime_causal_crest_witness.hpp
+@@ -0,0 +1,38 @@
++#pragma once
++#include <algorithm>
++#include <cmath>
++#include <cstddef>
++#include <stdexcept>
++#include <vector>
++namespace dsp_lab { namespace runtime {
++// Diagnostic finite-FIR model classification, NOT a production rounding certificate.
++class CausalCrestWitness {
++ std::vector<double> a_; double l1_=0;
++public:
++ enum class Verdict { below, above, undecided, invalid };
++ struct Result { Verdict verdict; std::size_t products; double lower,upper; };
++ explicit CausalCrestWitness(std::vector<double> a):a_(std::move(a)) {
++  if(a_.empty())throw std::invalid_argument("empty coefficient row");
++  for(double v:a_){if(!std::isfinite(v))throw std::invalid_argument("nonfinite coefficient");l1_+=std::abs(v);}
++  if(!std::isfinite(l1_))throw std::invalid_argument("unbounded coefficient sum");
++ }
++ double coefficientL1()const{return l1_;}
++ Result classify(const double* newestFirst,std::size_t count,double knee,double errorBudget)const {
++  const auto invalid=Result{Verdict::invalid,0,0,0};
++  if(!newestFirst||count!=a_.size()||!(knee>0)||!std::isfinite(knee)||!(errorBudget>=0)||!std::isfinite(errorBudget))return invalid;
++  double peak=0;for(std::size_t j=0;j<count;++j){if(!std::isfinite(newestFirst[j]))return invalid;peak=std::max(peak,std::abs(newestFirst[j]));}
++  const double upper=peak*l1_+errorBudget;
++  if(!std::isfinite(upper))return invalid;
++  if(upper<knee)return {Verdict::below,0,0,upper};
++  double partial=0,remaining=l1_;
++  for(std::size_t j=0;j<count;++j){
++   partial+=a_[j]*newestFirst[j];remaining=std::max(0.,remaining-std::abs(a_[j]));
++   const double lower=std::max(0.,std::abs(partial)-peak*remaining-errorBudget);
++   if(lower>knee)return {Verdict::above,j+1,lower,upper};
++  }
++  const double lo=std::max(0.,std::abs(partial)-errorBudget),hi=std::abs(partial)+errorBudget;
++  if(hi<knee)return {Verdict::below,count,lo,hi};
++  return {Verdict::undecided,count,lo,hi};
++ }
++};
++}}
+--- /dev/null
++++ b/docs/causal-crest-witness.md
+@@ -0,0 +1,7 @@
++# CausalCrestWitness private diagnostic proposal
++
++`CausalCrestWitness(vector<double> coefficients)` owns a finite, nonempty FIR phase row in newest-first causal order. `classify(history,count,knee,errorBudget)` reads exactly the complete declared past/current support and never a future sample. Units are linear amplitude; knee must be finite and positive. The nonnegative finite error budget is supplied by the caller for its declared arithmetic model. Invalid observations return invalid; malformed plans throw at setup. No processing allocation, mutation, delay, reset state or hidden ownership exists. History pointer must reference count readable doubles. Construction may allocate.
++
++The witness differs from derivative/slope bounds: after a peak envelope check it accumulates the signed convolution and can reject a permit early when `abs(partial) - peak*remainingL1 - budget > knee`. Undecided/invalid ALWAYS require conservative high-factor fallback. Below/above are diagnostic model verdicts only: no Float CMSIS accumulation, contraction, denormal, nonlinear/downsampling or formal outward-rounded proof is supplied. The probe uses an explicit 256-double-epsilon diagnostic budget; that is not a product or hearing threshold. Caller must not use this proposal as a production factor certificate. Variable knee tests use the known current knee only, with no claim about future automation.
++
++The plan rejects nonfinite coefficients; every input support value is checked finite before a verdict. Signed zeros are accepted without audio transformation. This can require a full finite/peak scan plus partial convolution for every phase; no CPU saving follows. It neither changes nor validates the original fixed FIR postgain, latency, controls or old failures. Compile the worker probe with only the private DSP Lab include tree and the frozen Fatstack coefficient header.
+--- /dev/null
++++ b/examples/causal_crest_witness.cpp
+@@ -0,0 +1,5 @@
++#include <dsp_lab/runtime_causal_crest_witness.hpp>
++#include <cstdio>
++#include <limits>
++using W=dsp_lab::runtime::CausalCrestWitness;
++int main(){W w({1});double x=.9;auto u=w.classify(&x,1,.9,1e-12);auto i=w.classify(&x,1,.9,-1);x=-0.;auto z=w.classify(&x,1,.9,1e-12);x=std::numeric_limits<double>::denorm_min();auto d=w.classify(&x,1,.9,1e-12);bool ok=u.verdict==W::Verdict::undecided&&i.verdict==W::Verdict::invalid&&z.verdict==W::Verdict::below&&d.verdict==W::Verdict::below;const char* s="{\"targeted_checks\":4,\"undecided_requires_high_fallback\":true,\"invalid_requires_high_fallback\":true}\n";std::fputs(s,stdout);std::fputs(s,stderr);return !ok;}
