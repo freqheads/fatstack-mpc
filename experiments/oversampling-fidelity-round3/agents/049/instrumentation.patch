@@ -1,0 +1,292 @@
+--- sparse/runtime_cmsis_fir_f32.hpp
++++ sparse/runtime_cmsis_fir_f32.hpp
+@@ -1,4 +1,5 @@
+ #pragma once
++#include "runtime_operation_counters.hpp"
+ // Optional dependency: compile/link CMSIS-DSP's f32 FIR + decimator kernels
+ // and initialization functions with the SAME ARM_MATH_NEON definition as here.
+ #include "runtime_fir_f32.hpp"
+@@ -37,15 +38,15 @@
+     }
+     bool copySignalStateFrom(const CmsisFirF32& other) noexcept {
+         if(maximum_!=other.maximum_ || stride_!=other.stride_ || reversed_.size()!=other.reversed_.size() || std::memcmp(reversed_.data(),other.reversed_.data(),reversed_.size()*sizeof(float))!=0 || state_.size()!=other.state_.size())return false;
+-        std::copy(other.state_.begin(),other.state_.end(),state_.begin());return true;
++        r49::v[1]+=state_.size()*4;std::copy(other.state_.begin(),other.state_.end(),state_.begin());return true;
+     }
+-    void reset() noexcept {std::fill(state_.begin(),state_.end(),0.);}
++    void reset() noexcept {++r49::v[2];r49::v[3]+=state_.size()*4;std::fill(state_.begin(),state_.end(),0.);}
+     std::size_t storageBytes() const noexcept {return (reversed_.capacity()+state_.capacity())*sizeof(float);}
+     bool process(const float* input,float* output,std::size_t count) noexcept {
+         if(reversed_.empty() || count>maximum_ || count%stride_)return false;
+         if(!count)return true;
+         if(!input || !output)return false;
+-        if(stride_==1)arm_fir_f32(&fir_,input,output,uint32_t(count));
++        ++r49::v[100+count];r49::v[4]+=count*4;r49::v[5]+=(reversed_.size()-5)*4;if(stride_==1)arm_fir_f32(&fir_,input,output,uint32_t(count));
+         else arm_fir_decimate_f32(&decimator_,input,output,uint32_t(count));
+         return true;
+     }
+--- sparse/runtime_fir_f32.hpp
++++ sparse/runtime_fir_f32.hpp
+@@ -1,4 +1,5 @@
+ #pragma once
++#include "runtime_operation_counters.hpp"
+ #include <algorithm>
+ #include <cstddef>
+ #include <cstdint>
+@@ -121,7 +122,7 @@
+         if(!input || !output)return false;
+         const auto a=reinterpret_cast<std::uintptr_t>(input),b=reinterpret_cast<std::uintptr_t>(output);
+         if((a<=b && b-a<count*sizeof(float)) || (b<a && a-b<count*phases_.size()*sizeof(float)))return false;
+-        for(std::size_t phase=0;phase<phases_.size();++phase) {
++        ++r49::v[1000+count];r49::v[6]+=count*phases_.size();for(std::size_t phase=0;phase<phases_.size();++phase) {
+             if(!phases_[phase].process(input,scratch_.data(),count))return false;
+             for(std::size_t n=0;n<count;++n)output[n*phases_.size()+phase]=scratch_[n];
+         }
+--- sparse/runtime_bounded_sparse_composition.hpp
++++ sparse/runtime_bounded_sparse_composition.hpp
+@@ -4,13 +4,13 @@
+ namespace dsp_lab { namespace runtime {
+ class BoundedSparseComposition {
+  std::vector<float>d_,g_,base_,history_;SparseEventDecimator events_;unsigned f_=1,uSupport_=1,drain_=0,dHorizon_=0;
+- static void push(std::vector<float>&v,float x){for(size_t j=v.size()-1;j;--j)v[j]=v[j-1];v[0]=x;}
+- static float dot(const std::vector<float>&a,const std::vector<float>&b){float y=0;for(size_t j=0;j<a.size();++j)y+=a[j]*b[j];return y;}
++ static void push(std::vector<float>&v,float x){r49::v[7]+=(v.size()-1)*4;for(size_t j=v.size()-1;j;--j)v[j]=v[j-1];v[0]=x;}
++ static float dot(const std::vector<float>&a,const std::vector<float>&b){++r49::v[2000+a.size()];float y=0;for(size_t j=0;j<a.size();++j)y+=a[j]*b[j];return y;}
+ public:
+  uint64_t baseMAC=0,directMAC=0,fallback=0,frames=0,admittedFallback=0,omitted=0,drainFrames=0;
+  void configure(const std::vector<float>&d,const std::vector<float>&g,unsigned f,unsigned interpolationSupport){if(d.empty()||g.empty()||!f||!interpolationSupport||interpolationSupport>g.size())throw std::invalid_argument("dimensions");d_=d;g_=g;f_=f;uSupport_=interpolationSupport;dHorizon_=unsigned((d.size()+f-1)/f);base_.resize(g.size());history_.resize(d.size());events_.configure(d,f);reset();}
+- bool copySignalStateFrom(const BoundedSparseComposition& o){if(d_.empty()||f_!=o.f_||uSupport_!=o.uSupport_||d_!=o.d_||g_!=o.g_)return false;if(!events_.copySignalStateFrom(o.events_))return false;std::copy(o.base_.begin(),o.base_.end(),base_.begin());std::copy(o.history_.begin(),o.history_.end(),history_.begin());drain_=o.drain_;return true;}
+- void reset(){std::fill(base_.begin(),base_.end(),0);std::fill(history_.begin(),history_.end(),0);events_.reset();baseMAC=directMAC=fallback=frames=admittedFallback=omitted=drainFrames=drain_=0;}
++ bool copySignalStateFrom(const BoundedSparseComposition& o){if(d_.empty()||f_!=o.f_||uSupport_!=o.uSupport_||d_!=o.d_||g_!=o.g_)return false;if(!events_.copySignalStateFrom(o.events_))return false;r49::v[8]+=(base_.size()+history_.size())*4;std::copy(o.base_.begin(),o.base_.end(),base_.begin());std::copy(o.history_.begin(),o.history_.end(),history_.begin());drain_=o.drain_;return true;}
++ void reset(){++r49::v[9];r49::v[10]+=(base_.size()+history_.size())*4;std::fill(base_.begin(),base_.end(),0);std::fill(history_.begin(),history_.end(),0);events_.reset();baseMAC=directMAC=fallback=frames=admittedFallback=omitted=drainFrames=drain_=0;}
+  float process(float x,const float*up,const float*clipped,float maximum){
+   push(base_,x);bool baseSafe=f_!=2,uSafe=true;for(size_t j=0;j<base_.size();++j){bool ok=std::isfinite(base_[j])&&std::abs(base_[j])<=maximum;baseSafe=baseSafe&&ok;if(j<uSupport_)uSafe=uSafe&&ok;}
+   // The residual queue must never receive nonfinite/unsafe input. Missing events
+@@ -18,8 +18,8 @@
+   bool admit=uSafe;for(unsigned p=0;p<f_;++p)admit=admit&&std::isfinite(up[p])&&std::isfinite(clipped[p])&&std::isfinite(clipped[p]-up[p]);
+   if(!admit)drain_=dHorizon_;else if(drain_)--drain_;
+   bool safe=baseSafe&&drain_==0;if(drain_)++drainFrames;
+-  float linear=0;if(safe){linear=dot(base_,g_);baseMAC+=g_.size();}else ++fallback;
+-  float y=0;for(unsigned p=0;p<f_;++p){push(history_,clipped[p]);float correction=0;float residual=admit?clipped[p]-up[p]:0;if(!admit)++omitted;else if(!safe&&residual!=0)++admittedFallback;bool emit=events_.push(residual,correction);if(emit){if(safe)y=linear+correction;else {y=dot(history_,d_);directMAC+=d_.size();}}}++frames;return y;
++  float linear=0;if(safe){linear=dot(base_,g_);baseMAC+=g_.size();}else {++fallback;++r49::v[11];}
++  float y=0;for(unsigned p=0;p<f_;++p){push(history_,clipped[p]);float correction=0;float residual=admit?clipped[p]-up[p]:0;if(!admit){++omitted;++r49::v[12];}else if(!safe&&residual!=0)++admittedFallback;bool emit=events_.push(residual,correction);if(emit){if(safe)y=linear+correction;else {y=dot(history_,d_);directMAC+=d_.size();}}}++r49::v[13];++frames;return y;
+  }
+  uint64_t eventMAC()const{return events_.macs();}uint64_t eventCount()const{return events_.events();}
+ };
+--- sparse/runtime_sparse_event_decimator.hpp
++++ sparse/runtime_sparse_event_decimator.hpp
+@@ -1,4 +1,5 @@
+ #pragma once
++#include "runtime_operation_counters.hpp"
+ #include <vector>
+ #include <algorithm>
+ #include <cstdint>
+@@ -12,13 +13,13 @@
+   if(b.empty()||!factor)throw std::invalid_argument("empty FIR or zero factor");
+   b_=b;f_=factor;pending_.assign((b.size()+factor-1)/factor+1,0);reset();
+  }
+- bool copySignalStateFrom(const SparseEventDecimator& o){if(b_.empty()||f_!=o.f_||b_!=o.b_||pending_.size()!=o.pending_.size())return false;std::copy(o.pending_.begin(),o.pending_.end(),pending_.begin());t_=o.t_;return true;}
+- void reset(){std::fill(pending_.begin(),pending_.end(),0);t_=macs_=events_=0;}
++ bool copySignalStateFrom(const SparseEventDecimator& o){if(b_.empty()||f_!=o.f_||b_!=o.b_||pending_.size()!=o.pending_.size())return false;r49::v[14]+=pending_.size()*4;std::copy(o.pending_.begin(),o.pending_.end(),pending_.begin());t_=o.t_;return true;}
++ void reset(){++r49::v[15];r49::v[16]+=pending_.size()*4;std::fill(pending_.begin(),pending_.end(),0);t_=macs_=events_=0;}
+  // No allocations. Caller supplies finite, bounded residuals. No implicit threshold.
+  bool push(float residual,float& output){
+-  if(residual!=0){++events_;unsigned phase=unsigned((f_-t_%f_)%f_);
++  ++r49::v[17];if(residual!=0){++r49::v[18];++events_;unsigned phase=unsigned((f_-t_%f_)%f_);
+    for(std::size_t k=phase;k<b_.size();k+=f_){
+-    pending_[((t_+k)/f_)%pending_.size()]+=residual*b_[k];++macs_;
++    pending_[((t_+k)/f_)%pending_.size()]+=residual*b_[k];++macs_;++r49::v[19];
+    }
+   }
+   bool emits=t_%f_==0;
+--- sparse/LimiterIsland.h
++++ sparse/LimiterIsland.h
+@@ -66,14 +66,14 @@
+                 if(c==1 && equalSinceReset){
+                     bool copied=linearOnly?fused[1].copySignalStateFrom(fused[0]):
+                         (up[1].copySignalStateFrom(up[0])&&(factor==2?down[1].copySignalStateFrom(down[0]):sparse[1].copySignalStateFrom(sparse[0])));
+-                    if(copied){sharedFrames+=count;copiedSamples+=count;std::copy(output[0].begin(),output[0].begin()+count,output[1].begin());continue;}
++                    if(copied){r49::v[22]+=count;r49::v[23]+=count*4;sharedFrames+=count;copiedSamples+=count;std::copy(output[0].begin(),output[0].begin()+count,output[1].begin());continue;}
+                     equalSinceReset=false;
+                 }
+                 std::array<float,64> in{};std::array<float,512> hi{};
+                 for(int n=0;n<count;++n)in[n]=history[(start+n)&127].input[c];
+                 if(linearOnly){fused[c].process(in.data(),output[c].data(),std::size_t(count));continue;}
+                 up[c].process(in.data(),hi.data(),std::size_t(count));upSamples+=count*factor;
+-                const auto unclipped=hi;clipSamples+=count*factor;
++                r49::v[25]+=sizeof(hi);const auto unclipped=hi;clipSamples+=count*factor;
+                 if(constantKnee){
+                     fatstackHermiteBlock.softClip(hi.data(),std::size_t(count*factor),firstKnee);
+                 }else{
+@@ -94,11 +94,11 @@
+     double sampleRate=48000,interpolationBound=1;
+     std::uint64_t safeFrames=0,replayFrames=0,switches=0,safetyUpshifts=0;
+     std::array<std::uint64_t,4> selectedFrames{};
+-    void warm(int target) {
++    void warm(int target) {++r49::v[20];
+ #ifndef FATSTACK_ISLAND_SHADOW
+         if(target){auto& path=paths[std::size_t(target-1)];path.reset();
+             const auto first=std::max(epochStart,cursor>64?cursor-64:std::uint64_t(0));
+-            if(cursor>first){path.render(history,first,int(cursor-first));replayFrames+=cursor-first;}
++            if(cursor>first){r49::v[21]+=cursor-first;path.render(history,first,int(cursor-first));replayFrames+=cursor-first;}
+         }
+ #else
+         (void)target;
+@@ -145,7 +145,7 @@
+     void physicalWork(std::uint64_t* v)const{for(int j=0;j<13;++j)v[j]=0;for(const auto& p:paths){v[0]+=p.upSamples;v[1]+=p.clipSamples;v[2]+=p.directSamples;v[3]+=p.copiedSamples;for(int j=0;j<9;++j)v[4+j]+=p.sparseWork[j];}}
+     void reserve(int capacity){for(auto& v:output)v.resize(std::size_t(capacity));}
+     void prepare(int capacity,double rate){sampleRate=rate;interpolationBound=1;for(int i=0;i<6;++i){paths[std::size_t(i)].linearOnly=i>=3;paths[std::size_t(i)].configure(2<<(i%3));interpolationBound=std::max(interpolationBound,paths[std::size_t(i)].interpolationL1);}reserve(capacity);reset(0);}
+-    void reset(int initial){history={};cursor=epochStart=0;mode=previous=requested=ceiling=initial;
++    void reset(int initial){++r49::v[24];history={};cursor=epochStart=0;mode=previous=requested=ceiling=initial;
+ #ifdef FATSTACK_ISLAND_AUTO
+         if(initial)mode=previous=initial;
+ #endif
+--- guardband/runtime_cmsis_fir_f32.hpp
++++ guardband/runtime_cmsis_fir_f32.hpp
+@@ -1,4 +1,5 @@
+ #pragma once
++#include "runtime_operation_counters.hpp"
+ // Optional dependency: compile/link CMSIS-DSP's f32 FIR + decimator kernels
+ // and initialization functions with the SAME ARM_MATH_NEON definition as here.
+ #include "runtime_fir_f32.hpp"
+@@ -37,15 +38,15 @@
+     }
+     bool copySignalStateFrom(const CmsisFirF32& other) noexcept {
+         if(maximum_!=other.maximum_ || stride_!=other.stride_ || reversed_.size()!=other.reversed_.size() || std::memcmp(reversed_.data(),other.reversed_.data(),reversed_.size()*sizeof(float))!=0 || state_.size()!=other.state_.size())return false;
+-        std::copy(other.state_.begin(),other.state_.end(),state_.begin());return true;
++        r49::v[1]+=state_.size()*4;std::copy(other.state_.begin(),other.state_.end(),state_.begin());return true;
+     }
+-    void reset() noexcept {std::fill(state_.begin(),state_.end(),0.);}
++    void reset() noexcept {++r49::v[2];r49::v[3]+=state_.size()*4;std::fill(state_.begin(),state_.end(),0.);}
+     std::size_t storageBytes() const noexcept {return (reversed_.capacity()+state_.capacity())*sizeof(float);}
+     bool process(const float* input,float* output,std::size_t count) noexcept {
+         if(reversed_.empty() || count>maximum_ || count%stride_)return false;
+         if(!count)return true;
+         if(!input || !output)return false;
+-        if(stride_==1)arm_fir_f32(&fir_,input,output,uint32_t(count));
++        ++r49::v[100+count];r49::v[4]+=count*4;r49::v[5]+=(reversed_.size()-5)*4;if(stride_==1)arm_fir_f32(&fir_,input,output,uint32_t(count));
+         else arm_fir_decimate_f32(&decimator_,input,output,uint32_t(count));
+         return true;
+     }
+--- guardband/runtime_fir_f32.hpp
++++ guardband/runtime_fir_f32.hpp
+@@ -1,4 +1,5 @@
+ #pragma once
++#include "runtime_operation_counters.hpp"
+ #include <algorithm>
+ #include <cstddef>
+ #include <cstdint>
+@@ -121,7 +122,7 @@
+         if(!input || !output)return false;
+         const auto a=reinterpret_cast<std::uintptr_t>(input),b=reinterpret_cast<std::uintptr_t>(output);
+         if((a<=b && b-a<count*sizeof(float)) || (b<a && a-b<count*phases_.size()*sizeof(float)))return false;
+-        for(std::size_t phase=0;phase<phases_.size();++phase) {
++        ++r49::v[1000+count];r49::v[6]+=count*phases_.size();for(std::size_t phase=0;phase<phases_.size();++phase) {
+             if(!phases_[phase].process(input,scratch_.data(),count))return false;
+             for(std::size_t n=0;n<count;++n)output[n*phases_.size()+phase]=scratch_[n];
+         }
+--- guardband/runtime_bounded_sparse_composition.hpp
++++ guardband/runtime_bounded_sparse_composition.hpp
+@@ -4,13 +4,13 @@
+ namespace dsp_lab { namespace runtime {
+ class BoundedSparseComposition {
+  std::vector<float>d_,g_,base_,history_;SparseEventDecimator events_;unsigned f_=1,uSupport_=1,drain_=0,dHorizon_=0;
+- static void push(std::vector<float>&v,float x){for(size_t j=v.size()-1;j;--j)v[j]=v[j-1];v[0]=x;}
+- static float dot(const std::vector<float>&a,const std::vector<float>&b){float y=0;for(size_t j=0;j<a.size();++j)y+=a[j]*b[j];return y;}
++ static void push(std::vector<float>&v,float x){r49::v[7]+=(v.size()-1)*4;for(size_t j=v.size()-1;j;--j)v[j]=v[j-1];v[0]=x;}
++ static float dot(const std::vector<float>&a,const std::vector<float>&b){++r49::v[2000+a.size()];float y=0;for(size_t j=0;j<a.size();++j)y+=a[j]*b[j];return y;}
+ public:
+  uint64_t baseMAC=0,directMAC=0,fallback=0,frames=0,admittedFallback=0,omitted=0,drainFrames=0;
+  void configure(const std::vector<float>&d,const std::vector<float>&g,unsigned f,unsigned interpolationSupport){if(d.empty()||g.empty()||!f||!interpolationSupport||interpolationSupport>g.size())throw std::invalid_argument("dimensions");d_=d;g_=g;f_=f;uSupport_=interpolationSupport;dHorizon_=unsigned((d.size()+f-1)/f);base_.resize(g.size());history_.resize(d.size());events_.configure(d,f);reset();}
+- bool copySignalStateFrom(const BoundedSparseComposition& o){if(d_.empty()||f_!=o.f_||uSupport_!=o.uSupport_||d_!=o.d_||g_!=o.g_)return false;if(!events_.copySignalStateFrom(o.events_))return false;std::copy(o.base_.begin(),o.base_.end(),base_.begin());std::copy(o.history_.begin(),o.history_.end(),history_.begin());drain_=o.drain_;return true;}
+- void reset(){std::fill(base_.begin(),base_.end(),0);std::fill(history_.begin(),history_.end(),0);events_.reset();baseMAC=directMAC=fallback=frames=admittedFallback=omitted=drainFrames=drain_=0;}
++ bool copySignalStateFrom(const BoundedSparseComposition& o){if(d_.empty()||f_!=o.f_||uSupport_!=o.uSupport_||d_!=o.d_||g_!=o.g_)return false;if(!events_.copySignalStateFrom(o.events_))return false;r49::v[8]+=(base_.size()+history_.size())*4;std::copy(o.base_.begin(),o.base_.end(),base_.begin());std::copy(o.history_.begin(),o.history_.end(),history_.begin());drain_=o.drain_;return true;}
++ void reset(){++r49::v[9];r49::v[10]+=(base_.size()+history_.size())*4;std::fill(base_.begin(),base_.end(),0);std::fill(history_.begin(),history_.end(),0);events_.reset();baseMAC=directMAC=fallback=frames=admittedFallback=omitted=drainFrames=drain_=0;}
+  float process(float x,const float*up,const float*clipped,float maximum){
+   push(base_,x);bool baseSafe=f_!=2,uSafe=true;for(size_t j=0;j<base_.size();++j){bool ok=std::isfinite(base_[j])&&std::abs(base_[j])<=maximum;baseSafe=baseSafe&&ok;if(j<uSupport_)uSafe=uSafe&&ok;}
+   // The residual queue must never receive nonfinite/unsafe input. Missing events
+@@ -18,8 +18,8 @@
+   bool admit=uSafe;for(unsigned p=0;p<f_;++p)admit=admit&&std::isfinite(up[p])&&std::isfinite(clipped[p])&&std::isfinite(clipped[p]-up[p]);
+   if(!admit)drain_=dHorizon_;else if(drain_)--drain_;
+   bool safe=baseSafe&&drain_==0;if(drain_)++drainFrames;
+-  float linear=0;if(safe){linear=dot(base_,g_);baseMAC+=g_.size();}else ++fallback;
+-  float y=0;for(unsigned p=0;p<f_;++p){push(history_,clipped[p]);float correction=0;float residual=admit?clipped[p]-up[p]:0;if(!admit)++omitted;else if(!safe&&residual!=0)++admittedFallback;bool emit=events_.push(residual,correction);if(emit){if(safe)y=linear+correction;else {y=dot(history_,d_);directMAC+=d_.size();}}}++frames;return y;
++  float linear=0;if(safe){linear=dot(base_,g_);baseMAC+=g_.size();}else {++fallback;++r49::v[11];}
++  float y=0;for(unsigned p=0;p<f_;++p){push(history_,clipped[p]);float correction=0;float residual=admit?clipped[p]-up[p]:0;if(!admit){++omitted;++r49::v[12];}else if(!safe&&residual!=0)++admittedFallback;bool emit=events_.push(residual,correction);if(emit){if(safe)y=linear+correction;else {y=dot(history_,d_);directMAC+=d_.size();}}}++r49::v[13];++frames;return y;
+  }
+  uint64_t eventMAC()const{return events_.macs();}uint64_t eventCount()const{return events_.events();}
+ };
+--- guardband/runtime_sparse_event_decimator.hpp
++++ guardband/runtime_sparse_event_decimator.hpp
+@@ -1,4 +1,5 @@
+ #pragma once
++#include "runtime_operation_counters.hpp"
+ #include <vector>
+ #include <algorithm>
+ #include <cstdint>
+@@ -12,13 +13,13 @@
+   if(b.empty()||!factor)throw std::invalid_argument("empty FIR or zero factor");
+   b_=b;f_=factor;pending_.assign((b.size()+factor-1)/factor+1,0);reset();
+  }
+- bool copySignalStateFrom(const SparseEventDecimator& o){if(b_.empty()||f_!=o.f_||b_!=o.b_||pending_.size()!=o.pending_.size())return false;std::copy(o.pending_.begin(),o.pending_.end(),pending_.begin());t_=o.t_;return true;}
+- void reset(){std::fill(pending_.begin(),pending_.end(),0);t_=macs_=events_=0;}
++ bool copySignalStateFrom(const SparseEventDecimator& o){if(b_.empty()||f_!=o.f_||b_!=o.b_||pending_.size()!=o.pending_.size())return false;r49::v[14]+=pending_.size()*4;std::copy(o.pending_.begin(),o.pending_.end(),pending_.begin());t_=o.t_;return true;}
++ void reset(){++r49::v[15];r49::v[16]+=pending_.size()*4;std::fill(pending_.begin(),pending_.end(),0);t_=macs_=events_=0;}
+  // No allocations. Caller supplies finite, bounded residuals. No implicit threshold.
+  bool push(float residual,float& output){
+-  if(residual!=0){++events_;unsigned phase=unsigned((f_-t_%f_)%f_);
++  ++r49::v[17];if(residual!=0){++r49::v[18];++events_;unsigned phase=unsigned((f_-t_%f_)%f_);
+    for(std::size_t k=phase;k<b_.size();k+=f_){
+-    pending_[((t_+k)/f_)%pending_.size()]+=residual*b_[k];++macs_;
++    pending_[((t_+k)/f_)%pending_.size()]+=residual*b_[k];++macs_;++r49::v[19];
+    }
+   }
+   bool emits=t_%f_==0;
+--- guardband/LimiterIsland.h
++++ guardband/LimiterIsland.h
+@@ -62,7 +62,7 @@
+                 if(c==1 && equalSinceReset){
+                     bool copied=linearOnly?fused[1].copySignalStateFrom(fused[0]):
+                         (up[1].copySignalStateFrom(up[0])&&down[1].copySignalStateFrom(down[0]));
+-                    if(copied){sharedFrames+=count;std::copy(output[0].begin(),output[0].begin()+count,output[1].begin());continue;}
++                    if(copied){r49::v[22]+=count;r49::v[23]+=count*4;sharedFrames+=count;std::copy(output[0].begin(),output[0].begin()+count,output[1].begin());continue;}
+                     equalSinceReset=false;
+                 }
+                 std::array<float,64> in{};std::array<float,512> hi{};
+@@ -88,11 +88,11 @@
+     double sampleRate=48000,interpolationBound=1;
+     std::uint64_t safeFrames=0,replayFrames=0,switches=0,safetyUpshifts=0;
+     std::array<std::uint64_t,4> selectedFrames{};
+-    void warm(int target) {
++    void warm(int target) {++r49::v[20];
+ #ifndef FATSTACK_ISLAND_SHADOW
+         if(target){auto& path=paths[std::size_t(target-1)];path.reset();
+             const auto first=std::max(epochStart,cursor>64?cursor-64:std::uint64_t(0));
+-            if(cursor>first){path.render(history,first,int(cursor-first));replayFrames+=cursor-first;}
++            if(cursor>first){r49::v[21]+=cursor-first;path.render(history,first,int(cursor-first));replayFrames+=cursor-first;}
+         }
+ #else
+         (void)target;
+@@ -138,7 +138,7 @@
+ public:
+     void reserve(int capacity){for(auto& v:output)v.resize(std::size_t(capacity));}
+     void prepare(int capacity,double rate){sampleRate=rate;interpolationBound=1;for(int i=0;i<6;++i){paths[std::size_t(i)].linearOnly=i>=3;paths[std::size_t(i)].configure(2<<(i%3));interpolationBound=std::max(interpolationBound,paths[std::size_t(i)].interpolationL1);}reserve(capacity);reset(0);}
+-    void reset(int initial){history={};cursor=epochStart=0;mode=previous=requested=ceiling=initial;
++    void reset(int initial){++r49::v[24];history={};cursor=epochStart=0;mode=previous=requested=ceiling=initial;
+ #ifdef FATSTACK_ISLAND_AUTO
+         if(initial)mode=previous=initial;
+ #endif
+--- /dev/null
++++ runtime_operation_counters.hpp
+@@ -0,0 +1,4 @@
++#pragma once
++#include <cstdint>
++#include <cstdio>
++namespace r49 {inline std::uint64_t v[4096]{};inline void clear(){for(auto&x:v)x=0;}inline void dump(){for(int i=0;i<4096;++i)if(v[i])std::fprintf(stderr,"R49 %d %llu\n",i,(unsigned long long)v[i]);}}
+--- /dev/null
++++ runtime_operation_counters.hpp
+@@ -0,0 +1,4 @@
++#pragma once
++#include <cstdint>
++#include <cstdio>
++namespace r49 {inline std::uint64_t v[4096]{};inline void clear(){for(auto&x:v)x=0;}inline void dump(){for(int i=0;i<4096;++i)if(v[i])std::fprintf(stderr,"R49 %d %llu\n",i,(unsigned long long)v[i]);}}

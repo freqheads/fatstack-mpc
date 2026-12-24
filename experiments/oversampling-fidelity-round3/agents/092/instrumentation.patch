@@ -1,0 +1,370 @@
+--- contiguous/runtime_cmsis_fir_f32.hpp
++++ contiguous/runtime_cmsis_fir_f32.hpp
+@@ -1,4 +1,5 @@
+ #pragma once
++#include "runtime_operation_counters.hpp"
+ // Optional dependency: compile/link CMSIS-DSP's f32 FIR + decimator kernels
+ // and initialization functions with the SAME ARM_MATH_NEON definition as here.
+ #include "runtime_fir_f32.hpp"
+@@ -45,7 +46,7 @@
+         if(reversed_.empty() || count>maximum_ || count%stride_)return false;
+         if(!count)return true;
+         if(!input || !output)return false;
+-        if(stride_==1)arm_fir_f32(&fir_,input,output,uint32_t(count));
++        r92::add(r92::fir_calls);r92::add(r92::fir_inputs,count);r92::add(r92::fir_outputs,count/stride_);r92::add(r92::fir_nominal_macs,(count/stride_)*(reversed_.size()-4));r92::add(r92::fir_history_copy_model_bytes,(reversed_.size()-5)*sizeof(float));if(stride_==1)arm_fir_f32(&fir_,input,output,uint32_t(count));
+         else arm_fir_decimate_f32(&decimator_,input,output,uint32_t(count));
+         return true;
+     }
+--- contiguous/runtime_bounded_sparse_composition.hpp
++++ contiguous/runtime_bounded_sparse_composition.hpp
+@@ -25,14 +25,14 @@
+  void reset(){linear_.reset();baseHead_=historyHead_=baseInvalid_=upInvalid_=0;maximum_=std::numeric_limits<float>::quiet_NaN();std::fill(base_.begin(),base_.end(),0);std::fill(history_.begin(),history_.end(),0);events_.reset();baseMAC=directMAC=fallback=frames=admittedFallback=omitted=drainFrames=drain_=0;}
+  float processPrepared(float x,const float*up,const float*clipped,float maximum,float prepared){
+   if(!(maximum==maximum_)){maximum_=maximum;baseInvalid_=upInvalid_=0;for(size_t j=0;j<g_.size();++j){const bool invalid=!valid(base_[baseHead_+j],maximum);baseInvalid_+=invalid;if(j<uSupport_)upInvalid_+=invalid;}}
+-  const auto next=baseHead_?baseHead_-1:g_.size()-1;const bool invalid=!valid(x,maximum);
++  r92::add(r92::sparse_base_mirror_writes,2);const auto next=baseHead_?baseHead_-1:g_.size()-1;const bool invalid=!valid(x,maximum);
+   upInvalid_-=!valid(base_[baseHead_+uSupport_-1],maximum);baseInvalid_-=!valid(base_[next],maximum);baseInvalid_+=invalid;upInvalid_+=invalid;baseHead_=next;base_[next]=base_[next+g_.size()]=x;
+   const bool baseSafe=f_!=2&&baseInvalid_==0;bool admit=upInvalid_==0;
+   for(unsigned p=0;p<f_;++p)admit=admit&&std::isfinite(up[p])&&std::isfinite(clipped[p])&&std::isfinite(clipped[p]-up[p]);
+   if(!admit)drain_=dHorizon_;else if(drain_)--drain_;const bool safe=baseSafe&&drain_==0;if(drain_)++drainFrames;
+   float linear=0;if(safe){linear=prepared;baseMAC+=g_.size();}else ++fallback;float y=0;
+-  for(unsigned p=0;p<f_;++p){historyHead_=historyHead_?historyHead_-1:d_.size()-1;history_[historyHead_]=history_[historyHead_+d_.size()]=clipped[p];float correction=0;const float residual=admit?clipped[p]-up[p]:0;if(!admit)++omitted;else if(!safe&&residual!=0)++admittedFallback;
+-   if(events_.push(residual,correction)){if(safe)y=linear+correction;else{y=0;for(size_t j=0;j<d_.size();++j)y+=history_[historyHead_+j]*d_[j];directMAC+=d_.size();}}}
++  for(unsigned p=0;p<f_;++p){r92::add(r92::sparse_hi_mirror_writes,2);historyHead_=historyHead_?historyHead_-1:d_.size()-1;history_[historyHead_]=history_[historyHead_+d_.size()]=clipped[p];float correction=0;const float residual=admit?clipped[p]-up[p]:0;if(!admit)++omitted;else if(!safe&&residual!=0)++admittedFallback;
++   if(events_.push(residual,correction)){if(safe)y=linear+correction;else{y=0;for(size_t j=0;j<d_.size();++j)y+=history_[historyHead_+j]*d_[j];r92::add(r92::sparse_direct_macs,d_.size());directMAC+=d_.size();}}}
+   ++frames;return y;
+  }
+  uint64_t eventMAC()const{return events_.macs();}uint64_t eventCount()const{return events_.events();}
+--- contiguous/runtime_sparse_event_decimator.hpp
++++ contiguous/runtime_sparse_event_decimator.hpp
+@@ -1,4 +1,5 @@
+ #pragma once
++#include "runtime_operation_counters.hpp"
+ #include <vector>
+ #include <algorithm>
+ #include <cstdint>
+@@ -30,8 +31,8 @@
+  }
+  void reset(){std::fill(pending_.begin(),pending_.end(),0);t_=macs_=events_=0;phase_=0;head_=0;}
+  bool push(float residual,float&output){
+-  if(residual!=0){++events_;const auto&c=coefficients_[phase_?f_-phase_:0];std::size_t first=head_+(phase_?1:0);if(first==pending_.size())first=0;
+-   const auto n=std::min(c.size(),pending_.size()-first);add(pending_.data()+first,c.data(),n,residual);if(n<c.size())add(pending_.data(),c.data()+n,c.size()-n,residual);macs_+=c.size();}
++  r92::add(r92::sparse_event_push);if(residual!=0){r92::add(r92::sparse_nonzero_events);++events_;const auto&c=coefficients_[phase_?f_-phase_:0];std::size_t first=head_+(phase_?1:0);if(first==pending_.size())first=0;
++   const auto n=std::min(c.size(),pending_.size()-first);add(pending_.data()+first,c.data(),n,residual);if(n<c.size())add(pending_.data(),c.data()+n,c.size()-n,residual);r92::add(r92::sparse_event_macs,c.size());macs_+=c.size();}
+   const bool emit=phase_==0;if(emit){output=pending_[head_];pending_[head_]=0;}
+   if(++phase_==f_){phase_=0;if(++head_==pending_.size())head_=0;}if(++t_==0){phase_=0;head_=0;}return emit;
+  }
+--- contiguous/runtime_hermite_tanh_block.hpp
++++ contiguous/runtime_hermite_tanh_block.hpp
+@@ -1,4 +1,5 @@
+ #pragma once
++#include "runtime_operation_counters.hpp"
+ #include <dsp_lab/runtime_tanh_lut.hpp>
+ #include <array>
+ #include <cmath>
+@@ -22,19 +23,19 @@
+   }
+  }
+  float operator()(float input) const noexcept {
+-  const float x=std::abs(input);if(!(x<10.f))return std::tanh(input);
++  r92::add(r92::hermite_scalar_tanh);const float x=std::abs(input);if(!(x<10.f))return std::tanh(input);
+   float pos=x*(float(Cells)/10.f);unsigned index=std::min(unsigned(pos),Cells-1);float t=pos-float(index);const auto& c=table_[index];
+   return std::copysign(std::fma(t,std::fma(t,std::fma(t,c[3],c[2]),c[1]),c[0]),input);
+  }
+  void softClip(float* values,std::size_t count,float knee) const noexcept {
+-  knee=std::isfinite(knee)?std::clamp(knee,0.f,1.f):1.f;const float span=1.f-knee;std::size_t i=0;
++  r92::add(r92::hermite_block_inputs,count);knee=std::isfinite(knee)?std::clamp(knee,0.f,1.f):1.f;const float span=1.f-knee;std::size_t i=0;
+ #if defined(__aarch64__)
+   if(span>0.f){const auto zero=vdupq_n_f32(0.f),one=vdupq_n_f32(1.f),k=vdupq_n_f32(knee),s=vdupq_n_f32(span);
+-   for(;i+4<=count;i+=4){auto input=vld1q_f32(values+i);input=vbslq_f32(vceqq_f32(input,input),input,zero);
++   for(;i+4<=count;i+=4){r92::add(r92::hermite_vector_groups);auto input=vld1q_f32(values+i);input=vbslq_f32(vceqq_f32(input,input),input,zero);
+     auto magnitude=vabsq_f32(input);auto signs=vandq_u32(vreinterpretq_u32_f32(input),vdupq_n_u32(0x80000000u));
+     input=vbslq_f32(vcgtq_f32(magnitude,vdupq_n_f32(std::numeric_limits<float>::max())),vreinterpretq_f32_u32(vorrq_u32(signs,vdupq_n_u32(0x7f7fffffu))),input);
+     magnitude=vabsq_f32(input);if(vmaxvq_f32(magnitude)<=knee){vst1q_f32(values+i,input);continue;}
+-    auto above=vdivq_f32(vsubq_f32(magnitude,k),s),a=vminq_f32(vmaxq_f32(above,zero),vdupq_n_f32(10.f));
++    r92::add(r92::hermite_vector_polynomial_lanes,4);auto above=vdivq_f32(vsubq_f32(magnitude,k),s),a=vminq_f32(vmaxq_f32(above,zero),vdupq_n_f32(10.f));
+     auto pos=vmulq_n_f32(a,float(Cells)/10.f);auto idx=vminq_u32(vcvtq_u32_f32(pos),vdupq_n_u32(Cells-1));auto t=vsubq_f32(pos,vcvtq_f32_u32(idx));
+     unsigned indices[4];vst1q_u32(indices,idx);
+     auto r0=vld1q_f32(table_[indices[0]].data()),r1=vld1q_f32(table_[indices[1]].data()),r2=vld1q_f32(table_[indices[2]].data()),r3=vld1q_f32(table_[indices[3]].data());
+--- contiguous/runtime_tanh_lut.hpp
++++ contiguous/runtime_tanh_lut.hpp
+@@ -1,4 +1,5 @@
+ #pragma once
++#include "runtime_operation_counters.hpp"
+ #include <array>
+ #include <cmath>
+ #include <algorithm>
+@@ -11,7 +12,7 @@
+ public:
+     CubicTanhLut() noexcept { for(unsigned i=0;i<=N;++i){double t=std::tanh(double(i)*10./N);value[i]=float(t);slope[i]=float((1.-t*t)*10./N);} }
+     float operator()(float input) const noexcept {
+-        float x=std::abs(input);if constexpr(SaturateFloatPlateau){if(x>=10.f)return std::copysign(1.f,input);}
++        r92::add(r92::lut_scalar_tanh);float x=std::abs(input);if constexpr(SaturateFloatPlateau){if(x>=10.f)return std::copysign(1.f,input);}
+         if(!(x<10.f))return std::tanh(input);
+         float pos=x*(float(N)/10.f);unsigned i=std::min(unsigned(pos),N-1);float t=pos-float(i);
+         float a=value[i], b=value[i+1],c=slope[i],d=slope[i+1];
+--- contiguous/LimiterIsland.h
++++ contiguous/LimiterIsland.h
+@@ -69,10 +69,10 @@
+                     if(copied){sharedFrames+=count;copiedSamples+=count;std::copy(output[0].begin(),output[0].begin()+count,output[1].begin());continue;}
+                     equalSinceReset=false;
+                 }
+-                std::array<float,64> in{};std::array<float,512> hi{};
++                r92::add(r92::path_channel_frames,count);std::array<float,64> in{};std::array<float,512> hi{};
+                 for(int n=0;n<count;++n)in[n]=history[(start+n)&127].input[c];
+-                if(linearOnly){fused[c].process(in.data(),output[c].data(),std::size_t(count));continue;}
+-                up[c].process(in.data(),hi.data(),std::size_t(count));upSamples+=count*factor;
++                if(linearOnly){r92::add(r92::fused_base_samples,count);fused[c].process(in.data(),output[c].data(),std::size_t(count));continue;}
++                r92::add(r92::up_high_samples,count*factor);up[c].process(in.data(),hi.data(),std::size_t(count));upSamples+=count*factor;
+                 const auto unclipped=hi;clipSamples+=count*factor;
+                 if(constantKnee){
+                     fatstackHermiteBlock.softClip(hi.data(),std::size_t(count*factor),firstKnee);
+@@ -80,7 +80,7 @@
+                     for(int p=0;p<count*factor;++p)
+                         hi[p]=dsp_lab::runtime::softClipWithTanh(hi[p],phaseKnees[p],fatstackIslandTanhTable);
+                 }
+-                if(factor==2){down[c].process(hi.data(),output[c].data(),std::size_t(count*factor));directSamples+=count*factor;}
++                if(factor==2){r92::add(r92::down_high_samples,count*factor);down[c].process(hi.data(),output[c].data(),std::size_t(count*factor));directSamples+=count*factor;}
+                 else {std::array<float,64> linear{};sparse[c].prepareLinear(in.data(),linear.data(),size_t(count));for(int n=0;n<count;++n){auto& b=sparse[c];const std::uint64_t before[]={b.baseMAC,b.directMAC,b.fallback,b.frames,b.admittedFallback,b.omitted,b.drainFrames,b.eventMAC(),b.eventCount()};output[c][n]=b.processPrepared(in[n],unclipped.data()+n*factor,hi.data()+n*factor,8.f,linear[n]);const std::uint64_t after[]={b.baseMAC,b.directMAC,b.fallback,b.frames,b.admittedFallback,b.omitted,b.drainFrames,b.eventMAC(),b.eventCount()};for(int j=0;j<9;++j)sparseWork[j]+=after[j]-before[j];}}
+             }
+         }
+@@ -98,7 +98,7 @@
+ #ifndef FATSTACK_ISLAND_SHADOW
+         if(target){auto& path=paths[std::size_t(target-1)];path.reset();
+             const auto first=std::max(epochStart,cursor>64?cursor-64:std::uint64_t(0));
+-            if(cursor>first){path.render(history,first,int(cursor-first));replayFrames+=cursor-first;}
++            if(cursor>first){r92::add(r92::replay_base_frames,cursor-first);path.render(history,first,int(cursor-first));replayFrames+=cursor-first;}
+         }
+ #else
+         (void)target;
+@@ -107,10 +107,10 @@
+ #ifdef FATSTACK_ISLAND_AUTO
+     void automatic(const double* left,const double* right,const float* knees,int count) {
+         if(ceiling==0){requested=0;safeFrames=0;return;}
+-        double peak=0;float knee=1;
++        r92::add(r92::detector_frames,count);double peak=0;float knee=1;
+         // Bound every interpolation phase over current and recent limiter inputs.
+         //64 input frames cover the combined FIR support;80 also cover knee delay.
+-        for(std::uint64_t back=1;back<=std::min<std::uint64_t>(80,cursor);++back){const auto& f=history[(cursor-back)&127];peak=std::max(peak,std::max(std::abs(f.input[0]),std::abs(f.input[1])));knee=std::min(knee,f.knee);}
++        for(std::uint64_t back=1;back<=std::min<std::uint64_t>(80,cursor);++back){r92::add(r92::detector_history_visits);const auto& f=history[(cursor-back)&127];peak=std::max(peak,std::max(std::abs(f.input[0]),std::abs(f.input[1])));knee=std::min(knee,f.knee);}
+         for(int n=0;n<count;++n){peak=std::max(peak,std::max(std::abs(left[n]),std::abs(right[n])));knee=std::min(knee,knees[n]);}
+         const bool linear=peak*interpolationBound<double(knee)*.98;
+         safeFrames=linear?safeFrames+std::uint64_t(count):0;
+@@ -128,7 +128,7 @@
+     float value(int selected,int channel,int n,std::uint64_t start)const {
+         const auto& delayed=history[(start+std::uint64_t(n)-32)&127];
+         if(selected==0){
+-            const double clipped=delayed.active?fatstackDynamics::softClip(float(delayed.input[channel]),delayed.knee):delayed.input[channel];
++            r92::add(r92::native_scalar_values);const double clipped=delayed.active?fatstackDynamics::softClip(float(delayed.input[channel]),delayed.knee):delayed.input[channel];
+             const double post=delayed.post?fatstackDynamics::multiply(float(clipped),fatstackMath::decibels(-.1f)):clipped;
+             return float(post*delayed.gain);
+         }
+@@ -170,7 +170,7 @@
+ #endif
+         change();
+         selectedFrames[std::size_t(mode>3?mode-3:mode)]+=std::uint64_t(count);
+-        for(int n=0;n<count;++n){auto& f=history[(cursor+std::uint64_t(n))&127];f.input[0]=left[n];f.input[1]=right[n];f.legacy[0]=legacyL[n];f.legacy[1]=legacyR[n];f.knee=knees[n];f.gain=gains[n];f.active=active;f.post=post;}
++        r92::add(r92::history_frame_writes,count);for(int n=0;n<count;++n){auto& f=history[(cursor+std::uint64_t(n))&127];f.input[0]=left[n];f.input[1]=right[n];f.legacy[0]=legacyL[n];f.legacy[1]=legacyR[n];f.knee=knees[n];f.gain=gains[n];f.active=active;f.post=post;}
+ #ifdef FATSTACK_ISLAND_SHADOW
+         for(auto& path:paths)path.render(history,cursor,count);
+ #else
+@@ -180,7 +180,7 @@
+         for(int n=0;n<count;++n){const double fade=remaining?1-double(remaining)/fadeFrames:1;
+             for(int c=0;c<2;++c){const float y=value(mode,c,n,cursor);
+                 output[c][std::size_t(writeOffset+n)]=remaining?float(value(previous,c,n,cursor)*(1-fade)+y*fade):y;}
+-            if(remaining)--remaining;
++            if(remaining){r92::add(r92::fade_frames);--remaining;}
+         }
+         cursor+=std::uint64_t(count);writeOffset+=count;
+     }
+--- balanced-contiguous/runtime_cmsis_fir_f32.hpp
++++ balanced-contiguous/runtime_cmsis_fir_f32.hpp
+@@ -1,4 +1,5 @@
+ #pragma once
++#include "runtime_operation_counters.hpp"
+ // Optional dependency: compile/link CMSIS-DSP's f32 FIR + decimator kernels
+ // and initialization functions with the SAME ARM_MATH_NEON definition as here.
+ #include "runtime_fir_f32.hpp"
+@@ -45,7 +46,7 @@
+         if(reversed_.empty() || count>maximum_ || count%stride_)return false;
+         if(!count)return true;
+         if(!input || !output)return false;
+-        if(stride_==1)arm_fir_f32(&fir_,input,output,uint32_t(count));
++        r92::add(r92::fir_calls);r92::add(r92::fir_inputs,count);r92::add(r92::fir_outputs,count/stride_);r92::add(r92::fir_nominal_macs,(count/stride_)*(reversed_.size()-4));r92::add(r92::fir_history_copy_model_bytes,(reversed_.size()-5)*sizeof(float));if(stride_==1)arm_fir_f32(&fir_,input,output,uint32_t(count));
+         else arm_fir_decimate_f32(&decimator_,input,output,uint32_t(count));
+         return true;
+     }
+--- balanced-contiguous/runtime_bounded_sparse_composition.hpp
++++ balanced-contiguous/runtime_bounded_sparse_composition.hpp
+@@ -25,14 +25,14 @@
+  void reset(){linear_.reset();baseHead_=historyHead_=baseInvalid_=upInvalid_=0;maximum_=std::numeric_limits<float>::quiet_NaN();std::fill(base_.begin(),base_.end(),0);std::fill(history_.begin(),history_.end(),0);events_.reset();baseMAC=directMAC=fallback=frames=admittedFallback=omitted=drainFrames=drain_=0;}
+  float processPrepared(float x,const float*up,const float*clipped,float maximum,float prepared){
+   if(!(maximum==maximum_)){maximum_=maximum;baseInvalid_=upInvalid_=0;for(size_t j=0;j<g_.size();++j){const bool invalid=!valid(base_[baseHead_+j],maximum);baseInvalid_+=invalid;if(j<uSupport_)upInvalid_+=invalid;}}
+-  const auto next=baseHead_?baseHead_-1:g_.size()-1;const bool invalid=!valid(x,maximum);
++  r92::add(r92::sparse_base_mirror_writes,2);const auto next=baseHead_?baseHead_-1:g_.size()-1;const bool invalid=!valid(x,maximum);
+   upInvalid_-=!valid(base_[baseHead_+uSupport_-1],maximum);baseInvalid_-=!valid(base_[next],maximum);baseInvalid_+=invalid;upInvalid_+=invalid;baseHead_=next;base_[next]=base_[next+g_.size()]=x;
+   const bool baseSafe=f_!=2&&baseInvalid_==0;bool admit=upInvalid_==0;
+   for(unsigned p=0;p<f_;++p)admit=admit&&std::isfinite(up[p])&&std::isfinite(clipped[p])&&std::isfinite(clipped[p]-up[p]);
+   if(!admit)drain_=dHorizon_;else if(drain_)--drain_;const bool safe=baseSafe&&drain_==0;if(drain_)++drainFrames;
+   float linear=0;if(safe){linear=prepared;baseMAC+=g_.size();}else ++fallback;float y=0;
+-  for(unsigned p=0;p<f_;++p){historyHead_=historyHead_?historyHead_-1:d_.size()-1;history_[historyHead_]=history_[historyHead_+d_.size()]=clipped[p];float correction=0;const float residual=admit?clipped[p]-up[p]:0;if(!admit)++omitted;else if(!safe&&residual!=0)++admittedFallback;
+-   if(events_.push(residual,correction)){if(safe)y=linear+correction;else{y=0;for(size_t j=0;j<d_.size();++j)y+=history_[historyHead_+j]*d_[j];directMAC+=d_.size();}}}
++  for(unsigned p=0;p<f_;++p){r92::add(r92::sparse_hi_mirror_writes,2);historyHead_=historyHead_?historyHead_-1:d_.size()-1;history_[historyHead_]=history_[historyHead_+d_.size()]=clipped[p];float correction=0;const float residual=admit?clipped[p]-up[p]:0;if(!admit)++omitted;else if(!safe&&residual!=0)++admittedFallback;
++   if(events_.push(residual,correction)){if(safe)y=linear+correction;else{y=0;for(size_t j=0;j<d_.size();++j)y+=history_[historyHead_+j]*d_[j];r92::add(r92::sparse_direct_macs,d_.size());directMAC+=d_.size();}}}
+   ++frames;return y;
+  }
+  uint64_t eventMAC()const{return events_.macs();}uint64_t eventCount()const{return events_.events();}
+--- balanced-contiguous/runtime_sparse_event_decimator.hpp
++++ balanced-contiguous/runtime_sparse_event_decimator.hpp
+@@ -1,4 +1,5 @@
+ #pragma once
++#include "runtime_operation_counters.hpp"
+ #include <vector>
+ #include <algorithm>
+ #include <cstdint>
+@@ -30,8 +31,8 @@
+  }
+  void reset(){std::fill(pending_.begin(),pending_.end(),0);t_=macs_=events_=0;phase_=0;head_=0;}
+  bool push(float residual,float&output){
+-  if(residual!=0){++events_;const auto&c=coefficients_[phase_?f_-phase_:0];std::size_t first=head_+(phase_?1:0);if(first==pending_.size())first=0;
+-   const auto n=std::min(c.size(),pending_.size()-first);add(pending_.data()+first,c.data(),n,residual);if(n<c.size())add(pending_.data(),c.data()+n,c.size()-n,residual);macs_+=c.size();}
++  r92::add(r92::sparse_event_push);if(residual!=0){r92::add(r92::sparse_nonzero_events);++events_;const auto&c=coefficients_[phase_?f_-phase_:0];std::size_t first=head_+(phase_?1:0);if(first==pending_.size())first=0;
++   const auto n=std::min(c.size(),pending_.size()-first);add(pending_.data()+first,c.data(),n,residual);if(n<c.size())add(pending_.data(),c.data()+n,c.size()-n,residual);r92::add(r92::sparse_event_macs,c.size());macs_+=c.size();}
+   const bool emit=phase_==0;if(emit){output=pending_[head_];pending_[head_]=0;}
+   if(++phase_==f_){phase_=0;if(++head_==pending_.size())head_=0;}if(++t_==0){phase_=0;head_=0;}return emit;
+  }
+--- balanced-contiguous/runtime_hermite_tanh_block.hpp
++++ balanced-contiguous/runtime_hermite_tanh_block.hpp
+@@ -1,4 +1,5 @@
+ #pragma once
++#include "runtime_operation_counters.hpp"
+ #include <dsp_lab/runtime_tanh_lut.hpp>
+ #include <array>
+ #include <cmath>
+@@ -22,19 +23,19 @@
+   }
+  }
+  float operator()(float input) const noexcept {
+-  const float x=std::abs(input);if(!(x<10.f))return std::tanh(input);
++  r92::add(r92::hermite_scalar_tanh);const float x=std::abs(input);if(!(x<10.f))return std::tanh(input);
+   float pos=x*(float(Cells)/10.f);unsigned index=std::min(unsigned(pos),Cells-1);float t=pos-float(index);const auto& c=table_[index];
+   return std::copysign(std::fma(t,std::fma(t,std::fma(t,c[3],c[2]),c[1]),c[0]),input);
+  }
+  void softClip(float* values,std::size_t count,float knee) const noexcept {
+-  knee=std::isfinite(knee)?std::clamp(knee,0.f,1.f):1.f;const float span=1.f-knee;std::size_t i=0;
++  r92::add(r92::hermite_block_inputs,count);knee=std::isfinite(knee)?std::clamp(knee,0.f,1.f):1.f;const float span=1.f-knee;std::size_t i=0;
+ #if defined(__aarch64__)
+   if(span>0.f){const auto zero=vdupq_n_f32(0.f),one=vdupq_n_f32(1.f),k=vdupq_n_f32(knee),s=vdupq_n_f32(span);
+-   for(;i+4<=count;i+=4){auto input=vld1q_f32(values+i);input=vbslq_f32(vceqq_f32(input,input),input,zero);
++   for(;i+4<=count;i+=4){r92::add(r92::hermite_vector_groups);auto input=vld1q_f32(values+i);input=vbslq_f32(vceqq_f32(input,input),input,zero);
+     auto magnitude=vabsq_f32(input);auto signs=vandq_u32(vreinterpretq_u32_f32(input),vdupq_n_u32(0x80000000u));
+     input=vbslq_f32(vcgtq_f32(magnitude,vdupq_n_f32(std::numeric_limits<float>::max())),vreinterpretq_f32_u32(vorrq_u32(signs,vdupq_n_u32(0x7f7fffffu))),input);
+     magnitude=vabsq_f32(input);if(vmaxvq_f32(magnitude)<=knee){vst1q_f32(values+i,input);continue;}
+-    auto above=vdivq_f32(vsubq_f32(magnitude,k),s),a=vminq_f32(vmaxq_f32(above,zero),vdupq_n_f32(10.f));
++    r92::add(r92::hermite_vector_polynomial_lanes,4);auto above=vdivq_f32(vsubq_f32(magnitude,k),s),a=vminq_f32(vmaxq_f32(above,zero),vdupq_n_f32(10.f));
+     auto pos=vmulq_n_f32(a,float(Cells)/10.f);auto idx=vminq_u32(vcvtq_u32_f32(pos),vdupq_n_u32(Cells-1));auto t=vsubq_f32(pos,vcvtq_f32_u32(idx));
+     unsigned indices[4];vst1q_u32(indices,idx);
+     auto r0=vld1q_f32(table_[indices[0]].data()),r1=vld1q_f32(table_[indices[1]].data()),r2=vld1q_f32(table_[indices[2]].data()),r3=vld1q_f32(table_[indices[3]].data());
+--- balanced-contiguous/runtime_tanh_lut.hpp
++++ balanced-contiguous/runtime_tanh_lut.hpp
+@@ -1,4 +1,5 @@
+ #pragma once
++#include "runtime_operation_counters.hpp"
+ #include <array>
+ #include <cmath>
+ #include <algorithm>
+@@ -11,7 +12,7 @@
+ public:
+     CubicTanhLut() noexcept { for(unsigned i=0;i<=N;++i){double t=std::tanh(double(i)*10./N);value[i]=float(t);slope[i]=float((1.-t*t)*10./N);} }
+     float operator()(float input) const noexcept {
+-        float x=std::abs(input);if constexpr(SaturateFloatPlateau){if(x>=10.f)return std::copysign(1.f,input);}
++        r92::add(r92::lut_scalar_tanh);float x=std::abs(input);if constexpr(SaturateFloatPlateau){if(x>=10.f)return std::copysign(1.f,input);}
+         if(!(x<10.f))return std::tanh(input);
+         float pos=x*(float(N)/10.f);unsigned i=std::min(unsigned(pos),N-1);float t=pos-float(i);
+         float a=value[i], b=value[i+1],c=slope[i],d=slope[i+1];
+--- balanced-contiguous/LimiterIsland.h
++++ balanced-contiguous/LimiterIsland.h
+@@ -69,9 +69,9 @@
+                     if(copied){sharedFrames+=count;copiedSamples+=count;std::copy(output[0].begin(),output[0].begin()+count,output[1].begin());continue;}
+                     equalSinceReset=false;
+                 }
+-                std::array<float,64> in{};std::array<float,512> hi{};
++                r92::add(r92::path_channel_frames,count);std::array<float,64> in{};std::array<float,512> hi{};
+                 for(int n=0;n<count;++n)in[n]=history[(start+n)&127].input[c];
+-                up[c].process(in.data(),hi.data(),std::size_t(count));upSamples+=count*factor;
++                r92::add(r92::up_high_samples,count*factor);up[c].process(in.data(),hi.data(),std::size_t(count));upSamples+=count*factor;
+                 const auto unclipped=hi;clipSamples+=count*factor;
+                 if(constantKnee){
+                     fatstackHermiteBlock.softClip(hi.data(),std::size_t(count*factor),firstKnee);
+@@ -79,7 +79,7 @@
+                     for(int p=0;p<count*factor;++p)
+                         hi[p]=dsp_lab::runtime::softClipWithTanh(hi[p],phaseKnees[p],fatstackIslandTanhTable);
+                 }
+-                if(factor==2){down[c].process(hi.data(),output[c].data(),std::size_t(count*factor));directSamples+=count*factor;}
++                if(factor==2){r92::add(r92::down_high_samples,count*factor);down[c].process(hi.data(),output[c].data(),std::size_t(count*factor));directSamples+=count*factor;}
+                 else {std::array<float,64> linear{};sparse[c].prepareLinear(in.data(),linear.data(),size_t(count));for(int n=0;n<count;++n){auto& b=sparse[c];const std::uint64_t before[]={b.baseMAC,b.directMAC,b.fallback,b.frames,b.admittedFallback,b.omitted,b.drainFrames,b.eventMAC(),b.eventCount()};output[c][n]=b.processPrepared(in[n],unclipped.data()+n*factor,hi.data()+n*factor,8.f,linear[n]);const std::uint64_t after[]={b.baseMAC,b.directMAC,b.fallback,b.frames,b.admittedFallback,b.omitted,b.drainFrames,b.eventMAC(),b.eventCount()};for(int j=0;j<9;++j)sparseWork[j]+=after[j]-before[j];}}
+             }
+         }
+@@ -100,7 +100,7 @@
+ #ifndef FATSTACK_ISLAND_SHADOW
+         if(target && target<4){auto& path=paths[std::size_t(target-1)];path.reset();
+             const auto first=std::max(epochStart,cursor>64?cursor-64:std::uint64_t(0));
+-            if(cursor>first){path.render(history,first,int(cursor-first));replayFrames+=cursor-first;}
++            if(cursor>first){r92::add(r92::replay_base_frames,cursor-first);path.render(history,first,int(cursor-first));replayFrames+=cursor-first;}
+         }
+ #else
+         (void)target;
+@@ -114,7 +114,7 @@
+         if(!queuesDirty)return;
+         peakWindow.reset();kneeWindow.reset();
+         const auto first=cursor>80?cursor-80:std::uint64_t(0);
+-        for(auto t=first;t<cursor;++t){const auto& f=history[t&127];
++        for(auto t=first;t<cursor;++t){r92::add(r92::detector_history_visits);const auto& f=history[t&127];
+             peakWindow.push(std::max(std::abs(f.input[0]),std::abs(f.input[1])));kneeWindow.push(f.knee);}
+         queuesDirty=false;++rebuilds;
+     }
+@@ -122,7 +122,7 @@
+         if(remaining||mode<4||mode!=ceiling+3||requested!=mode||
+            safeFrames<std::uint64_t(sampleRate*.25)||safeFrames<81||cursor<80)return false;
+         double peak=0;float knee=1;
+-        for(auto t=cursor-80;t<cursor;++t){const auto& f=history[t&127];
++        for(auto t=cursor-80;t<cursor;++t){r92::add(r92::detector_history_visits);const auto& f=history[t&127];
+             if(!std::isfinite(f.input[0])||!std::isfinite(f.input[1])||!std::isfinite(f.knee))return false;
+             peak=std::max(peak,std::max(std::abs(f.input[0]),std::abs(f.input[1])));knee=std::min(knee,f.knee);}
+         for(int i=0;i<count;++i){
+@@ -131,7 +131,7 @@
+         return peak*interpolationBound<double(knee)*.98;
+     }
+     struct Observation {bool linear; int request;};
+-    Observation observeFrame(double left,double right,float kneeValue){
++    Observation observeFrame(double left,double right,float kneeValue){r92::add(r92::detector_frames);
+         rebuildQueues();
+         const double peak=peakWindow.push(std::max(std::abs(left),std::abs(right)));
+         const float knee=std::min(1.f,kneeWindow.push(kneeValue));
+@@ -154,7 +154,7 @@
+     float value(int selected,int channel,int n,std::uint64_t start)const {
+         const auto& delayed=history[(start+std::uint64_t(n)-32)&127];
+         if(selected==0 || selected>=4){
+-            const double clipped=delayed.active?fatstackDynamics::softClip(float(delayed.input[channel]),delayed.knee):delayed.input[channel];
++            r92::add(r92::native_scalar_values);const double clipped=delayed.active?fatstackDynamics::softClip(float(delayed.input[channel]),delayed.knee):delayed.input[channel];
+             const double post=delayed.post?fatstackDynamics::multiply(float(clipped),fatstackMath::decibels(-.1f)):clipped;
+             return float(post*delayed.gain);
+         }
+@@ -264,7 +264,7 @@
+ #endif
+         change();
+         selectedFrames[std::size_t(mode>3?mode-3:mode)]+=std::uint64_t(count);
+-        for(int n=0;n<count;++n){auto& f=history[(cursor+std::uint64_t(n))&127];f.input[0]=left[n];f.input[1]=right[n];f.legacy[0]=legacyL[n];f.legacy[1]=legacyR[n];f.knee=knees[n];f.gain=gains[n];f.active=active;f.post=post;}
++        r92::add(r92::history_frame_writes,count);for(int n=0;n<count;++n){auto& f=history[(cursor+std::uint64_t(n))&127];f.input[0]=left[n];f.input[1]=right[n];f.legacy[0]=legacyL[n];f.legacy[1]=legacyR[n];f.knee=knees[n];f.gain=gains[n];f.active=active;f.post=post;}
+ #ifdef FATSTACK_ISLAND_SHADOW
+         for(auto& path:paths)path.render(history,cursor,count);
+ #else
+@@ -274,7 +274,7 @@
+         for(int n=0;n<count;++n){const double fade=remaining?1-double(remaining)/fadeFrames:1;
+             for(int c=0;c<2;++c){const float y=value(mode,c,n,cursor);
+                 output[c][std::size_t(writeOffset+n)]=remaining?float(value(previous,c,n,cursor)*(1-fade)+y*fade):y;}
+-            if(remaining)--remaining;
++            if(remaining){r92::add(r92::fade_frames);--remaining;}
+         }
+         cursor+=std::uint64_t(count);writeOffset+=count;
+     }

@@ -1,0 +1,15 @@
+# Explicit NEON bounded postclip decimator
+
+This private proposal replaces only worker 037's scalar bounded postclip downsampler. Upsampling and fused linear paths remain CMSIS. No production code or dependency pin changes.
+
+`dsp_lab::runtime::NeonBoundedSymmetricFirF32` has the same explicit coefficient, capacity, stride and magnitude-bound inputs as 037. Configuration/reserve/reset occur outside processing. Process allocates nothing and consumes all input, including decimation tails. Input/output are disjoint valid arrays; count must divide stride and fit capacity. Invalid/unconfigured calls return false. Empty copies return false before any null-pointer comparison. Configured copies require identical coefficient bits, bound, stride and capacity and copy signal history only. Reserve preserves history; reset clears history and counters. Caller owns instances and must serialize mutations.
+
+Finite, bitwise mirrored taps (including signed zero), conservative L1 safety and the complete retained-history/current-block magnitude bound enable the symmetric route. Otherwise newest-first ordered multiplication/addition runs and retains all unsafe history. NaN/Inf are not sanitized. Nonfinite arithmetic follows ordered finite-support fallback. The old FLT_MAX pair-overflow witness stays finite through fallback. No exception/trap equivalence is claimed.
+
+On NEON, each four-pair chunk loads four coefficients, four ascending far samples and four near samples. `vrev64` plus `vext` reverses the near vector. Four independent Float32 lanes accumulate `vadd(vmul(...))`, then reduce strictly as `((lane0+lane1)+lane2)+lane3`. Remaining pairs and center accumulate scalarly. With contraction disabled this explicitly uses nonfused operations. Other platforms use the scalar symmetric route. This regrouping changes rounding relative to 037, ordered FIR and CMSIS; exact parity across platforms is not promised. Caller retains denormal/nonfinite/compiler policy; no fast math is introduced.
+
+For each eligible block the safety scan reads history length plus input count. Each output uses three vector loads, two reversal/shuffle instructions, pair add, multiply and add per four pairs, horizontal reduction and any remainder. Runtime scans and reverse/shuffle overhead may outweigh reduced MACs. No speed claim follows from this implementation.
+
+Native and ASAN/UBSAN probes cover 3,024 small tap/stride/count cases, legal zero count, invalid counts, copy/reset/reserve, signed-zero symmetry rejection, non-output unsafe tails, history washout, NaN recovery and FLT_MAX. Actual guardband taps add 36 numeric blocks. Six full stereo wrapper records use original startup/events/tails without fitting at 48 kHz, callback 37, two workloads and selected 2/4/8x. This is a bounded screen, not full qualification or improved quality over 1x. No CPU, hardware or listening result is established.
+
+Run `run.py` with the campaign Python. Disposable staged sources and binaries are in `/private/tmp/fatstack-r3-038`; report hashes retain their identity.

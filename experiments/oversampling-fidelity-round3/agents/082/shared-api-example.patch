@@ -1,0 +1,167 @@
+--- /dev/null
++++ b/examples/runtime_sparse_contract.cpp
+@@ -0,0 +1,83 @@
++// Deterministic numeric contract example; no music or audio files.
++#include <dsp_lab/runtime_bounded_sparse_composition.hpp>
++#include <dsp_lab/runtime_monotonic_window.hpp>
++#include <array>
++#include <cassert>
++#include <cstdlib>
++#include <new>
++#include <iostream>
++#include <type_traits>
++static std::size_t allocations=0;
++void* operator new(std::size_t n){++allocations;if(void*p=std::malloc(n?n:1))return p;throw std::bad_alloc();}
++void* operator new[](std::size_t n){return ::operator new(n);}
++void operator delete(void*p)noexcept{std::free(p);}
++void operator delete[](void*p)noexcept{std::free(p);}
++void operator delete(void*p,std::size_t)noexcept{std::free(p);}
++void operator delete[](void*p,std::size_t)noexcept{std::free(p);}
++using namespace dsp_lab::runtime;
++static unsigned checks=0;
++static void check(bool value){assert(value);++checks;}
++int main(){
++ static_assert(!std::is_copy_constructible<BoundedSparseComposition>::value);
++ // Partial windows, tie eviction, ordinary value copy and reset.
++ MonotonicWindow<int,3> w;check(w.push(4)==4);check(w.push(4)==4);
++ auto wc=w;check(w.push(1)==4);check(w.push(0)==4);check(w.push(-1)==1);
++ check(wc.push(9)==9);w.reset();check(w.push(-7)==-7);
++ MonotonicWindow<int,1,std::less_equal<int>> one;
++ check(one.push(8)==8);check(one.push(-3)==-3);
++ unsigned sparseOutputs=0,compositionOutputs=0;
++ for(unsigned factor:{1u,2u,3u,4u,8u,11u})for(unsigned taps:{1u,3u,17u,67u}){
++  std::vector<float>b(taps);for(unsigned j=0;j<taps;++j)b[j]=float(int(j%7)-3)/16;
++  const auto original=b;
++  SparseEventDecimator a,c;a.configure(b,factor);c.configure(b,factor);
++  b.assign(taps,99); // configure owns its own coefficient copy.
++  std::array<float,4096> history{};
++  const auto before=allocations;
++  for(unsigned n=0;n<history.size();++n){
++   if(n==2111){a.reset();history.fill(0);}
++   const unsigned age=n>=2111?n-2111:n;
++   const float residual=n%7?float(int(n%11)-5)/8:0;history[n]=residual;
++   float output=-123;const bool emitted=a.push(residual,output);
++   check(emitted==(age%factor==0));
++   if(emitted){float expected=0;for(unsigned k=0;k<taps&&k<=age;++k)expected+=history[n-k]*original[k];check(output==expected);++sparseOutputs;}
++   else check(output==-123);
++   if(n==1234){check(c.copySignalStateFrom(a));check(c.events()==0);}
++   else if(n>1234&&n<2111){float other=-123;check(c.push(residual,other)==emitted);check(other==output);}
++  }
++  check(allocations==before);
++ }
++ for(unsigned factor:{1u,2u,3u,4u,8u,11u}){
++  // U is zero insertion, D a high-rate delay of 2*factor samples.
++  // Thus G is a base-rate delay of 2 frames. Output must be clipped[n-2].
++  std::vector<float>d(2*factor+1,0),g(3,0);d.back()=g.back()=1;
++  BoundedSparseComposition a,c;a.configure(d,g,factor,1);c.configure(d,g,factor,1);
++  std::array<float,64> input{},prepared{};
++  std::array<float,2> delayed{};unsigned pos=0;const auto before=allocations;
++  check(a.prepareLinear(nullptr,nullptr,0));
++  check(!a.prepareLinear(nullptr,prepared.data(),1));
++  check(!a.prepareLinear(input.data(),prepared.data(),65));
++  for(unsigned batch=0;batch<40;++batch){
++   if(batch==20){a.reset();delayed.fill(0);pos=0;}
++   unsigned count=1+(batch*37)%64;
++   for(unsigned n=0;n<count;++n)input[n]=float(int((batch*64+n)%17)-8)/16;
++   check(a.prepareLinear(input.data(),prepared.data(),count));
++   for(unsigned n=0;n<count;++n){
++    std::array<float,11>up{},clip{};up[0]=input[n];clip[0]=input[n]>.25f?input[n]*.5f:input[n];
++    const float expected=delayed[pos];delayed[pos]=clip[0];pos=(pos+1)%2;
++    const float y=a.processPrepared(input[n],up.data(),clip.data(),1,prepared[n]);check(y==expected);++compositionOutputs;
++   }
++   check(c.copySignalStateFrom(a));check(c.frames==0);
++   float x=.125f,p=0,q=0;check(c.prepareLinear(&x,&q,1));
++   // Verify copied signal against a separately prepared source, then consume both.
++   check(a.prepareLinear(&x,&p,1));std::array<float,11>up{},clip{};up[0]=clip[0]=x;
++   check(a.processPrepared(x,up.data(),clip.data(),1,p)==c.processPrepared(x,up.data(),clip.data(),1,q));
++   delayed[pos]=x;pos=(pos+1)%2;
++   c.reset();
++  }
++  check(allocations==before);
++ }
++ // Malformed configure throws; recover with a complete successful configure.
++ SparseEventDecimator invalid;bool threw=false;try{invalid.configure({},1);}catch(const std::invalid_argument&){threw=true;}check(threw);
++ invalid.configure({1},1);float y=0;check(invalid.push(.5f,y)&&y==.5f);
++ std::cout<<"{\"checks\":"<<checks<<",\"sparse_outputs\":"<<sparseOutputs<<",\"composition_outputs\":"<<compositionOutputs<<",\"processing_allocations\":0,\"passed\":true}\n";
++}
+--- /dev/null
++++ b/docs/SPARSE_API_AUDIT_EXAMPLE.md
+@@ -0,0 +1,70 @@
++# Private sparse API executable contract supplement
++
++This audit example is `examples/runtime_sparse_contract.cpp`. It is a numeric
++program, with no audio files or CPU measurements. Compile as C++17 with this
++package's include directory and CMSIS-DSP includes; link the f32 FIR,
++initialization, decimator and decimator-initialization objects built using the
++same `ARM_MATH_NEON` definition. Use `-ffp-contract=off -fno-fast-math` for the
++retained exact dyadic oracle. The consuming audit records complete compiler argv.
++
++`MonotonicWindow<T,N,Compare>` has caller-defined units, one push per ordered
++sample and an initially partial window. It introduces no audio delay. It owns
++fixed arrays; ordinary value copies include chronology, whereas reset empties
++it. Nonfinite inputs and counter wrap remain outside its supported contract.
++Its scalar comparator must implement a consistent dominance relation; standard
++maximum/minimum comparators are demonstrated in the existing window test.
++
++`SparseEventDecimator` consumes one high-rate residual per push and returns true
++at phase zero, starting with its first push. Its output reference is unchanged
++on false. Coefficients are newest-first high-rate FIR coefficients and are
++copied at configure; the caller may then release or mutate its source vector.
++A zero residual bypasses all MACs, including signed-zero arithmetic. For a
++nonzero residual, each emitted output sums event contributions chronologically;
++this need not equal newest-tap-first summation bit for bit on arbitrary data.
++The executable oracle deliberately uses exactly representable dyadic data to
++check FIR orientation, phase and ring tails independently of that grouping.
++There is no added queue delay beyond FIR phase and coefficient response.
++
++`BoundedSparseComposition` takes D taps at the high rate and fused G taps at the
++base rate. Factor is high-rate samples per base frame. Interpolation support is
++in base frames and maximum is a base-input magnitude bound. The caller must
++supply a G that matches its actual interpolation-plus-D linear response at the
++same phase. This class does not validate that relationship or derive it. Its
++`up`/`clipped` buffers each contain factor samples, phase zero first, per frame.
++The prepared value belongs to that exact same frame's input. Buffers remain
++caller-owned; use separate input and prepared-output buffers. Prepare 0..64
++frames, then consume every nonempty prepared batch fully and chronologically
++before another batch or copy. Zero count is an accepted no-op, including null
++buffers; a count above 64 or nonzero count with null pointers returns false.
++No sequencing guard checks this caller obligation.
++
++The example uses zero insertion and a D delta at high-rate tap `2*factor`, so
++G is a delta at base tap 2. Independently expected output is therefore the
++clipped phase-zero input delayed exactly two base frames. This is an example's
++analytically declared delay, not a fixed library latency or a product latency.
++General D/G responses and a consumer's external latency remain caller policy.
++
++Configure allocates and may throw. Successful configure/reset clears histories,
++chronology and counters. Configuration failure is nontransactional; destroy or
++successfully reconfigure before processing. Processing unconfigured objects is
++unsupported. Matching-config signal copies require completed prepared batches,
++copy owned signal histories and leave destination work counters unchanged.
++Ordinary `SparseEventDecimator` value copies are deep copies and can allocate;
++composition copying is disabled through its CMSIS member. Do not copy or mutate
++objects concurrently; moved-from objects must be destroyed or reconfigured.
++The retained example intercepts ordinary C++ new/new[] and detects no allocation
++in configured processing, reset, or matching signal-state copy. It is not a
++proof about malloc or custom over-aligned allocation paths.
++
++Two limitations remain in API design. The 64-frame capacity is hard-coded and
++must be respected by segmentation; there is no reserve/capacity API here. The
++linear shortcut is unconditionally disabled for factor 2 (`f_ != 2`), even with
++a mathematically matching G. This is a retained proposal policy, not a generic
++mathematical consequence. Future generalization should expose eligibility and
++capacity explicitly and requalify complete consumers. This documentation-only
++supplement changes neither policy nor arithmetic.
++
++Address/undefined sanitizers instrument this example and the shared C++ headers.
++The linked previously compiled CMSIS objects are **not instrumented**. The tests
++are standalone generic checks; they do not establish complete-plugin parity,
++fidelity over 1x, CPU savings, hardware rendering or production readiness.
+--- a/docs/RUNTIME_DSP.md
++++ b/docs/RUNTIME_DSP.md
+@@ -473,3 +473,5 @@
+ See [the contiguous sparse contract](BOUNDED_SPARSE_CONTIGUOUS.md) for phase-lane accumulation, prepared-batch ownership, dynamic validity bounds, mirrored-state costs and the exact reference test. This is an optional research proposal, not a default backend or a performance claim.
+ 
+ Private [finite monotonic window contract](MONOTONIC_WINDOW.md) and executable oracle accompany the contiguous sparse composition.
++
++See [the executable sparse API supplement](SPARSE_API_AUDIT_EXAMPLE.md) for explicit rate/phase, ownership, batching, latency and genericity limits and a runnable numeric example.

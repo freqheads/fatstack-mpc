@@ -1,0 +1,77 @@
+--- /dev/null
++++ b/docs/bounded-sparse-composition.md
+@@ -0,0 +1,17 @@
++# Partial same-factor composition and failed guard policy
++
++This is a private experimental proposal, rejected for promotion. It uses existing DSP Lab CMSIS polyphase interpolation, Hermite clipping and the worker036 sparse event decimator. Generic BoundedSparseComposition accepts explicit newest-first decimation coefficients, fused base coefficients, factor, current input, interpolated samples, clipped samples and bound. The plugin-specific stage wrapper chooses guardband coefficients, g65 construction, knee interpolation and bound8. No lower factor is substituted.
++
++configure allocates and resets. reset clears all histories, phase, pending contributions and work counters. process allocates nothing; caller owns pointer lengths, same-factor phase-zero alignment, finite ranges and coefficient consistency. Copies duplicate vectors, pending contributions, phase and counters, but midstream handover qualification was not completed. No implicit thread safety or latency compensation. Reconfiguration resets, rather than preserving signal state. Startup is zero state. Generic stage supports one channel; stereo records run two independent instances and mono-state sharing is disabled.
++
++The candidate always updates clipped high-rate history and evaluates full ordered D only on unsafe frames. On safe frames it evaluates g65 plus true sparse residual D, with exact-zero omission only. The 2x wrapper keeps the actual existing CMSIS direct decimator. There is no shadow full D in 4x/8x candidate execution; the external reference library is run separately by the verifier.
++
++## Falsified safety assumption
++
++The guard examines the current base input and64 historical inputs. The inherited036 policy suppresses residual scatter throughout unsafe guard periods. This is insufficient: the guard may clear one frame after an omitted residual, leaving its future contributions absent. The complete original busy-transient capture exposes finite peak errors near5.10, vastly beyond simple Float regrouping. Continuous clipped-history maintenance makes unsafe-frame direct output available but does not reconstruct pending residual events when returning safe. 041's work counts therefore omit work necessary for a correct admission/drain policy and must not be treated as an implemented runtime cost certificate.
++
++A future correction must explicitly preserve bounded residual events during fallback, replay missing history, or hold fallback until all omitted contributions expire, with accounting for that extra work. None is silently implemented here. Separate exact rounding failures also remain on quiet records. This artifact deliberately retains the failed policy and complete failure list.
++
++## Scope
++
++Actual CMSIS U, matching factor and Hermite knee reconstruction are composed in a limiter-stage wrapper only. Complete-plugin controls, Output gain/mix, legacy/default dispatch, factor transitions, live state handover, independent fidelity reference, hardware and CPU timing are outside this bounded partial artifact. Cold and repeated warm captured limiter records are not full-plugin warm-state qualification. MAC counters count U, g, scatter and unsafe D; all clip samples are reported. Detector scans, shifts, pending indexing/add/clear, copying, initialization coefficient convolution and upstream/output work remain unmeasured. No CPU claim follows from MAC counts.
+--- /dev/null
++++ b/src/dsp_lab/include/dsp_lab/runtime_bounded_sparse_composition.hpp
+@@ -0,0 +1,22 @@
++#pragma once
++#include "runtime_sparse_event_decimator.hpp"
++#include <cmath>
++namespace dsp_lab { namespace runtime {
++// Caller supplies same-factor interpolated and clipped samples, phase zero first.
++class BoundedSparseComposition {
++ std::vector<float>d_,g_,base_,history_;SparseEventDecimator events_;unsigned f_=1;
++ static void push(std::vector<float>&v,float x){for(size_t j=v.size()-1;j;--j)v[j]=v[j-1];v[0]=x;}
++ static float dot(const std::vector<float>&a,const std::vector<float>&b){float y=0;for(size_t j=0;j<a.size();++j)y+=a[j]*b[j];return y;}
++public:
++ uint64_t baseMAC=0,directMAC=0,fallback=0,frames=0;
++ void configure(const std::vector<float>&d,const std::vector<float>&g,unsigned f){if(d.empty()||g.empty()||!f)throw std::invalid_argument("dimensions");d_=d;g_=g;f_=f;base_.resize(g.size());history_.resize(d.size());events_.configure(d,f);reset();}
++ void reset(){std::fill(base_.begin(),base_.end(),0);std::fill(history_.begin(),history_.end(),0);events_.reset();baseMAC=directMAC=fallback=frames=0;}
++ // Default copy includes every history, pending event, phase and counter; same configuration only.
++ float process(float x,const float*up,const float*clipped,float maximum){
++  push(base_,x);bool safe=f_!=2;for(float v:base_)safe=safe&&std::isfinite(v)&&std::abs(v)<=maximum;
++  float linear=0;if(safe){linear=dot(base_,g_);baseMAC+=g_.size();}else ++fallback;
++  float y=0;for(unsigned p=0;p<f_;++p){push(history_,clipped[p]);float correction=0;bool emit=events_.push(safe?clipped[p]-up[p]:0,correction);if(emit){if(safe)y=linear+correction;else {y=dot(history_,d_);directMAC+=d_.size();}}}++frames;return y;
++ }
++ uint64_t eventMAC()const{return events_.macs();}uint64_t eventCount()const{return events_.events();}
++};
++}}
+--- /dev/null
++++ b/src/dsp_lab/include/dsp_lab/runtime_sparse_event_decimator.hpp
+@@ -0,0 +1,29 @@
++#pragma once
++#include <vector>
++#include <algorithm>
++#include <cstdint>
++#include <stdexcept>
++namespace dsp_lab { namespace runtime {
++// Event scatter: an exactly zero input performs no coefficient MACs.
++class SparseEventDecimator {
++ std::vector<float> b_,pending_; unsigned f_=1; std::uint64_t t_=0,macs_=0,events_=0;
++public:
++ void configure(const std::vector<float>& b,unsigned factor) {
++  if(b.empty()||!factor)throw std::invalid_argument("empty FIR or zero factor");
++  b_=b;f_=factor;pending_.assign((b.size()+factor-1)/factor+1,0);reset();
++ }
++ void reset(){std::fill(pending_.begin(),pending_.end(),0);t_=macs_=events_=0;}
++ // No allocations. Caller supplies finite, bounded residuals. No implicit threshold.
++ bool push(float residual,float& output){
++  if(residual!=0){++events_;unsigned phase=unsigned((f_-t_%f_)%f_);
++   for(std::size_t k=phase;k<b_.size();k+=f_){
++    pending_[((t_+k)/f_)%pending_.size()]+=residual*b_[k];++macs_;
++   }
++  }
++  bool emits=t_%f_==0;
++  if(emits){auto j=(t_/f_)%pending_.size();output=pending_[j];pending_[j]=0;}
++  ++t_;return emits;
++ }
++ std::uint64_t macs()const{return macs_;} std::uint64_t events()const{return events_;}
++};
++}}

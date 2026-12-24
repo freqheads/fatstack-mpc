@@ -1,0 +1,528 @@
+{
+  "worker_id": "064",
+  "question": "Do explicit reset and SDK deferred chunk reset clear poisoned delayed knee/gain/active/post histories?",
+  "kind": "actual_sdk_and_isolated_reconstruction_falsification",
+  "status": "complete_with_retained_failures",
+  "method": {
+    "rate": 48000,
+    "callback": 37,
+    "selected": [
+      0,
+      3
+    ],
+    "actions": {
+      "0": "explicit reset after poisoning",
+      "1": "island omitted reset negative control; SDK effSetChunk actual deferred reset",
+      "2": "SDK mains off/on negative control; fresh reference explicitly reset",
+      "3": "SDK unpoisoned explicit reset control"
+    },
+    "poison": "Every ring frame input +/-7/9, legacy +/-13/17, knee .07, gain23, active/post true. No route policy or arithmetic changed.",
+    "records": "Complete stereo direct370 frames and SDK3330 frames including startup and silence/tail; unfitted and untrimmed",
+    "input": "Deterministic formulas retained verbatim in hashed probe.cpp",
+    "shared": "Existing DSP Lab kernels and provenance reused; no generic API introduced."
+  },
+  "commands": [
+    [
+      "clang++",
+      "-DSOURCE064=\"/private/tmp/fatstack-r3-064/balanced/src/Fatstack.cpp\"",
+      "-I/private/tmp/fatstack-r3-balanced/dsp-lab/src/dsp_lab/include",
+      "-std=c++17",
+      "-O2",
+      "-ffp-contract=off",
+      "-fno-fast-math",
+      "-isystem",
+      "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1",
+      "-I/Users/cnolet/Documents/New project 2/FATSTACK-build/mpc-plugin-builder-sdk/framework",
+      "-DFATSTACK_FIR_BACKEND=2",
+      "-D__GNUC_PYTHON__",
+      "-DDISABLEFLOAT16",
+      "-DARM_MATH_NEON",
+      "-DARM_MATH_LOOPUNROLL",
+      "-I/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/CMSIS-DSP/Include",
+      "-I/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/CMSIS-DSP/PrivateInclude",
+      "-I/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/CMSIS-DSP/ComputeLibrary/Include",
+      "-DFATSTACK_LIMITER_ISLAND=1",
+      "-DFATSTACK_ISLAND_AUTO=1",
+      "/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/fatstack-mpc/experiments/oversampling-fidelity-round3/agents/064/probe.cpp",
+      "/private/tmp/fatstack-1.3.0/Fatstack/cmsis-objects/native/arm_fir_f64.o",
+      "/private/tmp/fatstack-1.3.0/Fatstack/cmsis-objects/native/arm_fir_init_f64.o",
+      "/private/tmp/fatstack-1.3.0/Fatstack/cmsis-objects/native/arm_fir_decimate_f64.o",
+      "/private/tmp/fatstack-1.3.0/Fatstack/cmsis-objects/native/arm_fir_decimate_init_f64.o",
+      "/private/tmp/fatstack-r2-023/objects/arm_fir_f32.o",
+      "/private/tmp/fatstack-r2-023/objects/arm_fir_init_f32.o",
+      "/private/tmp/fatstack-r2-023/objects/arm_fir_decimate_f32.o",
+      "/private/tmp/fatstack-r2-023/objects/arm_fir_decimate_init_f32.o",
+      "-o",
+      "/private/tmp/fatstack-r3-064/balanced/probe"
+    ],
+    [
+      "/private/tmp/fatstack-r3-064/balanced/probe",
+      "/private/tmp/fatstack-r3-064/balanced/records.f32"
+    ],
+    [
+      "clang++",
+      "-DSOURCE064=\"/private/tmp/fatstack-r3-064/sparse050/src/Fatstack.cpp\"",
+      "-I/private/tmp/fatstack-r3-050/dsp-lab/src/dsp_lab/include",
+      "-std=c++17",
+      "-O2",
+      "-ffp-contract=off",
+      "-fno-fast-math",
+      "-isystem",
+      "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1",
+      "-I/Users/cnolet/Documents/New project 2/FATSTACK-build/mpc-plugin-builder-sdk/framework",
+      "-DFATSTACK_FIR_BACKEND=2",
+      "-D__GNUC_PYTHON__",
+      "-DDISABLEFLOAT16",
+      "-DARM_MATH_NEON",
+      "-DARM_MATH_LOOPUNROLL",
+      "-I/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/CMSIS-DSP/Include",
+      "-I/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/CMSIS-DSP/PrivateInclude",
+      "-I/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/CMSIS-DSP/ComputeLibrary/Include",
+      "-DFATSTACK_LIMITER_ISLAND=1",
+      "-DFATSTACK_ISLAND_AUTO=1",
+      "/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/fatstack-mpc/experiments/oversampling-fidelity-round3/agents/064/probe.cpp",
+      "/private/tmp/fatstack-1.3.0/Fatstack/cmsis-objects/native/arm_fir_f64.o",
+      "/private/tmp/fatstack-1.3.0/Fatstack/cmsis-objects/native/arm_fir_init_f64.o",
+      "/private/tmp/fatstack-1.3.0/Fatstack/cmsis-objects/native/arm_fir_decimate_f64.o",
+      "/private/tmp/fatstack-1.3.0/Fatstack/cmsis-objects/native/arm_fir_decimate_init_f64.o",
+      "/private/tmp/fatstack-r2-023/objects/arm_fir_f32.o",
+      "/private/tmp/fatstack-r2-023/objects/arm_fir_init_f32.o",
+      "/private/tmp/fatstack-r2-023/objects/arm_fir_decimate_f32.o",
+      "/private/tmp/fatstack-r2-023/objects/arm_fir_decimate_init_f32.o",
+      "-o",
+      "/private/tmp/fatstack-r3-064/sparse050/probe"
+    ],
+    [
+      "/private/tmp/fatstack-r3-064/sparse050/probe",
+      "/private/tmp/fatstack-r3-064/sparse050/records.f32"
+    ]
+  ],
+  "hashes": {
+    "/private/tmp/fatstack-r3-064/balanced/probe": "1402a5cbbbd014d49c4fa08f49b458d10b15233aab0167aed2a54abb1229d8ec",
+    "/private/tmp/fatstack-r3-064/balanced/records.f32": "a4c262496b434f0d262a435435cc500d2ff5f0f983a99e8827e3e039bb1ae796",
+    "/private/tmp/fatstack-r3-064/balanced/stdout.jsonl": "f7f36f61c5fa34098fc9681bc02161bc08292fd352224cca450c0dd8b5020a02",
+    "/private/tmp/fatstack-r3-064/balanced/src/ColorFilter.h": "f24523f15471e909cd360ff2961a641e2fe792e367a7c6d2f177366501afe723",
+    "/private/tmp/fatstack-r3-064/balanced/src/ControlTargets.h": "ed9beb33203345ebaed335c68f36c12354c22ab9e4afc6e93d0ea46bfec1001b",
+    "/private/tmp/fatstack-r3-064/balanced/src/GuardbandCoefficients.h": "f5086d763beda288b1d171c80edef31a92bcf1c68f175183ff4f668906db423d",
+    "/private/tmp/fatstack-r3-064/balanced/src/DynamicsMath.h": "5ca0d6d057df572a40987dbf359a223ebfece3d969f6c5c31985912872242da3",
+    "/private/tmp/fatstack-r3-064/balanced/src/Fatstack.cpp": "b843189237e1e8302f2d6619c3c2205370d0ea806bdadf9f9d72e544a72a9e87",
+    "/private/tmp/fatstack-r3-064/balanced/src/FastApproxMath.h": "045045860b5fbb610c57577b8781e4450ddf5c80eace18657dce2f45b2df6ed4",
+    "/private/tmp/fatstack-r3-064/balanced/src/FatstackCore.h": "925b484d977dcbaacc066df04aa8c300fb16a58538b9e94975d5c3290ab243f9",
+    "/private/tmp/fatstack-r3-064/balanced/src/HighpassControl.h": "b708059265f2eee02dd60107d6ec4c4757591a731f328c9b67c7eaa6d970ae8b",
+    "/private/tmp/fatstack-r3-064/balanced/src/ControlSmoothing.h": "82d348de98aab892e3dae2e518367f47a0869267196cdd0a0e0aea4061b1e6b7",
+    "/private/tmp/fatstack-r3-064/balanced/src/FloatGainMapping.h": "04ab6e7f012c8677919fbc17dac1b23def030954ed98313dda9c5cd18d37a54c",
+    "/private/tmp/fatstack-r3-064/balanced/src/ColorRamp.h": "958bddb4b443119c2567d53f03eeb5171cf539897018e53ce0362fa101a34e8a",
+    "/private/tmp/fatstack-r3-064/balanced/src/HighpassTarget.h": "de9ee2282310986a21b555dd97bd23be28ee8c83dea593fbc571c1444b2bb4c9",
+    "/private/tmp/fatstack-r3-064/balanced/src/LimiterIsland.h": "0140ecb671f202d4a4ba82d525ae528c9c02c4fec68d7b9db38109d118f3bc10",
+    "/private/tmp/fatstack-r3-balanced/dsp-lab/src/dsp_lab/include/dsp_lab/runtime_profile.hpp": "98930cba8b6442f8414cd3d3466c42e280b0ba014966de4dddaef2856ec5f658",
+    "/private/tmp/fatstack-r3-balanced/dsp-lab/src/dsp_lab/include/dsp_lab/runtime_limiter.hpp": "3933995d31e9b3f1060db6bc4a16b49eb1e33f7223dad1a05dd4304784f2f9ae",
+    "/private/tmp/fatstack-r3-balanced/dsp-lab/src/dsp_lab/include/dsp_lab/runtime_cmsis_fir_f32.hpp": "998ed4abe975aa38e55629f6c84e9e7fe6a0d72db250b7d8e07b25dc781b2147",
+    "/private/tmp/fatstack-r3-balanced/dsp-lab/src/dsp_lab/include/dsp_lab/runtime_fft.hpp": "d5057c6d565673268d227895c7befe7b6dc361fcc87cab156c0ba432b86e81b3",
+    "/private/tmp/fatstack-r3-balanced/dsp-lab/src/dsp_lab/include/dsp_lab/runtime_smoothing.hpp": "604a824ec3980adf16dd5854e87f898e5eea53d26c53f58ade0cafb61301ad13",
+    "/private/tmp/fatstack-r3-balanced/dsp-lab/src/dsp_lab/include/dsp_lab/runtime.hpp": "0aefbd2faa405a49e55908dc802343f39b5d7a0227f5d61b4d98d26002e8be7d",
+    "/private/tmp/fatstack-r3-balanced/dsp-lab/src/dsp_lab/include/dsp_lab/runtime_cmsis_fir.hpp": "2a820c5ec25655f8102e450615d0784613e13bf6a8616758f2b652151221c963",
+    "/private/tmp/fatstack-r3-balanced/dsp-lab/src/dsp_lab/include/dsp_lab/runtime_hermite_tanh_block.hpp": "d664ed8aa209219b811b7ca8f3f6316d2c0815c7cb427443bb9e66103bf9c666",
+    "/private/tmp/fatstack-r3-balanced/dsp-lab/src/dsp_lab/include/dsp_lab/ui_spectrum.hpp": "bfc8a40f0672716e2b27c1b7914f7e9f96f11b352d934ecd91ebafbaaa6f2aa4",
+    "/private/tmp/fatstack-r3-balanced/dsp-lab/src/dsp_lab/include/dsp_lab/ui_plotter.hpp": "0f5d91aef37d0de8fdb4b956005f23647d61925b1553520ebfe5408d94f41ddf",
+    "/private/tmp/fatstack-r3-balanced/dsp-lab/src/dsp_lab/include/dsp_lab/runtime_delay.hpp": "9b47dd4c97ddd1450793c0f3ee9efd68cc42d7ceb38e9699efec9f474010f12a",
+    "/private/tmp/fatstack-r3-balanced/dsp-lab/src/dsp_lab/include/dsp_lab/runtime_tanh_reduced.hpp": "e0b384c84fec05d0e3aed768a41af23b2204bb2ef6d868667e4bc886ffc950a8",
+    "/private/tmp/fatstack-r3-balanced/dsp-lab/src/dsp_lab/include/dsp_lab/runtime_pair.hpp": "99797ef7ef311d19a2d92bdc593a3e729c95941444708c64ef1ae507af343394",
+    "/private/tmp/fatstack-r3-balanced/dsp-lab/src/dsp_lab/include/dsp_lab/runtime_vital.hpp": "343367d0afdc595ff68933e0d74556573bbeb655d11b56211d513fdb1aa9e81d",
+    "/private/tmp/fatstack-r3-balanced/dsp-lab/src/dsp_lab/include/dsp_lab/runtime_dynamics.hpp": "4a6236ea2270d8d3efb7a0e2ca9a3331b9d6ebc6808f059201d87b0d88783726",
+    "/private/tmp/fatstack-r3-balanced/dsp-lab/src/dsp_lab/include/dsp_lab/rt_resource.hpp": "0984265b44f13cb159108de3265187c963b202e6daa19ea5d48ecd7500b35663",
+    "/private/tmp/fatstack-r3-balanced/dsp-lab/src/dsp_lab/include/dsp_lab/words.hpp": "ae1f633a277602cb2291b300171c0b476c5efa4f9b4a0ccf5cea8fb3b8663433",
+    "/private/tmp/fatstack-r3-balanced/dsp-lab/src/dsp_lab/include/dsp_lab/benchmark.hpp": "9f558d88c2a3e1f22c59384fc3153ebf6aa7445162032bb25e2660f574441a4b",
+    "/private/tmp/fatstack-r3-balanced/dsp-lab/src/dsp_lab/include/dsp_lab/runtime_filters.hpp": "8b2236875fa898af216e7ef222681804b16ab59a05d8b53aeb1ccb223df8dc26",
+    "/private/tmp/fatstack-r3-balanced/dsp-lab/src/dsp_lab/include/dsp_lab/runtime_monotonic_window.hpp": "8dc6eeedf929a907227ea2cc0dae56e1ddc14f78b379c0fb80c161eebcdbe4b5",
+    "/private/tmp/fatstack-r3-balanced/dsp-lab/src/dsp_lab/include/dsp_lab/runtime_softclip_block.hpp": "be378d34fb370b526b4d5f639d63ab8a97f9d689af2226d27b5525eb95cada7d",
+    "/private/tmp/fatstack-r3-balanced/dsp-lab/src/dsp_lab/include/dsp_lab/runtime_fir_f32.hpp": "9d437f12b5acf54dcaf816cea537a572b6b1f428e3b1991e2c5d5a4f084db087",
+    "/private/tmp/fatstack-r3-balanced/dsp-lab/src/dsp_lab/include/dsp_lab/ui_scalar_widgets.hpp": "ba9d4e97e658241d7fe669980f9e05c418f1203bad40dbe15ba9c49e1a1cf1c2",
+    "/private/tmp/fatstack-r3-balanced/dsp-lab/src/dsp_lab/include/dsp_lab/runtime_fir.hpp": "14821c2e84503493efc91d9a1ab69892a466248d8299017ac0848a0ca549f0dc",
+    "/private/tmp/fatstack-r3-balanced/dsp-lab/src/dsp_lab/include/dsp_lab/runtime_idle.hpp": "b7e38495dfb44093fe918714c305e856c16d9487237f4bd987ff3c79baac43c1",
+    "/private/tmp/fatstack-r3-balanced/dsp-lab/src/dsp_lab/include/dsp_lab/runtime_blocks.hpp": "f66b5151a8d81854f0f4dca42549d4ef22c7d60ce61e8a4c6d1bfdeb3054f274",
+    "/private/tmp/fatstack-r3-balanced/dsp-lab/src/dsp_lab/include/dsp_lab/runtime_tanh_lut.hpp": "c1515d259326c8b6d03d5af561101c98fd5c538adb4cd09cd6c9cf72826ff565",
+    "/private/tmp/fatstack-r3-064/sparse050/probe": "5511bde9ea4f8eecd7e124261116e519c1d09c31a4ce17bb6fccfe063e322fc6",
+    "/private/tmp/fatstack-r3-064/sparse050/records.f32": "b00d176fb0a14fe24783c1c2e69e61fb6be70e961375575a3ebbcda58f2b3080",
+    "/private/tmp/fatstack-r3-064/sparse050/stdout.jsonl": "7d9562e63ddf92347ca82709d269701405398e72866872b4db1a3fdae2eec57f",
+    "/private/tmp/fatstack-r3-064/sparse050/src/ColorFilter.h": "f24523f15471e909cd360ff2961a641e2fe792e367a7c6d2f177366501afe723",
+    "/private/tmp/fatstack-r3-064/sparse050/src/ControlTargets.h": "ed9beb33203345ebaed335c68f36c12354c22ab9e4afc6e93d0ea46bfec1001b",
+    "/private/tmp/fatstack-r3-064/sparse050/src/GuardbandCoefficients.h": "f5086d763beda288b1d171c80edef31a92bcf1c68f175183ff4f668906db423d",
+    "/private/tmp/fatstack-r3-064/sparse050/src/DynamicsMath.h": "5ca0d6d057df572a40987dbf359a223ebfece3d969f6c5c31985912872242da3",
+    "/private/tmp/fatstack-r3-064/sparse050/src/Fatstack.cpp": "4848709af651dd6d9b027f1e036846cabaf6ecf15a2627425da0e252b8a99f01",
+    "/private/tmp/fatstack-r3-064/sparse050/src/FastApproxMath.h": "045045860b5fbb610c57577b8781e4450ddf5c80eace18657dce2f45b2df6ed4",
+    "/private/tmp/fatstack-r3-064/sparse050/src/FatstackCore.h": "925b484d977dcbaacc066df04aa8c300fb16a58538b9e94975d5c3290ab243f9",
+    "/private/tmp/fatstack-r3-064/sparse050/src/HighpassControl.h": "b708059265f2eee02dd60107d6ec4c4757591a731f328c9b67c7eaa6d970ae8b",
+    "/private/tmp/fatstack-r3-064/sparse050/src/ControlSmoothing.h": "82d348de98aab892e3dae2e518367f47a0869267196cdd0a0e0aea4061b1e6b7",
+    "/private/tmp/fatstack-r3-064/sparse050/src/FloatGainMapping.h": "04ab6e7f012c8677919fbc17dac1b23def030954ed98313dda9c5cd18d37a54c",
+    "/private/tmp/fatstack-r3-064/sparse050/src/ColorRamp.h": "958bddb4b443119c2567d53f03eeb5171cf539897018e53ce0362fa101a34e8a",
+    "/private/tmp/fatstack-r3-064/sparse050/src/HighpassTarget.h": "de9ee2282310986a21b555dd97bd23be28ee8c83dea593fbc571c1444b2bb4c9",
+    "/private/tmp/fatstack-r3-064/sparse050/src/LimiterIsland.h": "988f91dbcafaf4d1d5a4f9d68b143b34b4b1fb9a03dad84c093621565ae8bd5e",
+    "/private/tmp/fatstack-r3-050/dsp-lab/src/dsp_lab/include/dsp_lab/runtime_profile.hpp": "98930cba8b6442f8414cd3d3466c42e280b0ba014966de4dddaef2856ec5f658",
+    "/private/tmp/fatstack-r3-050/dsp-lab/src/dsp_lab/include/dsp_lab/runtime_sparse_event_decimator.hpp": "91ac3f88b159efbc987c1c3b6d846ccd5d2e7ed6921135342bb19ea9f41e2e16",
+    "/private/tmp/fatstack-r3-050/dsp-lab/src/dsp_lab/include/dsp_lab/runtime_limiter.hpp": "3933995d31e9b3f1060db6bc4a16b49eb1e33f7223dad1a05dd4304784f2f9ae",
+    "/private/tmp/fatstack-r3-050/dsp-lab/src/dsp_lab/include/dsp_lab/runtime_cmsis_fir_f32.hpp": "998ed4abe975aa38e55629f6c84e9e7fe6a0d72db250b7d8e07b25dc781b2147",
+    "/private/tmp/fatstack-r3-050/dsp-lab/src/dsp_lab/include/dsp_lab/runtime_fft.hpp": "d5057c6d565673268d227895c7befe7b6dc361fcc87cab156c0ba432b86e81b3",
+    "/private/tmp/fatstack-r3-050/dsp-lab/src/dsp_lab/include/dsp_lab/runtime_smoothing.hpp": "604a824ec3980adf16dd5854e87f898e5eea53d26c53f58ade0cafb61301ad13",
+    "/private/tmp/fatstack-r3-050/dsp-lab/src/dsp_lab/include/dsp_lab/runtime.hpp": "0aefbd2faa405a49e55908dc802343f39b5d7a0227f5d61b4d98d26002e8be7d",
+    "/private/tmp/fatstack-r3-050/dsp-lab/src/dsp_lab/include/dsp_lab/runtime_cmsis_fir.hpp": "2a820c5ec25655f8102e450615d0784613e13bf6a8616758f2b652151221c963",
+    "/private/tmp/fatstack-r3-050/dsp-lab/src/dsp_lab/include/dsp_lab/runtime_hermite_tanh_block.hpp": "d664ed8aa209219b811b7ca8f3f6316d2c0815c7cb427443bb9e66103bf9c666",
+    "/private/tmp/fatstack-r3-050/dsp-lab/src/dsp_lab/include/dsp_lab/ui_spectrum.hpp": "bfc8a40f0672716e2b27c1b7914f7e9f96f11b352d934ecd91ebafbaaa6f2aa4",
+    "/private/tmp/fatstack-r3-050/dsp-lab/src/dsp_lab/include/dsp_lab/ui_plotter.hpp": "0f5d91aef37d0de8fdb4b956005f23647d61925b1553520ebfe5408d94f41ddf",
+    "/private/tmp/fatstack-r3-050/dsp-lab/src/dsp_lab/include/dsp_lab/runtime_delay.hpp": "9b47dd4c97ddd1450793c0f3ee9efd68cc42d7ceb38e9699efec9f474010f12a",
+    "/private/tmp/fatstack-r3-050/dsp-lab/src/dsp_lab/include/dsp_lab/runtime_bounded_sparse_composition.hpp": "62ca793be2840fbe907ca6b84e5ca5d2c1193c4afde93a50ddd07ddf55d61d89",
+    "/private/tmp/fatstack-r3-050/dsp-lab/src/dsp_lab/include/dsp_lab/runtime_tanh_reduced.hpp": "e0b384c84fec05d0e3aed768a41af23b2204bb2ef6d868667e4bc886ffc950a8",
+    "/private/tmp/fatstack-r3-050/dsp-lab/src/dsp_lab/include/dsp_lab/runtime_pair.hpp": "99797ef7ef311d19a2d92bdc593a3e729c95941444708c64ef1ae507af343394",
+    "/private/tmp/fatstack-r3-050/dsp-lab/src/dsp_lab/include/dsp_lab/runtime_vital.hpp": "343367d0afdc595ff68933e0d74556573bbeb655d11b56211d513fdb1aa9e81d",
+    "/private/tmp/fatstack-r3-050/dsp-lab/src/dsp_lab/include/dsp_lab/runtime_dynamics.hpp": "4a6236ea2270d8d3efb7a0e2ca9a3331b9d6ebc6808f059201d87b0d88783726",
+    "/private/tmp/fatstack-r3-050/dsp-lab/src/dsp_lab/include/dsp_lab/rt_resource.hpp": "0984265b44f13cb159108de3265187c963b202e6daa19ea5d48ecd7500b35663",
+    "/private/tmp/fatstack-r3-050/dsp-lab/src/dsp_lab/include/dsp_lab/words.hpp": "ae1f633a277602cb2291b300171c0b476c5efa4f9b4a0ccf5cea8fb3b8663433",
+    "/private/tmp/fatstack-r3-050/dsp-lab/src/dsp_lab/include/dsp_lab/benchmark.hpp": "9f558d88c2a3e1f22c59384fc3153ebf6aa7445162032bb25e2660f574441a4b",
+    "/private/tmp/fatstack-r3-050/dsp-lab/src/dsp_lab/include/dsp_lab/runtime_filters.hpp": "8b2236875fa898af216e7ef222681804b16ab59a05d8b53aeb1ccb223df8dc26",
+    "/private/tmp/fatstack-r3-050/dsp-lab/src/dsp_lab/include/dsp_lab/runtime_softclip_block.hpp": "be378d34fb370b526b4d5f639d63ab8a97f9d689af2226d27b5525eb95cada7d",
+    "/private/tmp/fatstack-r3-050/dsp-lab/src/dsp_lab/include/dsp_lab/runtime_fir_f32.hpp": "9d437f12b5acf54dcaf816cea537a572b6b1f428e3b1991e2c5d5a4f084db087",
+    "/private/tmp/fatstack-r3-050/dsp-lab/src/dsp_lab/include/dsp_lab/ui_scalar_widgets.hpp": "ba9d4e97e658241d7fe669980f9e05c418f1203bad40dbe15ba9c49e1a1cf1c2",
+    "/private/tmp/fatstack-r3-050/dsp-lab/src/dsp_lab/include/dsp_lab/runtime_fir.hpp": "14821c2e84503493efc91d9a1ab69892a466248d8299017ac0848a0ca549f0dc",
+    "/private/tmp/fatstack-r3-050/dsp-lab/src/dsp_lab/include/dsp_lab/runtime_idle.hpp": "b7e38495dfb44093fe918714c305e856c16d9487237f4bd987ff3c79baac43c1",
+    "/private/tmp/fatstack-r3-050/dsp-lab/src/dsp_lab/include/dsp_lab/runtime_blocks.hpp": "f66b5151a8d81854f0f4dca42549d4ef22c7d60ce61e8a4c6d1bfdeb3054f274",
+    "/private/tmp/fatstack-r3-050/dsp-lab/src/dsp_lab/include/dsp_lab/runtime_tanh_lut.hpp": "c1515d259326c8b6d03d5af561101c98fd5c538adb4cd09cd6c9cf72826ff565",
+    "/private/tmp/fatstack-r3-balanced/sdk-test.cpp": "e01ee6744b6f68aa6fc397d5a9a79ee67fc2eab911dd5b63afc25b3262f32e50",
+    "/private/tmp/fatstack-1.3.0/Fatstack/cmsis-objects/native/arm_fir_f64.o": "ef7f3d698af9d23bab1ea458353dc484b27f657f34d87f4109f60a8512b344e7",
+    "/private/tmp/fatstack-1.3.0/Fatstack/cmsis-objects/native/arm_fir_init_f64.o": "bd5f30f155f000be004c7a79a4e901885b3052d434c191957a77926c6d9f8534",
+    "/private/tmp/fatstack-1.3.0/Fatstack/cmsis-objects/native/arm_fir_decimate_f64.o": "356ba4efda7151886f4cf8da8d432ffdb2e17f5f5498ba50fcc7e46cbc3c36a1",
+    "/private/tmp/fatstack-1.3.0/Fatstack/cmsis-objects/native/arm_fir_decimate_init_f64.o": "125ceae5919c41615e9231efddff945e0d7a543a56f8714b0a43039c8eeefd5c",
+    "/private/tmp/fatstack-r2-023/objects/arm_fir_f32.o": "5b4bb292d1af7fd5035f7e27c983ecdd5045544728ea8fb85ee3288f01b8bfe0",
+    "/private/tmp/fatstack-r2-023/objects/arm_fir_init_f32.o": "a2d58783dd1092ac158b6d103bc1e55cc548340f179ab9b47a4abf14cc29851d",
+    "/private/tmp/fatstack-r2-023/objects/arm_fir_decimate_f32.o": "b4881e5e7e2ebb2967b9c773a02668990370d2c88dd176b2718be7df2c047ac7",
+    "/private/tmp/fatstack-r2-023/objects/arm_fir_decimate_init_f32.o": "3b29bd1e8d1867a3aa0246b3d03da2e60775fb075037769ac491604710a784c3",
+    "/private/tmp/fatstack-r3-balanced/test": "b3e62955c7526a82ba19be7480dcb7634ce8defbb7fdfd2d0e2896d14f352313",
+    "/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/fatstack-mpc/experiments/oversampling-fidelity-round3/agents/064/run.py": "5b91e8645621347177c5891c60fcd19212d092ce6e8a0aeb1ab896ed7131cd37",
+    "/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/fatstack-mpc/experiments/oversampling-fidelity-round3/agents/064/probe.cpp": "a7f94b7bf99bf7558eba9d9b161b73afca661db5623be267ca760615a12c9a13",
+    "/Users/cnolet/Documents/New project 2/FATSTACK-build/mpc-plugin-builder-sdk/framework/mpc_plugin.h": "d77aaf02e97d1e25ca852e4577c22f1a3edbae06d7c597fcb3c69ea296e27492"
+  },
+  "scalar_metrics": [
+    {
+      "variant": "balanced",
+      "scope": "island_poison",
+      "selected": 0,
+      "action": 0,
+      "unequal_words": 0,
+      "peak": 0
+    },
+    {
+      "variant": "balanced",
+      "scope": "island_poison",
+      "selected": 0,
+      "action": 1,
+      "unequal_words": 64,
+      "peak": 22.7367
+    },
+    {
+      "variant": "balanced",
+      "scope": "sdk",
+      "selected": 0,
+      "action": 0,
+      "unequal_words": 2,
+      "peak": 2.23733e-18
+    },
+    {
+      "variant": "balanced",
+      "scope": "sdk",
+      "selected": 0,
+      "action": 1,
+      "unequal_words": 2,
+      "peak": 2.23733e-18
+    },
+    {
+      "variant": "balanced",
+      "scope": "sdk",
+      "selected": 0,
+      "action": 2,
+      "unequal_words": 6660,
+      "peak": 22.7367
+    },
+    {
+      "variant": "balanced",
+      "scope": "sdk",
+      "selected": 0,
+      "action": 3,
+      "unequal_words": 2,
+      "peak": 2.23733e-18
+    },
+    {
+      "variant": "balanced",
+      "scope": "island_poison",
+      "selected": 3,
+      "action": 0,
+      "unequal_words": 0,
+      "peak": 0
+    },
+    {
+      "variant": "balanced",
+      "scope": "island_poison",
+      "selected": 3,
+      "action": 1,
+      "unequal_words": 64,
+      "peak": 22.7367
+    },
+    {
+      "variant": "balanced",
+      "scope": "sdk",
+      "selected": 3,
+      "action": 0,
+      "unequal_words": 2,
+      "peak": 2.23733e-18
+    },
+    {
+      "variant": "balanced",
+      "scope": "sdk",
+      "selected": 3,
+      "action": 1,
+      "unequal_words": 2,
+      "peak": 2.23733e-18
+    },
+    {
+      "variant": "balanced",
+      "scope": "sdk",
+      "selected": 3,
+      "action": 2,
+      "unequal_words": 6659,
+      "peak": 22.731
+    },
+    {
+      "variant": "balanced",
+      "scope": "sdk",
+      "selected": 3,
+      "action": 3,
+      "unequal_words": 2,
+      "peak": 2.23733e-18
+    },
+    {
+      "variant": "sparse050",
+      "scope": "island_poison",
+      "selected": 0,
+      "action": 0,
+      "unequal_words": 0,
+      "peak": 0
+    },
+    {
+      "variant": "sparse050",
+      "scope": "island_poison",
+      "selected": 0,
+      "action": 1,
+      "unequal_words": 64,
+      "peak": 22.7367
+    },
+    {
+      "variant": "sparse050",
+      "scope": "sdk",
+      "selected": 0,
+      "action": 0,
+      "unequal_words": 2,
+      "peak": 2.23733e-18
+    },
+    {
+      "variant": "sparse050",
+      "scope": "sdk",
+      "selected": 0,
+      "action": 1,
+      "unequal_words": 2,
+      "peak": 2.23733e-18
+    },
+    {
+      "variant": "sparse050",
+      "scope": "sdk",
+      "selected": 0,
+      "action": 2,
+      "unequal_words": 6660,
+      "peak": 22.7367
+    },
+    {
+      "variant": "sparse050",
+      "scope": "sdk",
+      "selected": 0,
+      "action": 3,
+      "unequal_words": 2,
+      "peak": 2.23733e-18
+    },
+    {
+      "variant": "sparse050",
+      "scope": "island_poison",
+      "selected": 3,
+      "action": 0,
+      "unequal_words": 0,
+      "peak": 0
+    },
+    {
+      "variant": "sparse050",
+      "scope": "island_poison",
+      "selected": 3,
+      "action": 1,
+      "unequal_words": 62,
+      "peak": 0.00339532
+    },
+    {
+      "variant": "sparse050",
+      "scope": "sdk",
+      "selected": 3,
+      "action": 0,
+      "unequal_words": 2,
+      "peak": 9.47534e-30
+    },
+    {
+      "variant": "sparse050",
+      "scope": "sdk",
+      "selected": 3,
+      "action": 1,
+      "unequal_words": 2,
+      "peak": 9.47534e-30
+    },
+    {
+      "variant": "sparse050",
+      "scope": "sdk",
+      "selected": 3,
+      "action": 2,
+      "unequal_words": 6660,
+      "peak": 22.731
+    },
+    {
+      "variant": "sparse050",
+      "scope": "sdk",
+      "selected": 3,
+      "action": 3,
+      "unequal_words": 2,
+      "peak": 9.47534e-30
+    }
+  ],
+  "poison_specific_controls": [
+    {
+      "variant": "balanced",
+      "selected": 0,
+      "poison_reset_vs_unpoisoned_reset_unequal_words": 0
+    },
+    {
+      "variant": "balanced",
+      "selected": 3,
+      "poison_reset_vs_unpoisoned_reset_unequal_words": 0
+    },
+    {
+      "variant": "sparse050",
+      "selected": 0,
+      "poison_reset_vs_unpoisoned_reset_unequal_words": 0
+    },
+    {
+      "variant": "sparse050",
+      "selected": 3,
+      "poison_reset_vs_unpoisoned_reset_unequal_words": 0
+    }
+  ],
+  "full_failures": [
+    {
+      "variant": "balanced",
+      "scope": "sdk",
+      "selected": 0,
+      "action": 0,
+      "unequal_words": 2,
+      "peak": 2.23733e-18
+    },
+    {
+      "variant": "balanced",
+      "scope": "sdk",
+      "selected": 0,
+      "action": 1,
+      "unequal_words": 2,
+      "peak": 2.23733e-18
+    },
+    {
+      "variant": "balanced",
+      "scope": "sdk",
+      "selected": 0,
+      "action": 3,
+      "unequal_words": 2,
+      "peak": 2.23733e-18
+    },
+    {
+      "variant": "balanced",
+      "scope": "sdk",
+      "selected": 3,
+      "action": 0,
+      "unequal_words": 2,
+      "peak": 2.23733e-18
+    },
+    {
+      "variant": "balanced",
+      "scope": "sdk",
+      "selected": 3,
+      "action": 1,
+      "unequal_words": 2,
+      "peak": 2.23733e-18
+    },
+    {
+      "variant": "balanced",
+      "scope": "sdk",
+      "selected": 3,
+      "action": 3,
+      "unequal_words": 2,
+      "peak": 2.23733e-18
+    },
+    {
+      "variant": "sparse050",
+      "scope": "sdk",
+      "selected": 0,
+      "action": 0,
+      "unequal_words": 2,
+      "peak": 2.23733e-18
+    },
+    {
+      "variant": "sparse050",
+      "scope": "sdk",
+      "selected": 0,
+      "action": 1,
+      "unequal_words": 2,
+      "peak": 2.23733e-18
+    },
+    {
+      "variant": "sparse050",
+      "scope": "sdk",
+      "selected": 0,
+      "action": 3,
+      "unequal_words": 2,
+      "peak": 2.23733e-18
+    },
+    {
+      "variant": "sparse050",
+      "scope": "sdk",
+      "selected": 3,
+      "action": 0,
+      "unequal_words": 2,
+      "peak": 9.47534e-30
+    },
+    {
+      "variant": "sparse050",
+      "scope": "sdk",
+      "selected": 3,
+      "action": 1,
+      "unequal_words": 2,
+      "peak": 9.47534e-30
+    },
+    {
+      "variant": "sparse050",
+      "scope": "sdk",
+      "selected": 3,
+      "action": 3,
+      "unequal_words": 2,
+      "peak": 9.47534e-30
+    }
+  ],
+  "conclusion": "All four isolated poisoned reset comparisons are word-exact. Omitting reset produces 62\u201364 differing words; mains continuation retains poison as expected. Both SDK explicit reset and deferred chunk reset retain two tiny unequal words in each case, also reproduced by unpoisoned reset controls. Entire poisoned-reset records equal unpoisoned-reset records exactly, excluding the injected history metadata as the cause of these bounded SDK residuals. Eight required exact SDK comparisons plus four diagnostic unpoisoned controls remain failed; no tolerance was relaxed.",
+  "limitations": [
+    "48k native macOS correctness only; no CPU, listening, hardware, deployment or quality-over1x claims.",
+    "A single callback partition does not resolve inherited 056 startup partition semantics.",
+    "Poison instrumentation changes history only; outputs and filter reset are tested through resulting records, not exhaustive internal state introspection.",
+    "SDK fresh reference has one preparatory callback and explicit reset; tiny complete-core residual differences cannot automatically be blamed on metadata.",
+    "No new generic infrastructure/API/patch required; plugin-specific instrumentation patches retained."
+  ],
+  "artifacts": {
+    "runnable": "/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/fatstack-mpc/experiments/oversampling-fidelity-round3/agents/064/run.py",
+    "private": "/private/tmp/fatstack-r3-064"
+  }
+}

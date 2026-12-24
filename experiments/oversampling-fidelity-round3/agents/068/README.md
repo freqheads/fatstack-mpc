@@ -1,0 +1,13 @@
+# Worker 068: dynamic postgain reference projection
+
+`plan.json` declares the control events and raw/analytical calendars before the probe. `run.py` is runnable with the campaign Python. Results, commands and hashes are in `result.json`; dense disposable records stay under `/private/tmp/fatstack-r3-068`.
+
+The private BALANCED core observer normally substitutes sentinel limiter outputs for its downstream island. This experiment removes that observer-only sentinel branch in a private copy. With the observer enabled and disabled, the actual core outputs are word-exact on this record. Reconstructing its Float clip, conditional fixed postclip gain and dynamic Double core gain is also word-exact.
+
+The original 8192-frame asymmetric numeric record includes cold startup, automation, hot samples, silence and a long tail. Core gain ranges from 0.2287 to 1.8938, so this is not a unity-gain test. The longer reference has 128-frame delay; core gain follows that declared metadata delay. The core's product representation inserts 32 frames; raw comparison retains the 96-frame mismatch, and the separate analytical comparison adds exactly 96 frames. Padding retains all computed samples; no gain, delay, normalization or sample deletion is fitted.
+
+64×/128× reference convergence passes the existing engineering screen (−92.62 dBFS residual RMS). Using current rather than delayed core gain produces −22.54 dBFS residual RMS. The unit-gain negative control also fails. A 17-frame knee shift changes words but still passes the original engineering screen: this witness does not establish independent knee-phase correctness. The raw and analytically aligned core/reference screens both fail and remain in the result; the intentional filter target differs from base-rate clipping.
+
+A separate complete 72,013-frame actual SDK record from worker 030 validates the wrapper equation with captured per-sample wet, dry, AG, smoothed Mix and wrapper Output. Reconstruction is word-exact; omitting wrapper Output or replacing smoothed Mix with target Mix fails. This is conditional accounting, not a reference-dependent AG solution. It uses 030's planned candidate; optional BALANCED/050 SDK observations are not claimed. Core gain and wrapper Output/Mix are distinct clocks and gains.
+
+The inherited clipper reference retains upstream aliases and shares Float clipping/FIR machinery. Its bounded convergence is not a whole-chain or mathematical oracle. The fixed postclip sleep-gate bypass is not independently modeled in the long reference. No CPU, listening, hardware, production, default or pin claim follows.

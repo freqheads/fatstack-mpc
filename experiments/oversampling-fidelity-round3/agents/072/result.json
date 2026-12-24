@@ -1,0 +1,373 @@
+{
+  "worker_id": "072",
+  "question": "Changed explicitly delay-budgeted actual shifted-tanh ADAA with inverse-cos downfilter correction",
+  "kind": "prototype_falsification",
+  "status": "rejected_for_promotion",
+  "method": {
+    "worker_id": "072",
+    "frozen_mechanism": "2x actual shifted-tanh first-order ADAA, 65-tap up FIR (16 base frames) and even 64-tap down FIR (15.75 frames), plus ADAA .25 =32. Down FIR prospective inverse-cos frequency correction by firwin2, no fitted delay/gain. Compare uncompensated changed-even-FIR and compensated even FIR. Constant knee .9/.95/.999999/1 and dynamic-knee diagnostic. Not unchanged round2-031.",
+    "objective": "Linear response near 20Hz..20kHz within .1dB and .01rad of declared32-frame transfer; whole-record residual <=-80dBFS against qualified reference retained as engineering screen, not hearing gate.",
+    "limits": "clipper only; changing knee uses current knee for both antiderivatives; Float plateau/MAX semantics not assumed analytically exact."
+  },
+  "commands": [
+    [
+      "clang++",
+      "-std=c++17",
+      "-O2",
+      "-ffp-contract=off",
+      "-fno-fast-math",
+      "-isystem",
+      "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1",
+      "-I/private/tmp/fatstack-r3-072/dsp-lab/src/dsp_lab/include",
+      "-I/private/tmp/fatstack-1.3-release-venv/lib/python3.13/site-packages/dsp_lab/include",
+      "-shared",
+      "-dynamiclib",
+      "/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/fatstack-mpc/experiments/oversampling-fidelity-round3/agents/072/adapter.cpp",
+      "-o",
+      "/private/tmp/fatstack-r3-072/candidate.dylib"
+    ],
+    [
+      "/private/tmp/fatstack-1.3-release-venv/bin/python",
+      "/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/fatstack-mpc/experiments/oversampling-fidelity-round3/agents/072/run.py"
+    ]
+  ],
+  "hashes": {
+    "source": "c220c71c3b7a8b1cc45343b8e363d6d5d40218ea44b0073b35c28a30ce4d78c6",
+    "runner": "dfe809753bfadc54b00d0559f8b8fbec9e78dc6138caaba99fd7875785604a34",
+    "plan": "679bc2cf19c210a3514b133148d568ad68e1e4f072a5a309f94a06255e3ba28d",
+    "binary": "9d851f6cb9f4dae44574e02860da399de40f91bee0115e4f3ead25b8558731de",
+    "shared_adaa": "00bde5d3da20777f54d3f7e7eeaa1f04fbc3828aee5706b0bdf66dbd4ab56935",
+    "shared_fir": "14821c2e84503493efc91d9a1ab69892a466248d8299017ac0848a0ca549f0dc",
+    "shared_curve": "4a6236ea2270d8d3efb7a0e2ca9a3331b9d6ebc6808f059201d87b0d88783726",
+    "reference_binary": "adeb1b0828c9f4ca6c52e877fbb5df3b550145eaa8356e94d293fafb1167184b",
+    "inputs_and_disposable_records": {
+      "linear20k": "5015176927894ddf327c72bf88182daa5ed74760c6f06da578f4590784840d6a",
+      "linear20k_disposable_records": "c4232c0860660b457f8adc1056168ffac70bf2d204f3274d34b9a7055a20e92f",
+      "hot997": "5cd358e4bc12ae4d8f33f03f5d2f079815d2558d6fa2b73fc59dbc5e310b5742",
+      "hot997_disposable_records": "0158bbd4f4f6caa5f789d1b65e0c011f8a61fb543cb48983fa94fdc5a29ba572",
+      "hot20k": "d5f6df7bb5d6adc5632ae99c6d47f8ad8b929fe65972338ecc05ec7196c4a7d6",
+      "hot20k_disposable_records": "9dbe82d6abcc188bba6ae2b30d28a5a1cf175069aabd5831869515330f9cd8f9",
+      "two_tone": "8b63174ec24219abca20672b90a18dd1770924d2b310a968425c71942ff1a279",
+      "two_tone_disposable_records": "94bb94468eb2d255925a2023ebcbba9ee2c8df433946d5ec2ab96fe67b6d64f7",
+      "impulse": "9443cf60ac12327a72c0e0268de57d10493f197877aa5377062bdfd6e99496ae",
+      "impulse_disposable_records": "38f13d25164422b7de51fc395f662566c9bf112dfd601082508b5db963f2e92d"
+    },
+    "api_docs": "79ffdb122e1c807a6851a6b8ac55bb70400bd0b0da3df4d5a0a19a8d921260d7",
+    "patch": "7aa196f82e1d6ebe4c28224851ef2b28a41eaf7a9900132f4444a9fa3d5efaaf"
+  },
+  "scalar_metrics": {
+    "analytic_delay_frames": 32,
+    "linear": [
+      {
+        "hz": 1000,
+        "mode": 1,
+        "gain_db": 0.03402998115093252,
+        "phase_error_rad": 0.003418296660998241
+      },
+      {
+        "hz": 1000,
+        "mode": 2,
+        "gain_db": 0.03869777097908556,
+        "phase_error_rad": 0.003418296660998275
+      },
+      {
+        "hz": 10000,
+        "mode": 1,
+        "gain_db": -0.47476860726086045,
+        "phase_error_rad": 0.0007322781358614561
+      },
+      {
+        "hz": 10000,
+        "mode": 2,
+        "gain_db": 0.000591716116450417,
+        "phase_error_rad": 0.0007322781358608862
+      },
+      {
+        "hz": 20000,
+        "mode": 1,
+        "gain_db": -3.200828653305347,
+        "phase_error_rad": -0.0012682821851590334
+      },
+      {
+        "hz": 20000,
+        "mode": 2,
+        "gain_db": -1.7798673182693894,
+        "phase_error_rad": -0.0012682821851593604
+      }
+    ],
+    "whole_records": [
+      {
+        "name": "linear20k",
+        "mode": 1,
+        "residual_dbfs": -74.58844624973084,
+        "base1_residual_dbfs": -107.10996380781141,
+        "improvement_db": -32.521517558080575,
+        "reference64_128_rms_dbfs": -240.72606434946238,
+        "peak": 0.0006913606891439818,
+        "finite": true
+      },
+      {
+        "name": "linear20k",
+        "mode": 2,
+        "residual_dbfs": -78.9702286981221,
+        "base1_residual_dbfs": -107.10996380781141,
+        "improvement_db": -28.139735109689312,
+        "reference64_128_rms_dbfs": -240.72606434946238,
+        "peak": 0.0008141997085742223,
+        "finite": true
+      },
+      {
+        "name": "hot997",
+        "mode": 1,
+        "residual_dbfs": -52.628595138182455,
+        "base1_residual_dbfs": -52.15108687564994,
+        "improvement_db": 0.4775082625325169,
+        "reference64_128_rms_dbfs": -163.95589509690535,
+        "peak": 1.0164770370761638,
+        "finite": true
+      },
+      {
+        "name": "hot997",
+        "mode": 2,
+        "residual_dbfs": -53.92156454496095,
+        "base1_residual_dbfs": -52.15108687564994,
+        "improvement_db": 1.7704776693110134,
+        "reference64_128_rms_dbfs": -163.95589509690535,
+        "peak": 1.0167528639972967,
+        "finite": true
+      },
+      {
+        "name": "hot20k",
+        "mode": 1,
+        "residual_dbfs": -17.335139524026136,
+        "base1_residual_dbfs": -19.923726329265243,
+        "improvement_db": -2.588586805239107,
+        "reference64_128_rms_dbfs": -113.71328653728861,
+        "peak": 0.9391709933781046,
+        "finite": true
+      },
+      {
+        "name": "hot20k",
+        "mode": 2,
+        "residual_dbfs": -28.753752738072293,
+        "base1_residual_dbfs": -19.923726329265243,
+        "improvement_db": 8.83002640880705,
+        "reference64_128_rms_dbfs": -113.71328653728861,
+        "peak": 1.1073017666129223,
+        "finite": true
+      },
+      {
+        "name": "two_tone",
+        "mode": 1,
+        "residual_dbfs": -32.68609975672155,
+        "base1_residual_dbfs": -21.142675139838932,
+        "improvement_db": 11.543424616882621,
+        "reference64_128_rms_dbfs": -139.04333790369492,
+        "peak": 1.1662960402733469,
+        "finite": true
+      },
+      {
+        "name": "two_tone",
+        "mode": 2,
+        "residual_dbfs": -36.06292102187542,
+        "base1_residual_dbfs": -21.142675139838932,
+        "improvement_db": 14.920245882036486,
+        "reference64_128_rms_dbfs": -139.04333790369492,
+        "peak": 1.2145260711684214,
+        "finite": true
+      },
+      {
+        "name": "impulse",
+        "mode": 1,
+        "residual_dbfs": -45.74749777537512,
+        "base1_residual_dbfs": -47.77349520382046,
+        "improvement_db": -2.0259974284453364,
+        "reference64_128_rms_dbfs": -167.35163248107347,
+        "peak": 1.0851740531620524,
+        "finite": true
+      },
+      {
+        "name": "impulse",
+        "mode": 2,
+        "residual_dbfs": -46.31677366767838,
+        "base1_residual_dbfs": -47.77349520382046,
+        "improvement_db": -1.4567215361420764,
+        "reference64_128_rms_dbfs": -167.35163248107347,
+        "peak": 1.170061165801453,
+        "finite": true
+      }
+    ],
+    "knee_diagnostics": [
+      {
+        "knee": 0.9,
+        "finite": true,
+        "peak": 1.0835725013920228
+      },
+      {
+        "knee": 0.95,
+        "finite": true,
+        "peak": 1.0841379909718674
+      },
+      {
+        "knee": 0.999999,
+        "finite": true,
+        "peak": 1.0843262811173573
+      },
+      {
+        "knee": 1.0,
+        "finite": true,
+        "peak": 1.08432628111739
+      },
+      {
+        "knee": "17-sample .9/1 switch",
+        "finite": true,
+        "peak": 1.0051778192756788,
+        "qualification": "unqualified current-knee frozen antiderivatives"
+      }
+    ],
+    "failure_count": 13
+  },
+  "failures": [
+    {
+      "test": "linear",
+      "hz": 10000,
+      "mode": 1,
+      "gain_db": -0.47476860726086045,
+      "phase_error_rad": 0.0007322781358614561
+    },
+    {
+      "test": "linear",
+      "hz": 20000,
+      "mode": 1,
+      "gain_db": -3.200828653305347,
+      "phase_error_rad": -0.0012682821851590334
+    },
+    {
+      "test": "linear",
+      "hz": 20000,
+      "mode": 2,
+      "gain_db": -1.7798673182693894,
+      "phase_error_rad": -0.0012682821851593604
+    },
+    {
+      "test": "whole_record_minus80",
+      "name": "linear20k",
+      "mode": 1,
+      "residual_dbfs": -74.58844624973084,
+      "base1_residual_dbfs": -107.10996380781141,
+      "improvement_db": -32.521517558080575,
+      "reference64_128_rms_dbfs": -240.72606434946238,
+      "peak": 0.0006913606891439818,
+      "finite": true
+    },
+    {
+      "test": "whole_record_minus80",
+      "name": "linear20k",
+      "mode": 2,
+      "residual_dbfs": -78.9702286981221,
+      "base1_residual_dbfs": -107.10996380781141,
+      "improvement_db": -28.139735109689312,
+      "reference64_128_rms_dbfs": -240.72606434946238,
+      "peak": 0.0008141997085742223,
+      "finite": true
+    },
+    {
+      "test": "whole_record_minus80",
+      "name": "hot997",
+      "mode": 1,
+      "residual_dbfs": -52.628595138182455,
+      "base1_residual_dbfs": -52.15108687564994,
+      "improvement_db": 0.4775082625325169,
+      "reference64_128_rms_dbfs": -163.95589509690535,
+      "peak": 1.0164770370761638,
+      "finite": true
+    },
+    {
+      "test": "whole_record_minus80",
+      "name": "hot997",
+      "mode": 2,
+      "residual_dbfs": -53.92156454496095,
+      "base1_residual_dbfs": -52.15108687564994,
+      "improvement_db": 1.7704776693110134,
+      "reference64_128_rms_dbfs": -163.95589509690535,
+      "peak": 1.0167528639972967,
+      "finite": true
+    },
+    {
+      "test": "whole_record_minus80",
+      "name": "hot20k",
+      "mode": 1,
+      "residual_dbfs": -17.335139524026136,
+      "base1_residual_dbfs": -19.923726329265243,
+      "improvement_db": -2.588586805239107,
+      "reference64_128_rms_dbfs": -113.71328653728861,
+      "peak": 0.9391709933781046,
+      "finite": true
+    },
+    {
+      "test": "whole_record_minus80",
+      "name": "hot20k",
+      "mode": 2,
+      "residual_dbfs": -28.753752738072293,
+      "base1_residual_dbfs": -19.923726329265243,
+      "improvement_db": 8.83002640880705,
+      "reference64_128_rms_dbfs": -113.71328653728861,
+      "peak": 1.1073017666129223,
+      "finite": true
+    },
+    {
+      "test": "whole_record_minus80",
+      "name": "two_tone",
+      "mode": 1,
+      "residual_dbfs": -32.68609975672155,
+      "base1_residual_dbfs": -21.142675139838932,
+      "improvement_db": 11.543424616882621,
+      "reference64_128_rms_dbfs": -139.04333790369492,
+      "peak": 1.1662960402733469,
+      "finite": true
+    },
+    {
+      "test": "whole_record_minus80",
+      "name": "two_tone",
+      "mode": 2,
+      "residual_dbfs": -36.06292102187542,
+      "base1_residual_dbfs": -21.142675139838932,
+      "improvement_db": 14.920245882036486,
+      "reference64_128_rms_dbfs": -139.04333790369492,
+      "peak": 1.2145260711684214,
+      "finite": true
+    },
+    {
+      "test": "whole_record_minus80",
+      "name": "impulse",
+      "mode": 1,
+      "residual_dbfs": -45.74749777537512,
+      "base1_residual_dbfs": -47.77349520382046,
+      "improvement_db": -2.0259974284453364,
+      "reference64_128_rms_dbfs": -167.35163248107347,
+      "peak": 1.0851740531620524,
+      "finite": true
+    },
+    {
+      "test": "whole_record_minus80",
+      "name": "impulse",
+      "mode": 2,
+      "residual_dbfs": -46.31677366767838,
+      "base1_residual_dbfs": -47.77349520382046,
+      "improvement_db": -1.4567215361420764,
+      "reference64_128_rms_dbfs": -167.35163248107347,
+      "peak": 1.170061165801453,
+      "finite": true
+    }
+  ],
+  "conclusion": "Even-length down FIR analytically removes prior extra quarter-frame delay. Prospective inverse-cos correction changes pass response but retained whole-record tests fail; no product acceptance.",
+  "limitations": [
+    "Isolated clipper only; no upstream compressor, complete original stereo or state automation qualification.",
+    "Finite-kernel reference uses different .49 cutoff and128-frame delay; convergence recorded, not absolute truth.",
+    "Analytic F is not exact integral of Float/FMA/MAX implementation; plateau and cancellation remain semantic differences.",
+    "Dynamic-knee diagnostics establish finiteness only, not transition correctness.",
+    "No CPU timing, speed, listening, hardware execution or promotion.",
+    "Linear gain/phase uses finite-window sinusoidal projection without fit; leakage contributes small projection error. Analytic delay is a small-signal result, not nonlinear group-delay universality."
+  ],
+  "artifact_path": "/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/fatstack-mpc/experiments/oversampling-fidelity-round3/agents/072/run.py"
+}

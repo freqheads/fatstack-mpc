@@ -1,0 +1,53 @@
+--- /dev/null
++++ b/src/dsp_lab/phase_normalize.py
+@@ -0,0 +1,20 @@
++"""Private offline explicit per-residue interpolation DC normalization."""
++import numpy as np
++
++def normalize_phase_dc(coefficients, factor):
++    """Return owned Float64 coefficients with each phase DC sum 1/factor.
++
++    Input coefficients use unity total DC convention, interpolation gain is
++    external. No state/files, allocates offline. Reject nonfinite/zero phases.
++    Preserves support; symmetric input with odd support congruent 1 mod factor
++    remains symmetric to rounding. Quantization is explicitly consumer-owned.
++    This operation does not promise passband, image, alias or peak-gain bounds.
++    """
++    a=np.asarray(coefficients,dtype=np.float64)
++    if a.ndim!=1 or not isinstance(factor,int) or factor<1 or len(a)<factor or not np.isfinite(a).all():
++        raise ValueError('invalid input')
++    sums=np.array([a[r::factor].sum() for r in range(factor)])
++    if np.any(np.abs(sums)<1e-15):raise ValueError('singular phase')
++    out=a.copy()
++    for r in range(factor):out[r::factor]/=factor*sums[r]
++    return out
+--- /dev/null
++++ b/docs/PHASE_NORMALIZE_011.md
+@@ -0,0 +1,13 @@
++# Private per-phase normalization proposal
++
++`normalize_phase_dc(coefficients, factor)` takes unity-total-DC finite FIR taps
++and returns an owned Float64 vector with each residue sum equal to 1/factor.
++Interpolation gain is external. It allocates offline, has no runtime state,
++reset, denormal policy, files or implicit rate. Consumer quantization follows
++normalization. Support and analytical FIR delay are unchanged. Zero/near-zero
++phase sums are rejected; callers must assess gain, symmetry and stop/passband
++response after quantization. No passband, alias, IMD or headroom guarantee.
++
++This isolated mechanism does not cure filter-response bias. Worker011 retains
++complete stereo startup/tail records and contradictory quality-over1x cases.
++No product, CPU, hearing or hardware qualification is implied.
+--- /dev/null
++++ b/tests/test_phase_normalize_011.py
+@@ -0,0 +1,11 @@
++import unittest
++import numpy as np
++from dsp_lab.phase_normalize import normalize_phase_dc
++class Contracts(unittest.TestCase):
++ def test_owned_dc_symmetry(self):
++  a=np.hanning(33);a/=a.sum();b=normalize_phase_dc(a,8)
++  self.assertFalse(np.shares_memory(a,b));self.assertLess(max(abs(b[r::8].sum()*8-1) for r in range(8)),1e-14)
++  self.assertTrue(np.array_equal(b,b[::-1]))
++ def test_invalid(self):
++  for a,f in [(np.zeros(17),8),(np.ones(17),0),(np.ones((2,8)),8),(np.full(17,np.nan),8)]:
++   with self.assertRaises(ValueError):normalize_phase_dc(a,f)

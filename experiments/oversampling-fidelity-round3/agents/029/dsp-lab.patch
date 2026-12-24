@@ -1,0 +1,65 @@
+--- /dev/null
++++ b/src/dsp_lab/joint_window_bound.py
+@@ -0,0 +1,28 @@
++"""Offline explicit-input finite-window level/slew certificate, real arithmetic.
++Caller supplies complete union of causal input/control support for a block.
++No hidden state, lookahead beyond supplied block, allocation/RT guarantee or
++floating-point proof. Coefficients causal, unity interpolation convention.
++"""
++import numpy as np
++
++def constants(taps, factor):
++    h=np.asarray(taps); phases=[h[p::factor]*factor for p in range(factor)]
++    return [(float(abs(q.sum())),float(abs(q).sum())) for q in phases]
++
++def bound(window, minimum_knee, maximum_gain, phases, delta, decimation_l1):
++    """Bound two nonlinear FIR outputs using level, finite-window variation.
++    Every upsampling phase input and output delta support must lie in window.
++    Returns error bound, interpolation envelope, old peak-only envelope.
++    Slew term uses the maximum possible distance across this finite window;
++    generated harmonics are covered by a global clipping-residual bound.
++    """
++    x=np.asarray(window,dtype=float)
++    if not np.isfinite(x).all() or not 0<minimum_knee<=1 or maximum_gain<0:raise ValueError('invalid inputs')
++    c=float(x[0]); P=float(max(abs(x))); A=float(max(abs(x-c)))
++    D=float(max(abs(np.diff(x)))) if len(x)>1 else 0.
++    radius=min(A,D*(len(x)-1))
++    E=max(min(P*l1,abs(c)*dc+radius*l1) for dc,l1 in phases)
++    a=max(E-minimum_knee,0); w=1-minimum_knee
++    R=min(a,a**3/(3*w*w)) if w else a
++    linear=abs(c*sum(delta))+radius*float(sum(abs(delta)))
++    return maximum_gain*(linear+R*decimation_l1),E,P*max(q[1] for q in phases)
+--- /dev/null
++++ b/docs/JOINT_WINDOW_BOUND.md
+@@ -0,0 +1,31 @@
++# Joint finite-window certificate proposal
++`joint_window_bound.constants(taps, factor)` takes explicit causal filter taps
++and interpolation factor and returns per-phase DC magnitude and L1 norm.
++`bound(window, minimum_knee, maximum_gain, phases, delta, decimation_l1)`
++returns `(error_bound, interpolation_envelope, old_peak_envelope)` for two
++shifted/scaled tanh clipping paths. `delta` is the difference of the two complete
++linear interpolation/decimation kernels; `decimation_l1` is the sum of both
++decimation norms. All arrays must be finite, knee in (0,1], gain nonnegative.
++
++Caller owns and provides the union of all causal interpolation and output
++supports, controls and gain bounds for every output being certified. No input
++beyond the known processing chunk is permitted. The local probe uses actual
++32-frame guardband interpolation/decimation supports, 80 past input/control
++frames, and a complete known 16-frame chunk. Startup reset is zero input;
++endpoint knee/gain extension must be explicitly supplied by the caller.
++
++For reference sample c, window radius A and maximum adjacent difference D,
++all inputs lie within min(A,D*(window_length-1)) of c. Apply the smaller of the
++peak L1 and centered DC/radius bounds at every phase. The clipping residual is
++bounded by min(a,a^3/(3*(1-k)^2)), a=max(envelope-k,0), with the k=1 limit a.
++The output difference is bounded by the centered linear-kernel difference plus
++both decimated nonlinear residual bounds, multiplied by maximum output gain.
++This accounts for generated harmonics without treating low input bandwidth as
++a guarantee of low output bandwidth. Slew contributes no tighter bound than
++the exact radius when using the full window's worst distance.
++
++Float64 NumPy offline allocations, no hidden state, no threading/mutation/reset
++operation, no latency added by the API, and no realtime allocation guarantee.
++No Float32/FMA proof or floating-point exception equivalence. Invalid coefficient
++metadata/support ownership are caller contract violations. The API is a private
++research proposal, not an installed DSP Lab API or production admission rule.

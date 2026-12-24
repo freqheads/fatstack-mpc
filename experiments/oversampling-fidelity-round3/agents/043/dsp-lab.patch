@@ -1,0 +1,78 @@
+--- /dev/null
++++ b/src/dsp_lab/include/dsp_lab/runtime_bounded_sparse_composition.hpp
+@@ -0,0 +1,25 @@
++#pragma once
++#include "runtime_sparse_event_decimator.hpp"
++#include <cmath>
++namespace dsp_lab { namespace runtime {
++class BoundedSparseComposition {
++ std::vector<float>d_,g_,base_,history_;SparseEventDecimator events_;unsigned f_=1,uSupport_=1,drain_=0,dHorizon_=0;
++ static void push(std::vector<float>&v,float x){for(size_t j=v.size()-1;j;--j)v[j]=v[j-1];v[0]=x;}
++ static float dot(const std::vector<float>&a,const std::vector<float>&b){float y=0;for(size_t j=0;j<a.size();++j)y+=a[j]*b[j];return y;}
++public:
++ uint64_t baseMAC=0,directMAC=0,fallback=0,frames=0,admittedFallback=0,omitted=0,drainFrames=0;
++ void configure(const std::vector<float>&d,const std::vector<float>&g,unsigned f,unsigned interpolationSupport){if(d.empty()||g.empty()||!f||!interpolationSupport||interpolationSupport>g.size())throw std::invalid_argument("dimensions");d_=d;g_=g;f_=f;uSupport_=interpolationSupport;dHorizon_=unsigned((d.size()+f-1)/f);base_.resize(g.size());history_.resize(d.size());events_.configure(d,f);reset();}
++ void reset(){std::fill(base_.begin(),base_.end(),0);std::fill(history_.begin(),history_.end(),0);events_.reset();baseMAC=directMAC=fallback=frames=admittedFallback=omitted=drainFrames=drain_=0;}
++ float process(float x,const float*up,const float*clipped,float maximum){
++  push(base_,x);bool baseSafe=f_!=2,uSafe=true;for(size_t j=0;j<base_.size();++j){bool ok=std::isfinite(base_[j])&&std::abs(base_[j])<=maximum;baseSafe=baseSafe&&ok;if(j<uSupport_)uSafe=uSafe&&ok;}
++  // The residual queue must never receive nonfinite/unsafe input. Missing events
++  // force direct output until their entire high-rate D support has expired.
++  bool admit=uSafe;for(unsigned p=0;p<f_;++p)admit=admit&&std::isfinite(up[p])&&std::isfinite(clipped[p])&&std::isfinite(clipped[p]-up[p]);
++  if(!admit)drain_=dHorizon_;else if(drain_)--drain_;
++  bool safe=baseSafe&&drain_==0;if(drain_)++drainFrames;
++  float linear=0;if(safe){linear=dot(base_,g_);baseMAC+=g_.size();}else ++fallback;
++  float y=0;for(unsigned p=0;p<f_;++p){push(history_,clipped[p]);float correction=0;float residual=admit?clipped[p]-up[p]:0;if(!admit)++omitted;else if(!safe&&residual!=0)++admittedFallback;bool emit=events_.push(residual,correction);if(emit){if(safe)y=linear+correction;else {y=dot(history_,d_);directMAC+=d_.size();}}}++frames;return y;
++ }
++ uint64_t eventMAC()const{return events_.macs();}uint64_t eventCount()const{return events_.events();}
++};
++}}
+--- /dev/null
++++ b/src/dsp_lab/include/dsp_lab/runtime_sparse_event_decimator.hpp
+@@ -0,0 +1,29 @@
++#pragma once
++#include <vector>
++#include <algorithm>
++#include <cstdint>
++#include <stdexcept>
++namespace dsp_lab { namespace runtime {
++// Event scatter: an exactly zero input performs no coefficient MACs.
++class SparseEventDecimator {
++ std::vector<float> b_,pending_; unsigned f_=1; std::uint64_t t_=0,macs_=0,events_=0;
++public:
++ void configure(const std::vector<float>& b,unsigned factor) {
++  if(b.empty()||!factor)throw std::invalid_argument("empty FIR or zero factor");
++  b_=b;f_=factor;pending_.assign((b.size()+factor-1)/factor+1,0);reset();
++ }
++ void reset(){std::fill(pending_.begin(),pending_.end(),0);t_=macs_=events_=0;}
++ // No allocations. Caller supplies finite, bounded residuals. No implicit threshold.
++ bool push(float residual,float& output){
++  if(residual!=0){++events_;unsigned phase=unsigned((f_-t_%f_)%f_);
++   for(std::size_t k=phase;k<b_.size();k+=f_){
++    pending_[((t_+k)/f_)%pending_.size()]+=residual*b_[k];++macs_;
++   }
++  }
++  bool emits=t_%f_==0;
++  if(emits){auto j=(t_/f_)%pending_.size();output=pending_[j];pending_[j]=0;}
++  ++t_;return emits;
++ }
++ std::uint64_t macs()const{return macs_;} std::uint64_t events()const{return events_;}
++};
++}}
+--- /dev/null
++++ b/docs/experimental/bounded-sparse-admission.md
+@@ -0,0 +1,15 @@
++# Private admission and drain experiment
++
++The prospective amended task043 row in tasks.json replaces an unlaunched branchless clip experiment, retaining its original question and amendment timestamp. This experiment follows actual042 failure, rather than repeating its unchanged policy. 042 suppresses every residual during the entire rolling65-frame unsafe guard, then releases with recent missing queue terms. The original042 files and results are unchanged.
++
++The generic private BoundedSparseComposition API accepts explicit D and fused G coefficients, factor and interpolation support in configure; process accepts one base input, phase-zero-first interpolated and clipped arrays of factor samples, and maximum base-input magnitude. Coefficients, FIR orientation/phase and same-factor arrays must match. Caller owns pointer validity, finite coefficient arithmetic and bounded signal policy. This is an experimental Float32 arithmetic topology, not an exact replacement for the original two FIR stages.
++
++configure allocates and resets. process allocates nothing. reset clears base/high-rate history, phase, queue, omission drain and counters. Default copies include all histories, pending events and counters but no live handover test is claimed. There is no implicit thread safety, cross-factor state transfer, extra delay compensation or dynamic configuration during process.
++
++Base eligibility examines all65 fused-support inputs. Residual admission separately examines ceil(U taps/factor)=33 current and historical base samples, plus finite actual up/clipped/residual values. Safe recent residuals are admitted even while base eligibility is false. Each inadmissible group restarts ceil(D taps/factor)=33 base-frame drain; admissible frames reduce it. Only after both base eligibility and drain hold may G plus sparse D be emitted. This conservatively outlasts the maximum32-frame residual contribution horizon. No replay is performed. The phase advances even for omitted zero events; queue work is counted for every admitted nonzero event, including during fallback. Direct fallback maintains and evaluates actual clipped history. There is no full-D shadow on eligible4x/8x frames. 2x uses the actual existing CMSIS direct D instead.
++
++The plugin-local wrapper selects bound8, guardband taps, g65 construction, Hermite clipping and delayed/interpolated Color knee. All actual interpolation and clip samples execute. Counters cover U, G, sparse scatter and fallback D; they also report nonzero fallback admissions, omitted high-rate samples and drain frames. Scans, shifts, indexing/clears/adds, setup convolution, copying and upstream/output work remain unmeasured. MAC counts establish no CPU benefit.
++
++The120 retained rows comprise all96 prior042 records and24 added Color-step/support-release records. All80 4x/8x rows fail the unchanged exact-word gate. Maximum finite error is4.112720489501953e-06 versus042's5.09747. All40 2x rows pass. Reset/reconfigure repeat checks have zero failures across60 independent channel/factor inputs. Generated arrays use DSP Lab audio_workspace and only hashes remain. Existing MAX cases retain nonfinite outputs where present; no floating-point exception/trap equivalence is claimed.
++
++These are limiter-stage comparisons against actual017 CMSIS U/D, without fitting, trimming or normalization. Complete plugin, nonlinear upstream compressor, independent quality-over1x reference, live factor transitions, hardware, listening, default-build/package and speed acceptance are outside scope. The repaired observed release defect does not establish universal correctness, exact arithmetic preservation or production readiness.

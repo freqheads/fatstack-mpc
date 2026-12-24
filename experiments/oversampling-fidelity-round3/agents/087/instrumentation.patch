@@ -1,0 +1,28 @@
+--- a/LimiterIsland.h
++++ b/LimiterIsland.h
+@@ -1,5 +1,8 @@
+ // Experimental Fatstack-specific routing around shared DSP Lab FIR kernels.
+ #pragma once
++#include <dsp_lab/diagnostic_record087.hpp>
++#include <cstdlib>
++inline std::FILE* trace087(){static auto f=[](){auto p=std::getenv("TRACE087");return p?std::fopen(p,"wb"):nullptr;}();return f;}
+ #include <dsp_lab/runtime_cmsis_fir_f32.hpp>
+ #include <dsp_lab/runtime_tanh_lut.hpp>
+ inline const dsp_lab::runtime::CubicTanhLut<512,true> fatstackIslandTanhTable;
+@@ -73,6 +76,7 @@
+                         hi[p]=dsp_lab::runtime::softClipWithTanh(hi[p],phaseKnees[p],fatstackIslandTanhTable);
+                 }
+                 down[c].process(hi.data(),output[c].data(),std::size_t(count*factor));
++                for(int n=0;n<count;++n)dsp_lab::diagnostic087::record(trace087(),{1.,double(start+n),double(factor),double(c),double(output[c][n]),double(count),double(start),0.});
+             }
+         }
+     };
+@@ -197,6 +201,8 @@
+     void copy(float*const* destination,int count)const {for(int c=0;c<2;++c)std::copy(output[c].data(),output[c].data()+count,destination[c]);}
+     static void observe(void* state,const double* left,const double* right,const float* knees,
+                         const float* legacyL,const float* legacyR,const double* gains,bool active,bool post,int count){
++        auto self=static_cast<FatstackLimiterIsland*>(state);
++        for(int n=0;n<count;++n)dsp_lab::diagnostic087::record(trace087(),{0.,double(self->cursor+n),left[n],right[n],double(knees[n]),gains[n],double(active),double(post)});
+         static_cast<FatstackLimiterIsland*>(state)->capture(left,right,knees,legacyL,legacyR,gains,active,post,count);
+     }
+     void capture(const double* left,const double* right,const float* knees,

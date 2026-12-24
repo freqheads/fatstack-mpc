@@ -1,0 +1,11 @@
+# Canonical FIR history projection (private proposal)
+
+`CmsisFirF32::projectSignalHistory(pointer,count)` imports exactly taps-1 chronological samples, oldest first, at the next phase-zero process boundary. Coefficients, stride and allocation belong to the configured destination. It performs no FIR calculations and no allocation; scratch is zeroed. Invalid dimensions return false before mutation. It is not a serialized ABI or a cross-factor coefficient/state copy. Native NEON CMSIS f32 layout only was executed.
+
+`PolyphaseFirF32::projectSignalHistory(pointer,count)` takes a shared chronological base-input suffix long enough for every phase; each phase receives its required suffix. No implicit phase offset, resampling, control interpolation or nonlinear transformation is supplied. Caller owns epoch padding, inputs and phase-zero boundary.
+
+The Fatstack-specific probe seeds interpolation state at cursor-32 with prior 32 base inputs, then runs the actual current interpolation and clipping arithmetic for the final 32 frames and imports 32*factor clipped samples into the decimator. This preserves a nonlinear history; it does not infer high-rate samples from another factor. The real Path render body is extracted from BALANCED and the seed variant changes only decimator processing into state import. Both mono-sharing and asymmetric paths run. Original coefficient/design/control arithmetic is retained. This reconstruction still incurs interpolation, clipping, copies and imports, all outside any CPU claim.
+
+Startup uses zero input before the epoch and default .9 knee. Eight epoch lengths 0/1/31/32/63/64/65/97, factors 2/4/8, three asymmetric/mono/static/ramped-knee profiles and 31 subsequent samples are checked bitwise against continuously processed destination-factor paths. Old replay remains a passing comparator; cold state is a failing negative control. No full-wrapper scheduling, reset patches, callback invariance, nonfinite policy, cross-factor fades or alternate CMSIS layouts are qualified. A fresh configured destination models reset; no production reset patch is applied.
+
+The staged headers and patch are a proposal only. A caller must never copy another factor's raw state; target-specific clipped history is required. No promotion or performance result follows from physical operation counters.

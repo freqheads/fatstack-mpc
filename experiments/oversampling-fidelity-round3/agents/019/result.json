@@ -1,0 +1,468 @@
+{
+  "worker_id": "019",
+  "question": "Actual guardband Float32 coefficient and MAC adversary versus double design",
+  "kind": "numeric_falsification_and_contract",
+  "status": "complete_isolated_numeric_probe",
+  "method": "Exact actual hexadecimal prototype checked against008 down taps; power-of-two factor decimation. Existing private DSP Lab FirF32 compiled with contraction off/fast; zero startup, complete4096sample events and tails, no fitted alignment. Signed histories attain coefficient-error and output L1 in real arithmetic. Fresh quantization-error frequency refined numerically. Four block partitions compare bits.",
+  "commands": [
+    [
+      "clang++",
+      "-std=c++17",
+      "-isystem",
+      "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1",
+      "-O2",
+      "-shared",
+      "-fPIC",
+      "-ffp-contract=off",
+      "/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/fatstack-mpc/experiments/oversampling-fidelity-round3/agents/019/probe.cpp",
+      "-o",
+      "/private/tmp/fatstack-r3-019/off.dylib"
+    ],
+    [
+      "clang++",
+      "-std=c++17",
+      "-isystem",
+      "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1",
+      "-O2",
+      "-shared",
+      "-fPIC",
+      "-ffp-contract=fast",
+      "/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/fatstack-mpc/experiments/oversampling-fidelity-round3/agents/019/probe.cpp",
+      "-o",
+      "/private/tmp/fatstack-r3-019/fast.dylib"
+    ],
+    {
+      "run": "OPENBLAS_NUM_THREADS=1 /private/tmp/fatstack-1.3-release-venv/bin/python /Users/cnolet/Documents/New project 2/fatstack-cmsis-study/fatstack-mpc/experiments/oversampling-fidelity-round3/agents/019/run.py"
+    }
+  ],
+  "hashes": {
+    "/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/fatstack-mpc/experiments/oversampling-fidelity-round3/agents/019/run.py": "6ff1e1319623c054cf0b071115d8a68442f1452677c3b373540937e7640b42a5",
+    "/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/fatstack-mpc/experiments/oversampling-fidelity-round3/agents/019/probe.cpp": "a4b878d9b951b99bba297cb816e12be1ac8e8fc35af8b6c40898d45d8d202107",
+    "/private/tmp/fatstack-r3-008/pair.npz": "94e5396eaddb85ab112a76e9c308287f10f3c16481dc7a4fa5836275be5921a8",
+    "/private/tmp/fatstack-r3-guardband/src/GuardbandCoefficients.h": "f5086d763beda288b1d171c80edef31a92bcf1c68f175183ff4f668906db423d",
+    "/private/tmp/fatstack-r3-001/dsp-lab/src/dsp_lab/include/dsp_lab/runtime_fir_f32.hpp": "9d437f12b5acf54dcaf816cea537a572b6b1f428e3b1991e2c5d5a4f084db087",
+    "/private/tmp/fatstack-r3-019/off.dylib": "fd962d676a7ee81699cc8a3117d1ccee9cb7da7c5aaa95b73479a6df66bc5fd4",
+    "/private/tmp/fatstack-r3-019/fast.dylib": "7da52a8410535c270d8df9a7c455ecff19875bb00c8a54e2a74df9263318e903",
+    "/private/tmp/fatstack-r3-019/records.npz": "0a459e743dd01fccdc84e1660f7c09e3cd10701dceffa8b4424040fd4c4f331b",
+    "/private/tmp/fatstack-r3-019/dsp-lab/src/dsp_lab/coefficient_audit.py": "7f83b444a3bdb55c74fe86b0d7f5f02b8327893bbe7a34ec8ddf38d65c6b4893",
+    "/private/tmp/fatstack-r3-019/dsp-lab/docs/COEFFICIENT_AUDIT_019.md": "d588da639bb824d5e1ae6f799acbbaa6da4ff4a31b07b9ee7c7d6ab96aacb100",
+    "/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/fatstack-mpc/experiments/oversampling-fidelity-round3/agents/019/test_contract.py": "8be90edec6758072c4214c0e3dc9ed7ab2485a2f4b4fecfaacfc7f810492a87d"
+  },
+  "scalar_metrics": [
+    {
+      "taps": 65,
+      "bit_symmetric": true,
+      "dc": 1.0000000070986061,
+      "phase_dc_error": 1.6367266653105617e-08,
+      "l1": 1.8018193056896052,
+      "quantization_l1": 2.7934420391423354e-08,
+      "max_coefficient_error": 7.985641703456281e-09,
+      "factor": 2,
+      "headroom_db_arbitrary_highrate_input": 5.114224717581537,
+      "interpolation_max_phase_l1": 2.304643920082526,
+      "passband_max_abs_db": 0.00923255169302396,
+      "stopband_peak_db": -96.81203500332656,
+      "sampled_response_difference_peak": 1.7757092181798987e-08,
+      "adversarial_frequency_hz": 13474.293950442265,
+      "cases": [
+        {
+          "case": "coefficient_error_sign",
+          "coefficient_only_peak_error": 2.7934420332442755e-08,
+          "double_quantized_peak": 1.3835785982460038,
+          "off": {
+            "actual_float_peak_error_vs_double_target": 4.179671149184827e-07,
+            "actual_mac_peak_error_vs_double_quantized": 4.2660349208745174e-07,
+            "output_peak": 1.3835787773132324,
+            "all_blocks_bit_identical": true,
+            "finite": true
+          },
+          "fast": {
+            "actual_float_peak_error_vs_double_target": 4.179671149184827e-07,
+            "actual_mac_peak_error_vs_double_quantized": 4.2660349208745174e-07,
+            "output_peak": 1.3835787773132324,
+            "all_blocks_bit_identical": true,
+            "finite": true
+          },
+          "observed_mac_error_exceeds_coefficient_only_l1": true
+        },
+        {
+          "case": "peak_l1_sign",
+          "coefficient_only_peak_error": 2.0101281972273455e-08,
+          "double_quantized_peak": 1.8018193056896052,
+          "off": {
+            "actual_float_peak_error_vs_double_target": 2.0635466557727966e-07,
+            "actual_mac_peak_error_vs_double_quantized": 2.165643309126608e-07,
+            "output_peak": 1.8018194437026978,
+            "all_blocks_bit_identical": true,
+            "finite": true
+          },
+          "fast": {
+            "actual_float_peak_error_vs_double_target": 2.0635466557727966e-07,
+            "actual_mac_peak_error_vs_double_quantized": 2.165643309126608e-07,
+            "output_peak": 1.8018194437026978,
+            "all_blocks_bit_identical": true,
+            "finite": true
+          },
+          "observed_mac_error_exceeds_coefficient_only_l1": true
+        },
+        {
+          "case": "frequency_burst",
+          "coefficient_only_peak_error": 1.7757087023007045e-08,
+          "double_quantized_peak": 1.0086434348308218,
+          "off": {
+            "actual_float_peak_error_vs_double_target": 3.7537206831750325e-07,
+            "actual_mac_peak_error_vs_double_quantized": 3.6821875259995807e-07,
+            "output_peak": 1.008643388748169,
+            "all_blocks_bit_identical": true,
+            "finite": true
+          },
+          "fast": {
+            "actual_float_peak_error_vs_double_target": 3.7537206831750325e-07,
+            "actual_mac_peak_error_vs_double_quantized": 3.6821875259995807e-07,
+            "output_peak": 1.008643388748169,
+            "all_blocks_bit_identical": true,
+            "finite": true
+          },
+          "observed_mac_error_exceeds_coefficient_only_l1": true
+        },
+        {
+          "case": "state_events",
+          "coefficient_only_peak_error": 1.612859223953933e-08,
+          "double_quantized_peak": 1.1551212424167905,
+          "off": {
+            "actual_float_peak_error_vs_double_target": 3.2981322850567096e-07,
+            "actual_mac_peak_error_vs_double_quantized": 3.1938397437869526e-07,
+            "output_peak": 1.155121088027954,
+            "all_blocks_bit_identical": true,
+            "finite": true
+          },
+          "fast": {
+            "actual_float_peak_error_vs_double_target": 3.2981322850567096e-07,
+            "actual_mac_peak_error_vs_double_quantized": 3.1938397437869526e-07,
+            "output_peak": 1.155121088027954,
+            "all_blocks_bit_identical": true,
+            "finite": true
+          },
+          "observed_mac_error_exceeds_coefficient_only_l1": true
+        }
+      ]
+    },
+    {
+      "taps": 129,
+      "bit_symmetric": true,
+      "dc": 1.0000000138547875,
+      "phase_dc_error": 2.06109689315781e-08,
+      "l1": 1.871336962330588,
+      "quantization_l1": 3.395481950121959e-08,
+      "max_coefficient_error": 5.5884351868318305e-09,
+      "factor": 4,
+      "headroom_db_arbitrary_highrate_input": 5.443039915735696,
+      "interpolation_max_phase_l1": 2.304643920082526,
+      "passband_max_abs_db": 0.009208610736865061,
+      "stopband_peak_db": -96.92965454626508,
+      "sampled_response_difference_peak": 2.1365947357022882e-08,
+      "adversarial_frequency_hz": 18962.273026186733,
+      "cases": [
+        {
+          "case": "coefficient_error_sign",
+          "coefficient_only_peak_error": 3.395481940060563e-08,
+          "double_quantized_peak": 1.3561060305605679,
+          "off": {
+            "actual_float_peak_error_vs_double_target": 6.855477858724868e-07,
+            "actual_mac_peak_error_vs_double_quantized": 7.035944236122305e-07,
+            "output_peak": 1.3561058044433594,
+            "all_blocks_bit_identical": true,
+            "finite": true
+          },
+          "fast": {
+            "actual_float_peak_error_vs_double_target": 6.855477858724868e-07,
+            "actual_mac_peak_error_vs_double_quantized": 7.035944236122305e-07,
+            "output_peak": 1.3561058044433594,
+            "all_blocks_bit_identical": true,
+            "finite": true
+          },
+          "observed_mac_error_exceeds_coefficient_only_l1": true
+        },
+        {
+          "case": "peak_l1_sign",
+          "coefficient_only_peak_error": 2.5053910501782184e-08,
+          "double_quantized_peak": 1.871336962330588,
+          "off": {
+            "actual_float_peak_error_vs_double_target": 3.56486168806569e-07,
+            "actual_mac_peak_error_vs_double_quantized": 3.322479642520193e-07,
+            "output_peak": 1.8713372945785522,
+            "all_blocks_bit_identical": true,
+            "finite": true
+          },
+          "fast": {
+            "actual_float_peak_error_vs_double_target": 3.56486168806569e-07,
+            "actual_mac_peak_error_vs_double_quantized": 3.322479642520193e-07,
+            "output_peak": 1.8713372945785522,
+            "all_blocks_bit_identical": true,
+            "finite": true
+          },
+          "observed_mac_error_exceeds_coefficient_only_l1": true
+        },
+        {
+          "case": "frequency_burst",
+          "coefficient_only_peak_error": 2.1365944791185143e-08,
+          "double_quantized_peak": 1.0198699297635307,
+          "off": {
+            "actual_float_peak_error_vs_double_target": 5.123002251306019e-07,
+            "actual_mac_peak_error_vs_double_quantized": 5.131742322195265e-07,
+            "output_peak": 1.0198695659637451,
+            "all_blocks_bit_identical": true,
+            "finite": true
+          },
+          "fast": {
+            "actual_float_peak_error_vs_double_target": 5.123002251306019e-07,
+            "actual_mac_peak_error_vs_double_quantized": 5.131742322195265e-07,
+            "output_peak": 1.0198695659637451,
+            "all_blocks_bit_identical": true,
+            "finite": true
+          },
+          "observed_mac_error_exceeds_coefficient_only_l1": true
+        },
+        {
+          "case": "state_events",
+          "coefficient_only_peak_error": 1.7057064427561386e-08,
+          "double_quantized_peak": 0.8459987056222521,
+          "off": {
+            "actual_float_peak_error_vs_double_target": 4.0017257507685144e-07,
+            "actual_mac_peak_error_vs_double_quantized": 4.126631447665119e-07,
+            "output_peak": 0.8459987640380859,
+            "all_blocks_bit_identical": true,
+            "finite": true
+          },
+          "fast": {
+            "actual_float_peak_error_vs_double_target": 4.0017257507685144e-07,
+            "actual_mac_peak_error_vs_double_quantized": 4.126631447665119e-07,
+            "output_peak": 0.8459987640380859,
+            "all_blocks_bit_identical": true,
+            "finite": true
+          },
+          "observed_mac_error_exceeds_coefficient_only_l1": true
+        }
+      ]
+    },
+    {
+      "taps": 257,
+      "bit_symmetric": true,
+      "dc": 1.0000000089785317,
+      "phase_dc_error": 2.06109689315781e-08,
+      "l1": 1.8771585004674307,
+      "quantization_l1": 2.937984965815238e-08,
+      "max_coefficient_error": 2.7942175934159152e-09,
+      "factor": 8,
+      "headroom_db_arbitrary_highrate_input": 5.470018888465033,
+      "interpolation_max_phase_l1": 2.304643920082526,
+      "passband_max_abs_db": 0.009208205215548423,
+      "stopband_peak_db": -96.77433781458976,
+      "sampled_response_difference_peak": 1.1977228918734488e-08,
+      "adversarial_frequency_hz": 171812.09129069714,
+      "cases": [
+        {
+          "case": "coefficient_error_sign",
+          "coefficient_only_peak_error": 2.9379849775246214e-08,
+          "double_quantized_peak": 1.029037520694601,
+          "off": {
+            "actual_float_peak_error_vs_double_target": 5.11927261470646e-07,
+            "actual_mac_peak_error_vs_double_quantized": 5.201115982345073e-07,
+            "output_peak": 1.0290377140045166,
+            "all_blocks_bit_identical": true,
+            "finite": true
+          },
+          "fast": {
+            "actual_float_peak_error_vs_double_target": 5.11927261470646e-07,
+            "actual_mac_peak_error_vs_double_quantized": 5.201115982345073e-07,
+            "output_peak": 1.0290377140045166,
+            "all_blocks_bit_identical": true,
+            "finite": true
+          },
+          "observed_mac_error_exceeds_coefficient_only_l1": true
+        },
+        {
+          "case": "peak_l1_sign",
+          "coefficient_only_peak_error": 1.2308606134325828e-08,
+          "double_quantized_peak": 1.8771585004674307,
+          "off": {
+            "actual_float_peak_error_vs_double_target": 5.473222599583494e-07,
+            "actual_mac_peak_error_vs_double_quantized": 5.564593266171869e-07,
+            "output_peak": 1.877158761024475,
+            "all_blocks_bit_identical": true,
+            "finite": true
+          },
+          "fast": {
+            "actual_float_peak_error_vs_double_target": 5.473222599583494e-07,
+            "actual_mac_peak_error_vs_double_quantized": 5.564593266171869e-07,
+            "output_peak": 1.877158761024475,
+            "all_blocks_bit_identical": true,
+            "finite": true
+          },
+          "observed_mac_error_exceeds_coefficient_only_l1": true
+        },
+        {
+          "case": "frequency_burst",
+          "coefficient_only_peak_error": 1.2050045072875548e-08,
+          "double_quantized_peak": 0.06092864176311591,
+          "off": {
+            "actual_float_peak_error_vs_double_target": 3.217892552420665e-08,
+            "actual_mac_peak_error_vs_double_quantized": 2.1076106970774333e-08,
+            "output_peak": 0.06092864274978638,
+            "all_blocks_bit_identical": true,
+            "finite": true
+          },
+          "fast": {
+            "actual_float_peak_error_vs_double_target": 3.217892552420665e-08,
+            "actual_mac_peak_error_vs_double_quantized": 2.1076106970774333e-08,
+            "output_peak": 0.06092864274978638,
+            "all_blocks_bit_identical": true,
+            "finite": true
+          },
+          "observed_mac_error_exceeds_coefficient_only_l1": true
+        },
+        {
+          "case": "state_events",
+          "coefficient_only_peak_error": 9.927534683207284e-09,
+          "double_quantized_peak": 0.5895136582529574,
+          "off": {
+            "actual_float_peak_error_vs_double_target": 4.479822964809088e-07,
+            "actual_mac_peak_error_vs_double_quantized": 4.435866374219444e-07,
+            "output_peak": 0.5895136594772339,
+            "all_blocks_bit_identical": true,
+            "finite": true
+          },
+          "fast": {
+            "actual_float_peak_error_vs_double_target": 4.479822964809088e-07,
+            "actual_mac_peak_error_vs_double_quantized": 4.435866374219444e-07,
+            "output_peak": 0.5895136594772339,
+            "all_blocks_bit_identical": true,
+            "finite": true
+          },
+          "observed_mac_error_exceeds_coefficient_only_l1": true
+        }
+      ]
+    }
+  ],
+  "full_failures": [
+    {
+      "factor": 2,
+      "case": "coefficient_error_sign",
+      "rejected_claim": "coefficient_quantization_L1_alone_bounds_actual_Float32_output_error",
+      "coefficient_only_L1": 2.7934420391423354e-08,
+      "observed_actual_peak_error": 4.179671149184827e-07,
+      "classification": "counterexample_to_incomplete_bound_not_filter_response_gate"
+    },
+    {
+      "factor": 2,
+      "case": "peak_l1_sign",
+      "rejected_claim": "coefficient_quantization_L1_alone_bounds_actual_Float32_output_error",
+      "coefficient_only_L1": 2.7934420391423354e-08,
+      "observed_actual_peak_error": 2.0635466557727966e-07,
+      "classification": "counterexample_to_incomplete_bound_not_filter_response_gate"
+    },
+    {
+      "factor": 2,
+      "case": "frequency_burst",
+      "rejected_claim": "coefficient_quantization_L1_alone_bounds_actual_Float32_output_error",
+      "coefficient_only_L1": 2.7934420391423354e-08,
+      "observed_actual_peak_error": 3.7537206831750325e-07,
+      "classification": "counterexample_to_incomplete_bound_not_filter_response_gate"
+    },
+    {
+      "factor": 2,
+      "case": "state_events",
+      "rejected_claim": "coefficient_quantization_L1_alone_bounds_actual_Float32_output_error",
+      "coefficient_only_L1": 2.7934420391423354e-08,
+      "observed_actual_peak_error": 3.2981322850567096e-07,
+      "classification": "counterexample_to_incomplete_bound_not_filter_response_gate"
+    },
+    {
+      "factor": 4,
+      "case": "coefficient_error_sign",
+      "rejected_claim": "coefficient_quantization_L1_alone_bounds_actual_Float32_output_error",
+      "coefficient_only_L1": 3.395481950121959e-08,
+      "observed_actual_peak_error": 6.855477858724868e-07,
+      "classification": "counterexample_to_incomplete_bound_not_filter_response_gate"
+    },
+    {
+      "factor": 4,
+      "case": "peak_l1_sign",
+      "rejected_claim": "coefficient_quantization_L1_alone_bounds_actual_Float32_output_error",
+      "coefficient_only_L1": 3.395481950121959e-08,
+      "observed_actual_peak_error": 3.56486168806569e-07,
+      "classification": "counterexample_to_incomplete_bound_not_filter_response_gate"
+    },
+    {
+      "factor": 4,
+      "case": "frequency_burst",
+      "rejected_claim": "coefficient_quantization_L1_alone_bounds_actual_Float32_output_error",
+      "coefficient_only_L1": 3.395481950121959e-08,
+      "observed_actual_peak_error": 5.123002251306019e-07,
+      "classification": "counterexample_to_incomplete_bound_not_filter_response_gate"
+    },
+    {
+      "factor": 4,
+      "case": "state_events",
+      "rejected_claim": "coefficient_quantization_L1_alone_bounds_actual_Float32_output_error",
+      "coefficient_only_L1": 3.395481950121959e-08,
+      "observed_actual_peak_error": 4.0017257507685144e-07,
+      "classification": "counterexample_to_incomplete_bound_not_filter_response_gate"
+    },
+    {
+      "factor": 8,
+      "case": "coefficient_error_sign",
+      "rejected_claim": "coefficient_quantization_L1_alone_bounds_actual_Float32_output_error",
+      "coefficient_only_L1": 2.937984965815238e-08,
+      "observed_actual_peak_error": 5.11927261470646e-07,
+      "classification": "counterexample_to_incomplete_bound_not_filter_response_gate"
+    },
+    {
+      "factor": 8,
+      "case": "peak_l1_sign",
+      "rejected_claim": "coefficient_quantization_L1_alone_bounds_actual_Float32_output_error",
+      "coefficient_only_L1": 2.937984965815238e-08,
+      "observed_actual_peak_error": 5.473222599583494e-07,
+      "classification": "counterexample_to_incomplete_bound_not_filter_response_gate"
+    },
+    {
+      "factor": 8,
+      "case": "frequency_burst",
+      "rejected_claim": "coefficient_quantization_L1_alone_bounds_actual_Float32_output_error",
+      "coefficient_only_L1": 2.937984965815238e-08,
+      "observed_actual_peak_error": 3.217892552420665e-08,
+      "classification": "counterexample_to_incomplete_bound_not_filter_response_gate"
+    },
+    {
+      "factor": 8,
+      "case": "state_events",
+      "rejected_claim": "coefficient_quantization_L1_alone_bounds_actual_Float32_output_error",
+      "coefficient_only_L1": 2.937984965815238e-08,
+      "observed_actual_peak_error": 4.479822964809088e-07,
+      "classification": "counterexample_to_incomplete_bound_not_filter_response_gate"
+    }
+  ],
+  "conclusion": "Actual guardband taps match008 quantized coefficients bit for bit and are bit symmetric at factors2/4/8. Sampled passband/stopband and phase DC gates pass. All tested callback partitions agree bitwise. Twelve state/frequency/sign cases disprove coefficient-quantization-L1 alone as a runtime error certificate: observed Float32 MAC error reaches6.85548e-7 against3.39548e-8 coefficient L1 at4x. Per-filter arbitrary-history L1=1.80182/1.87134/1.87716 requires headroom; no bound cert for NEON/CMSIS follows.",
+  "limitations": [
+    "Dense-grid response plus local frequency optimization is not a formal continuum bound.",
+    "Only existing scalar FirF32 backend executed; CMSIS/NEON summation orders not certified.",
+    "Prototype inputs and scalar finite arithmetic, not full nonlinear plugin.",
+    "Headroom L1 is per filter for arbitrary bounded high-rate history; interpolation-reachable histories impose additional constraints.",
+    "No approved audibility threshold; exact-equality differences remain diagnostics.",
+    "Double design target is008, not independent ideal fidelity oracle."
+  ],
+  "artifacts": {
+    "runnable": "/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/fatstack-mpc/experiments/oversampling-fidelity-round3/agents/019/run.py",
+    "records": "/private/tmp/fatstack-r3-019/records.npz",
+    "private_shared": "/private/tmp/fatstack-r3-019/dsp-lab",
+    "patch": "/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/fatstack-mpc/experiments/oversampling-fidelity-round3/agents/019/shared-proposal.patch"
+  },
+  "behavioral_contract_tests": {
+    "command": "/private/tmp/fatstack-1.3-release-venv/bin/python /Users/cnolet/Documents/New project 2/fatstack-cmsis-study/fatstack-mpc/experiments/oversampling-fidelity-round3/agents/019/test_contract.py",
+    "passed": 3
+  },
+  "execution_notes": [
+    "Initial clang build failed to find standard header algorithm. Retried using established campaign SDK libc++ include directory; both builds then passed.",
+    "No response gate failures; full_failures retains12 counterexamples to coefficient-only error bound."
+  ]
+}

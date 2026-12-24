@@ -1,0 +1,1 @@
+Allocation-free finite-value monotonic window. push returns the extreme over at most N latest frames including current; reset empties state; greater_equal gives maximum, less_equal minimum. One update per frame independent of callback boundaries. No nonfinite, clock wrap or realtime performance claim.

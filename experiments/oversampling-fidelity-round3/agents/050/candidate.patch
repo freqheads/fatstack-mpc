@@ -1,0 +1,63 @@
+--- a/runtime_bounded_sparse_composition.hpp
++++ b/runtime_bounded_sparse_composition.hpp
+@@ -1,25 +1,25 @@
+ #pragma once
+ #include "runtime_sparse_event_decimator.hpp"
+ #include <cmath>
++#include "runtime_cmsis_fir_f32.hpp"
+ namespace dsp_lab { namespace runtime {
+ class BoundedSparseComposition {
+- std::vector<float>d_,g_,base_,history_;SparseEventDecimator events_;unsigned f_=1,uSupport_=1,drain_=0,dHorizon_=0;
+- static void push(std::vector<float>&v,float x){for(size_t j=v.size()-1;j;--j)v[j]=v[j-1];v[0]=x;}
+- static float dot(const std::vector<float>&a,const std::vector<float>&b){float y=0;for(size_t j=0;j<a.size();++j)y+=a[j]*b[j];return y;}
++ std::vector<float>d_,g_,base_,history_;CmsisFirF32 linear_;size_t baseHead_=0,historyHead_=0;SparseEventDecimator events_;unsigned f_=1,uSupport_=1,drain_=0,dHorizon_=0;
+ public:
+  uint64_t baseMAC=0,directMAC=0,fallback=0,frames=0,admittedFallback=0,omitted=0,drainFrames=0;
+- void configure(const std::vector<float>&d,const std::vector<float>&g,unsigned f,unsigned interpolationSupport){if(d.empty()||g.empty()||!f||!interpolationSupport||interpolationSupport>g.size())throw std::invalid_argument("dimensions");d_=d;g_=g;f_=f;uSupport_=interpolationSupport;dHorizon_=unsigned((d.size()+f-1)/f);base_.resize(g.size());history_.resize(d.size());events_.configure(d,f);reset();}
+- bool copySignalStateFrom(const BoundedSparseComposition& o){if(d_.empty()||f_!=o.f_||uSupport_!=o.uSupport_||d_!=o.d_||g_!=o.g_)return false;if(!events_.copySignalStateFrom(o.events_))return false;std::copy(o.base_.begin(),o.base_.end(),base_.begin());std::copy(o.history_.begin(),o.history_.end(),history_.begin());drain_=o.drain_;return true;}
+- void reset(){std::fill(base_.begin(),base_.end(),0);std::fill(history_.begin(),history_.end(),0);events_.reset();baseMAC=directMAC=fallback=frames=admittedFallback=omitted=drainFrames=drain_=0;}
+- float process(float x,const float*up,const float*clipped,float maximum){
+-  push(base_,x);bool baseSafe=f_!=2,uSafe=true;for(size_t j=0;j<base_.size();++j){bool ok=std::isfinite(base_[j])&&std::abs(base_[j])<=maximum;baseSafe=baseSafe&&ok;if(j<uSupport_)uSafe=uSafe&&ok;}
++ void configure(const std::vector<float>&d,const std::vector<float>&g,unsigned f,unsigned interpolationSupport){if(d.empty()||g.empty()||!f||!interpolationSupport||interpolationSupport>g.size())throw std::invalid_argument("dimensions");d_=d;g_=g;f_=f;uSupport_=interpolationSupport;dHorizon_=unsigned((d.size()+f-1)/f);base_.resize(g.size());history_.resize(d.size());events_.configure(d,f);linear_.configure(g,64);reset();}
++ bool copySignalStateFrom(const BoundedSparseComposition& o){if(d_.empty()||f_!=o.f_||uSupport_!=o.uSupport_||d_!=o.d_||g_!=o.g_)return false;if(!events_.copySignalStateFrom(o.events_))return false;if(!linear_.copySignalStateFrom(o.linear_))return false;baseHead_=o.baseHead_;historyHead_=o.historyHead_;std::copy(o.base_.begin(),o.base_.end(),base_.begin());std::copy(o.history_.begin(),o.history_.end(),history_.begin());drain_=o.drain_;return true;}
++ bool prepareLinear(const float* input,float* output,size_t count){return linear_.process(input,output,count);}
++ void reset(){linear_.reset();baseHead_=historyHead_=0;std::fill(base_.begin(),base_.end(),0);std::fill(history_.begin(),history_.end(),0);events_.reset();baseMAC=directMAC=fallback=frames=admittedFallback=omitted=drainFrames=drain_=0;}
++ float processPrepared(float x,const float*up,const float*clipped,float maximum,float prepared){
++  baseHead_=(baseHead_+base_.size()-1)%base_.size();base_[baseHead_]=x;bool baseSafe=f_!=2,uSafe=true;for(size_t j=0;j<base_.size();++j){bool ok=std::isfinite(base_[(baseHead_+j)%base_.size()])&&std::abs(base_[(baseHead_+j)%base_.size()])<=maximum;baseSafe=baseSafe&&ok;if(j<uSupport_)uSafe=uSafe&&ok;}
+   // The residual queue must never receive nonfinite/unsafe input. Missing events
+   // force direct output until their entire high-rate D support has expired.
+   bool admit=uSafe;for(unsigned p=0;p<f_;++p)admit=admit&&std::isfinite(up[p])&&std::isfinite(clipped[p])&&std::isfinite(clipped[p]-up[p]);
+   if(!admit)drain_=dHorizon_;else if(drain_)--drain_;
+   bool safe=baseSafe&&drain_==0;if(drain_)++drainFrames;
+-  float linear=0;if(safe){linear=dot(base_,g_);baseMAC+=g_.size();}else ++fallback;
+-  float y=0;for(unsigned p=0;p<f_;++p){push(history_,clipped[p]);float correction=0;float residual=admit?clipped[p]-up[p]:0;if(!admit)++omitted;else if(!safe&&residual!=0)++admittedFallback;bool emit=events_.push(residual,correction);if(emit){if(safe)y=linear+correction;else {y=dot(history_,d_);directMAC+=d_.size();}}}++frames;return y;
++  float linear=0;if(safe){linear=prepared;baseMAC+=g_.size();}else ++fallback;
++  float y=0;for(unsigned p=0;p<f_;++p){historyHead_=(historyHead_+history_.size()-1)%history_.size();history_[historyHead_]=clipped[p];float correction=0;float residual=admit?clipped[p]-up[p]:0;if(!admit)++omitted;else if(!safe&&residual!=0)++admittedFallback;bool emit=events_.push(residual,correction);if(emit){if(safe)y=linear+correction;else {y=0;for(size_t j=0;j<d_.size();++j)y+=history_[(historyHead_+j)%history_.size()]*d_[j];directMAC+=d_.size();}}}++frames;return y;
+  }
+  uint64_t eventMAC()const{return events_.macs();}uint64_t eventCount()const{return events_.events();}
+ };
+--- a/LimiterIsland.h
++++ b/LimiterIsland.h
+@@ -81,7 +81,7 @@
+                         hi[p]=dsp_lab::runtime::softClipWithTanh(hi[p],phaseKnees[p],fatstackIslandTanhTable);
+                 }
+                 if(factor==2){down[c].process(hi.data(),output[c].data(),std::size_t(count*factor));directSamples+=count*factor;}
+-                else for(int n=0;n<count;++n){auto& b=sparse[c];const std::uint64_t before[]={b.baseMAC,b.directMAC,b.fallback,b.frames,b.admittedFallback,b.omitted,b.drainFrames,b.eventMAC(),b.eventCount()};output[c][n]=b.process(in[n],unclipped.data()+n*factor,hi.data()+n*factor,8.f);const std::uint64_t after[]={b.baseMAC,b.directMAC,b.fallback,b.frames,b.admittedFallback,b.omitted,b.drainFrames,b.eventMAC(),b.eventCount()};for(int j=0;j<9;++j)sparseWork[j]+=after[j]-before[j];}
++                else {std::array<float,64> linear{};sparse[c].prepareLinear(in.data(),linear.data(),size_t(count));for(int n=0;n<count;++n){auto& b=sparse[c];const std::uint64_t before[]={b.baseMAC,b.directMAC,b.fallback,b.frames,b.admittedFallback,b.omitted,b.drainFrames,b.eventMAC(),b.eventCount()};output[c][n]=b.processPrepared(in[n],unclipped.data()+n*factor,hi.data()+n*factor,8.f,linear[n]);const std::uint64_t after[]={b.baseMAC,b.directMAC,b.fallback,b.frames,b.admittedFallback,b.omitted,b.drainFrames,b.eventMAC(),b.eventCount()};for(int j=0;j<9;++j)sparseWork[j]+=after[j]-before[j];}}
+             }
+         }
+     };
+--- /dev/null
++++ b/docs/BOUNDED_SPARSE_PREPARED.md
+@@ -0,0 +1,11 @@
++# Private prepared sparse composition contract
++
++`BoundedSparseComposition::configure(d,g,f,interpolationSupport)` owns coefficient and state storage. Coefficients are newest-first Float32 FIR taps; f is high-rate samples per base-rate frame. interpolationSupport and maximum magnitude use base-rate frames and input amplitude respectively. Existing finite input eligibility, interpolation admission and decimator drain semantics remain unchanged.
++
++`prepareLinear(input, output, count)` advances the CMSIS G FIR for a contiguous input batch of 0..64 base-rate frames. A false return means invalid batch dimensions or pointers; no scalar G fallback exists. Input/output must provide count elements. Call it exactly once per batch, then call `processPrepared(input[n], up+n*f, clipped+n*f, maximum, output[n])` sequentially for every frame before the next batch or signal-state copy. The caller owns those buffers. No allocation occurs in either process call. Input values must be identical across the two calls. No interleaving, abandoned batches or mid-batch signal-state copy is supported. Finite production caller inputs are the supported prepared G domain; exceptional-input/fenv equivalence is unqualified.
++
++`processPrepared` advances circular eligibility and clipped histories and the existing sparse event queue. It consumes the prepared G result only when eligibility and drain permit; otherwise it computes direct newest-first D arithmetic. CMSIS uses its own Float32 accumulation order. Bit equality with the former scalar G is not promised. This adds no delay: G and event paths retain their original phase and declared external latency.
++
++Reset clears all circular heads, owned histories, G state, event state and accounting. Compatible `copySignalStateFrom` copies signal state including G and circular heads; accounting is intentionally not copied. Configure/reset/copy are caller controlled, with no concurrent mutation allowed. Copy only between completed batches. Allocation and malformed configuration behavior follow existing FIR APIs. Generic maximum64 is explicit and unsuitable for a caller passing larger callbacks without segmentation.
++
++No CPU claim follows from removed shifts or calls. G now executes even during fallback, eligibility still scans the bounded input history, and circular indexing carries cost.

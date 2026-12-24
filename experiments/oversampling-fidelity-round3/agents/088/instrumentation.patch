@@ -1,0 +1,196 @@
+--- balanced/dsp-lab/src/dsp_lab/include/dsp_lab/runtime_cmsis_fir_f32.hpp
++++ balanced/dsp-lab/src/dsp_lab/include/dsp_lab/runtime_cmsis_fir_f32.hpp
+@@ -16,6 +16,7 @@
+     std::size_t maximum_=0;
+     unsigned stride_=1;
+ public:
++    template<class V> void inspectSignalState(V&& v) {for(auto& x:state_)v(x);}
+     CmsisFirF32()=default;
+     CmsisFirF32(const CmsisFirF32&)=delete;
+     CmsisFirF32& operator=(const CmsisFirF32&)=delete;
+--- balanced/dsp-lab/src/dsp_lab/include/dsp_lab/runtime_fir_f32.hpp
++++ balanced/dsp-lab/src/dsp_lab/include/dsp_lab/runtime_fir_f32.hpp
+@@ -84,6 +84,7 @@
+     std::vector<float> scratch_;
+     std::size_t maximum_=0;
+ public:
++    template<class V> void inspectSignalState(V&& v) {for(auto& p:phases_)p.inspectSignalState(v);for(auto& x:scratch_)v(x);}
+     void configure(const std::vector<float>& coefficients,unsigned factor,std::size_t maximum) {
+         if(factor==0 || factor>255 || coefficients.size()<factor || maximum==0 || maximum>UINT32_MAX/factor)
+             throw std::invalid_argument("Invalid polyphase factor/taps/block");
+--- balanced/src/LimiterIsland.h
++++ balanced/src/LimiterIsland.h
+@@ -16,6 +16,8 @@
+ #include <cstdint>
+ 
+ class FatstackLimiterIsland {
++public: // Private diagnostic access, not production API
++ size_t probeObserverBad=0,probeObserverFloatOverflow=0,probeObserverWords=0;
+     using Kernel=dsp_lab::runtime::CmsisFirF32;
+     struct Frame {
+         double input[2]{};
+--- balanced/src/LimiterIsland.h
++++ balanced/src/LimiterIsland.h
+@@ -199,6 +199,7 @@
+     void copy(float*const* destination,int count)const {for(int c=0;c<2;++c)std::copy(output[c].data(),output[c].data()+count,destination[c]);}
+     static void observe(void* state,const double* left,const double* right,const float* knees,
+                         const float* legacyL,const float* legacyR,const double* gains,bool active,bool post,int count){
++        auto* p=static_cast<FatstackLimiterIsland*>(state);for(int n=0;n<count;++n)for(double v:{left[n],right[n],double(knees[n]),gains[n]}){++p->probeObserverWords;p->probeObserverBad+=!std::isfinite(v);p->probeObserverFloatOverflow+=std::isfinite(v)&&std::abs(v)>std::numeric_limits<float>::max();}
+         static_cast<FatstackLimiterIsland*>(state)->capture(left,right,knees,legacyL,legacyR,gains,active,post,count);
+     }
+     void capture(const double* left,const double* right,const float* knees,
+--- balanced/src/Fatstack.cpp
++++ balanced/src/Fatstack.cpp
+@@ -592,7 +592,7 @@
+         else return false;
+         result = text; return true;
+     }
+-private:
++public: // Private probe access
+     void updateRateConstants(double rate) {
+         sampleRate = std::isfinite(rate) ? std::clamp(rate, 8000.0, 384000.0) : 44100;
+         smooth = 1 - std::exp(-1 / (.02 * sampleRate));
+--- contiguous/dsp-lab/src/dsp_lab/include/dsp_lab/runtime_cmsis_fir_f32.hpp
++++ contiguous/dsp-lab/src/dsp_lab/include/dsp_lab/runtime_cmsis_fir_f32.hpp
+@@ -16,6 +16,7 @@
+     std::size_t maximum_=0;
+     unsigned stride_=1;
+ public:
++    template<class V> void inspectSignalState(V&& v) {for(auto& x:state_)v(x);}
+     CmsisFirF32()=default;
+     CmsisFirF32(const CmsisFirF32&)=delete;
+     CmsisFirF32& operator=(const CmsisFirF32&)=delete;
+--- contiguous/dsp-lab/src/dsp_lab/include/dsp_lab/runtime_fir_f32.hpp
++++ contiguous/dsp-lab/src/dsp_lab/include/dsp_lab/runtime_fir_f32.hpp
+@@ -84,6 +84,7 @@
+     std::vector<float> scratch_;
+     std::size_t maximum_=0;
+ public:
++    template<class V> void inspectSignalState(V&& v) {for(auto& p:phases_)p.inspectSignalState(v);for(auto& x:scratch_)v(x);}
+     void configure(const std::vector<float>& coefficients,unsigned factor,std::size_t maximum) {
+         if(factor==0 || factor>255 || coefficients.size()<factor || maximum==0 || maximum>UINT32_MAX/factor)
+             throw std::invalid_argument("Invalid polyphase factor/taps/block");
+--- contiguous/dsp-lab/src/dsp_lab/include/dsp_lab/runtime_sparse_event_decimator.hpp
++++ contiguous/dsp-lab/src/dsp_lab/include/dsp_lab/runtime_sparse_event_decimator.hpp
+@@ -19,6 +19,7 @@
+   for(;i<n;++i)out[i]+=residual*c[i];
+  }
+ public:
++ template<class V> void inspectSignalState(V&&v){for(auto&x:pending_)v(x);}
+  void configure(const std::vector<float>&b,unsigned factor){
+   if(b.empty()||!factor)throw std::invalid_argument("empty FIR or zero factor");
+   b_=b;f_=factor;pending_.assign((b.size()+factor-1)/factor+1,0);coefficients_.assign(factor,{});
+--- contiguous/dsp-lab/src/dsp_lab/include/dsp_lab/runtime_bounded_sparse_composition.hpp
++++ contiguous/dsp-lab/src/dsp_lab/include/dsp_lab/runtime_bounded_sparse_composition.hpp
+@@ -10,6 +10,7 @@
+  SparseEventDecimator events_;unsigned f_=1,uSupport_=1,drain_=0,dHorizon_=0;
+  static bool valid(float x,float maximum){return std::isfinite(x)&&std::abs(x)<=maximum;}
+ public:
++ template<class V> void inspectSignalState(V&&v){for(auto&x:base_)v(x);for(auto&x:history_)v(x);linear_.inspectSignalState(v);events_.inspectSignalState(v);}
+  uint64_t baseMAC=0,directMAC=0,fallback=0,frames=0,admittedFallback=0,omitted=0,drainFrames=0;
+  void configure(const std::vector<float>&d,const std::vector<float>&g,unsigned f,unsigned interpolationSupport){
+   if(d.empty()||g.empty()||!f||!interpolationSupport||interpolationSupport>g.size())throw std::invalid_argument("dimensions");
+--- contiguous/src/LimiterIsland.h
++++ contiguous/src/LimiterIsland.h
+@@ -16,6 +16,8 @@
+ #include <cstdint>
+ 
+ class FatstackLimiterIsland {
++public: // Private diagnostic access, not production API
++ size_t probeObserverBad=0,probeObserverFloatOverflow=0,probeObserverWords=0;
+     using Kernel=dsp_lab::runtime::CmsisFirF32;
+     struct Frame {
+         double input[2]{};
+--- contiguous/src/LimiterIsland.h
++++ contiguous/src/LimiterIsland.h
+@@ -162,6 +162,7 @@
+     void copy(float*const* destination,int count)const {for(int c=0;c<2;++c)std::copy(output[c].data(),output[c].data()+count,destination[c]);}
+     static void observe(void* state,const double* left,const double* right,const float* knees,
+                         const float* legacyL,const float* legacyR,const double* gains,bool active,bool post,int count){
++        auto* p=static_cast<FatstackLimiterIsland*>(state);for(int n=0;n<count;++n)for(double v:{left[n],right[n],double(knees[n]),gains[n]}){++p->probeObserverWords;p->probeObserverBad+=!std::isfinite(v);p->probeObserverFloatOverflow+=std::isfinite(v)&&std::abs(v)>std::numeric_limits<float>::max();}
+         static_cast<FatstackLimiterIsland*>(state)->capture(left,right,knees,legacyL,legacyR,gains,active,post,count);
+     }
+     void capture(const double* left,const double* right,const float* knees,
+--- contiguous/src/Fatstack.cpp
++++ contiguous/src/Fatstack.cpp
+@@ -593,7 +593,7 @@
+         else return false;
+         result = text; return true;
+     }
+-private:
++public: // Private probe access
+     void updateRateConstants(double rate) {
+         sampleRate = std::isfinite(rate) ? std::clamp(rate, 8000.0, 384000.0) : 44100;
+         smooth = 1 - std::exp(-1 / (.02 * sampleRate));
+--- balanced-contiguous/dsp-lab/src/dsp_lab/include/dsp_lab/runtime_cmsis_fir_f32.hpp
++++ balanced-contiguous/dsp-lab/src/dsp_lab/include/dsp_lab/runtime_cmsis_fir_f32.hpp
+@@ -16,6 +16,7 @@
+     std::size_t maximum_=0;
+     unsigned stride_=1;
+ public:
++    template<class V> void inspectSignalState(V&& v) {for(auto& x:state_)v(x);}
+     CmsisFirF32()=default;
+     CmsisFirF32(const CmsisFirF32&)=delete;
+     CmsisFirF32& operator=(const CmsisFirF32&)=delete;
+--- balanced-contiguous/dsp-lab/src/dsp_lab/include/dsp_lab/runtime_fir_f32.hpp
++++ balanced-contiguous/dsp-lab/src/dsp_lab/include/dsp_lab/runtime_fir_f32.hpp
+@@ -84,6 +84,7 @@
+     std::vector<float> scratch_;
+     std::size_t maximum_=0;
+ public:
++    template<class V> void inspectSignalState(V&& v) {for(auto& p:phases_)p.inspectSignalState(v);for(auto& x:scratch_)v(x);}
+     void configure(const std::vector<float>& coefficients,unsigned factor,std::size_t maximum) {
+         if(factor==0 || factor>255 || coefficients.size()<factor || maximum==0 || maximum>UINT32_MAX/factor)
+             throw std::invalid_argument("Invalid polyphase factor/taps/block");
+--- balanced-contiguous/dsp-lab/src/dsp_lab/include/dsp_lab/runtime_sparse_event_decimator.hpp
++++ balanced-contiguous/dsp-lab/src/dsp_lab/include/dsp_lab/runtime_sparse_event_decimator.hpp
+@@ -19,6 +19,7 @@
+   for(;i<n;++i)out[i]+=residual*c[i];
+  }
+ public:
++ template<class V> void inspectSignalState(V&&v){for(auto&x:pending_)v(x);}
+  void configure(const std::vector<float>&b,unsigned factor){
+   if(b.empty()||!factor)throw std::invalid_argument("empty FIR or zero factor");
+   b_=b;f_=factor;pending_.assign((b.size()+factor-1)/factor+1,0);coefficients_.assign(factor,{});
+--- balanced-contiguous/dsp-lab/src/dsp_lab/include/dsp_lab/runtime_bounded_sparse_composition.hpp
++++ balanced-contiguous/dsp-lab/src/dsp_lab/include/dsp_lab/runtime_bounded_sparse_composition.hpp
+@@ -10,6 +10,7 @@
+  SparseEventDecimator events_;unsigned f_=1,uSupport_=1,drain_=0,dHorizon_=0;
+  static bool valid(float x,float maximum){return std::isfinite(x)&&std::abs(x)<=maximum;}
+ public:
++ template<class V> void inspectSignalState(V&&v){for(auto&x:base_)v(x);for(auto&x:history_)v(x);linear_.inspectSignalState(v);events_.inspectSignalState(v);}
+  uint64_t baseMAC=0,directMAC=0,fallback=0,frames=0,admittedFallback=0,omitted=0,drainFrames=0;
+  void configure(const std::vector<float>&d,const std::vector<float>&g,unsigned f,unsigned interpolationSupport){
+   if(d.empty()||g.empty()||!f||!interpolationSupport||interpolationSupport>g.size())throw std::invalid_argument("dimensions");
+--- balanced-contiguous/src/LimiterIsland.h
++++ balanced-contiguous/src/LimiterIsland.h
+@@ -17,6 +17,8 @@
+ #include <cstdint>
+ 
+ class FatstackLimiterIsland {
++public: // Private diagnostic access, not production API
++ size_t probeObserverBad=0,probeObserverFloatOverflow=0,probeObserverWords=0;
+     using Kernel=dsp_lab::runtime::CmsisFirF32;
+     struct Frame {
+         double input[2]{};
+--- balanced-contiguous/src/LimiterIsland.h
++++ balanced-contiguous/src/LimiterIsland.h
+@@ -207,6 +207,7 @@
+     void copy(float*const* destination,int count)const {for(int c=0;c<2;++c)std::copy(output[c].data(),output[c].data()+count,destination[c]);}
+     static void observe(void* state,const double* left,const double* right,const float* knees,
+                         const float* legacyL,const float* legacyR,const double* gains,bool active,bool post,int count){
++        auto* p=static_cast<FatstackLimiterIsland*>(state);for(int n=0;n<count;++n)for(double v:{left[n],right[n],double(knees[n]),gains[n]}){++p->probeObserverWords;p->probeObserverBad+=!std::isfinite(v);p->probeObserverFloatOverflow+=std::isfinite(v)&&std::abs(v)>std::numeric_limits<float>::max();}
+         static_cast<FatstackLimiterIsland*>(state)->capture(left,right,knees,legacyL,legacyR,gains,active,post,count);
+     }
+     void capture(const double* left,const double* right,const float* knees,
+--- balanced-contiguous/src/Fatstack.cpp
++++ balanced-contiguous/src/Fatstack.cpp
+@@ -592,7 +592,7 @@
+         else return false;
+         result = text; return true;
+     }
+-private:
++public: // Private probe access
+     void updateRateConstants(double rate) {
+         sampleRate = std::isfinite(rate) ? std::clamp(rate, 8000.0, 384000.0) : 44100;
+         smooth = 1 - std::exp(-1 / (.02 * sampleRate));

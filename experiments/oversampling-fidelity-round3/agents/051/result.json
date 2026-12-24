@@ -1,0 +1,113 @@
+{
+  "worker_id": "051",
+  "question": "Exact projected FIR signal-state handover instead of discarded-output replay",
+  "kind": "actual-current-kernel state projection proof",
+  "status": "bounded native proof passes; integration unqualified",
+  "method": "# Canonical FIR history projection (private proposal)\n\n`CmsisFirF32::projectSignalHistory(pointer,count)` imports exactly taps-1 chronological samples, oldest first, at the next phase-zero process boundary. Coefficients, stride and allocation belong to the configured destination. It performs no FIR calculations and no allocation; scratch is zeroed. Invalid dimensions return false before mutation. It is not a serialized ABI or a cross-factor coefficient/state copy. Native NEON CMSIS f32 layout only was executed.\n\n`PolyphaseFirF32::projectSignalHistory(pointer,count)` takes a shared chronological base-input suffix long enough for every phase; each phase receives its required suffix. No implicit phase offset, resampling, control interpolation or nonlinear transformation is supplied. Caller owns epoch padding, inputs and phase-zero boundary.\n\nThe Fatstack-specific probe seeds interpolation state at cursor-32 with prior 32 base inputs, then runs the actual current interpolation and clipping arithmetic for the final 32 frames and imports 32*factor clipped samples into the decimator. This preserves a nonlinear history; it does not infer high-rate samples from another factor. The real Path render body is extracted from BALANCED and the seed variant changes only decimator processing into state import. Both mono-sharing and asymmetric paths run. Original coefficient/design/control arithmetic is retained. This reconstruction still incurs interpolation, clipping, copies and imports, all outside any CPU claim.\n\nStartup uses zero input before the epoch and default .9 knee. Eight epoch lengths 0/1/31/32/63/64/65/97, factors 2/4/8, three asymmetric/mono/static/ramped-knee profiles and 31 subsequent samples are checked bitwise against continuously processed destination-factor paths. Old replay remains a passing comparator; cold state is a failing negative control. No full-wrapper scheduling, reset patches, callback invariance, nonfinite policy, cross-factor fades or alternate CMSIS layouts are qualified. A fresh configured destination models reset; no production reset patch is applied.\n\nThe staged headers and patch are a proposal only. A caller must never copy another factor's raw state; target-specific clipped history is required. No promotion or performance result follows from physical operation counters.\n",
+  "commands": [
+    [
+      "clang",
+      "-O3",
+      "-ffp-contract=off",
+      "-DARM_MATH_NEON",
+      "-I/private/tmp/fatstack-r2-cmsis/Include",
+      "-I/private/tmp/fatstack-r2-cmsis/PrivateInclude",
+      "-c",
+      "/private/tmp/fatstack-r2-cmsis/Source/FilteringFunctions/arm_fir_f32.c",
+      "-o",
+      "/private/tmp/fatstack-r3-051/arm_fir_f32.o"
+    ],
+    [
+      "clang",
+      "-O3",
+      "-ffp-contract=off",
+      "-DARM_MATH_NEON",
+      "-I/private/tmp/fatstack-r2-cmsis/Include",
+      "-I/private/tmp/fatstack-r2-cmsis/PrivateInclude",
+      "-c",
+      "/private/tmp/fatstack-r2-cmsis/Source/FilteringFunctions/arm_fir_init_f32.c",
+      "-o",
+      "/private/tmp/fatstack-r3-051/arm_fir_init_f32.o"
+    ],
+    [
+      "clang",
+      "-O3",
+      "-ffp-contract=off",
+      "-DARM_MATH_NEON",
+      "-I/private/tmp/fatstack-r2-cmsis/Include",
+      "-I/private/tmp/fatstack-r2-cmsis/PrivateInclude",
+      "-c",
+      "/private/tmp/fatstack-r2-cmsis/Source/FilteringFunctions/arm_fir_decimate_f32.c",
+      "-o",
+      "/private/tmp/fatstack-r3-051/arm_fir_decimate_f32.o"
+    ],
+    [
+      "clang",
+      "-O3",
+      "-ffp-contract=off",
+      "-DARM_MATH_NEON",
+      "-I/private/tmp/fatstack-r2-cmsis/Include",
+      "-I/private/tmp/fatstack-r2-cmsis/PrivateInclude",
+      "-c",
+      "/private/tmp/fatstack-r2-cmsis/Source/FilteringFunctions/arm_fir_decimate_init_f32.c",
+      "-o",
+      "/private/tmp/fatstack-r3-051/arm_fir_decimate_init_f32.o"
+    ],
+    [
+      "clang++",
+      "-isystem",
+      "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1",
+      "-std=c++17",
+      "-O3",
+      "-ffp-contract=off",
+      "-DARM_MATH_NEON",
+      "-I/private/tmp/fatstack-r3-051/dsp-lab/src/dsp_lab/include",
+      "-I/private/tmp/fatstack-r2-cmsis/Include",
+      "/private/tmp/fatstack-r3-051/probe.cpp",
+      "/private/tmp/fatstack-r3-051/arm_fir_f32.o",
+      "/private/tmp/fatstack-r3-051/arm_fir_init_f32.o",
+      "/private/tmp/fatstack-r3-051/arm_fir_decimate_f32.o",
+      "/private/tmp/fatstack-r3-051/arm_fir_decimate_init_f32.o",
+      "-o",
+      "/private/tmp/fatstack-r3-051/probe"
+    ]
+  ],
+  "source_binary_input_shared_dependency_hashes": {
+    "experiments/oversampling-fidelity-round3/agents/051/run.py": "3f8f7784b6da2847d099d0f4ba42a7fa9d4b4d954c0027d347fdc3465f49ce58",
+    "experiments/oversampling-fidelity-round3/agents/051/shared.patch": "2ef0146bd82d291c07bc0c91a97c33320011f19caba95f45f743a5ab0510cda7",
+    "/private/tmp/fatstack-r3-051/probe.cpp": "a40201f51e21b0cb783ec38ba508d2b3a3d89d0e3997a35f3c1266113d72b583",
+    "/private/tmp/fatstack-r3-051/probe": "d25331dc9dad2c42ef6045b5ba17bcd3faddf539fdbe3f6a930477e619354cd8",
+    "/private/tmp/fatstack-r3-051/Island.h": "e8e31bc8ea2ce708a9e2231289b2559c7c0e18291464cfd85e88077f092b4169",
+    "/private/tmp/fatstack-r3-balanced/src/LimiterIsland.h": "207bd146f2f69febac51c3f2c141f64615fc8b0384811d97d74c2aeb48834eb0",
+    "/private/tmp/fatstack-r3-balanced/src/GuardbandCoefficients.h": "f5086d763beda288b1d171c80edef31a92bcf1c68f175183ff4f668906db423d",
+    "/private/tmp/fatstack-r3-051/dsp-lab/src/dsp_lab/include/dsp_lab/runtime_cmsis_fir_f32.hpp": "435398ee4f4d2295961b3db94c304f4ae18bea5ae42f7337c8613bca50fc8b15",
+    "/private/tmp/fatstack-r3-051/dsp-lab/src/dsp_lab/include/dsp_lab/runtime_fir_f32.hpp": "d19e91a4712d1cf8a1480a896fb088ccb0b29b2522d57d257793b508582cbae6",
+    "/private/tmp/fatstack-r2-cmsis/Source/FilteringFunctions/arm_fir_init_f32.c": "62de7ec64f78757f9c81d4529c9908b409859fedee46dfd7d9126deeabec24ec",
+    "/private/tmp/fatstack-r2-cmsis/Source/FilteringFunctions/arm_fir_decimate_f32.c": "e42fd9e6830d059efdbb90fc774878c0eb83cd942a13bb3efe4f17a7da85c794",
+    "/private/tmp/fatstack-r2-cmsis/Source/FilteringFunctions/arm_fir_decimate_init_f32.c": "82c7075f69cdf34f049432220233f1a95cf8a7b5e51551e0042079c4e4ace64b",
+    "/private/tmp/fatstack-r2-cmsis/Source/FilteringFunctions/arm_fir_f32.c": "fc97bba5e52bf729fcecc0fbec2ea130285dc4486da012ae75ae71c4642d2b1f"
+  },
+  "input_provenance": "Deterministic integer-modulo synthetic numeric samples and knee formula embedded in hashed probe.cpp; no media",
+  "scalar_metrics": {
+    "checks": 4464,
+    "projection_mismatched_samples": 0,
+    "replay_mismatched_samples": 0,
+    "cold_negative_mismatches": 3906,
+    "replay_physical_fir_inputs": 44660,
+    "projection_physical_fir_inputs": 17024,
+    "replay_physical_fir_outputs": 27115,
+    "projection_physical_fir_outputs": 17024
+  },
+  "failures": [],
+  "retained_negative_control": "3906 unequal cold-reset continuation samples; old replay mismatches zero",
+  "conclusion": "Destination-specific projection exactly matches 4464 continuation samples and physically avoids all discarded decimator output evaluations in this cohort. It still computes 32 target-rate nonlinear history frames and is not a factor-independent state conversion.",
+  "limitations": [
+    "No CPU measurement, speed, hardware or hearing claim",
+    "Extracted actual Path and kernels, not full wrapper transition/callback integration",
+    "No resolution or mutation of prior 056/065 reset patches",
+    "No universal numerical equality; finite synthetic corpus and native NEON only",
+    "Cross-factor raw state copy remains incompatible; project from original input and exact knee history"
+  ],
+  "runnable_artifact_path": "/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/fatstack-mpc/experiments/oversampling-fidelity-round3/agents/051/run.py",
+  "private_staged_shared_tree": "/private/tmp/fatstack-r3-051/dsp-lab"
+}

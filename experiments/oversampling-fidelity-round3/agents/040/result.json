@@ -1,0 +1,353 @@
+{
+  "worker_id": "040",
+  "question": "New 2x then 4x interpolation, A57 B33; direct current guardband 257-tap decimator unchanged",
+  "kind": "offline_hybrid_interpolation_design_falsification",
+  "status": "falsified_declared_targets",
+  "method": {
+    "worker_id": "040",
+    "frozen_before_probe": true,
+    "mechanism": "New 2x then 4x interpolation, A57 B33; direct current guardband 257-tap decimator unchanged",
+    "stage_lengths": [
+      57,
+      33
+    ],
+    "stage_rates": [
+      2,
+      8
+    ],
+    "interpolation_factors": [
+      2,
+      4
+    ],
+    "design": "Remez unity-DC independently normalized; weights 1:10; stage A pass20/48 stop28/48, stage B pass20/48 stop(2-20/48); no tuning after probe",
+    "criteria": {
+      "individual_passband_max_abs_db": 0.05,
+      "individual_image_stop_max_db": -75,
+      "composite_passband_max_abs_db": 0.05,
+      "composite_image_stop_max_db": -75,
+      "roundtrip_passband_max_abs_db": 0.1,
+      "phase_sum_max_abs_error": 1e-06,
+      "dc_max_abs_error": 1e-06,
+      "total_delay_base": 32
+    },
+    "retained_old_criteria": {
+      "stop_from_base_frequency": 0.5,
+      "maximum_db": -75,
+      "physical_44k1_pass_to_hz": 20000,
+      "pass_max_abs_db": 0.1
+    },
+    "nonlinear_targets": {
+      "prospective_rms_improvement_over1x_db_min": 0,
+      "prospective_peak_error_no_worse_than1x": true,
+      "description": "Engineering falsification gates on every original complete stereo record, not audibility thresholds; retained24k and44.1k20k cases included."
+    },
+    "scope": "Offline Float64 only; all raw and analytically padded metrics; no full consumer or CPU claim; no gate relaxation"
+  },
+  "scalar_metrics": {
+    "responses": {
+      "stageA": {
+        "taps": 57,
+        "pass_max_abs_db": 0.004791711090726104,
+        "stop_max_db": -91.14408066349762,
+        "old_stop24k_max_db": -7.913891595592723,
+        "pass_44k1_to20k_max_abs_db": 0.800149758303544,
+        "dc_error": 3.3306690738754696e-16,
+        "phase_sum_error": 2.7568237799591166e-05
+      },
+      "stageB": {
+        "taps": 33,
+        "pass_max_abs_db": 0.005105977792165728,
+        "stop_max_db": -90.62185667210085,
+        "old_stop24k_max_db": -0.05989975175551349,
+        "pass_44k1_to20k_max_abs_db": 0.019196009729963444,
+        "dc_error": 2.220446049250313e-16,
+        "phase_sum_error": 7.852337829339362e-05
+      },
+      "composite": {
+        "taps": 257,
+        "pass_max_abs_db": 0.009892554772813273,
+        "stop_max_db": -63.93448090564747,
+        "old_stop24k_max_db": -7.973791347348264,
+        "pass_44k1_to20k_max_abs_db": 0.8193457680334372,
+        "dc_error": 1.1102230246251565e-16,
+        "phase_sum_error": 7.852337829339362e-05
+      },
+      "down_unchanged": {
+        "taps": 257,
+        "pass_max_abs_db": 0.009252794482808727,
+        "stop_max_db": -96.73906930382867,
+        "old_stop24k_max_db": -9.770488762567147,
+        "pass_44k1_to20k_max_abs_db": 1.1197720765797345,
+        "dc_error": 8.978531695902348e-09,
+        "phase_sum_error": 2.06109689315781e-08
+      },
+      "roundtrip": {
+        "taps": 513,
+        "pass_max_abs_db": 0.019145349255622463,
+        "stop_max_db": -188.17743603584728,
+        "old_stop24k_max_db": -17.744280109915405,
+        "pass_44k1_to20k_max_abs_db": 1.939117844613173,
+        "dc_error": 8.978530807723928e-09,
+        "phase_sum_error": 8.978742638277026e-09
+      }
+    },
+    "delay_base_frames": 32.0,
+    "composite_taps": 257,
+    "cases": {
+      "linear20k": {
+        "raw": {
+          "rms": 0.0012187266116708364,
+          "peak": 0.010167050829292435,
+          "frames": 5632
+        },
+        "analytical96pad": {
+          "rms": 3.8365632502489114e-05,
+          "peak": 0.0009827582977325884,
+          "frames": 5632
+        },
+        "base1_analytical128pad": {
+          "rms": 1.3283188649148799e-05,
+          "peak": 0.0001799418400410645,
+          "frames": 5632
+        },
+        "reference_convergence_analytical128pad": {
+          "rms": 6.412908870906662e-06,
+          "peak": 9.054370150328576e-05,
+          "frames": 5888
+        },
+        "rms_improvement_over1x_db": -9.212800437363125,
+        "input_sha256": "0532c1a7535341456a0e3a6da6ca47db955ddd79d3e11c8b6b605da383ec4992"
+      },
+      "hot20k": {
+        "raw": {
+          "rms": 0.1438350911333798,
+          "peak": 1.159835501231546,
+          "frames": 5632
+        },
+        "analytical96pad": {
+          "rms": 0.004215271479639422,
+          "peak": 0.11328184032287081,
+          "frames": 5632
+        },
+        "base1_analytical128pad": {
+          "rms": 0.04870836796182325,
+          "peak": 0.14058146268632454,
+          "frames": 5632
+        },
+        "reference_convergence_analytical128pad": {
+          "rms": 0.0007257575559688333,
+          "peak": 0.010412511699879112,
+          "frames": 5888
+        },
+        "rms_improvement_over1x_db": 21.25556056229742,
+        "input_sha256": "75e9658950dc8be4f38b99a1bdfe283675d96e9489af82725d91fd697db75c65"
+      },
+      "two_tone": {
+        "raw": {
+          "rms": 0.8831903998375483,
+          "peak": 2.0692406641790293,
+          "frames": 5632
+        },
+        "analytical96pad": {
+          "rms": 0.03526044038104502,
+          "peak": 0.18828790749242175,
+          "frames": 5632
+        },
+        "base1_analytical128pad": {
+          "rms": 0.06284599760136965,
+          "peak": 0.2273016078339286,
+          "frames": 5632
+        },
+        "reference_convergence_analytical128pad": {
+          "rms": 0.0010765574859361575,
+          "peak": 0.01220237844952965,
+          "frames": 5888
+        },
+        "rms_improvement_over1x_db": 5.0197978487639086,
+        "input_sha256": "7d893bf46932be483a212afb17f4737c9bcade03feb5821f10457c91dd51e452"
+      },
+      "events": {
+        "raw": {
+          "rms": 0.44543512106373906,
+          "peak": 1.9960499462821706,
+          "frames": 5632
+        },
+        "analytical96pad": {
+          "rms": 0.04374152960248213,
+          "peak": 0.21310069113875962,
+          "frames": 5632
+        },
+        "base1_analytical128pad": {
+          "rms": 0.0272799096000104,
+          "peak": 0.7305774667085752,
+          "frames": 5632
+        },
+        "reference_convergence_analytical128pad": {
+          "rms": 0.009504365439350093,
+          "peak": 0.056461929149708545,
+          "frames": 5888
+        },
+        "rms_improvement_over1x_db": -4.1010207807065155,
+        "input_sha256": "49fed81ffc0bbec535d01342bc089fd71201ae18b8609fc6a7c0c4dbd94df183"
+      },
+      "fullband22k": {
+        "raw": {
+          "rms": 0.19150544373174483,
+          "peak": 1.1508063321392623,
+          "frames": 5632
+        },
+        "analytical96pad": {
+          "rms": 0.14325542341286243,
+          "peak": 0.3130194687226703,
+          "frames": 5632
+        },
+        "base1_analytical128pad": {
+          "rms": 0.05489585708796137,
+          "peak": 0.18570308341252195,
+          "frames": 5632
+        },
+        "reference_convergence_analytical128pad": {
+          "rms": 0.0018868484693108328,
+          "peak": 0.020866553583385183,
+          "frames": 5888
+        },
+        "rms_improvement_over1x_db": -8.33143005036353,
+        "input_sha256": "7d8c799edd9a94fa30e1e30e2b2845414f996b4e694c021c71e9c399cc1f15df"
+      },
+      "old24k": {
+        "raw": {
+          "rms": 0.05231195604451826,
+          "peak": 0.2819765330699083,
+          "frames": 5632
+        },
+        "analytical96pad": {
+          "rms": 0.04886531291808375,
+          "peak": 0.12614772331368485,
+          "frames": 5632
+        },
+        "base1_analytical128pad": {
+          "rms": 0.1004881091348605,
+          "peak": 0.16711665140163184,
+          "frames": 5632
+        },
+        "reference_convergence_analytical128pad": {
+          "rms": 0.003014766924822001,
+          "peak": 0.02720157234487644,
+          "frames": 5888
+        },
+        "rms_improvement_over1x_db": 6.262279801342895,
+        "input_sha256": "e2d52233dc3646ab5f3136abfba7c023f7651b840e7bd45ee698e183562b7e6d"
+      },
+      "44k1_20k": {
+        "raw": {
+          "rms": 1.2126983333200554,
+          "peak": 2.076785521392006,
+          "frames": 5632
+        },
+        "analytical96pad": {
+          "rms": 0.10576136813995923,
+          "peak": 0.28276806034382096,
+          "frames": 5632
+        },
+        "base1_analytical128pad": {
+          "rms": 0.05517771771018101,
+          "peak": 0.18569761343824687,
+          "frames": 5632
+        },
+        "reference_convergence_analytical128pad": {
+          "rms": 0.0016129428412302166,
+          "peak": 0.018198676349264087,
+          "frames": 5888
+        },
+        "rms_improvement_over1x_db": -5.651266545169989,
+        "input_sha256": "da3a057053e304026ac5f5bacd4aff0b4875f1354c222350c9972cfb425e18de"
+      }
+    },
+    "contracts": {
+      "explicit_gain_identity": true,
+      "unmutated": true,
+      "deterministic": true,
+      "bad_factor": true,
+      "bad_filter": true,
+      "bad_callback": true
+    },
+    "physical_cost_per_base_sample_per_channel": {
+      "hybrid_interpolation_MAC": 123,
+      "current_direct_interpolation_MAC": 257,
+      "direct_decimation_MAC_unchanged": 257,
+      "hybrid_resampling_total_MAC": 380,
+      "direct_resampling_total_MAC": 514,
+      "temporary_values_per_input_frame_minimum": {
+        "stageA": 2,
+        "stageB": 8,
+        "nonlinear": 8
+      },
+      "fir_history_values_naive": {
+        "stageA_base_delay_history": 28,
+        "stageB_2x_delay_history": 8,
+        "direct_down_8x_delay_history": 256,
+        "storage_note": "29/9/257 slots including current value"
+      },
+      "notes": "Dense polyphase counts, no symmetry/zero elision; no CPU inference. Offline SciPy additionally allocates full records/tails. Nonlinear8x work unchanged."
+    }
+  },
+  "full_failures": [
+    "stageA_phase_sums",
+    "stageA_retained24k",
+    "stageA_retained44k1_20k",
+    "stageB_phase_sums",
+    "stageB_retained24k",
+    "composite_image",
+    "composite_phase_sums",
+    "composite_retained24k",
+    "composite_retained44k1_20k",
+    "down_unchanged_retained24k",
+    "down_unchanged_retained44k1_20k",
+    "roundtrip_retained24k",
+    "roundtrip_retained44k1_20k",
+    "linear20k_nonlinear_rms_vs1x",
+    "linear20k_nonlinear_peak_vs1x",
+    "events_nonlinear_rms_vs1x",
+    "fullband22k_nonlinear_rms_vs1x",
+    "fullband22k_nonlinear_peak_vs1x",
+    "44k1_20k_nonlinear_rms_vs1x",
+    "44k1_20k_nonlinear_peak_vs1x"
+  ],
+  "commands": [
+    "OPENBLAS_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 OMP_NUM_THREADS=1 /private/tmp/fatstack-1.3-release-venv/bin/python experiments/oversampling-fidelity-round3/agents/040/run.py"
+  ],
+  "hashes": {
+    "/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/fatstack-mpc/experiments/oversampling-fidelity-round3/agents/040/run.py": "b775dc899462ae3fe453a862a22398be3241f8da594ebac35ffa6c15bd98916f",
+    "/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/fatstack-mpc/experiments/oversampling-fidelity-round3/agents/040/PLAN.json": "f3457afe5dc77bbb36aed47fff3a58468bf88bf563991a1732eaa11d9df6547b",
+    "/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/fatstack-mpc/experiments/oversampling-fidelity-round3/agents/040/dsp-lab.patch": "b00e10977fc9e9a7e267ee1c86ea0405cd5fe44631e8a469446e7ad50d8bd2dd",
+    "/private/tmp/fatstack-r3-040/dsp-lab/src/dsp_lab/hybrid_fir.py": "6bb048a524ca1afbf4e4bf32c486b7a1d4794743328d44d20c5f8ddd6ab47c09",
+    "/private/tmp/fatstack-r3-040/dsp-lab/src/dsp_lab/provenance.py": "204ea53e5f69a214c022d1f48051c58108c34678778e9fb71fadfbd975a9f545",
+    "/private/tmp/fatstack-r3-040/dsp-lab/src/dsp_lab/workspace.py": "236efe82024fd19a08dec5971a9119001dc709357dfb317eb1dc406c6a594718",
+    "/private/tmp/fatstack-r3-040/records.npz": "6b5593b6dbbe8cac1922e471e15df476fda90c6fc44e513b16d343af95f9c71b",
+    "/private/tmp/fatstack-r3-040/coefficients.npz": "b244c570c92b569da6ab73d93cde73faac8da3b6470e8fdc7fa9952bb19d8932",
+    "/private/tmp/fatstack-r3-008/pair.npz": "94e5396eaddb85ab112a76e9c308287f10f3c16481dc7a4fa5836275be5921a8",
+    "/private/tmp/fatstack-1.3-release-venv/bin/python": "a1f6d9dc20d4787a84dc2fe782094a7bac5946f49a962aa0af48a02f0e8d5bc5"
+  },
+  "binary_hashes": {
+    "status": "no_native_binary_offline_python_only"
+  },
+  "versions": {
+    "numpy": "2.5.5",
+    "scipy": "1.18.1"
+  },
+  "conclusion": "Rejected: hybrid2x/4x interpolation preserves32-frame delay and current direct down FIR, but composite image stop-63.93dB misses-75dB despite individual image stops below-90dB. Transition overlap near1.506cycles/base is the retained witness. Phase-sum and old/fullband gates fail. RMS improves21.26dB hot20k and5.02dB two-tone, but worsens9.21dB linear20k,4.10dB events,8.33dB22k and5.65dB44.1k20k. Dense resampling MAC380 versus514 excludes unchanged8x nonlinear work; no CPU or complete-consumer claim.",
+  "limitations": [
+    "Offline Float64 clipper only, no compressor, actual F32/FMA or complete consumer.",
+    "Fixed48k engineering guardband is not approved audible-band specification; fullband/44.1k witnesses retained.",
+    "No CPU timing, hardware, listening, production or pins changed.",
+    "Reference convergence measured, not proof of absolute fidelity; finite grid does not guarantee continuous alias bound.",
+    "Private staged shared API/contracts only; no full package qualification."
+  ],
+  "artifacts": {
+    "runnable": "/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/fatstack-mpc/experiments/oversampling-fidelity-round3/agents/040/run.py",
+    "records": "/private/tmp/fatstack-r3-040/records.npz",
+    "coefficients": "/private/tmp/fatstack-r3-040/coefficients.npz",
+    "private_shared_tree": "/private/tmp/fatstack-r3-040/dsp-lab",
+    "patch": "/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/fatstack-mpc/experiments/oversampling-fidelity-round3/agents/040/dsp-lab.patch"
+  }
+}

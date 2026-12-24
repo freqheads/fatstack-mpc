@@ -1,0 +1,9 @@
+# Worker 071: changed private rate policy rejected as an oracle
+
+Only the two wrapper 384 kHz clamps were removed in a private copy. The generated core retains its 3.072 MHz ceiling, above every requested rate. No production or shared source was edited. The 005 exact-clamp witness is unchanged.
+
+The new actual compiled reference produces distinct outputs at 768 kHz and 1.536 MHz on the same discrete input (4,792 differing Float words), showing the previous wrapper clamp collapse is gone. Nevertheless both full-record convergence comparisons fail the original gates. Changing the 768 kHz callback from 2,048 to 37 frames changes 167,802 words.
+
+Compiled production coefficient probes expose a remaining clock mismatch: compressor attack uses a fixed 44.1 kHz per-sample decay. Its effective time constant falls from 0.309 ms at 384 kHz to 0.0772 ms at 1.536 MHz. After an actual 1 ms unit step its envelope is 0.9607, 0.99846 and 0.999998 at the three tested rates. The highpass control retention after 10 ms also drifts from 0.3803 to 0.4403 because the production approximate Float coefficient is retained. Output smoothing follows its declared elapsed-time formula; that alone cannot qualify the whole chain. Color ramps and chunk clocks remain unchanged.
+
+The experiment rejects this clamp-only reference policy. Correcting compressor/control clocks would be another prospective topology/policy change, not evidence supplied here. No convergence, independent quality oracle, speed, listening or hardware claim is made. Generic DSP Lab APIs were reused; no new generic mechanism was introduced. Run `run.py` with the Python path in resources.json. Dense records and compiled artifacts remain under `/private/tmp/fatstack-r3-071`; source hashes, commands, failures and numerical records are in result.json.

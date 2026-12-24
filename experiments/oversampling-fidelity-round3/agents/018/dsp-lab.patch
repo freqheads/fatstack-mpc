@@ -1,0 +1,111 @@
+--- /dev/null
++++ b/src/dsp_lab/minimax_fir.py
+@@ -0,0 +1,35 @@
++"""Offline symmetric FIR minimax design with explicit DC-derivative constraints."""
++import numpy as np
++from scipy.linalg import null_space,lstsq
++from scipy.optimize import linprog
++
++def constrained_minimax(taps,factor,pass_edge,stop_edge,*,orders=(2,4),phase_flat=False,pass_points=1025,stop_points=4097,stop_weight=100.,pass_target=None):
++    """Return owned F64 taps and LP diagnostics; raises ValueError/RuntimeError.
++
++    Edges are cycles/base sample, sample rate=factor; odd taps>=3, factor>=2.
++    orders: unique positive even centered moment orders, scaled by half length.
++    DC=1; optional residue sums=1/factor. pass_target is a finite positive
++    length-pass_points array, default unity. Stop target zero; stop_weight>0.
++    Uses nullspace equality elimination and scipy HiGHS grid minimax. It does
++    not guarantee between-grid extrema. Caller owns quantization and gates.
++    Offline allocation, no state/reset/files; delay=(taps-1)/(2*factor).
++    """
++    if not isinstance(taps,int) or taps<3 or taps%2!=1 or not isinstance(factor,int) or factor<2 or not 0<pass_edge<stop_edge<factor/2 or min(pass_points,stop_points)<2 or not np.isfinite(stop_weight) or stop_weight<=0 or len(set(orders))!=len(orders) or any(not isinstance(o,int) or o<=0 or o%2 for o in orders):raise ValueError('invalid specification')
++    target=np.ones(pass_points) if pass_target is None else np.asarray(pass_target,dtype=float)
++    if target.shape!=(pass_points,) or not np.all(np.isfinite(target)) or np.any(target<=0):raise ValueError('invalid pass_target')
++    m=taps//2;j=np.arange(m+1);b=np.zeros((taps,m+1))
++    b[j,j]=1;b[taps-1-j,j]=1
++    n=(np.arange(taps)-m)/m
++    c=[np.ones(taps)@b]+[(n**o)@b for o in orders];v=[1.]+[0.]*len(orders)
++    if phase_flat:
++        c.extend(b[r::factor].sum(axis=0) for r in range(factor));v.extend([1/factor]*factor)
++    c=np.asarray(c);v=np.asarray(v);q=lstsq(c,v)[0];z=null_space(c)
++    f=np.r_[np.linspace(0,pass_edge,pass_points),np.linspace(stop_edge,factor/2,stop_points)]
++    a=np.cos(2*np.pi*f[:,None]/factor*(np.arange(taps)-m))@b
++    w=np.r_[np.ones(pass_points),np.full(stop_points,stop_weight)];y=np.r_[target,np.zeros(stop_points)]
++    az=(a@z)*w[:,None];rhs=(y-a@q)*w
++    aub=np.r_[np.c_[az,-np.ones(len(f))],np.c_[-az,-np.ones(len(f))]]
++    result=linprog(np.r_[np.zeros(z.shape[1]),1.],A_ub=aub,b_ub=np.r_[rhs,-rhs],bounds=[(None,None)]*z.shape[1]+[(0,None)],method='highs',options={'presolve':False,'primal_feasibility_tolerance':1e-9,'dual_feasibility_tolerance':1e-9})
++    if not result.success:raise RuntimeError(result.message)
++    coeff=q+z@result.x[:-1];h=b@coeff
++    return h,{'solver':'scipy.optimize.linprog HiGHS','minimax_error':float(result.fun),'iterations':int(result.nit),'equality_error':float(abs(c@coeff-v).max()),'constraints':len(c),'nullity':int(z.shape[1]),'grid_points':len(f)}
+--- /dev/null
++++ b/docs/MINIMAX_FIR_018.md
+@@ -0,0 +1,40 @@
++# Private constrained minimax FIR proposal
++
++`dsp_lab.minimax_fir.constrained_minimax(taps, factor, pass_edge, stop_edge,
++orders=(2,4), phase_flat=False, pass_points=1025, stop_points=4097,
++stop_weight=100, pass_target=None)` returns an owned Float64 symmetric FIR and
++solver diagnostics. This private research API is not installed or published.
++
++Edges use cycles per base sample; high-rate Nyquist is factor/2. Taps must be
++odd and at least three; factor is an integer at least two. The passband starts
++at DC; stopband ends at high-rate Nyquist. The optional positive finite
++pass_target array has pass_points entries on a uniform passband grid. It lets
++consumers request compensation without embedding a plugin topology in the API.
++No response target or acceptance tolerance is hidden in the implementation.
++
++DC sum is one. Each requested positive even centered moment is zero, expressed
++using centered sample index divided by half length for conditioning. Symmetry
++makes odd derivatives zero. phase_flat additionally constrains every residue
++sum to 1/factor; gain-factor interpolation then has unit steady DC at every
++phase. The consumer supplies interpolation gain. Each filter's group delay is
++(taps-1)/(2*factor) base samples. There is no streaming state/reset or latency
++compensation. All allocation occurs offline. Inputs are read-only; returned
++taps are owned by the caller. Invalid specifications raise ValueError; solver
++failure raises RuntimeError. scipy.optimize.linprog HiGHS uses nullspace
++elimination and grid weighted minimax; it does not guarantee continuous-grid
++extrema, ripple after Float32 quantization or nonlinear fidelity.
++
++Example: `h, report = constrained_minimax(257, 8, 20/48, 28/48,
++phase_flat=True)`. A compensating second filter can receive the inverse signed
++zero-phase response sampled on exactly its passband grid. Compensation is only
++valid when that response is positive and finite; the caller must validate this.
++Run `PYTHONPATH=src python -m unittest discover -s tests -p test_minimax_fir_018.py -v`.
++The FATSTACK worker018 run owns its topology, design gates, reference projection
++and interpretations. It preserves old full-band failures and untrimmed stereo
++records. No complete-plugin, speed, hardware or listening qualification follows.
++
++HiGHS presolve is disabled: the original explicit non-unity target behavioral
++case returned Status 0: Not Set with presolve enabled in this SciPy environment.
++The failure and original design scalars are retained in the consumer report.
++No failed solver output is accepted. This module requires optional NumPy/SciPy
++analysis dependencies and introduces no base package import dependency.
+--- /dev/null
++++ b/tests/test_minimax_fir_018.py
+@@ -0,0 +1,27 @@
++import unittest
++import numpy as np
++from scipy.signal import freqz
++from dsp_lab.minimax_fir import constrained_minimax
++class MinimaxContracts(unittest.TestCase):
++ def test_invalid(self):
++  for args in [(64,2,.2,.7),(65,1,.2,.7),(65,2,.7,.2)]:
++   with self.assertRaises(ValueError):constrained_minimax(*args)
++  for kwargs in [{'orders':(1,)},{'orders':(2,2)},{'stop_weight':0},{'pass_target':[1,2]}]:
++   with self.assertRaises(ValueError):constrained_minimax(65,2,.2,.7,**kwargs)
++ def test_dc_derivatives_and_phase(self):
++  h,s=constrained_minimax(65,2,.2,.7,phase_flat=True,pass_points=65,stop_points=257)
++  self.assertTrue(h.flags.owndata);self.assertTrue(np.array_equal(h,h[::-1]))
++  self.assertLess(abs(h.sum()-1),1e-9)
++  for r in range(2):self.assertLess(abs(h[r::2].sum()-.5),1e-9)
++  t=(np.arange(65)-32)/32
++  for order in (2,4):self.assertLess(abs((t**order)@h),1e-9)
++  self.assertLess(s['equality_error'],1e-9)
++  _,v=freqz(h,worN=2*np.pi*np.linspace(0,.2,2049)/2)
++  self.assertLess(abs(abs(v)-1).max(),.01)
++ def test_explicit_compensation_target(self):
++  target=1+.01*np.sin(np.linspace(0,np.pi,65))**4
++  before=target.copy();h,s=constrained_minimax(65,2,.2,.7,pass_target=target,pass_points=65,stop_points=257)
++  self.assertTrue(np.array_equal(before,target));self.assertTrue(np.isfinite(h).all())
++  _,v=freqz(h,worN=2*np.pi*np.linspace(0,.2,65)/2)
++  self.assertLess(abs(abs(v)-target).max(),.01)
++if __name__=='__main__':unittest.main()

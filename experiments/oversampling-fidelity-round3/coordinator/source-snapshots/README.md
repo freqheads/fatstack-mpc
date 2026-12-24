@@ -1,0 +1,1 @@
+These are frozen earlier recipes retained to explain failures and match historical source hashes. They assume their original directory and are not entry points from this folder. Restore a snapshot at its original path to reproduce that version, or record a new recipe and provenance when adapting it. Current entry points live one directory above.

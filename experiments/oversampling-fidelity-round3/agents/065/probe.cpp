@@ -1,0 +1,9 @@
+#include <cstdint>
+#include <cstdio>
+#include <cmath>
+#include <iostream>
+struct Trace065 {std::uint64_t v[2][9][5]{}; std::uint64_t violations=0;int cap=1,warm=0;void add(int factor,int kind,int n){v[warm][factor][kind]+=n;if(factor>cap)violations++;}} trace065;
+#include SOURCE065
+int main(int argc,char**argv){FatstackLimiterIsland x;x.prepare(64,48000);FILE* out=fopen(argv[1],"wb");FILE* ins=fopen((std::string(argv[1])+".input").c_str(),"wb");
+struct Event{const char* name;int cap,n;double amp;};Event es[]={{"cold_quiet8",3,128,.0001},{"hot_wake8",3,256,2.},{"quiet_hold8",3,12000,.0001},{"fade8",3,128,.0001},{"cap2_during_fade",1,128,.0001},{"quiet2",1,13000,.0001},{"hot2",1,128,2.},{"cap4_hot",2,128,2.},{"quiet4",2,13000,.0001},{"native1",0,256,2.},{"cap8_hot",3,256,2.},{"quiet8_final",3,13000,.0001}};
+std::uint64_t t=0;for(auto e:es){trace065={};trace065.cap=e.cap?1<<e.cap:1;std::uint64_t before[7],after[7];x.counters(before);int first=x.currentRoute();for(int i=0;i<e.n;++i,++t){x.begin(e.cap);double l=e.amp*std::sin(t*.137),r=-.73*l,g=1;float k=.93f,legacy=0;fwrite(&l,8,1,ins);fwrite(&r,8,1,ins);x.capture(&l,&r,&k,&legacy,&legacy,&g,true,false,1);float a,b;float* dst[]={&a,&b};x.copy(dst,1);fwrite(&a,4,1,out);fwrite(&b,4,1,out);}x.counters(after);std::cout<<"{\"event\":\""<<e.name<<"\",\"cap\":"<<trace065.cap<<",\"start_route\":"<<first<<",\"end_route\":"<<x.currentRoute()<<",\"remaining\":"<<x.fade065()<<",\"violations\":"<<trace065.violations<<",\"selected_delta\":[";for(int j=0;j<4;++j)std::cout<<(j?",":"")<<after[j]-before[j];std::cout<<"],\"counts\":[";bool comma=false;for(int w=0;w<2;++w)for(int f=0;f<=8;++f)for(int k=0;k<5;++k)if(trace065.v[w][f][k]){std::cout<<(comma?",":"")<<"["<<w<<","<<f<<","<<k<<","<<trace065.v[w][f][k]<<"]";comma=true;}std::cout<<"]}\n";}fclose(out);fclose(ins);}

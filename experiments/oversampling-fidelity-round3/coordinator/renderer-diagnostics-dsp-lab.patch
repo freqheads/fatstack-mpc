@@ -1,0 +1,47 @@
+--- a/src/dsp_lab/hosts.py
++++ b/src/dsp_lab/hosts.py
+@@ -9,7 +9,7 @@
+     return load(str(path), **kwargs)
+ 
+ 
+-def render_float32(command, source):
++def render_float32(command, source, *, capture_stderr=False):
+     """Run an external renderer using stereo interleaved little-endian float32 I/O.
+ 
+     source is (frames, 2). command already contains the consumer-specific control
+@@ -17,11 +17,15 @@
+     compensate latency, or mix stderr into the binary stdout stream.
+     """
+     import numpy as np
++    if not isinstance(capture_stderr, bool):
++        raise TypeError("capture_stderr must be bool")
+     source = np.asarray(source)
+     if source.ndim != 2 or source.shape[1] != 2 or not len(source) or not np.isfinite(source).all():
+         raise ValueError('Expected nonempty finite stereo input')
+-    raw = subprocess.run([str(arg) for arg in command], input=source.astype('<f4').tobytes(),
+-                         stdout=subprocess.PIPE, check=True).stdout
++    options = dict(input=source.astype('<f4').tobytes(), stdout=subprocess.PIPE, check=True)
++    if capture_stderr:
++        options['stderr'] = subprocess.PIPE
++    raw = subprocess.run([str(arg) for arg in command], **options).stdout
+     if len(raw) != source.size * 4:
+         raise ValueError('Invalid candidate output length')
+     audio = np.frombuffer(raw, dtype='<f4').reshape(source.shape)
+--- /dev/null
++++ b/docs/api/renderer_diagnostics.md
+@@ -0,0 +1,15 @@
++# Optional renderer failure diagnostics
++
++`render_float32(command, source, *, capture_stderr=False)` retains finite nonempty stereo Float32 transport, return shape/bytes and unfitted output validation. The default preserves inherited stderr and the original subprocess arguments. Explicit `True` captures stderr separately from binary audio and exposes its raw bytes on `subprocess.CalledProcessError` when a renderer exits unsuccessfully.
++
++Successful stderr is discarded. Output-length and finite-sample validation still raises `ValueError` without a stderr property. The flag must be a boolean. It does not add timing, alignment, DSP processing or audio files; it makes no allocation guarantee.
++
++```python
++try:
++    result = render_float32(command, source, capture_stderr=True)
++except subprocess.CalledProcessError as exc:
++    diagnostic = exc.stderr.decode(errors="replace")
++    # Persist command, return code and diagnostic with the failed run.
++```
++
++Do not assume every exception has subprocess stderr, or count a partial report as complete. Default calls remain compatible. The extension is private until shared package and consumer qualification.

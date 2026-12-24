@@ -1,0 +1,13 @@
+--- /dev/null
++++ b/src/dsp_lab/include/dsp_lab/diagnostic_record087.hpp
+@@ -0,0 +1,6 @@
++#pragma once
++#include <cstdio>
++#include <initializer_list>
++namespace dsp_lab { namespace diagnostic087 {
++inline void record(std::FILE* sink,std::initializer_list<double> values){if(sink)std::fwrite(values.begin(),sizeof(double),values.size(),sink);}
++}}
+--- /dev/null
++++ b/DIAGNOSTIC087.md
+@@ -0,0 +1,1 @@
++Private diagnostic proposal: record(FILE*, initializer_list<double>) writes supplied native doubles verbatim in supplied order. Caller owns stream/lifetime/schema/errors; null sink is ignored; no state/reset/latency guarantees, no audio-thread safety or timing suitability. Used only for disposable offline tracing. No DSP arithmetic changes.

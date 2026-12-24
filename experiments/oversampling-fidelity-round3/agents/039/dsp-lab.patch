@@ -1,0 +1,95 @@
+--- /dev/null
++++ b/docs/ASSUMING_BOUNDED_FIR.md
+@@ -0,0 +1,13 @@
++# Explicit bounded-current FIR proposal
++
++This private DSP Lab extension preserves 038's checked `process` default and adds `processAssumingBounded`. Its explicit current-input precondition is that every input sample is finite and has magnitude no greater than the configured bound, including non-output decimation tails. It does not trust an external history assertion: reset/configure certify zero history, successful copies copy the certificate, reserve preserves it, and every checked call records whether retained history is bounded. An uncertified history causes the assuming-bounded entry to use the checked implementation. A certified call elides both current and history scans. Violating its current-input precondition is caller error; this API cannot detect it without restoring the scan.
++
++The checked default still retains MAX, NaN and unsafe tail/history samples, uses ordered fallback when necessary, and rejects empty copies and invalid counts. Checked calls with unsafe history rescan retained history to allow certification after complete washout. All processing is allocation-free, state ownership remains serialized by the caller, and coefficient/stride/capacity/copy compatibility rules are unchanged. There is no fenv/trap equivalence claim.
++
++The actual constructed 512-cell Float Hermite coefficient table is examined outside processing. For every coefficient row, a nonnegative Horner enclosure starts at abs(c3) and repeats B=(B+abs(cj))*(1+2^-23)+denorm_min. The actual 512 table's Float position evaluation stays in [0,512], and the clamped cell index gives t in [0,1]. The initial worst bound includes 1 for plateau/std::tanh. The enclosure is 1.0000004126007553. The proof API returns infinity for unqualified resolutions other than 512 and guards the upper position endpoint. This uses the actual rounded coefficients, including their constructor rounding; it does not assume all possible table resolutions are bounded.
++
++Soft clipping sanitizes NaN input to zero and infinities to signed Float MAX. Knee sanitization yields finite k in [0,1]. Below-knee output is bounded by 1; zero span clamps to [-1,1]. Otherwise span=round(1-k); bounding its subtraction rounding and the final FMA gives B*(1+2^-23)^2+4*denorm_min = 1.0000006510194472. The tail uses the same sanitized scalar soft clip with this Hermite function. Large above values use unit plateau or std::tanh. Thus constant-knee Hermite output is finite and below 2 under the existing IEEE Float/non-fast-math policy. Division overflow does not escape this plateau. This is a bound on values, not a claim about floating point exception flags.
++
++The private wrapper configures downsamplers with bound 2 and caches the actual-table proof result before processing. Only constant-knee Hermite calls use the new API. Dynamic-knee CubicTanhLut calls remain checked, and may invalidate history certification until washout. No dynamic-path bound was assumed. Six complete stereo startup/event/tail records at 48 kHz and callback 37 (two workloads, selected 2/4/8x) match 038 bit for bit. Native and ASAN/UBSAN probes cover checked/trusted parity, unsafe MAX and NaN history, copied invalid certificates, washout, reset, zero and invalid counts, and 96 sanitization samples.
++
++Run prepare.py, then run.py with the campaign Python. The private stage is /private/tmp/fatstack-r3-039. No CPU timing, MPC, listening, production changes or general qualification is claimed. The per-block proof boolean and history-certificate branches remain real work; scan removal alone does not establish a speed benefit.
+--- a/src/dsp_lab/include/dsp_lab/runtime_neon_bounded_symmetric_fir.hpp
++++ b/src/dsp_lab/include/dsp_lab/runtime_neon_bounded_symmetric_fir.hpp
+@@ -8,7 +8,7 @@
+ // Experimental regrouping. Ordered newest-first fallback; no CMSIS bit parity.
+ class NeonBoundedSymmetricFirF32 {
+  std::vector<float> b_,s_; std::size_t maximum_=0; unsigned stride_=1;
+- float bound_=1.00001f; bool eligible_=false; std::size_t fast_=0,slow_=0;
++ float bound_=1.00001f; bool eligible_=false; bool historyCertified_=true; std::size_t fast_=0,slow_=0;
+ public:
+  void configure(const std::vector<float>& b,std::size_t maximum,unsigned stride=1,float bound=1.00001f){
+   auto extent=fir32_detail::stateSize(b.size(),maximum,stride);
+@@ -17,21 +17,29 @@
+   eligible_=double(bound)*2<=std::numeric_limits<float>::max();double l1=0;
+   for(std::size_t i=0;i<b.size();++i){eligible_=eligible_&&std::isfinite(b[i])&&std::memcmp(&b[i],&b[b.size()-1-i],sizeof(float))==0; l1+=std::abs(double(b[i]));}
+   // Conservative factor two leaves ample room for pair multiplication and accumulation rounding.
+-  eligible_=eligible_&&l1*double(bound)*2<=std::numeric_limits<float>::max();fast_=slow_=0;
++  eligible_=eligible_&&l1*double(bound)*2<=std::numeric_limits<float>::max();fast_=slow_=0;historyCertified_=true;
+  }
+  void reserve(std::size_t maximum){if(maximum<=maximum_)return;auto n=fir32_detail::stateSize(b_.size(),maximum,stride_);s_.resize(n,0);maximum_=maximum;}
+- void reset()noexcept{std::fill(s_.begin(),s_.end(),0);fast_=slow_=0;}
++ void reset()noexcept{std::fill(s_.begin(),s_.end(),0);fast_=slow_=0;historyCertified_=true;}
+  bool copySignalStateFrom(const NeonBoundedSymmetricFirF32& o)noexcept{
+   if(b_.empty()||maximum_!=o.maximum_||stride_!=o.stride_||bound_!=o.bound_||b_.size()!=o.b_.size()||s_.size()!=o.s_.size()||std::memcmp(b_.data(),o.b_.data(),b_.size()*sizeof(float)))return false;
+-  std::copy(o.s_.begin(),o.s_.end(),s_.begin());return true;
++  std::copy(o.s_.begin(),o.s_.end(),s_.begin());historyCertified_=o.historyCertified_;return true;
+  }
+  std::size_t storageBytes()const noexcept{return (b_.capacity()+s_.capacity())*sizeof(float);}
+  std::size_t fastBlocks()const noexcept{return fast_;} std::size_t fallbackBlocks()const noexcept{return slow_;}
+- bool process(const float* in,float* out,std::size_t count)noexcept{
++ bool historyIsCertifiedBounded()const noexcept{return historyCertified_;}
++ // Precondition: every current input is finite and abs(input)<=configured bound.
++ // A false history certificate triggers the checked route; caller cannot assert history.
++ bool processAssumingBounded(const float* in,float* out,std::size_t count)noexcept{
++  return processImpl(in,out,count,historyCertified_);
++ }
++ bool process(const float* in,float* out,std::size_t count)noexcept{return processImpl(in,out,count,false);}
++private:
++ bool processImpl(const float* in,float* out,std::size_t count,bool certified)noexcept{
+   if(b_.empty()||count>maximum_||count%stride_)return false;if(!count)return true;if(!in||!out)return false;
+   auto h=b_.size()-1;std::copy_n(in,count,s_.data()+h);bool safe=eligible_;
+   // Include CURRENT history and complete incoming block, even non-output tail samples.
+-  for(std::size_t i=0;safe&&i<h+count;++i)safe=std::isfinite(s_[i])&&std::abs(s_[i])<=bound_;
++  for(std::size_t i=0;!certified&&safe&&i<h+count;++i)safe=std::isfinite(s_[i])&&std::abs(s_[i])<=bound_;
+   if(safe)++fast_;else ++slow_;
+   for(std::size_t n=0;n<count/stride_;++n){auto p=s_.data()+h+n*stride_;float y=0;
+    if(safe){std::size_t k=0;
+@@ -50,7 +58,10 @@
+     for(;k<b_.size()/2;++k)y+=(p[-std::ptrdiff_t(k)]+p[-std::ptrdiff_t(b_.size()-1-k)])*b_[k];if(b_.size()%2)y+=p[-std::ptrdiff_t(k)]*b_[k];}
+    else for(std::size_t k=0;k<b_.size();++k)y+=p[-std::ptrdiff_t(k)]*b_[k];out[n]=y;
+   }
+-  std::memmove(s_.data(),s_.data()+count,h*sizeof(float));return true;
++  std::memmove(s_.data(),s_.data()+count,h*sizeof(float));
++  historyCertified_=certified||safe;
++  if(!historyCertified_){historyCertified_=true;for(std::size_t i=0;i<h;++i)if(!std::isfinite(s_[i])||std::abs(s_[i])>bound_){historyCertified_=false;break;}}
++  return true;
+  }
+ };
+ }}
+--- a/src/dsp_lab/include/dsp_lab/runtime_hermite_tanh_block.hpp
++++ b/src/dsp_lab/include/dsp_lab/runtime_hermite_tanh_block.hpp
+@@ -20,6 +20,18 @@
+    float a=float(ad),b=float(bd),c=float((1-ad*ad)*10/Cells),d=float((1-bd*bd)*10/Cells);
+    table_[i]={a,c,-3.f*a+3.f*b-2.f*c-d,2.f*a-2.f*b+c+d};
+   }
++ }
++ // Constructor table coefficients, not a universal Cells assumption. Conservative
++ // absolute Horner enclosure for t in [0,1], one Float rounding per FMA.
++ double coefficientRoundoffBound()const noexcept {
++  if constexpr(Cells!=512)return std::numeric_limits<double>::infinity();
++  if(10.f*(float(Cells)/10.f)>float(Cells))return std::numeric_limits<double>::infinity();
++  const double e=std::ldexp(1.,-23),tiny=std::numeric_limits<float>::denorm_min();double worst=1;
++  for(const auto& c:table_){double b=std::abs(double(c[3]));for(int j=2;j>=0;--j)b=(b+std::abs(double(c[j])))*(1+e)+tiny;worst=std::max(worst,b);}
++  return worst;
++ }
++ double softClipMagnitudeBound()const noexcept {
++  const double e=std::ldexp(1.,-23);return coefficientRoundoffBound()*(1+e)*(1+e)+4*std::numeric_limits<float>::denorm_min();
+  }
+  float operator()(float input) const noexcept {
+   const float x=std::abs(input);if(!(x<10.f))return std::tanh(input);

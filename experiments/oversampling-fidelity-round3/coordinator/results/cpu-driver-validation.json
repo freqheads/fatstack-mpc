@@ -1,0 +1,122 @@
+{
+  "status": "pass",
+  "negative_controls": [
+    {
+      "case": "missing",
+      "command": [
+        "/private/tmp/fatstack-1.3-release-venv/bin/python",
+        "/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/fatstack-mpc/experiments/oversampling-fidelity-round3/coordinator/cpu.py",
+        "--fixed",
+        "x=/private/tmp/fatstack-r3-vector-hermite/fixed.dylib",
+        "--blocks",
+        "128",
+        "--workloads",
+        "quiet_bass",
+        "--ceilings",
+        "8x",
+        "--candidate",
+        "x=/private/tmp/fatstack-r3-cpu-guards/missing.dylib",
+        "--quality-only",
+        "--output",
+        "/private/tmp/fatstack-r3-cpu-guards/missing"
+      ],
+      "exit": 1,
+      "failure": {
+        "status": "failed",
+        "stage": "preflight",
+        "exception_type": "FileNotFoundError",
+        "message": "[Errno 2] No such file or directory: '/private/tmp/fatstack-r3-cpu-guards/missing.dylib'",
+        "stderr": null,
+        "stderr_unavailable_reason": "No captured subprocess stderr on this exception; preflight/OS/output validation can fail before a child diagnostic exists.",
+        "quality_cases_complete": 0,
+        "cpu_comparisons_complete": 0
+      },
+      "outer_stderr": "Traceback (most recent call last):\n  File \"/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/fatstack-mpc/experiments/oversampling-fidelity-round3/coordinator/cpu.py\", line 117, in <module>\n    if __name__=='__main__':main()\n                            ~~~~^^\n  File \"/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/fatstack-mpc/experiments/oversampling-fidelity-round3/coordinator/cpu.py\", line 61, in main\n    mapping[name]=Path(path).resolve(strict=True)\n                  ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^\n  File \"/opt/homebrew/Cellar/python@3.13/3.13.5/Frameworks/Python.framework/Versions/3.13/lib/python3.13/pathlib/_local.py\", line 670, in resolve\n    return self.with_segments(os.path.realpath(self, strict=strict))\n                              ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^\n  File \"<frozen posixpath>\", line 454, in realpath\nFileNotFoundError: [Errno 2] No such file or directory: '/private/tmp/fatstack-r3-cpu-guards/missing.dylib'\n"
+    },
+    {
+      "case": "invalid",
+      "command": [
+        "/private/tmp/fatstack-1.3-release-venv/bin/python",
+        "/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/fatstack-mpc/experiments/oversampling-fidelity-round3/coordinator/cpu.py",
+        "--fixed",
+        "x=/private/tmp/fatstack-r3-vector-hermite/fixed.dylib",
+        "--blocks",
+        "128",
+        "--workloads",
+        "quiet_bass",
+        "--ceilings",
+        "8x",
+        "--candidate",
+        "x=/private/tmp/fatstack-r3-cpu-guards/invalid.dylib",
+        "--quality-only",
+        "--output",
+        "/private/tmp/fatstack-r3-cpu-guards/invalid"
+      ],
+      "exit": 1,
+      "failure": {
+        "status": "failed",
+        "stage": "quality",
+        "exception_type": "CalledProcessError",
+        "message": "Command '['/private/tmp/fatstack-stable-island-final/host', 'render', '/private/tmp/fatstack-r3-cpu-guards/invalid.dylib', '48000', '128', '30', '20', '-6', '3', '0', '72013', '1', '/private/var/folders/9c/br0hh9tn2wx7drvspng5pv5r0000gp/T/plugin-audio-test-29_ep7jr/selection.json']' returned non-zero exit status 1.",
+        "stderr": "dlopen(/private/tmp/fatstack-r3-cpu-guards/invalid.dylib, 0x0006): tried: '/private/tmp/fatstack-r3-cpu-guards/invalid.dylib' (slice is not valid mach-o file), '/System/Volumes/Preboot/Cryptexes/OS/private/tmp/fatstack-r3-cpu-guards/invalid.dylib' (no such file), '/private/tmp/fatstack-r3-cpu-guards/invalid.dylib' (slice is not valid mach-o file)\n",
+        "stderr_unavailable_reason": null,
+        "quality_cases_complete": 0,
+        "cpu_comparisons_complete": 0
+      },
+      "outer_stderr": "Traceback (most recent call last):\n  File \"/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/fatstack-mpc/experiments/oversampling-fidelity-round3/coordinator/cpu.py\", line 117, in <module>\n    if __name__=='__main__':main()\n                            ~~~~^^\n  File \"/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/fatstack-mpc/experiments/oversampling-fidelity-round3/coordinator/cpu.py\", line 86, in main\n    y,trace=study.render(SimpleNamespace(output=current,plugin=binary),x,48000,block,controls,ceiling)\n            ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/fatstack-mpc/experiments/adaptive-oversampling/run_study.py\", line 53, in render\n    y=render_float32(command(args,'render',rate,block,controls,policy,events,len(x))+[str(trace)],x)\n  File \"/private/tmp/fatstack-r3-host-errors/dsp-lab/src/dsp_lab/hosts.py\", line 28, in render_float32\n    raw = subprocess.run([str(arg) for arg in command], **options).stdout\n          ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/homebrew/Cellar/python@3.13/3.13.5/Frameworks/Python.framework/Versions/3.13/lib/python3.13/subprocess.py\", line 577, in run\n    raise CalledProcessError(retcode, process.args,\n                             output=stdout, stderr=stderr)\nsubprocess.CalledProcessError: Command '['/private/tmp/fatstack-stable-island-final/host', 'render', '/private/tmp/fatstack-r3-cpu-guards/invalid.dylib', '48000', '128', '30', '20', '-6', '3', '0', '72013', '1', '/private/var/folders/9c/br0hh9tn2wx7drvspng5pv5r0000gp/T/plugin-audio-test-29_ep7jr/selection.json']' returned non-zero exit status 1.\n"
+    },
+    {
+      "case": "stale",
+      "command": [
+        "/private/tmp/fatstack-1.3-release-venv/bin/python",
+        "/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/fatstack-mpc/experiments/oversampling-fidelity-round3/coordinator/cpu.py",
+        "--fixed",
+        "x=/private/tmp/fatstack-r3-vector-hermite/fixed.dylib",
+        "--blocks",
+        "128",
+        "--workloads",
+        "quiet_bass",
+        "--ceilings",
+        "8x",
+        "--candidate",
+        "x=/private/tmp/fatstack-r3-vector-hermite/adaptive.dylib",
+        "--quality-only",
+        "--output",
+        "/private/tmp/fatstack-r3-cpu-guards/stale"
+      ],
+      "exit": 2,
+      "stderr": "usage: Fatstack third-round kernel-matched CPU matrix using shared timing and retained ABI recipes.\n       [-h] --candidate CANDIDATE --fixed FIXED --output OUTPUT\n       [--workloads {quiet_bass,busy_transients,quiet_to_hot,silence_wake,mono_hot} [{quiet_bass,busy_transients,quiet_to_hot,silence_wake,mono_hot} ...]]\n       [--blocks BLOCKS [BLOCKS ...]]\n       [--ceilings {1x,2x,4x,8x} [{1x,2x,4x,8x} ...]]\n       [--baselines {released1x,1x,2x,4x,8x} [{released1x,1x,2x,4x,8x} ...]]\n       [--pairs PAIRS] [--phase {interim,final}] [--quality-only]\n       [--quiet-window-confirmed]\nFatstack third-round kernel-matched CPU matrix using shared timing and retained ABI recipes.: error: fresh output required; existing records preserved\n"
+    },
+    {
+      "case": "no_quiet",
+      "command": [
+        "/private/tmp/fatstack-1.3-release-venv/bin/python",
+        "/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/fatstack-mpc/experiments/oversampling-fidelity-round3/coordinator/cpu.py",
+        "--fixed",
+        "x=/private/tmp/fatstack-r3-vector-hermite/fixed.dylib",
+        "--blocks",
+        "128",
+        "--workloads",
+        "quiet_bass",
+        "--ceilings",
+        "8x",
+        "--candidate",
+        "x=/private/tmp/fatstack-r3-vector-hermite/adaptive.dylib",
+        "--output",
+        "/private/tmp/fatstack-r3-cpu-guards/refused_cpu"
+      ],
+      "exit": 2,
+      "stderr": "usage: Fatstack third-round kernel-matched CPU matrix using shared timing and retained ABI recipes.\n       [-h] --candidate CANDIDATE --fixed FIXED --output OUTPUT\n       [--workloads {quiet_bass,busy_transients,quiet_to_hot,silence_wake,mono_hot} [{quiet_bass,busy_transients,quiet_to_hot,silence_wake,mono_hot} ...]]\n       [--blocks BLOCKS [BLOCKS ...]]\n       [--ceilings {1x,2x,4x,8x} [{1x,2x,4x,8x} ...]]\n       [--baselines {released1x,1x,2x,4x,8x} [{released1x,1x,2x,4x,8x} ...]]\n       [--pairs PAIRS] [--phase {interim,final}] [--quality-only]\n       [--quiet-window-confirmed]\nFatstack third-round kernel-matched CPU matrix using shared timing and retained ABI recipes.: error: timing requires coordinator-confirmed quiet window\n"
+    }
+  ],
+  "positive_quality": {
+    "cases": 8,
+    "pass": 8,
+    "path": "/private/tmp/fatstack-r3-cpu-adapter-quality/quality.json",
+    "sha256": "8d6a750b68c693147c6ca4b2df345a06daef7b40fface3f91f5613a2f7e0a3bb"
+  },
+  "driver_sha256": "25fe6c01de9aa82e184c60f7e632cae9070270ab9ccc7b1a7267074291cf26be",
+  "limits": [
+    "No CPU timing. Missing/invalid artifacts get explicit failure receipts; stale/noquiet refuse without overwriting prior outputs."
+  ]
+}

@@ -1,0 +1,31 @@
+--- a/src/LimiterIsland.h
++++ b/src/LimiterIsland.h
+@@ -7,6 +7,7 @@
+ #include <dsp_lab/runtime_softclip_block.hpp>
+ #include <dsp_lab/runtime_hermite_tanh_block.hpp>
+ inline const dsp_lab::runtime::HermiteTanhBlock<512> fatstackHermiteBlock;
++inline const bool fatstackHermiteBounded2=fatstackHermiteBlock.softClipMagnitudeBound()<2.;
+ #include "GuardbandCoefficients.h"
+ #include <cstring>
+ #include <array>
+@@ -39,7 +40,7 @@
+             std::vector<float> up32(interpolation.begin(),interpolation.end()),down32(taps.begin(),taps.end());
+             std::vector<float> g(65,0);for(int n=0;n<65;++n){double sum=0;for(int k=0;k<int(up32.size());++k){int j=n*f-k;if(j>=0&&j<int(down32.size()))sum+=double(up32[k])*double(down32[j]);}g[n]=float(sum);}
+             for(int c=0;c<2;++c)fused[c].configure(g,64);
+-            for(int c=0;c<2;++c){up[c].configure(up32,unsigned(f),64);down[c].configure(down32,std::size_t(64*f),unsigned(f));}
++            for(int c=0;c<2;++c){up[c].configure(up32,unsigned(f),64);down[c].configure(down32,std::size_t(64*f),unsigned(f),2.f);}
+         }
+         void reset(){equalSinceReset=true;sharedFrames=0;for(int c=0;c<2;++c){up[c].reset();down[c].reset();fused[c].reset();}}
+         void render(const std::array<Frame,128>& history,std::uint64_t start,int count) {
+@@ -77,7 +78,10 @@
+                     for(int p=0;p<count*factor;++p)
+                         hi[p]=dsp_lab::runtime::softClipWithTanh(hi[p],phaseKnees[p],fatstackIslandTanhTable);
+                 }
+-                down[c].process(hi.data(),output[c].data(),std::size_t(count*factor));
++                // Only constant-knee Hermite output has the table-specific proof.
++                if(constantKnee && fatstackHermiteBounded2)
++                    down[c].processAssumingBounded(hi.data(),output[c].data(),std::size_t(count*factor));
++                else down[c].process(hi.data(),output[c].data(),std::size_t(count*factor));
+             }
+         }
+     };

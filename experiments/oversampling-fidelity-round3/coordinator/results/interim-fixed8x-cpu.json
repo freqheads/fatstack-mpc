@@ -1,0 +1,5784 @@
+{
+  "phase": "interim",
+  "source_commit": "9f81d36c9c9291137cb7ff6d6f969348db26d1d2",
+  "platform": "macOS-26.7.3-arm64-arm-64bit-Mach-O",
+  "rate": 48000,
+  "timing_requested": true,
+  "candidate_fixed_mapping": {
+    "uniform": "/private/tmp/fatstack-r3-004/fixed.dylib",
+    "hermite": "/private/tmp/fatstack-r3-vector-hermite/fixed.dylib",
+    "guardband": "/private/tmp/fatstack-r3-guardband/fixed.dylib"
+  },
+  "baseline_scope": "Explicit per-candidate optimized fixed1/2/4/8; same kernels/filter/topology with controller disabled. Shared core, histories and copy costs retained. Released1x is actual product. Fixed baselines are NOT released full-core oversampling factors.",
+  "preservation_scope": "Adaptive versus its own same-factor optimized fixed path; full original cold stereo output, no fitting/trimming/normalization. Independent fidelity-over1x remains a separate gate.",
+  "cost_scope": "Whole callback CPU including detector/history/replay/fades/dispatch/output. Setup excluded; no subtraction.",
+  "controls": "Workload recipe,AutoGainoff,Mix100percent,Output0dB",
+  "warmup": "3complete clips+64callbacks, then one complete callback-cycle continuous state",
+  "additional_profile": "mono_hot duplicates original busy_transients left into right; original four asymmetric inputs retained",
+  "recipe_sha256": "25fe6c01de9aa82e184c60f7e632cae9070270ab9ccc7b1a7267074291cf26be",
+  "fixture_recipe_sha256": "ec18e1578829245f745a6f4e49d365246c2791732d2a1640cde23992510cfcde",
+  "private_diagnostic_hosts": {
+    "path": "/private/tmp/fatstack-r3-host-errors/dsp-lab/src/dsp_lab/hosts.py",
+    "sha256": "49c3fdce097d52d8924c7c220a61aec558e829f20d2fd8e14aefa6ab224341a9"
+  },
+  "dsp_lab_pin": "freqheads-dsp-lab @ git+https://github.com/freqheads/dsp-lab.git@a88aeb1fca6d05d12e6ce8818a9e3cb279d9127a",
+  "binaries": {
+    "uniform": {
+      "path": "/private/tmp/fatstack-r3-004/adaptive.dylib",
+      "sha256": "b3d1577e19ba8a1e63ae34628b451a86e6513811e2d3bef8ef5e1c9da6c6fe01"
+    },
+    "hermite": {
+      "path": "/private/tmp/fatstack-r3-vector-hermite/adaptive.dylib",
+      "sha256": "9c47f547272a9c1374d5ca3e3f81ca43bd47946852884a99066a1472e45a108a"
+    },
+    "guardband": {
+      "path": "/private/tmp/fatstack-r3-guardband/adaptive.dylib",
+      "sha256": "ff33f44964e9a8969661a115262542d0fa0bd1fff75c151c2801205ee9b7f045"
+    },
+    "uniform:fixed": {
+      "path": "/private/tmp/fatstack-r3-004/fixed.dylib",
+      "sha256": "de517ab27bf602d870db61709f190e375b9e565310853868762d3737346a1174"
+    },
+    "hermite:fixed": {
+      "path": "/private/tmp/fatstack-r3-vector-hermite/fixed.dylib",
+      "sha256": "40a426944d78230c0f7373c90ae6646be043b8b7d0f143bf05610a8f725c0c86"
+    },
+    "guardband:fixed": {
+      "path": "/private/tmp/fatstack-r3-guardband/fixed.dylib",
+      "sha256": "2dbeb0992bf759411a5f85960b5995417222a66f511cfb1e2c8967fddfb52932"
+    },
+    "host": {
+      "path": "/private/tmp/fatstack-stable-island-final/host",
+      "sha256": "96b89d983891b4f42b6ad57ce93356dd270fcea614be4c58cf5fdcb45f19ae3b"
+    },
+    "released": {
+      "path": "/private/tmp/fatstack-1.3.0/Fatstack/build/native/fatstack.dylib",
+      "sha256": "fb7e2e86915b2444e9af16d3e766a6b6238e6807fe4b9b7e5640f1ac178a55e2"
+    }
+  },
+  "limits": [
+    "Native Mac only; no MPC CPU/deadline/listening qualification.",
+    "No numeric CPU or hearing cutoff approved.",
+    "Selected counters are not complete physical-path telemetry.",
+    "Machine-wide exclusivity not established; own campaign held for timing.",
+    "Cold preservation and warm timing schedules are distinct; reference fidelity separately validated."
+  ],
+  "status": "complete",
+  "cases": [
+    {
+      "candidate": "uniform",
+      "workload": "quiet_bass",
+      "block": 128,
+      "ceiling": "8x",
+      "baseline": "8x",
+      "controls": [
+        30,
+        20,
+        -6
+      ],
+      "input_sha256": "dc4e775bebb8ae029c6e14aa12a1defabc12981ebce596acbac1458733ee246b",
+      "timing": {
+        "schema": "dsp-lab-paired-timing-v1",
+        "pair_count": 3,
+        "normalization": "raw batch totals divided only by explicit iterations",
+        "filtering": "none",
+        "statistics": {
+          "wall": {
+            "reference_seconds_per_iteration": {
+              "count": 3,
+              "undefined_count": 0,
+              "minimum": 2.5367523978685615e-05,
+              "median": 2.5894388987566607e-05,
+              "maximum": 2.596025754884547e-05,
+              "mad": 6.586856127886216e-08
+            },
+            "candidate_seconds_per_iteration": {
+              "count": 3,
+              "undefined_count": 0,
+              "minimum": 1.8124703374777975e-05,
+              "median": 1.840356838365897e-05,
+              "maximum": 1.842858081705151e-05,
+              "mad": 2.501243339253907e-08
+            },
+            "speedup": {
+              "count": 3,
+              "undefined_count": 0,
+              "minimum": 1.3996104352243703,
+              "median": 1.4051211672038886,
+              "maximum": 1.4106099973468347,
+              "mad": 0.0054888301429460995
+            },
+            "reduction_percent": {
+              "count": 3,
+              "undefined_count": 0,
+              "minimum": 28.551547285392243,
+              "median": 28.831760324987254,
+              "maximum": 29.108683344023945,
+              "mad": 0.2769230190366905
+            }
+          },
+          "cpu": {
+            "reference_seconds_per_iteration": {
+              "count": 3,
+              "undefined_count": 0,
+              "minimum": 2.5388987566607475e-05,
+              "median": 2.588277087033747e-05,
+              "maximum": 2.5905861456483127e-05,
+              "mad": 2.309058614565683e-08
+            },
+            "candidate_seconds_per_iteration": {
+              "count": 3,
+              "undefined_count": 0,
+              "minimum": 1.809591474245116e-05,
+              "median": 1.8341030195381873e-05,
+              "maximum": 1.8367673179396096e-05,
+              "mad": 2.6642984014223328e-08
+            },
+            "speedup": {
+              "count": 3,
+              "undefined_count": 0,
+              "minimum": 1.403023164507264,
+              "median": 1.4091480514457009,
+              "maximum": 1.412453999612629,
+              "mad": 0.0033059481669281965
+            },
+            "reduction_percent": {
+              "count": 3,
+              "undefined_count": 0,
+              "minimum": 28.725339303204166,
+              "median": 29.0351358770244,
+              "maximum": 29.20123414466922,
+              "mad": 0.16609826764481994
+            }
+          }
+        },
+        "pairs": [
+          {
+            "pair_index": 0,
+            "reference": {
+              "wall_seconds": 0.014281916,
+              "cpu_seconds": 0.014294000000000008,
+              "iterations": 563,
+              "warmup_iterations": 64,
+              "checksum": 10.367270894348621,
+              "actual_mode_frames": [
+                0,
+                0,
+                0,
+                296244
+              ],
+              "actual_switches": 0,
+              "replayed_frames": 0,
+              "safety_upshifts": 0
+            },
+            "candidate": {
+              "wall_seconds": 0.010204208,
+              "cpu_seconds": 0.010188000000000003,
+              "iterations": 563,
+              "warmup_iterations": 64,
+              "checksum": 10.36727062612772,
+              "actual_mode_frames": [
+                0,
+                0,
+                0,
+                296244
+              ],
+              "actual_switches": 1,
+              "replayed_frames": 64,
+              "safety_upshifts": 0
+            },
+            "metadata": {
+              "order": [
+                "reference",
+                "candidate"
+              ],
+              "load_average_before": [
+                8.74462890625,
+                7.65087890625,
+                6.57421875
+              ],
+              "reference_command": [
+                "/private/tmp/fatstack-stable-island-final/host",
+                "benchmark",
+                "/private/tmp/fatstack-r3-004/fixed.dylib",
+                "48000",
+                "128",
+                "30",
+                "20",
+                "-6",
+                "3",
+                "0",
+                "72013",
+                "563"
+              ],
+              "reference_stderr": "",
+              "candidate_command": [
+                "/private/tmp/fatstack-stable-island-final/host",
+                "benchmark",
+                "/private/tmp/fatstack-r3-004/adaptive.dylib",
+                "48000",
+                "128",
+                "30",
+                "20",
+                "-6",
+                "3",
+                "0",
+                "72013",
+                "563"
+              ],
+              "candidate_stderr": "",
+              "load_average_after": [
+                8.74462890625,
+                7.65087890625,
+                6.57421875
+              ]
+            },
+            "derived": {
+              "wall": {
+                "reference_seconds_per_iteration": 2.5367523978685615e-05,
+                "candidate_seconds_per_iteration": 1.8124703374777975e-05,
+                "speedup": 1.3996104352243703,
+                "reduction_percent": 28.551547285392243
+              },
+              "cpu": {
+                "reference_seconds_per_iteration": 2.5388987566607475e-05,
+                "candidate_seconds_per_iteration": 1.809591474245116e-05,
+                "speedup": 1.403023164507264,
+                "reduction_percent": 28.725339303204166
+              }
+            }
+          },
+          {
+            "pair_index": 1,
+            "reference": {
+              "wall_seconds": 0.014578541,
+              "cpu_seconds": 0.014571999999999995,
+              "iterations": 563,
+              "warmup_iterations": 64,
+              "checksum": 10.367270894348621,
+              "actual_mode_frames": [
+                0,
+                0,
+                0,
+                296244
+              ],
+              "actual_switches": 0,
+              "replayed_frames": 0,
+              "safety_upshifts": 0
+            },
+            "candidate": {
+              "wall_seconds": 0.010375291,
+              "cpu_seconds": 0.010341000000000003,
+              "iterations": 563,
+              "warmup_iterations": 64,
+              "checksum": 10.36727062612772,
+              "actual_mode_frames": [
+                0,
+                0,
+                0,
+                296244
+              ],
+              "actual_switches": 1,
+              "replayed_frames": 64,
+              "safety_upshifts": 0
+            },
+            "metadata": {
+              "order": [
+                "candidate",
+                "reference"
+              ],
+              "load_average_before": [
+                8.74462890625,
+                7.65087890625,
+                6.57421875
+              ],
+              "candidate_command": [
+                "/private/tmp/fatstack-stable-island-final/host",
+                "benchmark",
+                "/private/tmp/fatstack-r3-004/adaptive.dylib",
+                "48000",
+                "128",
+                "30",
+                "20",
+                "-6",
+                "3",
+                "0",
+                "72013",
+                "563"
+              ],
+              "candidate_stderr": "",
+              "reference_command": [
+                "/private/tmp/fatstack-stable-island-final/host",
+                "benchmark",
+                "/private/tmp/fatstack-r3-004/fixed.dylib",
+                "48000",
+                "128",
+                "30",
+                "20",
+                "-6",
+                "3",
+                "0",
+                "72013",
+                "563"
+              ],
+              "reference_stderr": "",
+              "load_average_after": [
+                8.74462890625,
+                7.65087890625,
+                6.57421875
+              ]
+            },
+            "derived": {
+              "wall": {
+                "reference_seconds_per_iteration": 2.5894388987566607e-05,
+                "candidate_seconds_per_iteration": 1.842858081705151e-05,
+                "speedup": 1.4051211672038886,
+                "reduction_percent": 28.831760324987254
+              },
+              "cpu": {
+                "reference_seconds_per_iteration": 2.588277087033747e-05,
+                "candidate_seconds_per_iteration": 1.8367673179396096e-05,
+                "speedup": 1.4091480514457009,
+                "reduction_percent": 29.0351358770244
+              }
+            }
+          },
+          {
+            "pair_index": 2,
+            "reference": {
+              "wall_seconds": 0.014615625,
+              "cpu_seconds": 0.014585,
+              "iterations": 563,
+              "warmup_iterations": 64,
+              "checksum": 10.367270894348621,
+              "actual_mode_frames": [
+                0,
+                0,
+                0,
+                296244
+              ],
+              "actual_switches": 0,
+              "replayed_frames": 0,
+              "safety_upshifts": 0
+            },
+            "candidate": {
+              "wall_seconds": 0.010361209,
+              "cpu_seconds": 0.010325999999999995,
+              "iterations": 563,
+              "warmup_iterations": 64,
+              "checksum": 10.36727062612772,
+              "actual_mode_frames": [
+                0,
+                0,
+                0,
+                296244
+              ],
+              "actual_switches": 1,
+              "replayed_frames": 64,
+              "safety_upshifts": 0
+            },
+            "metadata": {
+              "order": [
+                "reference",
+                "candidate"
+              ],
+              "load_average_before": [
+                8.74462890625,
+                7.65087890625,
+                6.57421875
+              ],
+              "reference_command": [
+                "/private/tmp/fatstack-stable-island-final/host",
+                "benchmark",
+                "/private/tmp/fatstack-r3-004/fixed.dylib",
+                "48000",
+                "128",
+                "30",
+                "20",
+                "-6",
+                "3",
+                "0",
+                "72013",
+                "563"
+              ],
+              "reference_stderr": "",
+              "candidate_command": [
+                "/private/tmp/fatstack-stable-island-final/host",
+                "benchmark",
+                "/private/tmp/fatstack-r3-004/adaptive.dylib",
+                "48000",
+                "128",
+                "30",
+                "20",
+                "-6",
+                "3",
+                "0",
+                "72013",
+                "563"
+              ],
+              "candidate_stderr": "",
+              "load_average_after": [
+                8.74462890625,
+                7.65087890625,
+                6.57421875
+              ]
+            },
+            "derived": {
+              "wall": {
+                "reference_seconds_per_iteration": 2.596025754884547e-05,
+                "candidate_seconds_per_iteration": 1.840356838365897e-05,
+                "speedup": 1.4106099973468347,
+                "reduction_percent": 29.108683344023945
+              },
+              "cpu": {
+                "reference_seconds_per_iteration": 2.5905861456483127e-05,
+                "candidate_seconds_per_iteration": 1.8341030195381873e-05,
+                "speedup": 1.412453999612629,
+                "reduction_percent": 29.20123414466922
+              }
+            }
+          }
+        ]
+      },
+      "cpu_ratios": [
+        0.7127466069679583,
+        0.7096486412297561,
+        0.7079876585533078
+      ]
+    },
+    {
+      "candidate": "hermite",
+      "workload": "quiet_bass",
+      "block": 128,
+      "ceiling": "8x",
+      "baseline": "8x",
+      "controls": [
+        30,
+        20,
+        -6
+      ],
+      "input_sha256": "dc4e775bebb8ae029c6e14aa12a1defabc12981ebce596acbac1458733ee246b",
+      "timing": {
+        "schema": "dsp-lab-paired-timing-v1",
+        "pair_count": 3,
+        "normalization": "raw batch totals divided only by explicit iterations",
+        "filtering": "none",
+        "statistics": {
+          "wall": {
+            "reference_seconds_per_iteration": {
+              "count": 3,
+              "undefined_count": 0,
+              "minimum": 2.508488809946714e-05,
+              "median": 2.5662227353463586e-05,
+              "maximum": 2.5729944937833035e-05,
+              "mad": 6.771758436944914e-08
+            },
+            "candidate_seconds_per_iteration": {
+              "count": 3,
+              "undefined_count": 0,
+              "minimum": 1.8072158081705152e-05,
+              "median": 1.8161634103019537e-05,
+              "maximum": 1.8465660746003552e-05,
+              "mad": 8.947602131438549e-08
+            },
+            "speedup": {
+              "count": 3,
+              "undefined_count": 0,
+              "minimum": 1.381202151589242,
+              "median": 1.393394219234839,
+              "maximum": 1.419986879123309,
+              "mad": 0.012192067645596882
+            },
+            "reduction_percent": {
+              "count": 3,
+              "undefined_count": 0,
+              "minimum": 27.599301894412953,
+              "median": 28.232801155933128,
+              "maximum": 29.57681407469105,
+              "mad": 0.6334992615201749
+            }
+          },
+          "cpu": {
+            "reference_seconds_per_iteration": {
+              "count": 3,
+              "undefined_count": 0,
+              "minimum": 2.50817051509769e-05,
+              "median": 2.5609236234458273e-05,
+              "maximum": 2.570870337477799e-05,
+              "mad": 9.946714031971627e-08
+            },
+            "candidate_seconds_per_iteration": {
+              "count": 3,
+              "undefined_count": 0,
+              "minimum": 1.8039076376554185e-05,
+              "median": 1.8142095914742454e-05,
+              "maximum": 1.844049733570159e-05,
+              "mad": 1.0301953818826922e-07
+            },
+            "speedup": {
+              "count": 3,
+              "undefined_count": 0,
+              "minimum": 1.3825141962012915,
+              "median": 1.3941437102677727,
+              "maximum": 1.4196534068530917,
+              "mad": 0.011629514066481272
+            },
+            "reduction_percent": {
+              "count": 3,
+              "undefined_count": 0,
+              "minimum": 27.66801218044044,
+              "median": 28.271383169821828,
+              "maximum": 29.56027188236926,
+              "mad": 0.6033709893813892
+            }
+          }
+        },
+        "pairs": [
+          {
+            "pair_index": 0,
+            "reference": {
+              "wall_seconds": 0.014122792,
+              "cpu_seconds": 0.014120999999999995,
+              "iterations": 563,
+              "warmup_iterations": 64,
+              "checksum": 10.367270894348621,
+              "actual_mode_frames": [
+                0,
+                0,
+                0,
+                296244
+              ],
+              "actual_switches": 0,
+              "replayed_frames": 0,
+              "safety_upshifts": 0
+            },
+            "candidate": {
+              "wall_seconds": 0.010225,
+              "cpu_seconds": 0.010214,
+              "iterations": 563,
+              "warmup_iterations": 64,
+              "checksum": 10.36727062612772,
+              "actual_mode_frames": [
+                0,
+                0,
+                0,
+                296244
+              ],
+              "actual_switches": 1,
+              "replayed_frames": 64,
+              "safety_upshifts": 0
+            },
+            "metadata": {
+              "order": [
+                "reference",
+                "candidate"
+              ],
+              "load_average_before": [
+                8.74462890625,
+                7.65087890625,
+                6.57421875
+              ],
+              "reference_command": [
+                "/private/tmp/fatstack-stable-island-final/host",
+                "benchmark",
+                "/private/tmp/fatstack-r3-vector-hermite/fixed.dylib",
+                "48000",
+                "128",
+                "30",
+                "20",
+                "-6",
+                "3",
+                "0",
+                "72013",
+                "563"
+              ],
+              "reference_stderr": "",
+              "candidate_command": [
+                "/private/tmp/fatstack-stable-island-final/host",
+                "benchmark",
+                "/private/tmp/fatstack-r3-vector-hermite/adaptive.dylib",
+                "48000",
+                "128",
+                "30",
+                "20",
+                "-6",
+                "3",
+                "0",
+                "72013",
+                "563"
+              ],
+              "candidate_stderr": "",
+              "load_average_after": [
+                8.74462890625,
+                7.65087890625,
+                6.57421875
+              ]
+            },
+            "derived": {
+              "wall": {
+                "reference_seconds_per_iteration": 2.508488809946714e-05,
+                "candidate_seconds_per_iteration": 1.8161634103019537e-05,
+                "speedup": 1.381202151589242,
+                "reduction_percent": 27.599301894412953
+              },
+              "cpu": {
+                "reference_seconds_per_iteration": 2.50817051509769e-05,
+                "candidate_seconds_per_iteration": 1.8142095914742454e-05,
+                "speedup": 1.3825141962012915,
+                "reduction_percent": 27.66801218044044
+              }
+            }
+          },
+          {
+            "pair_index": 1,
+            "reference": {
+              "wall_seconds": 0.014447834,
+              "cpu_seconds": 0.014418000000000007,
+              "iterations": 563,
+              "warmup_iterations": 64,
+              "checksum": 10.367270894348621,
+              "actual_mode_frames": [
+                0,
+                0,
+                0,
+                296244
+              ],
+              "actual_switches": 0,
+              "replayed_frames": 0,
+              "safety_upshifts": 0
+            },
+            "candidate": {
+              "wall_seconds": 0.010174625,
+              "cpu_seconds": 0.010156000000000005,
+              "iterations": 563,
+              "warmup_iterations": 64,
+              "checksum": 10.36727062612772,
+              "actual_mode_frames": [
+                0,
+                0,
+                0,
+                296244
+              ],
+              "actual_switches": 1,
+              "replayed_frames": 64,
+              "safety_upshifts": 0
+            },
+            "metadata": {
+              "order": [
+                "candidate",
+                "reference"
+              ],
+              "load_average_before": [
+                8.74462890625,
+                7.65087890625,
+                6.57421875
+              ],
+              "candidate_command": [
+                "/private/tmp/fatstack-stable-island-final/host",
+                "benchmark",
+                "/private/tmp/fatstack-r3-vector-hermite/adaptive.dylib",
+                "48000",
+                "128",
+                "30",
+                "20",
+                "-6",
+                "3",
+                "0",
+                "72013",
+                "563"
+              ],
+              "candidate_stderr": "",
+              "reference_command": [
+                "/private/tmp/fatstack-stable-island-final/host",
+                "benchmark",
+                "/private/tmp/fatstack-r3-vector-hermite/fixed.dylib",
+                "48000",
+                "128",
+                "30",
+                "20",
+                "-6",
+                "3",
+                "0",
+                "72013",
+                "563"
+              ],
+              "reference_stderr": "",
+              "load_average_after": [
+                8.74462890625,
+                7.65087890625,
+                6.57421875
+              ]
+            },
+            "derived": {
+              "wall": {
+                "reference_seconds_per_iteration": 2.5662227353463586e-05,
+                "candidate_seconds_per_iteration": 1.8072158081705152e-05,
+                "speedup": 1.419986879123309,
+                "reduction_percent": 29.57681407469105
+              },
+              "cpu": {
+                "reference_seconds_per_iteration": 2.5609236234458273e-05,
+                "candidate_seconds_per_iteration": 1.8039076376554185e-05,
+                "speedup": 1.4196534068530917,
+                "reduction_percent": 29.56027188236926
+              }
+            }
+          },
+          {
+            "pair_index": 2,
+            "reference": {
+              "wall_seconds": 0.014485959,
+              "cpu_seconds": 0.014474000000000008,
+              "iterations": 563,
+              "warmup_iterations": 64,
+              "checksum": 10.367270894348621,
+              "actual_mode_frames": [
+                0,
+                0,
+                0,
+                296244
+              ],
+              "actual_switches": 0,
+              "replayed_frames": 0,
+              "safety_upshifts": 0
+            },
+            "candidate": {
+              "wall_seconds": 0.010396167,
+              "cpu_seconds": 0.010381999999999995,
+              "iterations": 563,
+              "warmup_iterations": 64,
+              "checksum": 10.36727062612772,
+              "actual_mode_frames": [
+                0,
+                0,
+                0,
+                296244
+              ],
+              "actual_switches": 1,
+              "replayed_frames": 64,
+              "safety_upshifts": 0
+            },
+            "metadata": {
+              "order": [
+                "reference",
+                "candidate"
+              ],
+              "load_average_before": [
+                8.74462890625,
+                7.65087890625,
+                6.57421875
+              ],
+              "reference_command": [
+                "/private/tmp/fatstack-stable-island-final/host",
+                "benchmark",
+                "/private/tmp/fatstack-r3-vector-hermite/fixed.dylib",
+                "48000",
+                "128",
+                "30",
+                "20",
+                "-6",
+                "3",
+                "0",
+                "72013",
+                "563"
+              ],
+              "reference_stderr": "",
+              "candidate_command": [
+                "/private/tmp/fatstack-stable-island-final/host",
+                "benchmark",
+                "/private/tmp/fatstack-r3-vector-hermite/adaptive.dylib",
+                "48000",
+                "128",
+                "30",
+                "20",
+                "-6",
+                "3",
+                "0",
+                "72013",
+                "563"
+              ],
+              "candidate_stderr": "",
+              "load_average_after": [
+                8.74462890625,
+                7.65087890625,
+                6.57421875
+              ]
+            },
+            "derived": {
+              "wall": {
+                "reference_seconds_per_iteration": 2.5729944937833035e-05,
+                "candidate_seconds_per_iteration": 1.8465660746003552e-05,
+                "speedup": 1.393394219234839,
+                "reduction_percent": 28.232801155933128
+              },
+              "cpu": {
+                "reference_seconds_per_iteration": 2.570870337477799e-05,
+                "candidate_seconds_per_iteration": 1.844049733570159e-05,
+                "speedup": 1.3941437102677727,
+                "reduction_percent": 28.271383169821828
+              }
+            }
+          }
+        ]
+      },
+      "cpu_ratios": [
+        0.7233198781955955,
+        0.7043972811763074,
+        0.7172861683017818
+      ]
+    },
+    {
+      "candidate": "guardband",
+      "workload": "quiet_bass",
+      "block": 128,
+      "ceiling": "8x",
+      "baseline": "8x",
+      "controls": [
+        30,
+        20,
+        -6
+      ],
+      "input_sha256": "dc4e775bebb8ae029c6e14aa12a1defabc12981ebce596acbac1458733ee246b",
+      "timing": {
+        "schema": "dsp-lab-paired-timing-v1",
+        "pair_count": 3,
+        "normalization": "raw batch totals divided only by explicit iterations",
+        "filtering": "none",
+        "statistics": {
+          "wall": {
+            "reference_seconds_per_iteration": {
+              "count": 3,
+              "undefined_count": 0,
+              "minimum": 2.5094582593250444e-05,
+              "median": 2.5452930728241564e-05,
+              "maximum": 2.6015246891651865e-05,
+              "mad": 3.5834813499111996e-07
+            },
+            "candidate_seconds_per_iteration": {
+              "count": 3,
+              "undefined_count": 0,
+              "minimum": 1.8153197158081704e-05,
+              "median": 1.8643650088809947e-05,
+              "maximum": 1.868775843694494e-05,
+              "mad": 4.4108348134993684e-08
+            },
+            "speedup": {
+              "count": 3,
+              "undefined_count": 0,
+              "minimum": 1.362010902170169,
+              "median": 1.3823781218659035,
+              "maximum": 1.3953945052458587,
+              "mad": 0.013016383379955254
+            },
+            "reduction_percent": {
+              "count": 3,
+              "undefined_count": 0,
+              "minimum": 26.57914863921842,
+              "median": 27.66089218409924,
+              "maximum": 28.33567881766834,
+              "mad": 0.6747866335691022
+            }
+          },
+          "cpu": {
+            "reference_seconds_per_iteration": {
+              "count": 3,
+              "undefined_count": 0,
+              "minimum": 2.5094138543516866e-05,
+              "median": 2.542806394316164e-05,
+              "maximum": 2.5458259325044402e-05,
+              "mad": 3.019538188276272e-08
+            },
+            "candidate_seconds_per_iteration": {
+              "count": 3,
+              "undefined_count": 0,
+              "minimum": 1.8120781527531075e-05,
+              "median": 1.8596802841918295e-05,
+              "maximum": 1.8667850799289516e-05,
+              "mad": 7.104795737122155e-08
+            },
+            "speedup": {
+              "count": 3,
+              "undefined_count": 0,
+              "minimum": 1.3621313035204572,
+              "median": 1.3689589302769818,
+              "maximum": 1.3848265046069401,
+              "mad": 0.006827626756524596
+            },
+            "reduction_percent": {
+              "count": 3,
+              "undefined_count": 0,
+              "minimum": 26.585638446493466,
+              "median": 26.951789576501774,
+              "maximum": 27.788788221970563,
+              "mad": 0.36615113000830846
+            }
+          }
+        },
+        "pairs": [
+          {
+            "pair_index": 0,
+            "reference": {
+              "wall_seconds": 0.01433,
+              "cpu_seconds": 0.014316000000000002,
+              "iterations": 563,
+              "warmup_iterations": 64,
+              "checksum": 10.367249943315983,
+              "actual_mode_frames": [
+                0,
+                0,
+                0,
+                296244
+              ],
+              "actual_switches": 0,
+              "replayed_frames": 0,
+              "safety_upshifts": 0
+            },
+            "candidate": {
+              "wall_seconds": 0.010521208,
+              "cpu_seconds": 0.010509999999999999,
+              "iterations": 563,
+              "warmup_iterations": 64,
+              "checksum": 10.367249518632889,
+              "actual_mode_frames": [
+                0,
+                0,
+                0,
+                296244
+              ],
+              "actual_switches": 1,
+              "replayed_frames": 64,
+              "safety_upshifts": 0
+            },
+            "metadata": {
+              "order": [
+                "reference",
+                "candidate"
+              ],
+              "load_average_before": [
+                8.74462890625,
+                7.65087890625,
+                6.57421875
+              ],
+              "reference_command": [
+                "/private/tmp/fatstack-stable-island-final/host",
+                "benchmark",
+                "/private/tmp/fatstack-r3-guardband/fixed.dylib",
+                "48000",
+                "128",
+                "30",
+                "20",
+                "-6",
+                "3",
+                "0",
+                "72013",
+                "563"
+              ],
+              "reference_stderr": "",
+              "candidate_command": [
+                "/private/tmp/fatstack-stable-island-final/host",
+                "benchmark",
+                "/private/tmp/fatstack-r3-guardband/adaptive.dylib",
+                "48000",
+                "128",
+                "30",
+                "20",
+                "-6",
+                "3",
+                "0",
+                "72013",
+                "563"
+              ],
+              "candidate_stderr": "",
+              "load_average_after": [
+                8.74462890625,
+                7.65087890625,
+                6.57421875
+              ]
+            },
+            "derived": {
+              "wall": {
+                "reference_seconds_per_iteration": 2.5452930728241564e-05,
+                "candidate_seconds_per_iteration": 1.868775843694494e-05,
+                "speedup": 1.362010902170169,
+                "reduction_percent": 26.57914863921842
+              },
+              "cpu": {
+                "reference_seconds_per_iteration": 2.542806394316164e-05,
+                "candidate_seconds_per_iteration": 1.8667850799289516e-05,
+                "speedup": 1.3621313035204572,
+                "reduction_percent": 26.585638446493466
+              }
+            }
+          },
+          {
+            "pair_index": 1,
+            "reference": {
+              "wall_seconds": 0.01412825,
+              "cpu_seconds": 0.014127999999999995,
+              "iterations": 563,
+              "warmup_iterations": 64,
+              "checksum": 10.367249943315983,
+              "actual_mode_frames": [
+                0,
+                0,
+                0,
+                296244
+              ],
+              "actual_switches": 0,
+              "replayed_frames": 0,
+              "safety_upshifts": 0
+            },
+            "candidate": {
+              "wall_seconds": 0.01022025,
+              "cpu_seconds": 0.010201999999999996,
+              "iterations": 563,
+              "warmup_iterations": 64,
+              "checksum": 10.367249518632889,
+              "actual_mode_frames": [
+                0,
+                0,
+                0,
+                296244
+              ],
+              "actual_switches": 1,
+              "replayed_frames": 64,
+              "safety_upshifts": 0
+            },
+            "metadata": {
+              "order": [
+                "candidate",
+                "reference"
+              ],
+              "load_average_before": [
+                8.74462890625,
+                7.65087890625,
+                6.57421875
+              ],
+              "candidate_command": [
+                "/private/tmp/fatstack-stable-island-final/host",
+                "benchmark",
+                "/private/tmp/fatstack-r3-guardband/adaptive.dylib",
+                "48000",
+                "128",
+                "30",
+                "20",
+                "-6",
+                "3",
+                "0",
+                "72013",
+                "563"
+              ],
+              "candidate_stderr": "",
+              "reference_command": [
+                "/private/tmp/fatstack-stable-island-final/host",
+                "benchmark",
+                "/private/tmp/fatstack-r3-guardband/fixed.dylib",
+                "48000",
+                "128",
+                "30",
+                "20",
+                "-6",
+                "3",
+                "0",
+                "72013",
+                "563"
+              ],
+              "reference_stderr": "",
+              "load_average_after": [
+                8.74462890625,
+                7.65087890625,
+                6.57421875
+              ]
+            },
+            "derived": {
+              "wall": {
+                "reference_seconds_per_iteration": 2.5094582593250444e-05,
+                "candidate_seconds_per_iteration": 1.8153197158081704e-05,
+                "speedup": 1.3823781218659035,
+                "reduction_percent": 27.66089218409924
+              },
+              "cpu": {
+                "reference_seconds_per_iteration": 2.5094138543516866e-05,
+                "candidate_seconds_per_iteration": 1.8120781527531075e-05,
+                "speedup": 1.3848265046069401,
+                "reduction_percent": 27.788788221970563
+              }
+            }
+          },
+          {
+            "pair_index": 2,
+            "reference": {
+              "wall_seconds": 0.014646584,
+              "cpu_seconds": 0.014332999999999999,
+              "iterations": 563,
+              "warmup_iterations": 64,
+              "checksum": 10.367249943315983,
+              "actual_mode_frames": [
+                0,
+                0,
+                0,
+                296244
+              ],
+              "actual_switches": 0,
+              "replayed_frames": 0,
+              "safety_upshifts": 0
+            },
+            "candidate": {
+              "wall_seconds": 0.010496375,
+              "cpu_seconds": 0.01047,
+              "iterations": 563,
+              "warmup_iterations": 64,
+              "checksum": 10.367249518632889,
+              "actual_mode_frames": [
+                0,
+                0,
+                0,
+                296244
+              ],
+              "actual_switches": 1,
+              "replayed_frames": 64,
+              "safety_upshifts": 0
+            },
+            "metadata": {
+              "order": [
+                "reference",
+                "candidate"
+              ],
+              "load_average_before": [
+                8.74462890625,
+                7.65087890625,
+                6.57421875
+              ],
+              "reference_command": [
+                "/private/tmp/fatstack-stable-island-final/host",
+                "benchmark",
+                "/private/tmp/fatstack-r3-guardband/fixed.dylib",
+                "48000",
+                "128",
+                "30",
+                "20",
+                "-6",
+                "3",
+                "0",
+                "72013",
+                "563"
+              ],
+              "reference_stderr": "",
+              "candidate_command": [
+                "/private/tmp/fatstack-stable-island-final/host",
+                "benchmark",
+                "/private/tmp/fatstack-r3-guardband/adaptive.dylib",
+                "48000",
+                "128",
+                "30",
+                "20",
+                "-6",
+                "3",
+                "0",
+                "72013",
+                "563"
+              ],
+              "candidate_stderr": "",
+              "load_average_after": [
+                8.74462890625,
+                7.65087890625,
+                6.57421875
+              ]
+            },
+            "derived": {
+              "wall": {
+                "reference_seconds_per_iteration": 2.6015246891651865e-05,
+                "candidate_seconds_per_iteration": 1.8643650088809947e-05,
+                "speedup": 1.3953945052458587,
+                "reduction_percent": 28.33567881766834
+              },
+              "cpu": {
+                "reference_seconds_per_iteration": 2.5458259325044402e-05,
+                "candidate_seconds_per_iteration": 1.8596802841918295e-05,
+                "speedup": 1.3689589302769818,
+                "reduction_percent": 26.951789576501774
+              }
+            }
+          }
+        ]
+      },
+      "cpu_ratios": [
+        0.7341436155350655,
+        0.7221121177802944,
+        0.7304821042349823
+      ]
+    },
+    {
+      "candidate": "uniform",
+      "workload": "busy_transients",
+      "block": 128,
+      "ceiling": "8x",
+      "baseline": "8x",
+      "controls": [
+        65,
+        60,
+        0
+      ],
+      "input_sha256": "5a6c97f8bf9c43af2fdba0e43d5470c7177a6bf7313f68f57588e330c6345c7f",
+      "timing": {
+        "schema": "dsp-lab-paired-timing-v1",
+        "pair_count": 3,
+        "normalization": "raw batch totals divided only by explicit iterations",
+        "filtering": "none",
+        "statistics": {
+          "wall": {
+            "reference_seconds_per_iteration": {
+              "count": 3,
+              "undefined_count": 0,
+              "minimum": 2.6310982238010658e-05,
+              "median": 2.6422364120781526e-05,
+              "maximum": 2.6621447602131437e-05,
+              "mad": 1.113818827708682e-07
+            },
+            "candidate_seconds_per_iteration": {
+              "count": 3,
+              "undefined_count": 0,
+              "minimum": 2.7044774422735344e-05,
+              "median": 2.7298106571936055e-05,
+              "maximum": 2.7379959147424512e-05,
+              "mad": 8.185257548845725e-08
+            },
+            "speedup": {
+              "count": 3,
+              "undefined_count": 0,
+              "minimum": 0.9609576879330586,
+              "median": 0.9679192969356035,
+              "maximum": 0.9843471861148883,
+              "mad": 0.006961609002544944
+            },
+            "reduction_percent": {
+              "count": 3,
+              "undefined_count": 0,
+              "minimum": -4.0628544375266085,
+              "median": -3.314398541899388,
+              "maximum": -1.5901720557450538,
+              "mad": 0.7484558956272203
+            }
+          },
+          "cpu": {
+            "reference_seconds_per_iteration": {
+              "count": 3,
+              "undefined_count": 0,
+              "minimum": 2.630195381882771e-05,
+              "median": 2.6428063943161626e-05,
+              "maximum": 2.6586145648312613e-05,
+              "mad": 1.2611012433391588e-07
+            },
+            "candidate_seconds_per_iteration": {
+              "count": 3,
+              "undefined_count": 0,
+              "minimum": 2.6969804618117233e-05,
+              "median": 2.7255772646536407e-05,
+              "maximum": 2.7364120781527525e-05,
+              "mad": 1.0834813499111727e-07
+            },
+            "speedup": {
+              "count": 3,
+              "undefined_count": 0,
+              "minimum": 0.9611839543035184,
+              "median": 0.9696318018898663,
+              "maximum": 0.9857744994731296,
+              "mad": 0.008447847586347867
+            },
+            "reduction_percent": {
+              "count": 3,
+              "undefined_count": 0,
+              "minimum": -4.038357644516455,
+              "median": -3.131930909335323,
+              "maximum": -1.4430785676109004,
+              "mad": 0.9064267351811317
+            }
+          }
+        },
+        "pairs": [
+          {
+            "pair_index": 0,
+            "reference": {
+              "wall_seconds": 0.014987875,
+              "cpu_seconds": 0.014968000000000002,
+              "iterations": 563,
+              "warmup_iterations": 64,
+              "checksum": 0.05542065849112987,
+              "actual_mode_frames": [
+                0,
+                0,
+                0,
+                296244
+              ],
+              "actual_switches": 0,
+              "replayed_frames": 0,
+              "safety_upshifts": 0
+            },
+            "candidate": {
+              "wall_seconds": 0.015226208,
+              "cpu_seconds": 0.015184000000000003,
+              "iterations": 563,
+              "warmup_iterations": 64,
+              "checksum": 0.05542065849112987,
+              "actual_mode_frames": [
+                0,
+                0,
+                0,
+                296244
+              ],
+              "actual_switches": 0,
+              "replayed_frames": 0,
+              "safety_upshifts": 0
+            },
+            "metadata": {
+              "order": [
+                "reference",
+                "candidate"
+              ],
+              "load_average_before": [
+                8.74462890625,
+                7.65087890625,
+                6.57421875
+              ],
+              "reference_command": [
+                "/private/tmp/fatstack-stable-island-final/host",
+                "benchmark",
+                "/private/tmp/fatstack-r3-004/fixed.dylib",
+                "48000",
+                "128",
+                "65",
+                "60",
+                "0",
+                "3",
+                "0",
+                "72013",
+                "563"
+              ],
+              "reference_stderr": "",
+              "candidate_command": [
+                "/private/tmp/fatstack-stable-island-final/host",
+                "benchmark",
+                "/private/tmp/fatstack-r3-004/adaptive.dylib",
+                "48000",
+                "128",
+                "65",
+                "60",
+                "0",
+                "3",
+                "0",
+                "72013",
+                "563"
+              ],
+              "candidate_stderr": "",
+              "load_average_after": [
+                8.74462890625,
+                7.65087890625,
+                6.57421875
+              ]
+            },
+            "derived": {
+              "wall": {
+                "reference_seconds_per_iteration": 2.6621447602131437e-05,
+                "candidate_seconds_per_iteration": 2.7044774422735344e-05,
+                "speedup": 0.9843471861148883,
+                "reduction_percent": -1.5901720557450538
+              },
+              "cpu": {
+                "reference_seconds_per_iteration": 2.6586145648312613e-05,
+                "candidate_seconds_per_iteration": 2.6969804618117233e-05,
+                "speedup": 0.9857744994731296,
+                "reduction_percent": -1.4430785676109004
+              }
+            }
+          },
+          {
+            "pair_index": 1,
+            "reference": {
+              "wall_seconds": 0.014875791,
+              "cpu_seconds": 0.014878999999999996,
+              "iterations": 563,
+              "warmup_iterations": 64,
+              "checksum": 0.05542065849112987,
+              "actual_mode_frames": [
+                0,
+                0,
+                0,
+                296244
+              ],
+              "actual_switches": 0,
+              "replayed_frames": 0,
+              "safety_upshifts": 0
+            },
+            "candidate": {
+              "wall_seconds": 0.015368834,
+              "cpu_seconds": 0.015344999999999998,
+              "iterations": 563,
+              "warmup_iterations": 64,
+              "checksum": 0.05542065849112987,
+              "actual_mode_frames": [
+                0,
+                0,
+                0,
+                296244
+              ],
+              "actual_switches": 0,
+              "replayed_frames": 0,
+              "safety_upshifts": 0
+            },
+            "metadata": {
+              "order": [
+                "candidate",
+                "reference"
+              ],
+              "load_average_before": [
+                8.74462890625,
+                7.65087890625,
+                6.57421875
+              ],
+              "candidate_command": [
+                "/private/tmp/fatstack-stable-island-final/host",
+                "benchmark",
+                "/private/tmp/fatstack-r3-004/adaptive.dylib",
+                "48000",
+                "128",
+                "65",
+                "60",
+                "0",
+                "3",
+                "0",
+                "72013",
+                "563"
+              ],
+              "candidate_stderr": "",
+              "reference_command": [
+                "/private/tmp/fatstack-stable-island-final/host",
+                "benchmark",
+                "/private/tmp/fatstack-r3-004/fixed.dylib",
+                "48000",
+                "128",
+                "65",
+                "60",
+                "0",
+                "3",
+                "0",
+                "72013",
+                "563"
+              ],
+              "reference_stderr": "",
+              "load_average_after": [
+                8.74462890625,
+                7.65087890625,
+                6.57421875
+              ]
+            },
+            "derived": {
+              "wall": {
+                "reference_seconds_per_iteration": 2.6422364120781526e-05,
+                "candidate_seconds_per_iteration": 2.7298106571936055e-05,
+                "speedup": 0.9679192969356035,
+                "reduction_percent": -3.314398541899388
+              },
+              "cpu": {
+                "reference_seconds_per_iteration": 2.6428063943161626e-05,
+                "candidate_seconds_per_iteration": 2.7255772646536407e-05,
+                "speedup": 0.9696318018898663,
+                "reduction_percent": -3.131930909335323
+              }
+            }
+          },
+          {
+            "pair_index": 2,
+            "reference": {
+              "wall_seconds": 0.014813083,
+              "cpu_seconds": 0.014808000000000002,
+              "iterations": 563,
+              "warmup_iterations": 64,
+              "checksum": 0.05542065849112987,
+              "actual_mode_frames": [
+                0,
+                0,
+                0,
+                296244
+              ],
+              "actual_switches": 0,
+              "replayed_frames": 0,
+              "safety_upshifts": 0
+            },
+            "candidate": {
+              "wall_seconds": 0.015414917,
+              "cpu_seconds": 0.015405999999999996,
+              "iterations": 563,
+              "warmup_iterations": 64,
+              "checksum": 0.05542065849112987,
+              "actual_mode_frames": [
+                0,
+                0,
+                0,
+                296244
+              ],
+              "actual_switches": 0,
+              "replayed_frames": 0,
+              "safety_upshifts": 0
+            },
+            "metadata": {
+              "order": [
+                "reference",
+                "candidate"
+              ],
+              "load_average_before": [
+                8.74462890625,
+                7.65087890625,
+                6.57421875
+              ],
+              "reference_command": [
+                "/private/tmp/fatstack-stable-island-final/host",
+                "benchmark",
+                "/private/tmp/fatstack-r3-004/fixed.dylib",
+                "48000",
+                "128",
+                "65",
+                "60",
+                "0",
+                "3",
+                "0",
+                "72013",
+                "563"
+              ],
+              "reference_stderr": "",
+              "candidate_command": [
+                "/private/tmp/fatstack-stable-island-final/host",
+                "benchmark",
+                "/private/tmp/fatstack-r3-004/adaptive.dylib",
+                "48000",
+                "128",
+                "65",
+                "60",
+                "0",
+                "3",
+                "0",
+                "72013",
+                "563"
+              ],
+              "candidate_stderr": "",
+              "load_average_after": [
+                8.74462890625,
+                7.65087890625,
+                6.57421875
+              ]
+            },
+            "derived": {
+              "wall": {
+                "reference_seconds_per_iteration": 2.6310982238010658e-05,
+                "candidate_seconds_per_iteration": 2.7379959147424512e-05,
+                "speedup": 0.9609576879330586,
+                "reduction_percent": -4.0628544375266085
+              },
+              "cpu": {
+                "reference_seconds_per_iteration": 2.630195381882771e-05,
+                "candidate_seconds_per_iteration": 2.7364120781527525e-05,
+                "speedup": 0.9611839543035184,
+                "reduction_percent": -4.038357644516455
+              }
+            }
+          }
+        ]
+      },
+      "cpu_ratios": [
+        1.014430785676109,
+        1.0313193090933532,
+        1.0403835764451643
+      ]
+    },
+    {
+      "candidate": "hermite",
+      "workload": "busy_transients",
+      "block": 128,
+      "ceiling": "8x",
+      "baseline": "8x",
+      "controls": [
+        65,
+        60,
+        0
+      ],
+      "input_sha256": "5a6c97f8bf9c43af2fdba0e43d5470c7177a6bf7313f68f57588e330c6345c7f",
+      "timing": {
+        "schema": "dsp-lab-paired-timing-v1",
+        "pair_count": 3,
+        "normalization": "raw batch totals divided only by explicit iterations",
+        "filtering": "none",
+        "statistics": {
+          "wall": {
+            "reference_seconds_per_iteration": {
+              "count": 3,
+              "undefined_count": 0,
+              "minimum": 2.7059206039076374e-05,
+              "median": 2.710738543516874e-05,
+              "maximum": 2.8039149200710482e-05,
+              "mad": 4.8179396092365586e-08
+            },
+            "candidate_seconds_per_iteration": {
+              "count": 3,
+              "undefined_count": 0,
+              "minimum": 2.5877886323268207e-05,
+              "median": 2.7026420959147425e-05,
+              "maximum": 2.729063055062167e-05,
+              "mad": 2.6420959147424497e-07
+            },
+            "speedup": {
+              "count": 3,
+              "undefined_count": 0,
+              "minimum": 0.9915200013016913,
+              "median": 1.0029957527910818,
+              "maximum": 1.0835177514285226,
+              "mad": 0.011475751489390507
+            },
+            "reduction_percent": {
+              "count": 3,
+              "undefined_count": 0,
+              "minimum": -0.8552524091471669,
+              "median": 0.29868050614823005,
+              "maximum": 7.708018748969425,
+              "mad": 1.153932915295397
+            }
+          },
+          "cpu": {
+            "reference_seconds_per_iteration": {
+              "count": 3,
+              "undefined_count": 0,
+              "minimum": 2.7037300177619905e-05,
+              "median": 2.707992895204262e-05,
+              "maximum": 2.804085257548846e-05,
+              "mad": 4.262877442271667e-08
+            },
+            "candidate_seconds_per_iteration": {
+              "count": 3,
+              "undefined_count": 0,
+              "minimum": 2.5873889875666083e-05,
+              "median": 2.6969804618117233e-05,
+              "maximum": 2.729662522202488e-05,
+              "mad": 3.268206039076469e-07
+            },
+            "speedup": {
+              "count": 3,
+              "undefined_count": 0,
+              "minimum": 0.9904997397188964,
+              "median": 1.0040832455216013,
+              "maximum": 1.0837509439143267,
+              "mad": 0.013583505802704954
+            },
+            "reduction_percent": {
+              "count": 3,
+              "undefined_count": 0,
+              "minimum": -0.9591380896071477,
+              "median": 0.40666404302763803,
+              "maximum": 7.727877367454217,
+              "mad": 1.3658021326347858
+            }
+          }
+        },
+        "pairs": [
+          {
+            "pair_index": 0,
+            "reference": {
+              "wall_seconds": 0.015261458,
+              "cpu_seconds": 0.015245999999999996,
+              "iterations": 563,
+              "warmup_iterations": 64,
+              "checksum": 0.05542065849112987,
+              "actual_mode_frames": [
+                0,
+                0,
+                0,
+                296244
+              ],
+              "actual_switches": 0,
+              "replayed_frames": 0,
+              "safety_upshifts": 0
+            },
+            "candidate": {
+              "wall_seconds": 0.015215875,
+              "cpu_seconds": 0.015184000000000003,
+              "iterations": 563,
+              "warmup_iterations": 64,
+              "checksum": 0.05542065849112987,
+              "actual_mode_frames": [
+                0,
+                0,
+                0,
+                296244
+              ],
+              "actual_switches": 0,
+              "replayed_frames": 0,
+              "safety_upshifts": 0
+            },
+            "metadata": {
+              "order": [
+                "reference",
+                "candidate"
+              ],
+              "load_average_before": [
+                8.74462890625,
+                7.65087890625,
+                6.57421875
+              ],
+              "reference_command": [
+                "/private/tmp/fatstack-stable-island-final/host",
+                "benchmark",
+                "/private/tmp/fatstack-r3-vector-hermite/fixed.dylib",
+                "48000",
+                "128",
+                "65",
+                "60",
+                "0",
+                "3",
+                "0",
+                "72013",
+                "563"
+              ],
+              "reference_stderr": "",
+              "candidate_command": [
+                "/private/tmp/fatstack-stable-island-final/host",
+                "benchmark",
+                "/private/tmp/fatstack-r3-vector-hermite/adaptive.dylib",
+                "48000",
+                "128",
+                "65",
+                "60",
+                "0",
+                "3",
+                "0",
+                "72013",
+                "563"
+              ],
+              "candidate_stderr": "",
+              "load_average_after": [
+                8.74462890625,
+                7.65087890625,
+                6.57421875
+              ]
+            },
+            "derived": {
+              "wall": {
+                "reference_seconds_per_iteration": 2.710738543516874e-05,
+                "candidate_seconds_per_iteration": 2.7026420959147425e-05,
+                "speedup": 1.0029957527910818,
+                "reduction_percent": 0.29868050614823005
+              },
+              "cpu": {
+                "reference_seconds_per_iteration": 2.707992895204262e-05,
+                "candidate_seconds_per_iteration": 2.6969804618117233e-05,
+                "speedup": 1.0040832455216013,
+                "reduction_percent": 0.40666404302763803
+              }
+            }
+          },
+          {
+            "pair_index": 1,
+            "reference": {
+              "wall_seconds": 0.015234333,
+              "cpu_seconds": 0.015222000000000006,
+              "iterations": 563,
+              "warmup_iterations": 64,
+              "checksum": 0.05542065849112987,
+              "actual_mode_frames": [
+                0,
+                0,
+                0,
+                296244
+              ],
+              "actual_switches": 0,
+              "replayed_frames": 0,
+              "safety_upshifts": 0
+            },
+            "candidate": {
+              "wall_seconds": 0.015364625,
+              "cpu_seconds": 0.015368000000000007,
+              "iterations": 563,
+              "warmup_iterations": 64,
+              "checksum": 0.05542065849112987,
+              "actual_mode_frames": [
+                0,
+                0,
+                0,
+                296244
+              ],
+              "actual_switches": 0,
+              "replayed_frames": 0,
+              "safety_upshifts": 0
+            },
+            "metadata": {
+              "order": [
+                "candidate",
+                "reference"
+              ],
+              "load_average_before": [
+                8.74462890625,
+                7.65087890625,
+                6.57421875
+              ],
+              "candidate_command": [
+                "/private/tmp/fatstack-stable-island-final/host",
+                "benchmark",
+                "/private/tmp/fatstack-r3-vector-hermite/adaptive.dylib",
+                "48000",
+                "128",
+                "65",
+                "60",
+                "0",
+                "3",
+                "0",
+                "72013",
+                "563"
+              ],
+              "candidate_stderr": "",
+              "reference_command": [
+                "/private/tmp/fatstack-stable-island-final/host",
+                "benchmark",
+                "/private/tmp/fatstack-r3-vector-hermite/fixed.dylib",
+                "48000",
+                "128",
+                "65",
+                "60",
+                "0",
+                "3",
+                "0",
+                "72013",
+                "563"
+              ],
+              "reference_stderr": "",
+              "load_average_after": [
+                8.74462890625,
+                7.65087890625,
+                6.57421875
+              ]
+            },
+            "derived": {
+              "wall": {
+                "reference_seconds_per_iteration": 2.7059206039076374e-05,
+                "candidate_seconds_per_iteration": 2.729063055062167e-05,
+                "speedup": 0.9915200013016913,
+                "reduction_percent": -0.8552524091471669
+              },
+              "cpu": {
+                "reference_seconds_per_iteration": 2.7037300177619905e-05,
+                "candidate_seconds_per_iteration": 2.729662522202488e-05,
+                "speedup": 0.9904997397188964,
+                "reduction_percent": -0.9591380896071477
+              }
+            }
+          },
+          {
+            "pair_index": 2,
+            "reference": {
+              "wall_seconds": 0.015786041,
+              "cpu_seconds": 0.015787000000000002,
+              "iterations": 563,
+              "warmup_iterations": 64,
+              "checksum": 0.05542065849112987,
+              "actual_mode_frames": [
+                0,
+                0,
+                0,
+                296244
+              ],
+              "actual_switches": 0,
+              "replayed_frames": 0,
+              "safety_upshifts": 0
+            },
+            "candidate": {
+              "wall_seconds": 0.01456925,
+              "cpu_seconds": 0.014567000000000004,
+              "iterations": 563,
+              "warmup_iterations": 64,
+              "checksum": 0.05542065849112987,
+              "actual_mode_frames": [
+                0,
+                0,
+                0,
+                296244
+              ],
+              "actual_switches": 0,
+              "replayed_frames": 0,
+              "safety_upshifts": 0
+            },
+            "metadata": {
+              "order": [
+                "reference",
+                "candidate"
+              ],
+              "load_average_before": [
+                8.74462890625,
+                7.65087890625,
+                6.57421875
+              ],
+              "reference_command": [
+                "/private/tmp/fatstack-stable-island-final/host",
+                "benchmark",
+                "/private/tmp/fatstack-r3-vector-hermite/fixed.dylib",
+                "48000",
+                "128",
+                "65",
+                "60",
+                "0",
+                "3",
+                "0",
+                "72013",
+                "563"
+              ],
+              "reference_stderr": "",
+              "candidate_command": [
+                "/private/tmp/fatstack-stable-island-final/host",
+                "benchmark",
+                "/private/tmp/fatstack-r3-vector-hermite/adaptive.dylib",
+                "48000",
+                "128",
+                "65",
+                "60",
+                "0",
+                "3",
+                "0",
+                "72013",
+                "563"
+              ],
+              "candidate_stderr": "",
+              "load_average_after": [
+                8.74462890625,
+                7.65087890625,
+                6.57421875
+              ]
+            },
+            "derived": {
+              "wall": {
+                "reference_seconds_per_iteration": 2.8039149200710482e-05,
+                "candidate_seconds_per_iteration": 2.5877886323268207e-05,
+                "speedup": 1.0835177514285226,
+                "reduction_percent": 7.708018748969425
+              },
+              "cpu": {
+                "reference_seconds_per_iteration": 2.804085257548846e-05,
+                "candidate_seconds_per_iteration": 2.5873889875666083e-05,
+                "speedup": 1.0837509439143267,
+                "reduction_percent": 7.727877367454217
+              }
+            }
+          }
+        ]
+      },
+      "cpu_ratios": [
+        0.9959333595697237,
+        1.0095913808960715,
+        0.9227212263254577
+      ]
+    },
+    {
+      "candidate": "guardband",
+      "workload": "busy_transients",
+      "block": 128,
+      "ceiling": "8x",
+      "baseline": "8x",
+      "controls": [
+        65,
+        60,
+        0
+      ],
+      "input_sha256": "5a6c97f8bf9c43af2fdba0e43d5470c7177a6bf7313f68f57588e330c6345c7f",
+      "timing": {
+        "schema": "dsp-lab-paired-timing-v1",
+        "pair_count": 3,
+        "normalization": "raw batch totals divided only by explicit iterations",
+        "filtering": "none",
+        "statistics": {
+          "wall": {
+            "reference_seconds_per_iteration": {
+              "count": 3,
+              "undefined_count": 0,
+              "minimum": 2.6461959147424512e-05,
+              "median": 2.7332593250444048e-05,
+              "maximum": 2.7440497335701598e-05,
+              "mad": 1.0790408525754942e-07
+            },
+            "candidate_seconds_per_iteration": {
+              "count": 3,
+              "undefined_count": 0,
+              "minimum": 2.724629840142096e-05,
+              "median": 2.7765394316163407e-05,
+              "maximum": 2.8206705150976907e-05,
+              "mad": 4.413108348135002e-07
+            },
+            "speedup": {
+              "count": 3,
+              "undefined_count": 0,
+              "minimum": 0.9530554058085136,
+              "median": 0.9690104925104099,
+              "maximum": 1.0071275345890842,
+              "mad": 0.01595508670189638
+            },
+            "reduction_percent": {
+              "count": 3,
+              "undefined_count": 0,
+              "minimum": -4.9256941312516345,
+              "median": -3.198056959043427,
+              "maximum": 0.7077092368438009,
+              "mad": 1.7276371722082073
+            }
+          },
+          "cpu": {
+            "reference_seconds_per_iteration": {
+              "count": 3,
+              "undefined_count": 0,
+              "minimum": 2.639786856127885e-05,
+              "median": 2.7300177619893433e-05,
+              "maximum": 2.7420959147424524e-05,
+              "mad": 1.2078152753109154e-07
+            },
+            "candidate_seconds_per_iteration": {
+              "count": 3,
+              "undefined_count": 0,
+              "minimum": 2.7241563055062172e-05,
+              "median": 2.7765541740674956e-05,
+              "maximum": 2.8191829484902316e-05,
+              "mad": 4.262877442273598e-07
+            },
+            "speedup": {
+              "count": 3,
+              "undefined_count": 0,
+              "minimum": 0.9507420675537355,
+              "median": 0.9683719758064515,
+              "maximum": 1.0065853817565367,
+              "mad": 0.017629908252716042
+            },
+            "reduction_percent": {
+              "count": 3,
+              "undefined_count": 0,
+              "minimum": -5.180998519714763,
+              "median": -3.2661027976577772,
+              "maximum": 0.6542298225158949,
+              "mad": 1.9148957220569862
+            }
+          }
+        },
+        "pairs": [
+          {
+            "pair_index": 0,
+            "reference": {
+              "wall_seconds": 0.01538825,
+              "cpu_seconds": 0.015370000000000002,
+              "iterations": 563,
+              "warmup_iterations": 64,
+              "checksum": 0.055347198154549915,
+              "actual_mode_frames": [
+                0,
+                0,
+                0,
+                296244
+              ],
+              "actual_switches": 0,
+              "replayed_frames": 0,
+              "safety_upshifts": 0
+            },
+            "candidate": {
+              "wall_seconds": 0.015880375,
+              "cpu_seconds": 0.015872000000000004,
+              "iterations": 563,
+              "warmup_iterations": 64,
+              "checksum": 0.055347198154549915,
+              "actual_mode_frames": [
+                0,
+                0,
+                0,
+                296244
+              ],
+              "actual_switches": 0,
+              "replayed_frames": 0,
+              "safety_upshifts": 0
+            },
+            "metadata": {
+              "order": [
+                "reference",
+                "candidate"
+              ],
+              "load_average_before": [
+                8.74462890625,
+                7.65087890625,
+                6.57421875
+              ],
+              "reference_command": [
+                "/private/tmp/fatstack-stable-island-final/host",
+                "benchmark",
+                "/private/tmp/fatstack-r3-guardband/fixed.dylib",
+                "48000",
+                "128",
+                "65",
+                "60",
+                "0",
+                "3",
+                "0",
+                "72013",
+                "563"
+              ],
+              "reference_stderr": "",
+              "candidate_command": [
+                "/private/tmp/fatstack-stable-island-final/host",
+                "benchmark",
+                "/private/tmp/fatstack-r3-guardband/adaptive.dylib",
+                "48000",
+                "128",
+                "65",
+                "60",
+                "0",
+                "3",
+                "0",
+                "72013",
+                "563"
+              ],
+              "candidate_stderr": "",
+              "load_average_after": [
+                8.74462890625,
+                7.65087890625,
+                6.57421875
+              ]
+            },
+            "derived": {
+              "wall": {
+                "reference_seconds_per_iteration": 2.7332593250444048e-05,
+                "candidate_seconds_per_iteration": 2.8206705150976907e-05,
+                "speedup": 0.9690104925104099,
+                "reduction_percent": -3.198056959043427
+              },
+              "cpu": {
+                "reference_seconds_per_iteration": 2.7300177619893433e-05,
+                "candidate_seconds_per_iteration": 2.8191829484902316e-05,
+                "speedup": 0.9683719758064515,
+                "reduction_percent": -3.2661027976577772
+              }
+            }
+          },
+          {
+            "pair_index": 1,
+            "reference": {
+              "wall_seconds": 0.014898083,
+              "cpu_seconds": 0.014861999999999993,
+              "iterations": 563,
+              "warmup_iterations": 64,
+              "checksum": 0.055347198154549915,
+              "actual_mode_frames": [
+                0,
+                0,
+                0,
+                296244
+              ],
+              "actual_switches": 0,
+              "replayed_frames": 0,
+              "safety_upshifts": 0
+            },
+            "candidate": {
+              "wall_seconds": 0.015631917,
+              "cpu_seconds": 0.015632,
+              "iterations": 563,
+              "warmup_iterations": 64,
+              "checksum": 0.055347198154549915,
+              "actual_mode_frames": [
+                0,
+                0,
+                0,
+                296244
+              ],
+              "actual_switches": 0,
+              "replayed_frames": 0,
+              "safety_upshifts": 0
+            },
+            "metadata": {
+              "order": [
+                "candidate",
+                "reference"
+              ],
+              "load_average_before": [
+                8.74462890625,
+                7.65087890625,
+                6.57421875
+              ],
+              "candidate_command": [
+                "/private/tmp/fatstack-stable-island-final/host",
+                "benchmark",
+                "/private/tmp/fatstack-r3-guardband/adaptive.dylib",
+                "48000",
+                "128",
+                "65",
+                "60",
+                "0",
+                "3",
+                "0",
+                "72013",
+                "563"
+              ],
+              "candidate_stderr": "",
+              "reference_command": [
+                "/private/tmp/fatstack-stable-island-final/host",
+                "benchmark",
+                "/private/tmp/fatstack-r3-guardband/fixed.dylib",
+                "48000",
+                "128",
+                "65",
+                "60",
+                "0",
+                "3",
+                "0",
+                "72013",
+                "563"
+              ],
+              "reference_stderr": "",
+              "load_average_after": [
+                8.74462890625,
+                7.65087890625,
+                6.57421875
+              ]
+            },
+            "derived": {
+              "wall": {
+                "reference_seconds_per_iteration": 2.6461959147424512e-05,
+                "candidate_seconds_per_iteration": 2.7765394316163407e-05,
+                "speedup": 0.9530554058085136,
+                "reduction_percent": -4.9256941312516345
+              },
+              "cpu": {
+                "reference_seconds_per_iteration": 2.639786856127885e-05,
+                "candidate_seconds_per_iteration": 2.7765541740674956e-05,
+                "speedup": 0.9507420675537355,
+                "reduction_percent": -5.180998519714763
+              }
+            }
+          },
+          {
+            "pair_index": 2,
+            "reference": {
+              "wall_seconds": 0.015449,
+              "cpu_seconds": 0.015438000000000007,
+              "iterations": 563,
+              "warmup_iterations": 64,
+              "checksum": 0.055347198154549915,
+              "actual_mode_frames": [
+                0,
+                0,
+                0,
+                296244
+              ],
+              "actual_switches": 0,
+              "replayed_frames": 0,
+              "safety_upshifts": 0
+            },
+            "candidate": {
+              "wall_seconds": 0.015339666,
+              "cpu_seconds": 0.015337000000000003,
+              "iterations": 563,
+              "warmup_iterations": 64,
+              "checksum": 0.055347198154549915,
+              "actual_mode_frames": [
+                0,
+                0,
+                0,
+                296244
+              ],
+              "actual_switches": 0,
+              "replayed_frames": 0,
+              "safety_upshifts": 0
+            },
+            "metadata": {
+              "order": [
+                "reference",
+                "candidate"
+              ],
+              "load_average_before": [
+                8.74462890625,
+                7.65087890625,
+                6.57421875
+              ],
+              "reference_command": [
+                "/private/tmp/fatstack-stable-island-final/host",
+                "benchmark",
+                "/private/tmp/fatstack-r3-guardband/fixed.dylib",
+                "48000",
+                "128",
+                "65",
+                "60",
+                "0",
+                "3",
+                "0",
+                "72013",
+                "563"
+              ],
+              "reference_stderr": "",
+              "candidate_command": [
+                "/private/tmp/fatstack-stable-island-final/host",
+                "benchmark",
+                "/private/tmp/fatstack-r3-guardband/adaptive.dylib",
+                "48000",
+                "128",
+                "65",
+                "60",
+                "0",
+                "3",
+                "0",
+                "72013",
+                "563"
+              ],
+              "candidate_stderr": "",
+              "load_average_after": [
+                8.74462890625,
+                7.65087890625,
+                6.57421875
+              ]
+            },
+            "derived": {
+              "wall": {
+                "reference_seconds_per_iteration": 2.7440497335701598e-05,
+                "candidate_seconds_per_iteration": 2.724629840142096e-05,
+                "speedup": 1.0071275345890842,
+                "reduction_percent": 0.7077092368438009
+              },
+              "cpu": {
+                "reference_seconds_per_iteration": 2.7420959147424524e-05,
+                "candidate_seconds_per_iteration": 2.7241563055062172e-05,
+                "speedup": 1.0065853817565367,
+                "reduction_percent": 0.6542298225158949
+              }
+            }
+          }
+        ]
+      },
+      "cpu_ratios": [
+        1.032661027976578,
+        1.0518099851971476,
+        0.993457701774841
+      ]
+    },
+    {
+      "candidate": "uniform",
+      "workload": "quiet_to_hot",
+      "block": 128,
+      "ceiling": "8x",
+      "baseline": "8x",
+      "controls": [
+        65,
+        60,
+        0
+      ],
+      "input_sha256": "56eafe8f488b83f2a24d18e3b925ecef0c9372ff648da47655f0005411041135",
+      "timing": {
+        "schema": "dsp-lab-paired-timing-v1",
+        "pair_count": 3,
+        "normalization": "raw batch totals divided only by explicit iterations",
+        "filtering": "none",
+        "statistics": {
+          "wall": {
+            "reference_seconds_per_iteration": {
+              "count": 3,
+              "undefined_count": 0,
+              "minimum": 2.6883362344582595e-05,
+              "median": 2.8364342806394316e-05,
+              "maximum": 2.874615097690941e-05,
+              "mad": 3.8180817051509353e-07
+            },
+            "candidate_seconds_per_iteration": {
+              "count": 3,
+              "undefined_count": 0,
+              "minimum": 2.747017406749556e-05,
+              "median": 2.7971728241563055e-05,
+              "maximum": 2.851391296625222e-05,
+              "mad": 5.015541740674962e-07
+            },
+            "speedup": {
+              "count": 3,
+              "undefined_count": 0,
+              "minimum": 0.9786382233519475,
+              "median": 1.0081447260827392,
+              "maximum": 1.014036121094866,
+              "mad": 0.0058913950121268766
+            },
+            "reduction_percent": {
+              "count": 3,
+              "undefined_count": 0,
+              "minimum": -2.1828062851342533,
+              "median": 0.8078925447922991,
+              "maximum": 1.3841835416780857,
+              "mad": 0.5762909968857866
+            }
+          },
+          "cpu": {
+            "reference_seconds_per_iteration": {
+              "count": 3,
+              "undefined_count": 0,
+              "minimum": 2.6859680284191824e-05,
+              "median": 2.8303730017761996e-05,
+              "maximum": 2.8737122557726462e-05,
+              "mad": 4.333925399644657e-07
+            },
+            "candidate_seconds_per_iteration": {
+              "count": 3,
+              "undefined_count": 0,
+              "minimum": 2.7362344582593267e-05,
+              "median": 2.797513321492007e-05,
+              "maximum": 2.831438721136768e-05,
+              "mad": 3.3925399644760764e-07
+            },
+            "speedup": {
+              "count": 3,
+              "undefined_count": 0,
+              "minimum": 0.9816293411230113,
+              "median": 1.011746031746032,
+              "maximum": 1.0149300545762496,
+              "mad": 0.00318402283021757
+            },
+            "reduction_percent": {
+              "count": 3,
+              "undefined_count": 0,
+              "minimum": -1.8714455759820892,
+              "median": 1.1609664261060804,
+              "maximum": 1.4710427096853662,
+              "mad": 0.31007628357928585
+            }
+          }
+        },
+        "pairs": [
+          {
+            "pair_index": 0,
+            "reference": {
+              "wall_seconds": 0.015135333,
+              "cpu_seconds": 0.015121999999999997,
+              "iterations": 563,
+              "warmup_iterations": 64,
+              "checksum": -60.39631751482375,
+              "actual_mode_frames": [
+                0,
+                0,
+                0,
+                296244
+              ],
+              "actual_switches": 0,
+              "replayed_frames": 0,
+              "safety_upshifts": 0
+            },
+            "candidate": {
+              "wall_seconds": 0.015465708,
+              "cpu_seconds": 0.015405000000000009,
+              "iterations": 563,
+              "warmup_iterations": 64,
+              "checksum": -60.39631751482375,
+              "actual_mode_frames": [
+                0,
+                0,
+                0,
+                296244
+              ],
+              "actual_switches": 0,
+              "replayed_frames": 0,
+              "safety_upshifts": 0
+            },
+            "metadata": {
+              "order": [
+                "reference",
+                "candidate"
+              ],
+              "load_average_before": [
+                8.74462890625,
+                7.65087890625,
+                6.57421875
+              ],
+              "reference_command": [
+                "/private/tmp/fatstack-stable-island-final/host",
+                "benchmark",
+                "/private/tmp/fatstack-r3-004/fixed.dylib",
+                "48000",
+                "128",
+                "65",
+                "60",
+                "0",
+                "3",
+                "0",
+                "72013",
+                "563"
+              ],
+              "reference_stderr": "",
+              "candidate_command": [
+                "/private/tmp/fatstack-stable-island-final/host",
+                "benchmark",
+                "/private/tmp/fatstack-r3-004/adaptive.dylib",
+                "48000",
+                "128",
+                "65",
+                "60",
+                "0",
+                "3",
+                "0",
+                "72013",
+                "563"
+              ],
+              "candidate_stderr": "",
+              "load_average_after": [
+                8.74462890625,
+                7.65087890625,
+                6.57421875
+              ]
+            },
+            "derived": {
+              "wall": {
+                "reference_seconds_per_iteration": 2.6883362344582595e-05,
+                "candidate_seconds_per_iteration": 2.747017406749556e-05,
+                "speedup": 0.9786382233519475,
+                "reduction_percent": -2.1828062851342533
+              },
+              "cpu": {
+                "reference_seconds_per_iteration": 2.6859680284191824e-05,
+                "candidate_seconds_per_iteration": 2.7362344582593267e-05,
+                "speedup": 0.9816293411230113,
+                "reduction_percent": -1.8714455759820892
+              }
+            }
+          },
+          {
+            "pair_index": 1,
+            "reference": {
+              "wall_seconds": 0.016184083,
+              "cpu_seconds": 0.016179,
+              "iterations": 563,
+              "warmup_iterations": 64,
+              "checksum": -60.39631751482375,
+              "actual_mode_frames": [
+                0,
+                0,
+                0,
+                296244
+              ],
+              "actual_switches": 0,
+              "replayed_frames": 0,
+              "safety_upshifts": 0
+            },
+            "candidate": {
+              "wall_seconds": 0.016053333,
+              "cpu_seconds": 0.015941000000000004,
+              "iterations": 563,
+              "warmup_iterations": 64,
+              "checksum": -60.39631751482375,
+              "actual_mode_frames": [
+                0,
+                0,
+                0,
+                296244
+              ],
+              "actual_switches": 0,
+              "replayed_frames": 0,
+              "safety_upshifts": 0
+            },
+            "metadata": {
+              "order": [
+                "candidate",
+                "reference"
+              ],
+              "load_average_before": [
+                8.74462890625,
+                7.65087890625,
+                6.57421875
+              ],
+              "candidate_command": [
+                "/private/tmp/fatstack-stable-island-final/host",
+                "benchmark",
+                "/private/tmp/fatstack-r3-004/adaptive.dylib",
+                "48000",
+                "128",
+                "65",
+                "60",
+                "0",
+                "3",
+                "0",
+                "72013",
+                "563"
+              ],
+              "candidate_stderr": "",
+              "reference_command": [
+                "/private/tmp/fatstack-stable-island-final/host",
+                "benchmark",
+                "/private/tmp/fatstack-r3-004/fixed.dylib",
+                "48000",
+                "128",
+                "65",
+                "60",
+                "0",
+                "3",
+                "0",
+                "72013",
+                "563"
+              ],
+              "reference_stderr": "",
+              "load_average_after": [
+                8.74462890625,
+                7.65087890625,
+                6.57421875
+              ]
+            },
+            "derived": {
+              "wall": {
+                "reference_seconds_per_iteration": 2.874615097690941e-05,
+                "candidate_seconds_per_iteration": 2.851391296625222e-05,
+                "speedup": 1.0081447260827392,
+                "reduction_percent": 0.8078925447922991
+              },
+              "cpu": {
+                "reference_seconds_per_iteration": 2.8737122557726462e-05,
+                "candidate_seconds_per_iteration": 2.831438721136768e-05,
+                "speedup": 1.0149300545762496,
+                "reduction_percent": 1.4710427096853662
+              }
+            }
+          },
+          {
+            "pair_index": 2,
+            "reference": {
+              "wall_seconds": 0.015969125,
+              "cpu_seconds": 0.015935000000000005,
+              "iterations": 563,
+              "warmup_iterations": 64,
+              "checksum": -60.39631751482375,
+              "actual_mode_frames": [
+                0,
+                0,
+                0,
+                296244
+              ],
+              "actual_switches": 0,
+              "replayed_frames": 0,
+              "safety_upshifts": 0
+            },
+            "candidate": {
+              "wall_seconds": 0.015748083,
+              "cpu_seconds": 0.01575,
+              "iterations": 563,
+              "warmup_iterations": 64,
+              "checksum": -60.39631751482375,
+              "actual_mode_frames": [
+                0,
+                0,
+                0,
+                296244
+              ],
+              "actual_switches": 0,
+              "replayed_frames": 0,
+              "safety_upshifts": 0
+            },
+            "metadata": {
+              "order": [
+                "reference",
+                "candidate"
+              ],
+              "load_average_before": [
+                8.74462890625,
+                7.65087890625,
+                6.57421875
+              ],
+              "reference_command": [
+                "/private/tmp/fatstack-stable-island-final/host",
+                "benchmark",
+                "/private/tmp/fatstack-r3-004/fixed.dylib",
+                "48000",
+                "128",
+                "65",
+                "60",
+                "0",
+                "3",
+                "0",
+                "72013",
+                "563"
+              ],
+              "reference_stderr": "",
+              "candidate_command": [
+                "/private/tmp/fatstack-stable-island-final/host",
+                "benchmark",
+                "/private/tmp/fatstack-r3-004/adaptive.dylib",
+                "48000",
+                "128",
+                "65",
+                "60",
+                "0",
+                "3",
+                "0",
+                "72013",
+                "563"
+              ],
+              "candidate_stderr": "",
+              "load_average_after": [
+                8.74462890625,
+                7.65087890625,
+                6.57421875
+              ]
+            },
+            "derived": {
+              "wall": {
+                "reference_seconds_per_iteration": 2.8364342806394316e-05,
+                "candidate_seconds_per_iteration": 2.7971728241563055e-05,
+                "speedup": 1.014036121094866,
+                "reduction_percent": 1.3841835416780857
+              },
+              "cpu": {
+                "reference_seconds_per_iteration": 2.8303730017761996e-05,
+                "candidate_seconds_per_iteration": 2.797513321492007e-05,
+                "speedup": 1.011746031746032,
+                "reduction_percent": 1.1609664261060804
+              }
+            }
+          }
+        ]
+      },
+      "cpu_ratios": [
+        1.018714455759821,
+        0.9852895729031463,
+        0.9883903357389392
+      ]
+    },
+    {
+      "candidate": "hermite",
+      "workload": "quiet_to_hot",
+      "block": 128,
+      "ceiling": "8x",
+      "baseline": "8x",
+      "controls": [
+        65,
+        60,
+        0
+      ],
+      "input_sha256": "56eafe8f488b83f2a24d18e3b925ecef0c9372ff648da47655f0005411041135",
+      "timing": {
+        "schema": "dsp-lab-paired-timing-v1",
+        "pair_count": 3,
+        "normalization": "raw batch totals divided only by explicit iterations",
+        "filtering": "none",
+        "statistics": {
+          "wall": {
+            "reference_seconds_per_iteration": {
+              "count": 3,
+              "undefined_count": 0,
+              "minimum": 2.703300710479574e-05,
+              "median": 2.7416740674955596e-05,
+              "maximum": 2.759502664298401e-05,
+              "mad": 1.7828596802841581e-07
+            },
+            "candidate_seconds_per_iteration": {
+              "count": 3,
+              "undefined_count": 0,
+              "minimum": 2.7232238010657193e-05,
+              "median": 2.7392023090586146e-05,
+              "maximum": 2.747098756660746e-05,
+              "mad": 7.896447602131378e-08
+            },
+            "speedup": {
+              "count": 3,
+              "undefined_count": 0,
+              "minimum": 0.9840566175224035,
+              "median": 1.0067751561302527,
+              "maximum": 1.0074110463373416,
+              "mad": 0.0006358902070888739
+            },
+            "reduction_percent": {
+              "count": 3,
+              "undefined_count": 0,
+              "minimum": -1.6201692253986044,
+              "median": 0.6729562295015645,
+              "maximum": 0.735652677651899,
+              "mad": 0.06269644815033448
+            }
+          },
+          "cpu": {
+            "reference_seconds_per_iteration": {
+              "count": 3,
+              "undefined_count": 0,
+              "minimum": 2.6987566607460035e-05,
+              "median": 2.7401420959147417e-05,
+              "maximum": 2.75879218472469e-05,
+              "mad": 1.8650088809948198e-07
+            },
+            "candidate_seconds_per_iteration": {
+              "count": 3,
+              "undefined_count": 0,
+              "minimum": 2.71829484902309e-05,
+              "median": 2.736412078152751e-05,
+              "maximum": 2.7465364120781536e-05,
+              "mad": 1.0124333925402493e-07
+            },
+            "speedup": {
+              "count": 3,
+              "undefined_count": 0,
+              "minimum": 0.9826036344823122,
+              "median": 1.0080371144798745,
+              "maximum": 1.0081786317019352,
+              "mad": 0.00014151722206068307
+            },
+            "reduction_percent": {
+              "count": 3,
+              "undefined_count": 0,
+              "minimum": -1.7704356983019975,
+              "median": 0.7973034290529535,
+              "maximum": 0.8112284316251328,
+              "mad": 0.013925002572179324
+            }
+          }
+        },
+        "pairs": [
+          {
+            "pair_index": 0,
+            "reference": {
+              "wall_seconds": 0.015435625,
+              "cpu_seconds": 0.015426999999999996,
+              "iterations": 563,
+              "warmup_iterations": 64,
+              "checksum": -60.39631751482375,
+              "actual_mode_frames": [
+                0,
+                0,
+                0,
+                296244
+              ],
+              "actual_switches": 0,
+              "replayed_frames": 0,
+              "safety_upshifts": 0
+            },
+            "candidate": {
+              "wall_seconds": 0.01533175,
+              "cpu_seconds": 0.015303999999999998,
+              "iterations": 563,
+              "warmup_iterations": 64,
+              "checksum": -60.39631751482375,
+              "actual_mode_frames": [
+                0,
+                0,
+                0,
+                296244
+              ],
+              "actual_switches": 0,
+              "replayed_frames": 0,
+              "safety_upshifts": 0
+            },
+            "metadata": {
+              "order": [
+                "reference",
+                "candidate"
+              ],
+              "load_average_before": [
+                8.74462890625,
+                7.65087890625,
+                6.57421875
+              ],
+              "reference_command": [
+                "/private/tmp/fatstack-stable-island-final/host",
+                "benchmark",
+                "/private/tmp/fatstack-r3-vector-hermite/fixed.dylib",
+                "48000",
+                "128",
+                "65",
+                "60",
+                "0",
+                "3",
+                "0",
+                "72013",
+                "563"
+              ],
+              "reference_stderr": "",
+              "candidate_command": [
+                "/private/tmp/fatstack-stable-island-final/host",
+                "benchmark",
+                "/private/tmp/fatstack-r3-vector-hermite/adaptive.dylib",
+                "48000",
+                "128",
+                "65",
+                "60",
+                "0",
+                "3",
+                "0",
+                "72013",
+                "563"
+              ],
+              "candidate_stderr": "",
+              "load_average_after": [
+                8.74462890625,
+                7.65087890625,
+                6.57421875
+              ]
+            },
+            "derived": {
+              "wall": {
+                "reference_seconds_per_iteration": 2.7416740674955596e-05,
+                "candidate_seconds_per_iteration": 2.7232238010657193e-05,
+                "speedup": 1.0067751561302527,
+                "reduction_percent": 0.6729562295015645
+              },
+              "cpu": {
+                "reference_seconds_per_iteration": 2.7401420959147417e-05,
+                "candidate_seconds_per_iteration": 2.71829484902309e-05,
+                "speedup": 1.0080371144798745,
+                "reduction_percent": 0.7973034290529535
+              }
+            }
+          },
+          {
+            "pair_index": 1,
+            "reference": {
+              "wall_seconds": 0.015219583,
+              "cpu_seconds": 0.015194,
+              "iterations": 563,
+              "warmup_iterations": 64,
+              "checksum": -60.39631751482375,
+              "actual_mode_frames": [
+                0,
+                0,
+                0,
+                296244
+              ],
+              "actual_switches": 0,
+              "replayed_frames": 0,
+              "safety_upshifts": 0
+            },
+            "candidate": {
+              "wall_seconds": 0.015466166,
+              "cpu_seconds": 0.015463000000000005,
+              "iterations": 563,
+              "warmup_iterations": 64,
+              "checksum": -60.39631751482375,
+              "actual_mode_frames": [
+                0,
+                0,
+                0,
+                296244
+              ],
+              "actual_switches": 0,
+              "replayed_frames": 0,
+              "safety_upshifts": 0
+            },
+            "metadata": {
+              "order": [
+                "candidate",
+                "reference"
+              ],
+              "load_average_before": [
+                8.74462890625,
+                7.65087890625,
+                6.57421875
+              ],
+              "candidate_command": [
+                "/private/tmp/fatstack-stable-island-final/host",
+                "benchmark",
+                "/private/tmp/fatstack-r3-vector-hermite/adaptive.dylib",
+                "48000",
+                "128",
+                "65",
+                "60",
+                "0",
+                "3",
+                "0",
+                "72013",
+                "563"
+              ],
+              "candidate_stderr": "",
+              "reference_command": [
+                "/private/tmp/fatstack-stable-island-final/host",
+                "benchmark",
+                "/private/tmp/fatstack-r3-vector-hermite/fixed.dylib",
+                "48000",
+                "128",
+                "65",
+                "60",
+                "0",
+                "3",
+                "0",
+                "72013",
+                "563"
+              ],
+              "reference_stderr": "",
+              "load_average_after": [
+                8.5244140625,
+                7.623046875,
+                6.57080078125
+              ]
+            },
+            "derived": {
+              "wall": {
+                "reference_seconds_per_iteration": 2.703300710479574e-05,
+                "candidate_seconds_per_iteration": 2.747098756660746e-05,
+                "speedup": 0.9840566175224035,
+                "reduction_percent": -1.6201692253986044
+              },
+              "cpu": {
+                "reference_seconds_per_iteration": 2.6987566607460035e-05,
+                "candidate_seconds_per_iteration": 2.7465364120781536e-05,
+                "speedup": 0.9826036344823122,
+                "reduction_percent": -1.7704356983019975
+              }
+            }
+          },
+          {
+            "pair_index": 2,
+            "reference": {
+              "wall_seconds": 0.015536,
+              "cpu_seconds": 0.015532000000000004,
+              "iterations": 563,
+              "warmup_iterations": 64,
+              "checksum": -60.39631751482375,
+              "actual_mode_frames": [
+                0,
+                0,
+                0,
+                296244
+              ],
+              "actual_switches": 0,
+              "replayed_frames": 0,
+              "safety_upshifts": 0
+            },
+            "candidate": {
+              "wall_seconds": 0.015421709,
+              "cpu_seconds": 0.01540599999999999,
+              "iterations": 563,
+              "warmup_iterations": 64,
+              "checksum": -60.39631751482375,
+              "actual_mode_frames": [
+                0,
+                0,
+                0,
+                296244
+              ],
+              "actual_switches": 0,
+              "replayed_frames": 0,
+              "safety_upshifts": 0
+            },
+            "metadata": {
+              "order": [
+                "reference",
+                "candidate"
+              ],
+              "load_average_before": [
+                8.5244140625,
+                7.623046875,
+                6.57080078125
+              ],
+              "reference_command": [
+                "/private/tmp/fatstack-stable-island-final/host",
+                "benchmark",
+                "/private/tmp/fatstack-r3-vector-hermite/fixed.dylib",
+                "48000",
+                "128",
+                "65",
+                "60",
+                "0",
+                "3",
+                "0",
+                "72013",
+                "563"
+              ],
+              "reference_stderr": "",
+              "candidate_command": [
+                "/private/tmp/fatstack-stable-island-final/host",
+                "benchmark",
+                "/private/tmp/fatstack-r3-vector-hermite/adaptive.dylib",
+                "48000",
+                "128",
+                "65",
+                "60",
+                "0",
+                "3",
+                "0",
+                "72013",
+                "563"
+              ],
+              "candidate_stderr": "",
+              "load_average_after": [
+                8.5244140625,
+                7.623046875,
+                6.57080078125
+              ]
+            },
+            "derived": {
+              "wall": {
+                "reference_seconds_per_iteration": 2.759502664298401e-05,
+                "candidate_seconds_per_iteration": 2.7392023090586146e-05,
+                "speedup": 1.0074110463373416,
+                "reduction_percent": 0.735652677651899
+              },
+              "cpu": {
+                "reference_seconds_per_iteration": 2.75879218472469e-05,
+                "candidate_seconds_per_iteration": 2.736412078152751e-05,
+                "speedup": 1.0081786317019352,
+                "reduction_percent": 0.8112284316251328
+              }
+            }
+          }
+        ]
+      },
+      "cpu_ratios": [
+        0.9920269657094706,
+        1.01770435698302,
+        0.9918877156837487
+      ]
+    },
+    {
+      "candidate": "guardband",
+      "workload": "quiet_to_hot",
+      "block": 128,
+      "ceiling": "8x",
+      "baseline": "8x",
+      "controls": [
+        65,
+        60,
+        0
+      ],
+      "input_sha256": "56eafe8f488b83f2a24d18e3b925ecef0c9372ff648da47655f0005411041135",
+      "timing": {
+        "schema": "dsp-lab-paired-timing-v1",
+        "pair_count": 3,
+        "normalization": "raw batch totals divided only by explicit iterations",
+        "filtering": "none",
+        "statistics": {
+          "wall": {
+            "reference_seconds_per_iteration": {
+              "count": 3,
+              "undefined_count": 0,
+              "minimum": 2.7244671403197157e-05,
+              "median": 2.7823564831261103e-05,
+              "maximum": 2.7955225577264658e-05,
+              "mad": 1.3166074600355464e-07
+            },
+            "candidate_seconds_per_iteration": {
+              "count": 3,
+              "undefined_count": 0,
+              "minimum": 2.6480092362344583e-05,
+              "median": 2.7390467140319716e-05,
+              "maximum": 2.839253996447602e-05,
+              "mad": 9.103747779751332e-07
+            },
+            "speedup": {
+              "count": 3,
+              "undefined_count": 0,
+              "minimum": 0.9595714732561776,
+              "median": 1.0206187953659833,
+              "maximum": 1.0507351881758151,
+              "mad": 0.030116392809831805
+            },
+            "reduction_percent": {
+              "count": 3,
+              "undefined_count": 0,
+              "minimum": -4.213185559449117,
+              "median": 2.0202249321294885,
+              "maximum": 4.828541838776401,
+              "mad": 2.8083169066469122
+            }
+          },
+          "cpu": {
+            "reference_seconds_per_iteration": {
+              "count": 3,
+              "undefined_count": 0,
+              "minimum": 2.7211367673179396e-05,
+              "median": 2.776909413854352e-05,
+              "maximum": 2.7946714031971577e-05,
+              "mad": 1.7761989342805727e-07
+            },
+            "candidate_seconds_per_iteration": {
+              "count": 3,
+              "undefined_count": 0,
+              "minimum": 2.6492007104795732e-05,
+              "median": 2.7404973357015984e-05,
+              "maximum": 2.837477797513322e-05,
+              "mad": 9.129662522202518e-07
+            },
+            "speedup": {
+              "count": 3,
+              "undefined_count": 0,
+              "minimum": 0.9589984350547729,
+              "median": 1.019767969408257,
+              "maximum": 1.0482065035199466,
+              "mad": 0.028438534111689506
+            },
+            "reduction_percent": {
+              "count": 3,
+              "undefined_count": 0,
+              "minimum": -4.275456919060083,
+              "median": 1.9384771831701952,
+              "maximum": 4.598951004221597,
+              "mad": 2.6604738210514016
+            }
+          }
+        },
+        "pairs": [
+          {
+            "pair_index": 0,
+            "reference": {
+              "wall_seconds": 0.015738792,
+              "cpu_seconds": 0.015733999999999998,
+              "iterations": 563,
+              "warmup_iterations": 64,
+              "checksum": -60.35297626745887,
+              "actual_mode_frames": [
+                0,
+                0,
+                0,
+                296244
+              ],
+              "actual_switches": 0,
+              "replayed_frames": 0,
+              "safety_upshifts": 0
+            },
+            "candidate": {
+              "wall_seconds": 0.015420833,
+              "cpu_seconds": 0.015428999999999998,
+              "iterations": 563,
+              "warmup_iterations": 64,
+              "checksum": -60.35297626745887,
+              "actual_mode_frames": [
+                0,
+                0,
+                0,
+                296244
+              ],
+              "actual_switches": 0,
+              "replayed_frames": 0,
+              "safety_upshifts": 0
+            },
+            "metadata": {
+              "order": [
+                "reference",
+                "candidate"
+              ],
+              "load_average_before": [
+                8.5244140625,
+                7.623046875,
+                6.57080078125
+              ],
+              "reference_command": [
+                "/private/tmp/fatstack-stable-island-final/host",
+                "benchmark",
+                "/private/tmp/fatstack-r3-guardband/fixed.dylib",
+                "48000",
+                "128",
+                "65",
+                "60",
+                "0",
+                "3",
+                "0",
+                "72013",
+                "563"
+              ],
+              "reference_stderr": "",
+              "candidate_command": [
+                "/private/tmp/fatstack-stable-island-final/host",
+                "benchmark",
+                "/private/tmp/fatstack-r3-guardband/adaptive.dylib",
+                "48000",
+                "128",
+                "65",
+                "60",
+                "0",
+                "3",
+                "0",
+                "72013",
+                "563"
+              ],
+              "candidate_stderr": "",
+              "load_average_after": [
+                8.5244140625,
+                7.623046875,
+                6.57080078125
+              ]
+            },
+            "derived": {
+              "wall": {
+                "reference_seconds_per_iteration": 2.7955225577264658e-05,
+                "candidate_seconds_per_iteration": 2.7390467140319716e-05,
+                "speedup": 1.0206187953659833,
+                "reduction_percent": 2.0202249321294885
+              },
+              "cpu": {
+                "reference_seconds_per_iteration": 2.7946714031971577e-05,
+                "candidate_seconds_per_iteration": 2.7404973357015984e-05,
+                "speedup": 1.019767969408257,
+                "reduction_percent": 1.9384771831701952
+              }
+            }
+          },
+          {
+            "pair_index": 1,
+            "reference": {
+              "wall_seconds": 0.015664667,
+              "cpu_seconds": 0.015634000000000002,
+              "iterations": 563,
+              "warmup_iterations": 64,
+              "checksum": -60.35297626745887,
+              "actual_mode_frames": [
+                0,
+                0,
+                0,
+                296244
+              ],
+              "actual_switches": 0,
+              "replayed_frames": 0,
+              "safety_upshifts": 0
+            },
+            "candidate": {
+              "wall_seconds": 0.014908292,
+              "cpu_seconds": 0.014914999999999998,
+              "iterations": 563,
+              "warmup_iterations": 64,
+              "checksum": -60.35297626745887,
+              "actual_mode_frames": [
+                0,
+                0,
+                0,
+                296244
+              ],
+              "actual_switches": 0,
+              "replayed_frames": 0,
+              "safety_upshifts": 0
+            },
+            "metadata": {
+              "order": [
+                "candidate",
+                "reference"
+              ],
+              "load_average_before": [
+                8.5244140625,
+                7.623046875,
+                6.57080078125
+              ],
+              "candidate_command": [
+                "/private/tmp/fatstack-stable-island-final/host",
+                "benchmark",
+                "/private/tmp/fatstack-r3-guardband/adaptive.dylib",
+                "48000",
+                "128",
+                "65",
+                "60",
+                "0",
+                "3",
+                "0",
+                "72013",
+                "563"
+              ],
+              "candidate_stderr": "",
+              "reference_command": [
+                "/private/tmp/fatstack-stable-island-final/host",
+                "benchmark",
+                "/private/tmp/fatstack-r3-guardband/fixed.dylib",
+                "48000",
+                "128",
+                "65",
+                "60",
+                "0",
+                "3",
+                "0",
+                "72013",
+                "563"
+              ],
+              "reference_stderr": "",
+              "load_average_after": [
+                8.5244140625,
+                7.623046875,
+                6.57080078125
+              ]
+            },
+            "derived": {
+              "wall": {
+                "reference_seconds_per_iteration": 2.7823564831261103e-05,
+                "candidate_seconds_per_iteration": 2.6480092362344583e-05,
+                "speedup": 1.0507351881758151,
+                "reduction_percent": 4.828541838776401
+              },
+              "cpu": {
+                "reference_seconds_per_iteration": 2.776909413854352e-05,
+                "candidate_seconds_per_iteration": 2.6492007104795732e-05,
+                "speedup": 1.0482065035199466,
+                "reduction_percent": 4.598951004221597
+              }
+            }
+          },
+          {
+            "pair_index": 2,
+            "reference": {
+              "wall_seconds": 0.01533875,
+              "cpu_seconds": 0.01532,
+              "iterations": 563,
+              "warmup_iterations": 64,
+              "checksum": -60.35297626745887,
+              "actual_mode_frames": [
+                0,
+                0,
+                0,
+                296244
+              ],
+              "actual_switches": 0,
+              "replayed_frames": 0,
+              "safety_upshifts": 0
+            },
+            "candidate": {
+              "wall_seconds": 0.015985,
+              "cpu_seconds": 0.015975000000000003,
+              "iterations": 563,
+              "warmup_iterations": 64,
+              "checksum": -60.35297626745887,
+              "actual_mode_frames": [
+                0,
+                0,
+                0,
+                296244
+              ],
+              "actual_switches": 0,
+              "replayed_frames": 0,
+              "safety_upshifts": 0
+            },
+            "metadata": {
+              "order": [
+                "reference",
+                "candidate"
+              ],
+              "load_average_before": [
+                8.5244140625,
+                7.623046875,
+                6.57080078125
+              ],
+              "reference_command": [
+                "/private/tmp/fatstack-stable-island-final/host",
+                "benchmark",
+                "/private/tmp/fatstack-r3-guardband/fixed.dylib",
+                "48000",
+                "128",
+                "65",
+                "60",
+                "0",
+                "3",
+                "0",
+                "72013",
+                "563"
+              ],
+              "reference_stderr": "",
+              "candidate_command": [
+                "/private/tmp/fatstack-stable-island-final/host",
+                "benchmark",
+                "/private/tmp/fatstack-r3-guardband/adaptive.dylib",
+                "48000",
+                "128",
+                "65",
+                "60",
+                "0",
+                "3",
+                "0",
+                "72013",
+                "563"
+              ],
+              "candidate_stderr": "",
+              "load_average_after": [
+                8.5244140625,
+                7.623046875,
+                6.57080078125
+              ]
+            },
+            "derived": {
+              "wall": {
+                "reference_seconds_per_iteration": 2.7244671403197157e-05,
+                "candidate_seconds_per_iteration": 2.839253996447602e-05,
+                "speedup": 0.9595714732561776,
+                "reduction_percent": -4.213185559449117
+              },
+              "cpu": {
+                "reference_seconds_per_iteration": 2.7211367673179396e-05,
+                "candidate_seconds_per_iteration": 2.837477797513322e-05,
+                "speedup": 0.9589984350547729,
+                "reduction_percent": -4.275456919060083
+              }
+            }
+          }
+        ]
+      },
+      "cpu_ratios": [
+        0.9806152281682979,
+        0.954010489957784,
+        1.0427545691906006
+      ]
+    },
+    {
+      "candidate": "uniform",
+      "workload": "silence_wake",
+      "block": 128,
+      "ceiling": "8x",
+      "baseline": "8x",
+      "controls": [
+        55,
+        35,
+        0
+      ],
+      "input_sha256": "08ec50c5a3cfae9b1642ad89d351eaeca95c3af598404ab3b73ccd46776952dc",
+      "timing": {
+        "schema": "dsp-lab-paired-timing-v1",
+        "pair_count": 3,
+        "normalization": "raw batch totals divided only by explicit iterations",
+        "filtering": "none",
+        "statistics": {
+          "wall": {
+            "reference_seconds_per_iteration": {
+              "count": 3,
+              "undefined_count": 0,
+              "minimum": 2.1889303299492384e-05,
+              "median": 2.2285823604060915e-05,
+              "maximum": 2.3027204949238578e-05,
+              "mad": 3.9652030456853137e-07
+            },
+            "candidate_seconds_per_iteration": {
+              "count": 3,
+              "undefined_count": 0,
+              "minimum": 1.7940831218274113e-05,
+              "median": 1.8219305203045684e-05,
+              "maximum": 1.823672842639594e-05,
+              "mad": 1.742322335025585e-08
+            },
+            "speedup": {
+              "count": 3,
+              "undefined_count": 0,
+              "minimum": 1.2002867393588912,
+              "median": 1.2231983248370766,
+              "maximum": 1.2835082538307145,
+              "mad": 0.022911585478185392
+            },
+            "reduction_percent": {
+              "count": 3,
+              "undefined_count": 0,
+              "minimum": 16.686574365211282,
+              "median": 18.24710844554218,
+              "maximum": 22.088541541089867,
+              "mad": 1.5605340803308998
+            }
+          },
+          "cpu": {
+            "reference_seconds_per_iteration": {
+              "count": 3,
+              "undefined_count": 0,
+              "minimum": 2.186104060913706e-05,
+              "median": 2.2269670050761413e-05,
+              "maximum": 2.3016497461928934e-05,
+              "mad": 4.0862944162435154e-07
+            },
+            "candidate_seconds_per_iteration": {
+              "count": 3,
+              "undefined_count": 0,
+              "minimum": 1.7932741116751275e-05,
+              "median": 1.8205583756345176e-05,
+              "maximum": 1.8208756345177666e-05,
+              "mad": 3.1725888324905685e-09
+            },
+            "speedup": {
+              "count": 3,
+              "undefined_count": 0,
+              "minimum": 1.2007876760072498,
+              "median": 1.2230198278565698,
+              "maximum": 1.2834901988535838,
+              "mad": 0.022232151849320037
+            },
+            "reduction_percent": {
+              "count": 3,
+              "undefined_count": 0,
+              "minimum": 16.721330508228625,
+              "median": 18.235176795737495,
+              "maximum": 22.08744555328883,
+              "mad": 1.5138462875088692
+            }
+          }
+        },
+        "pairs": [
+          {
+            "pair_index": 0,
+            "reference": {
+              "wall_seconds": 0.036290875,
+              "cpu_seconds": 0.036274,
+              "iterations": 1576,
+              "warmup_iterations": 64,
+              "checksum": -0.17436949239345267,
+              "actual_mode_frames": [
+                0,
+                0,
+                0,
+                814644
+              ],
+              "actual_switches": 0,
+              "replayed_frames": 0,
+              "safety_upshifts": 0
+            },
+            "candidate": {
+              "wall_seconds": 0.02827475,
+              "cpu_seconds": 0.02826200000000001,
+              "iterations": 1576,
+              "warmup_iterations": 64,
+              "checksum": -0.17436949239345267,
+              "actual_mode_frames": [
+                0,
+                0,
+                0,
+                814644
+              ],
+              "actual_switches": 8,
+              "replayed_frames": 512,
+              "safety_upshifts": 4
+            },
+            "metadata": {
+              "order": [
+                "reference",
+                "candidate"
+              ],
+              "load_average_before": [
+                8.5244140625,
+                7.623046875,
+                6.57080078125
+              ],
+              "reference_command": [
+                "/private/tmp/fatstack-stable-island-final/host",
+                "benchmark",
+                "/private/tmp/fatstack-r3-004/fixed.dylib",
+                "48000",
+                "128",
+                "55",
+                "35",
+                "0",
+                "3",
+                "0",
+                "201613",
+                "1576"
+              ],
+              "reference_stderr": "",
+              "candidate_command": [
+                "/private/tmp/fatstack-stable-island-final/host",
+                "benchmark",
+                "/private/tmp/fatstack-r3-004/adaptive.dylib",
+                "48000",
+                "128",
+                "55",
+                "35",
+                "0",
+                "3",
+                "0",
+                "201613",
+                "1576"
+              ],
+              "candidate_stderr": "",
+              "load_average_after": [
+                8.5244140625,
+                7.623046875,
+                6.57080078125
+              ]
+            },
+            "derived": {
+              "wall": {
+                "reference_seconds_per_iteration": 2.3027204949238578e-05,
+                "candidate_seconds_per_iteration": 1.7940831218274113e-05,
+                "speedup": 1.2835082538307145,
+                "reduction_percent": 22.088541541089867
+              },
+              "cpu": {
+                "reference_seconds_per_iteration": 2.3016497461928934e-05,
+                "candidate_seconds_per_iteration": 1.7932741116751275e-05,
+                "speedup": 1.2834901988535838,
+                "reduction_percent": 22.08744555328883
+              }
+            }
+          },
+          {
+            "pair_index": 1,
+            "reference": {
+              "wall_seconds": 0.035122458,
+              "cpu_seconds": 0.03509699999999999,
+              "iterations": 1576,
+              "warmup_iterations": 64,
+              "checksum": -0.17436949239345267,
+              "actual_mode_frames": [
+                0,
+                0,
+                0,
+                814644
+              ],
+              "actual_switches": 0,
+              "replayed_frames": 0,
+              "safety_upshifts": 0
+            },
+            "candidate": {
+              "wall_seconds": 0.028713625,
+              "cpu_seconds": 0.028697,
+              "iterations": 1576,
+              "warmup_iterations": 64,
+              "checksum": -0.17436949239345267,
+              "actual_mode_frames": [
+                0,
+                0,
+                0,
+                814644
+              ],
+              "actual_switches": 8,
+              "replayed_frames": 512,
+              "safety_upshifts": 4
+            },
+            "metadata": {
+              "order": [
+                "candidate",
+                "reference"
+              ],
+              "load_average_before": [
+                8.5244140625,
+                7.623046875,
+                6.57080078125
+              ],
+              "candidate_command": [
+                "/private/tmp/fatstack-stable-island-final/host",
+                "benchmark",
+                "/private/tmp/fatstack-r3-004/adaptive.dylib",
+                "48000",
+                "128",
+                "55",
+                "35",
+                "0",
+                "3",
+                "0",
+                "201613",
+                "1576"
+              ],
+              "candidate_stderr": "",
+              "reference_command": [
+                "/private/tmp/fatstack-stable-island-final/host",
+                "benchmark",
+                "/private/tmp/fatstack-r3-004/fixed.dylib",
+                "48000",
+                "128",
+                "55",
+                "35",
+                "0",
+                "3",
+                "0",
+                "201613",
+                "1576"
+              ],
+              "reference_stderr": "",
+              "load_average_after": [
+                8.5244140625,
+                7.623046875,
+                6.57080078125
+              ]
+            },
+            "derived": {
+              "wall": {
+                "reference_seconds_per_iteration": 2.2285823604060915e-05,
+                "candidate_seconds_per_iteration": 1.8219305203045684e-05,
+                "speedup": 1.2231983248370766,
+                "reduction_percent": 18.24710844554218
+              },
+              "cpu": {
+                "reference_seconds_per_iteration": 2.2269670050761413e-05,
+                "candidate_seconds_per_iteration": 1.8208756345177666e-05,
+                "speedup": 1.2230198278565698,
+                "reduction_percent": 18.235176795737495
+              }
+            }
+          },
+          {
+            "pair_index": 2,
+            "reference": {
+              "wall_seconds": 0.034497542,
+              "cpu_seconds": 0.03445300000000001,
+              "iterations": 1576,
+              "warmup_iterations": 64,
+              "checksum": -0.17436949239345267,
+              "actual_mode_frames": [
+                0,
+                0,
+                0,
+                814644
+              ],
+              "actual_switches": 0,
+              "replayed_frames": 0,
+              "safety_upshifts": 0
+            },
+            "candidate": {
+              "wall_seconds": 0.028741084,
+              "cpu_seconds": 0.028691999999999995,
+              "iterations": 1576,
+              "warmup_iterations": 64,
+              "checksum": -0.17436949239345267,
+              "actual_mode_frames": [
+                0,
+                0,
+                0,
+                814644
+              ],
+              "actual_switches": 8,
+              "replayed_frames": 512,
+              "safety_upshifts": 4
+            },
+            "metadata": {
+              "order": [
+                "reference",
+                "candidate"
+              ],
+              "load_average_before": [
+                8.5244140625,
+                7.623046875,
+                6.57080078125
+              ],
+              "reference_command": [
+                "/private/tmp/fatstack-stable-island-final/host",
+                "benchmark",
+                "/private/tmp/fatstack-r3-004/fixed.dylib",
+                "48000",
+                "128",
+                "55",
+                "35",
+                "0",
+                "3",
+                "0",
+                "201613",
+                "1576"
+              ],
+              "reference_stderr": "",
+              "candidate_command": [
+                "/private/tmp/fatstack-stable-island-final/host",
+                "benchmark",
+                "/private/tmp/fatstack-r3-004/adaptive.dylib",
+                "48000",
+                "128",
+                "55",
+                "35",
+                "0",
+                "3",
+                "0",
+                "201613",
+                "1576"
+              ],
+              "candidate_stderr": "",
+              "load_average_after": [
+                8.5244140625,
+                7.623046875,
+                6.57080078125
+              ]
+            },
+            "derived": {
+              "wall": {
+                "reference_seconds_per_iteration": 2.1889303299492384e-05,
+                "candidate_seconds_per_iteration": 1.823672842639594e-05,
+                "speedup": 1.2002867393588912,
+                "reduction_percent": 16.686574365211282
+              },
+              "cpu": {
+                "reference_seconds_per_iteration": 2.186104060913706e-05,
+                "candidate_seconds_per_iteration": 1.8205583756345176e-05,
+                "speedup": 1.2007876760072498,
+                "reduction_percent": 16.721330508228625
+              }
+            }
+          }
+        ]
+      },
+      "cpu_ratios": [
+        0.7791255444671117,
+        0.8176482320426249,
+        0.8327866949177136
+      ]
+    },
+    {
+      "candidate": "hermite",
+      "workload": "silence_wake",
+      "block": 128,
+      "ceiling": "8x",
+      "baseline": "8x",
+      "controls": [
+        55,
+        35,
+        0
+      ],
+      "input_sha256": "08ec50c5a3cfae9b1642ad89d351eaeca95c3af598404ab3b73ccd46776952dc",
+      "timing": {
+        "schema": "dsp-lab-paired-timing-v1",
+        "pair_count": 3,
+        "normalization": "raw batch totals divided only by explicit iterations",
+        "filtering": "none",
+        "statistics": {
+          "wall": {
+            "reference_seconds_per_iteration": {
+              "count": 3,
+              "undefined_count": 0,
+              "minimum": 2.1820114213197972e-05,
+              "median": 2.2548673223350255e-05,
+              "maximum": 2.283748413705584e-05,
+              "mad": 2.8881091370558414e-07
+            },
+            "candidate_seconds_per_iteration": {
+              "count": 3,
+              "undefined_count": 0,
+              "minimum": 1.784718718274112e-05,
+              "median": 1.797565038071066e-05,
+              "maximum": 1.827879124365482e-05,
+              "mad": 1.2846319796953925e-07
+            },
+            "speedup": {
+              "count": 3,
+              "undefined_count": 0,
+              "minimum": 1.2226080216326087,
+              "median": 1.2335976117226926,
+              "maximum": 1.2704677523970052,
+              "mad": 0.010989590090083823
+            },
+            "reduction_percent": {
+              "count": 3,
+              "undefined_count": 0,
+              "minimum": 18.207636273754304,
+              "median": 18.936289232635474,
+              "maximum": 21.288832549012803,
+              "mad": 0.7286529588811703
+            }
+          },
+          "cpu": {
+            "reference_seconds_per_iteration": {
+              "count": 3,
+              "undefined_count": 0,
+              "minimum": 2.1803934010152286e-05,
+              "median": 2.2520304568527917e-05,
+              "maximum": 2.2803934010152283e-05,
+              "mad": 2.8362944162436545e-07
+            },
+            "candidate_seconds_per_iteration": {
+              "count": 3,
+              "undefined_count": 0,
+              "minimum": 1.7785532994923865e-05,
+              "median": 1.795177664974619e-05,
+              "maximum": 1.825634517766497e-05,
+              "mad": 1.6624365482232622e-07
+            },
+            "speedup": {
+              "count": 3,
+              "undefined_count": 0,
+              "minimum": 1.2259364966107738,
+              "median": 1.2335604059502296,
+              "maximum": 1.2702884207549838,
+              "mad": 0.007623909339455892
+            },
+            "reduction_percent": {
+              "count": 3,
+              "undefined_count": 0,
+              "minimum": 18.429706370223762,
+              "median": 18.93384424659079,
+              "maximum": 21.277720582097448,
+              "mad": 0.5041378763670288
+            }
+          }
+        },
+        "pairs": [
+          {
+            "pair_index": 0,
+            "reference": {
+              "wall_seconds": 0.035536709,
+              "cpu_seconds": 0.035491999999999996,
+              "iterations": 1576,
+              "warmup_iterations": 64,
+              "checksum": -0.17436979041667655,
+              "actual_mode_frames": [
+                0,
+                0,
+                0,
+                814644
+              ],
+              "actual_switches": 0,
+              "replayed_frames": 0,
+              "safety_upshifts": 0
+            },
+            "candidate": {
+              "wall_seconds": 0.028807375,
+              "cpu_seconds": 0.028771999999999992,
+              "iterations": 1576,
+              "warmup_iterations": 64,
+              "checksum": -0.17436979041667655,
+              "actual_mode_frames": [
+                0,
+                0,
+                0,
+                814644
+              ],
+              "actual_switches": 8,
+              "replayed_frames": 512,
+              "safety_upshifts": 4
+            },
+            "metadata": {
+              "order": [
+                "reference",
+                "candidate"
+              ],
+              "load_average_before": [
+                8.5244140625,
+                7.623046875,
+                6.57080078125
+              ],
+              "reference_command": [
+                "/private/tmp/fatstack-stable-island-final/host",
+                "benchmark",
+                "/private/tmp/fatstack-r3-vector-hermite/fixed.dylib",
+                "48000",
+                "128",
+                "55",
+                "35",
+                "0",
+                "3",
+                "0",
+                "201613",
+                "1576"
+              ],
+              "reference_stderr": "",
+              "candidate_command": [
+                "/private/tmp/fatstack-stable-island-final/host",
+                "benchmark",
+                "/private/tmp/fatstack-r3-vector-hermite/adaptive.dylib",
+                "48000",
+                "128",
+                "55",
+                "35",
+                "0",
+                "3",
+                "0",
+                "201613",
+                "1576"
+              ],
+              "candidate_stderr": "",
+              "load_average_after": [
+                8.5244140625,
+                7.623046875,
+                6.57080078125
+              ]
+            },
+            "derived": {
+              "wall": {
+                "reference_seconds_per_iteration": 2.2548673223350255e-05,
+                "candidate_seconds_per_iteration": 1.827879124365482e-05,
+                "speedup": 1.2335976117226926,
+                "reduction_percent": 18.936289232635474
+              },
+              "cpu": {
+                "reference_seconds_per_iteration": 2.2520304568527917e-05,
+                "candidate_seconds_per_iteration": 1.825634517766497e-05,
+                "speedup": 1.2335604059502296,
+                "reduction_percent": 18.93384424659079
+              }
+            }
+          },
+          {
+            "pair_index": 1,
+            "reference": {
+              "wall_seconds": 0.035991875,
+              "cpu_seconds": 0.035939,
+              "iterations": 1576,
+              "warmup_iterations": 64,
+              "checksum": -0.17436979041667655,
+              "actual_mode_frames": [
+                0,
+                0,
+                0,
+                814644
+              ],
+              "actual_switches": 0,
+              "replayed_frames": 0,
+              "safety_upshifts": 0
+            },
+            "candidate": {
+              "wall_seconds": 0.028329625,
+              "cpu_seconds": 0.028291999999999998,
+              "iterations": 1576,
+              "warmup_iterations": 64,
+              "checksum": -0.17436979041667655,
+              "actual_mode_frames": [
+                0,
+                0,
+                0,
+                814644
+              ],
+              "actual_switches": 8,
+              "replayed_frames": 512,
+              "safety_upshifts": 4
+            },
+            "metadata": {
+              "order": [
+                "candidate",
+                "reference"
+              ],
+              "load_average_before": [
+                8.5244140625,
+                7.623046875,
+                6.57080078125
+              ],
+              "candidate_command": [
+                "/private/tmp/fatstack-stable-island-final/host",
+                "benchmark",
+                "/private/tmp/fatstack-r3-vector-hermite/adaptive.dylib",
+                "48000",
+                "128",
+                "55",
+                "35",
+                "0",
+                "3",
+                "0",
+                "201613",
+                "1576"
+              ],
+              "candidate_stderr": "",
+              "reference_command": [
+                "/private/tmp/fatstack-stable-island-final/host",
+                "benchmark",
+                "/private/tmp/fatstack-r3-vector-hermite/fixed.dylib",
+                "48000",
+                "128",
+                "55",
+                "35",
+                "0",
+                "3",
+                "0",
+                "201613",
+                "1576"
+              ],
+              "reference_stderr": "",
+              "load_average_after": [
+                8.5244140625,
+                7.623046875,
+                6.57080078125
+              ]
+            },
+            "derived": {
+              "wall": {
+                "reference_seconds_per_iteration": 2.283748413705584e-05,
+                "candidate_seconds_per_iteration": 1.797565038071066e-05,
+                "speedup": 1.2704677523970052,
+                "reduction_percent": 21.288832549012803
+              },
+              "cpu": {
+                "reference_seconds_per_iteration": 2.2803934010152283e-05,
+                "candidate_seconds_per_iteration": 1.795177664974619e-05,
+                "speedup": 1.2702884207549838,
+                "reduction_percent": 21.277720582097448
+              }
+            }
+          },
+          {
+            "pair_index": 2,
+            "reference": {
+              "wall_seconds": 0.0343885,
+              "cpu_seconds": 0.034363000000000005,
+              "iterations": 1576,
+              "warmup_iterations": 64,
+              "checksum": -0.17436979041667655,
+              "actual_mode_frames": [
+                0,
+                0,
+                0,
+                814644
+              ],
+              "actual_switches": 0,
+              "replayed_frames": 0,
+              "safety_upshifts": 0
+            },
+            "candidate": {
+              "wall_seconds": 0.028127167,
+              "cpu_seconds": 0.028030000000000013,
+              "iterations": 1576,
+              "warmup_iterations": 64,
+              "checksum": -0.17436979041667655,
+              "actual_mode_frames": [
+                0,
+                0,
+                0,
+                814644
+              ],
+              "actual_switches": 8,
+              "replayed_frames": 512,
+              "safety_upshifts": 4
+            },
+            "metadata": {
+              "order": [
+                "reference",
+                "candidate"
+              ],
+              "load_average_before": [
+                8.5244140625,
+                7.623046875,
+                6.57080078125
+              ],
+              "reference_command": [
+                "/private/tmp/fatstack-stable-island-final/host",
+                "benchmark",
+                "/private/tmp/fatstack-r3-vector-hermite/fixed.dylib",
+                "48000",
+                "128",
+                "55",
+                "35",
+                "0",
+                "3",
+                "0",
+                "201613",
+                "1576"
+              ],
+              "reference_stderr": "",
+              "candidate_command": [
+                "/private/tmp/fatstack-stable-island-final/host",
+                "benchmark",
+                "/private/tmp/fatstack-r3-vector-hermite/adaptive.dylib",
+                "48000",
+                "128",
+                "55",
+                "35",
+                "0",
+                "3",
+                "0",
+                "201613",
+                "1576"
+              ],
+              "candidate_stderr": "",
+              "load_average_after": [
+                8.5244140625,
+                7.623046875,
+                6.57080078125
+              ]
+            },
+            "derived": {
+              "wall": {
+                "reference_seconds_per_iteration": 2.1820114213197972e-05,
+                "candidate_seconds_per_iteration": 1.784718718274112e-05,
+                "speedup": 1.2226080216326087,
+                "reduction_percent": 18.207636273754304
+              },
+              "cpu": {
+                "reference_seconds_per_iteration": 2.1803934010152286e-05,
+                "candidate_seconds_per_iteration": 1.7785532994923865e-05,
+                "speedup": 1.2259364966107738,
+                "reduction_percent": 18.429706370223762
+              }
+            }
+          }
+        ]
+      },
+      "cpu_ratios": [
+        0.8106615575340921,
+        0.7872227941790255,
+        0.8157029362977624
+      ]
+    },
+    {
+      "candidate": "guardband",
+      "workload": "silence_wake",
+      "block": 128,
+      "ceiling": "8x",
+      "baseline": "8x",
+      "controls": [
+        55,
+        35,
+        0
+      ],
+      "input_sha256": "08ec50c5a3cfae9b1642ad89d351eaeca95c3af598404ab3b73ccd46776952dc",
+      "timing": {
+        "schema": "dsp-lab-paired-timing-v1",
+        "pair_count": 3,
+        "normalization": "raw batch totals divided only by explicit iterations",
+        "filtering": "none",
+        "statistics": {
+          "wall": {
+            "reference_seconds_per_iteration": {
+              "count": 3,
+              "undefined_count": 0,
+              "minimum": 2.1667036802030456e-05,
+              "median": 2.1732233502538073e-05,
+              "maximum": 2.26014961928934e-05,
+              "mad": 6.519670050761766e-08
+            },
+            "candidate_seconds_per_iteration": {
+              "count": 3,
+              "undefined_count": 0,
+              "minimum": 1.7838118654822334e-05,
+              "median": 1.8089890228426395e-05,
+              "maximum": 1.8172747461928935e-05,
+              "mad": 8.285723350253942e-08
+            },
+            "speedup": {
+              "count": 3,
+              "undefined_count": 0,
+              "minimum": 1.2013468975277755,
+              "median": 1.2146480927333116,
+              "maximum": 1.2437027609745026,
+              "mad": 0.013301195205536187
+            },
+            "reduction_percent": {
+              "count": 3,
+              "undefined_count": 0,
+              "minimum": 16.76009635036497,
+              "median": 17.671628022754394,
+              "maximum": 19.594936074882508,
+              "mad": 0.9115316723894225
+            }
+          },
+          "cpu": {
+            "reference_seconds_per_iteration": {
+              "count": 3,
+              "undefined_count": 0,
+              "minimum": 2.1638959390862942e-05,
+              "median": 2.1721446700507622e-05,
+              "maximum": 2.258502538071067e-05,
+              "mad": 8.248730964468024e-08
+            },
+            "candidate_seconds_per_iteration": {
+              "count": 3,
+              "undefined_count": 0,
+              "minimum": 1.760977157360406e-05,
+              "median": 1.7800761421319793e-05,
+              "maximum": 1.81510152284264e-05,
+              "mad": 1.9098984771573232e-07
+            },
+            "speedup": {
+              "count": 3,
+              "undefined_count": 0,
+              "minimum": 1.2156198759535184,
+              "median": 1.2334882715382125,
+              "maximum": 1.2442844158568136,
+              "mad": 0.010796144318601097
+            },
+            "reduction_percent": {
+              "count": 3,
+              "undefined_count": 0,
+              "minimum": 17.73744245374308,
+              "median": 18.929103496626098,
+              "maximum": 19.632522335225065,
+              "mad": 0.7034188385989673
+            }
+          }
+        },
+        "pairs": [
+          {
+            "pair_index": 0,
+            "reference": {
+              "wall_seconds": 0.03425,
+              "cpu_seconds": 0.03423300000000001,
+              "iterations": 1576,
+              "warmup_iterations": 64,
+              "checksum": -0.17436392285162583,
+              "actual_mode_frames": [
+                0,
+                0,
+                0,
+                814644
+              ],
+              "actual_switches": 0,
+              "replayed_frames": 0,
+              "safety_upshifts": 0
+            },
+            "candidate": {
+              "wall_seconds": 0.028509667,
+              "cpu_seconds": 0.027753,
+              "iterations": 1576,
+              "warmup_iterations": 64,
+              "checksum": -0.17436392285162583,
+              "actual_mode_frames": [
+                0,
+                0,
+                0,
+                814644
+              ],
+              "actual_switches": 8,
+              "replayed_frames": 512,
+              "safety_upshifts": 4
+            },
+            "metadata": {
+              "order": [
+                "reference",
+                "candidate"
+              ],
+              "load_average_before": [
+                8.5244140625,
+                7.623046875,
+                6.57080078125
+              ],
+              "reference_command": [
+                "/private/tmp/fatstack-stable-island-final/host",
+                "benchmark",
+                "/private/tmp/fatstack-r3-guardband/fixed.dylib",
+                "48000",
+                "128",
+                "55",
+                "35",
+                "0",
+                "3",
+                "0",
+                "201613",
+                "1576"
+              ],
+              "reference_stderr": "",
+              "candidate_command": [
+                "/private/tmp/fatstack-stable-island-final/host",
+                "benchmark",
+                "/private/tmp/fatstack-r3-guardband/adaptive.dylib",
+                "48000",
+                "128",
+                "55",
+                "35",
+                "0",
+                "3",
+                "0",
+                "201613",
+                "1576"
+              ],
+              "candidate_stderr": "",
+              "load_average_after": [
+                8.5244140625,
+                7.623046875,
+                6.57080078125
+              ]
+            },
+            "derived": {
+              "wall": {
+                "reference_seconds_per_iteration": 2.1732233502538073e-05,
+                "candidate_seconds_per_iteration": 1.8089890228426395e-05,
+                "speedup": 1.2013468975277755,
+                "reduction_percent": 16.76009635036497
+              },
+              "cpu": {
+                "reference_seconds_per_iteration": 2.1721446700507622e-05,
+                "candidate_seconds_per_iteration": 1.760977157360406e-05,
+                "speedup": 1.2334882715382125,
+                "reduction_percent": 18.929103496626098
+              }
+            }
+          },
+          {
+            "pair_index": 1,
+            "reference": {
+              "wall_seconds": 0.03414725,
+              "cpu_seconds": 0.034102999999999994,
+              "iterations": 1576,
+              "warmup_iterations": 64,
+              "checksum": -0.17436392285162583,
+              "actual_mode_frames": [
+                0,
+                0,
+                0,
+                814644
+              ],
+              "actual_switches": 0,
+              "replayed_frames": 0,
+              "safety_upshifts": 0
+            },
+            "candidate": {
+              "wall_seconds": 0.028112875,
+              "cpu_seconds": 0.028053999999999996,
+              "iterations": 1576,
+              "warmup_iterations": 64,
+              "checksum": -0.17436392285162583,
+              "actual_mode_frames": [
+                0,
+                0,
+                0,
+                814644
+              ],
+              "actual_switches": 8,
+              "replayed_frames": 512,
+              "safety_upshifts": 4
+            },
+            "metadata": {
+              "order": [
+                "candidate",
+                "reference"
+              ],
+              "load_average_before": [
+                8.5244140625,
+                7.623046875,
+                6.57080078125
+              ],
+              "candidate_command": [
+                "/private/tmp/fatstack-stable-island-final/host",
+                "benchmark",
+                "/private/tmp/fatstack-r3-guardband/adaptive.dylib",
+                "48000",
+                "128",
+                "55",
+                "35",
+                "0",
+                "3",
+                "0",
+                "201613",
+                "1576"
+              ],
+              "candidate_stderr": "",
+              "reference_command": [
+                "/private/tmp/fatstack-stable-island-final/host",
+                "benchmark",
+                "/private/tmp/fatstack-r3-guardband/fixed.dylib",
+                "48000",
+                "128",
+                "55",
+                "35",
+                "0",
+                "3",
+                "0",
+                "201613",
+                "1576"
+              ],
+              "reference_stderr": "",
+              "load_average_after": [
+                8.5244140625,
+                7.623046875,
+                6.57080078125
+              ]
+            },
+            "derived": {
+              "wall": {
+                "reference_seconds_per_iteration": 2.1667036802030456e-05,
+                "candidate_seconds_per_iteration": 1.7838118654822334e-05,
+                "speedup": 1.2146480927333116,
+                "reduction_percent": 17.671628022754394
+              },
+              "cpu": {
+                "reference_seconds_per_iteration": 2.1638959390862942e-05,
+                "candidate_seconds_per_iteration": 1.7800761421319793e-05,
+                "speedup": 1.2156198759535184,
+                "reduction_percent": 17.73744245374308
+              }
+            }
+          },
+          {
+            "pair_index": 2,
+            "reference": {
+              "wall_seconds": 0.035619958,
+              "cpu_seconds": 0.035594000000000015,
+              "iterations": 1576,
+              "warmup_iterations": 64,
+              "checksum": -0.17436392285162583,
+              "actual_mode_frames": [
+                0,
+                0,
+                0,
+                814644
+              ],
+              "actual_switches": 0,
+              "replayed_frames": 0,
+              "safety_upshifts": 0
+            },
+            "candidate": {
+              "wall_seconds": 0.02864025,
+              "cpu_seconds": 0.028606000000000006,
+              "iterations": 1576,
+              "warmup_iterations": 64,
+              "checksum": -0.17436392285162583,
+              "actual_mode_frames": [
+                0,
+                0,
+                0,
+                814644
+              ],
+              "actual_switches": 8,
+              "replayed_frames": 512,
+              "safety_upshifts": 4
+            },
+            "metadata": {
+              "order": [
+                "reference",
+                "candidate"
+              ],
+              "load_average_before": [
+                8.5244140625,
+                7.623046875,
+                6.57080078125
+              ],
+              "reference_command": [
+                "/private/tmp/fatstack-stable-island-final/host",
+                "benchmark",
+                "/private/tmp/fatstack-r3-guardband/fixed.dylib",
+                "48000",
+                "128",
+                "55",
+                "35",
+                "0",
+                "3",
+                "0",
+                "201613",
+                "1576"
+              ],
+              "reference_stderr": "",
+              "candidate_command": [
+                "/private/tmp/fatstack-stable-island-final/host",
+                "benchmark",
+                "/private/tmp/fatstack-r3-guardband/adaptive.dylib",
+                "48000",
+                "128",
+                "55",
+                "35",
+                "0",
+                "3",
+                "0",
+                "201613",
+                "1576"
+              ],
+              "candidate_stderr": "",
+              "load_average_after": [
+                8.5244140625,
+                7.623046875,
+                6.57080078125
+              ]
+            },
+            "derived": {
+              "wall": {
+                "reference_seconds_per_iteration": 2.26014961928934e-05,
+                "candidate_seconds_per_iteration": 1.8172747461928935e-05,
+                "speedup": 1.2437027609745026,
+                "reduction_percent": 19.594936074882508
+              },
+              "cpu": {
+                "reference_seconds_per_iteration": 2.258502538071067e-05,
+                "candidate_seconds_per_iteration": 1.81510152284264e-05,
+                "speedup": 1.2442844158568136,
+                "reduction_percent": 19.632522335225065
+              }
+            }
+          }
+        ]
+      },
+      "cpu_ratios": [
+        0.810708965033739,
+        0.8226255754625693,
+        0.8036747766477494
+      ]
+    },
+    {
+      "candidate": "uniform",
+      "workload": "mono_hot",
+      "block": 128,
+      "ceiling": "8x",
+      "baseline": "8x",
+      "controls": [
+        65,
+        60,
+        0
+      ],
+      "input_sha256": "3ec8b0b1b3590867b49d9117c4900e97c252dfda86bfeac5bf677fbd8055f0aa",
+      "timing": {
+        "schema": "dsp-lab-paired-timing-v1",
+        "pair_count": 3,
+        "normalization": "raw batch totals divided only by explicit iterations",
+        "filtering": "none",
+        "statistics": {
+          "wall": {
+            "reference_seconds_per_iteration": {
+              "count": 3,
+              "undefined_count": 0,
+              "minimum": 2.2438202486678508e-05,
+              "median": 2.3361603907637658e-05,
+              "maximum": 2.3519538188277086e-05,
+              "mad": 1.5793428063942734e-07
+            },
+            "candidate_seconds_per_iteration": {
+              "count": 3,
+              "undefined_count": 0,
+              "minimum": 2.1890616341030197e-05,
+              "median": 2.288469626998224e-05,
+              "maximum": 2.3025014209591475e-05,
+              "mad": 1.403179396092362e-07
+            },
+            "speedup": {
+              "count": 3,
+              "undefined_count": 0,
+              "minimum": 0.9745141645702646,
+              "median": 1.0208395878201355,
+              "maximum": 1.0744118768457769,
+              "mad": 0.04632542324987088
+            },
+            "reduction_percent": {
+              "count": 3,
+              "undefined_count": 0,
+              "minimum": -2.6152349915790074,
+              "median": 2.041416503511151,
+              "maximum": 6.925824113582291,
+              "mad": 4.656651495090158
+            }
+          },
+          "cpu": {
+            "reference_seconds_per_iteration": {
+              "count": 3,
+              "undefined_count": 0,
+              "minimum": 2.241740674955596e-05,
+              "median": 2.332859680284192e-05,
+              "maximum": 2.3511545293072824e-05,
+              "mad": 1.8294849023090532e-07
+            },
+            "candidate_seconds_per_iteration": {
+              "count": 3,
+              "undefined_count": 0,
+              "minimum": 2.190586145648313e-05,
+              "median": 2.287744227353464e-05,
+              "maximum": 2.3017761989342802e-05,
+              "mad": 1.4031971580816155e-07
+            },
+            "speedup": {
+              "count": 3,
+              "undefined_count": 0,
+              "minimum": 0.9739177405664025,
+              "median": 1.0197204968944098,
+              "maximum": 1.0732992783588744,
+              "mad": 0.045802756328007344
+            },
+            "reduction_percent": {
+              "count": 3,
+              "undefined_count": 0,
+              "minimum": -2.6780762221693344,
+              "median": 1.9339119841632169,
+              "maximum": 6.829341995920501,
+              "mad": 4.611988206332551
+            }
+          }
+        },
+        "pairs": [
+          {
+            "pair_index": 0,
+            "reference": {
+              "wall_seconds": 0.012632708,
+              "cpu_seconds": 0.012621000000000007,
+              "iterations": 563,
+              "warmup_iterations": 64,
+              "checksum": 0.1758390226532356,
+              "actual_mode_frames": [
+                0,
+                0,
+                0,
+                296244
+              ],
+              "actual_switches": 0,
+              "replayed_frames": 0,
+              "safety_upshifts": 0
+            },
+            "candidate": {
+              "wall_seconds": 0.012963083,
+              "cpu_seconds": 0.012958999999999998,
+              "iterations": 563,
+              "warmup_iterations": 64,
+              "checksum": 0.1758390226532356,
+              "actual_mode_frames": [
+                0,
+                0,
+                0,
+                296244
+              ],
+              "actual_switches": 0,
+              "replayed_frames": 0,
+              "safety_upshifts": 0
+            },
+            "metadata": {
+              "order": [
+                "reference",
+                "candidate"
+              ],
+              "load_average_before": [
+                8.5244140625,
+                7.623046875,
+                6.57080078125
+              ],
+              "reference_command": [
+                "/private/tmp/fatstack-stable-island-final/host",
+                "benchmark",
+                "/private/tmp/fatstack-r3-004/fixed.dylib",
+                "48000",
+                "128",
+                "65",
+                "60",
+                "0",
+                "3",
+                "0",
+                "72013",
+                "563"
+              ],
+              "reference_stderr": "",
+              "candidate_command": [
+                "/private/tmp/fatstack-stable-island-final/host",
+                "benchmark",
+                "/private/tmp/fatstack-r3-004/adaptive.dylib",
+                "48000",
+                "128",
+                "65",
+                "60",
+                "0",
+                "3",
+                "0",
+                "72013",
+                "563"
+              ],
+              "candidate_stderr": "",
+              "load_average_after": [
+                8.5244140625,
+                7.623046875,
+                6.57080078125
+              ]
+            },
+            "derived": {
+              "wall": {
+                "reference_seconds_per_iteration": 2.2438202486678508e-05,
+                "candidate_seconds_per_iteration": 2.3025014209591475e-05,
+                "speedup": 0.9745141645702646,
+                "reduction_percent": -2.6152349915790074
+              },
+              "cpu": {
+                "reference_seconds_per_iteration": 2.241740674955596e-05,
+                "candidate_seconds_per_iteration": 2.3017761989342802e-05,
+                "speedup": 0.9739177405664025,
+                "reduction_percent": -2.6780762221693344
+              }
+            }
+          },
+          {
+            "pair_index": 1,
+            "reference": {
+              "wall_seconds": 0.0132415,
+              "cpu_seconds": 0.013236999999999999,
+              "iterations": 563,
+              "warmup_iterations": 64,
+              "checksum": 0.1758390226532356,
+              "actual_mode_frames": [
+                0,
+                0,
+                0,
+                296244
+              ],
+              "actual_switches": 0,
+              "replayed_frames": 0,
+              "safety_upshifts": 0
+            },
+            "candidate": {
+              "wall_seconds": 0.012324417,
+              "cpu_seconds": 0.012333000000000004,
+              "iterations": 563,
+              "warmup_iterations": 64,
+              "checksum": 0.1758390226532356,
+              "actual_mode_frames": [
+                0,
+                0,
+                0,
+                296244
+              ],
+              "actual_switches": 0,
+              "replayed_frames": 0,
+              "safety_upshifts": 0
+            },
+            "metadata": {
+              "order": [
+                "candidate",
+                "reference"
+              ],
+              "load_average_before": [
+                8.5244140625,
+                7.623046875,
+                6.57080078125
+              ],
+              "candidate_command": [
+                "/private/tmp/fatstack-stable-island-final/host",
+                "benchmark",
+                "/private/tmp/fatstack-r3-004/adaptive.dylib",
+                "48000",
+                "128",
+                "65",
+                "60",
+                "0",
+                "3",
+                "0",
+                "72013",
+                "563"
+              ],
+              "candidate_stderr": "",
+              "reference_command": [
+                "/private/tmp/fatstack-stable-island-final/host",
+                "benchmark",
+                "/private/tmp/fatstack-r3-004/fixed.dylib",
+                "48000",
+                "128",
+                "65",
+                "60",
+                "0",
+                "3",
+                "0",
+                "72013",
+                "563"
+              ],
+              "reference_stderr": "",
+              "load_average_after": [
+                8.5244140625,
+                7.623046875,
+                6.57080078125
+              ]
+            },
+            "derived": {
+              "wall": {
+                "reference_seconds_per_iteration": 2.3519538188277086e-05,
+                "candidate_seconds_per_iteration": 2.1890616341030197e-05,
+                "speedup": 1.0744118768457769,
+                "reduction_percent": 6.925824113582291
+              },
+              "cpu": {
+                "reference_seconds_per_iteration": 2.3511545293072824e-05,
+                "candidate_seconds_per_iteration": 2.190586145648313e-05,
+                "speedup": 1.0732992783588744,
+                "reduction_percent": 6.829341995920501
+              }
+            }
+          },
+          {
+            "pair_index": 2,
+            "reference": {
+              "wall_seconds": 0.013152583,
+              "cpu_seconds": 0.013134,
+              "iterations": 563,
+              "warmup_iterations": 64,
+              "checksum": 0.1758390226532356,
+              "actual_mode_frames": [
+                0,
+                0,
+                0,
+                296244
+              ],
+              "actual_switches": 0,
+              "replayed_frames": 0,
+              "safety_upshifts": 0
+            },
+            "candidate": {
+              "wall_seconds": 0.012884084,
+              "cpu_seconds": 0.012880000000000003,
+              "iterations": 563,
+              "warmup_iterations": 64,
+              "checksum": 0.1758390226532356,
+              "actual_mode_frames": [
+                0,
+                0,
+                0,
+                296244
+              ],
+              "actual_switches": 0,
+              "replayed_frames": 0,
+              "safety_upshifts": 0
+            },
+            "metadata": {
+              "order": [
+                "reference",
+                "candidate"
+              ],
+              "load_average_before": [
+                8.5244140625,
+                7.623046875,
+                6.57080078125
+              ],
+              "reference_command": [
+                "/private/tmp/fatstack-stable-island-final/host",
+                "benchmark",
+                "/private/tmp/fatstack-r3-004/fixed.dylib",
+                "48000",
+                "128",
+                "65",
+                "60",
+                "0",
+                "3",
+                "0",
+                "72013",
+                "563"
+              ],
+              "reference_stderr": "",
+              "candidate_command": [
+                "/private/tmp/fatstack-stable-island-final/host",
+                "benchmark",
+                "/private/tmp/fatstack-r3-004/adaptive.dylib",
+                "48000",
+                "128",
+                "65",
+                "60",
+                "0",
+                "3",
+                "0",
+                "72013",
+                "563"
+              ],
+              "candidate_stderr": "",
+              "load_average_after": [
+                8.5244140625,
+                7.623046875,
+                6.57080078125
+              ]
+            },
+            "derived": {
+              "wall": {
+                "reference_seconds_per_iteration": 2.3361603907637658e-05,
+                "candidate_seconds_per_iteration": 2.288469626998224e-05,
+                "speedup": 1.0208395878201355,
+                "reduction_percent": 2.041416503511151
+              },
+              "cpu": {
+                "reference_seconds_per_iteration": 2.332859680284192e-05,
+                "candidate_seconds_per_iteration": 2.287744227353464e-05,
+                "speedup": 1.0197204968944098,
+                "reduction_percent": 1.9339119841632169
+              }
+            }
+          }
+        ]
+      },
+      "cpu_ratios": [
+        1.0267807622216933,
+        0.9317065800407951,
+        0.9806608801583678
+      ]
+    },
+    {
+      "candidate": "hermite",
+      "workload": "mono_hot",
+      "block": 128,
+      "ceiling": "8x",
+      "baseline": "8x",
+      "controls": [
+        65,
+        60,
+        0
+      ],
+      "input_sha256": "3ec8b0b1b3590867b49d9117c4900e97c252dfda86bfeac5bf677fbd8055f0aa",
+      "timing": {
+        "schema": "dsp-lab-paired-timing-v1",
+        "pair_count": 3,
+        "normalization": "raw batch totals divided only by explicit iterations",
+        "filtering": "none",
+        "statistics": {
+          "wall": {
+            "reference_seconds_per_iteration": {
+              "count": 3,
+              "undefined_count": 0,
+              "minimum": 2.220766785079929e-05,
+              "median": 2.250014920071048e-05,
+              "maximum": 2.28637513321492e-05,
+              "mad": 2.9248134991118993e-07
+            },
+            "candidate_seconds_per_iteration": {
+              "count": 3,
+              "undefined_count": 0,
+              "minimum": 2.190778507992895e-05,
+              "median": 2.248238543516874e-05,
+              "maximum": 2.261634103019538e-05,
+              "mad": 1.339555950266416e-07
+            },
+            "speedup": {
+              "count": 3,
+              "undefined_count": 0,
+              "minimum": 0.9819301814183619,
+              "median": 1.000790119251045,
+              "maximum": 1.0436359152115322,
+              "mad": 0.01885993783268325
+            },
+            "reduction_percent": {
+              "count": 3,
+              "undefined_count": 0,
+              "minimum": -1.8402345628623973,
+              "median": 0.07894954554870104,
+              "maximum": 4.181143497987783,
+              "mad": 1.9191841084110983
+            }
+          },
+          "cpu": {
+            "reference_seconds_per_iteration": {
+              "count": 3,
+              "undefined_count": 0,
+              "minimum": 2.21936056838366e-05,
+              "median": 2.2497335701598584e-05,
+              "maximum": 2.2817051509769088e-05,
+              "mad": 3.037300177619833e-07
+            },
+            "candidate_seconds_per_iteration": {
+              "count": 3,
+              "undefined_count": 0,
+              "minimum": 2.191296625222025e-05,
+              "median": 2.2493783303730008e-05,
+              "maximum": 2.258614564831262e-05,
+              "mad": 9.236234458261377e-08
+            },
+            "speedup": {
+              "count": 3,
+              "undefined_count": 0,
+              "minimum": 0.982620320855615,
+              "median": 1.0001579279848396,
+              "maximum": 1.0412580043770767,
+              "mad": 0.017537607129224586
+            },
+            "reduction_percent": {
+              "count": 3,
+              "undefined_count": 0,
+              "minimum": -1.7687074829931815,
+              "median": 0.015790304752949513,
+              "maximum": 3.9623229020706474,
+              "mad": 1.784497787746131
+            }
+          }
+        },
+        "pairs": [
+          {
+            "pair_index": 0,
+            "reference": {
+              "wall_seconds": 0.012502917,
+              "cpu_seconds": 0.012495000000000006,
+              "iterations": 563,
+              "warmup_iterations": 64,
+              "checksum": 0.1758390226532356,
+              "actual_mode_frames": [
+                0,
+                0,
+                0,
+                296244
+              ],
+              "actual_switches": 0,
+              "replayed_frames": 0,
+              "safety_upshifts": 0
+            },
+            "candidate": {
+              "wall_seconds": 0.012733,
+              "cpu_seconds": 0.012716000000000005,
+              "iterations": 563,
+              "warmup_iterations": 64,
+              "checksum": 0.1758390226532356,
+              "actual_mode_frames": [
+                0,
+                0,
+                0,
+                296244
+              ],
+              "actual_switches": 0,
+              "replayed_frames": 0,
+              "safety_upshifts": 0
+            },
+            "metadata": {
+              "order": [
+                "reference",
+                "candidate"
+              ],
+              "load_average_before": [
+                8.5244140625,
+                7.623046875,
+                6.57080078125
+              ],
+              "reference_command": [
+                "/private/tmp/fatstack-stable-island-final/host",
+                "benchmark",
+                "/private/tmp/fatstack-r3-vector-hermite/fixed.dylib",
+                "48000",
+                "128",
+                "65",
+                "60",
+                "0",
+                "3",
+                "0",
+                "72013",
+                "563"
+              ],
+              "reference_stderr": "",
+              "candidate_command": [
+                "/private/tmp/fatstack-stable-island-final/host",
+                "benchmark",
+                "/private/tmp/fatstack-r3-vector-hermite/adaptive.dylib",
+                "48000",
+                "128",
+                "65",
+                "60",
+                "0",
+                "3",
+                "0",
+                "72013",
+                "563"
+              ],
+              "candidate_stderr": "",
+              "load_average_after": [
+                8.5244140625,
+                7.623046875,
+                6.57080078125
+              ]
+            },
+            "derived": {
+              "wall": {
+                "reference_seconds_per_iteration": 2.220766785079929e-05,
+                "candidate_seconds_per_iteration": 2.261634103019538e-05,
+                "speedup": 0.9819301814183619,
+                "reduction_percent": -1.8402345628623973
+              },
+              "cpu": {
+                "reference_seconds_per_iteration": 2.21936056838366e-05,
+                "candidate_seconds_per_iteration": 2.258614564831262e-05,
+                "speedup": 0.982620320855615,
+                "reduction_percent": -1.7687074829931815
+              }
+            }
+          },
+          {
+            "pair_index": 1,
+            "reference": {
+              "wall_seconds": 0.012872292,
+              "cpu_seconds": 0.012845999999999996,
+              "iterations": 563,
+              "warmup_iterations": 64,
+              "checksum": 0.1758390226532356,
+              "actual_mode_frames": [
+                0,
+                0,
+                0,
+                296244
+              ],
+              "actual_switches": 0,
+              "replayed_frames": 0,
+              "safety_upshifts": 0
+            },
+            "candidate": {
+              "wall_seconds": 0.012334083,
+              "cpu_seconds": 0.012337,
+              "iterations": 563,
+              "warmup_iterations": 64,
+              "checksum": 0.1758390226532356,
+              "actual_mode_frames": [
+                0,
+                0,
+                0,
+                296244
+              ],
+              "actual_switches": 0,
+              "replayed_frames": 0,
+              "safety_upshifts": 0
+            },
+            "metadata": {
+              "order": [
+                "candidate",
+                "reference"
+              ],
+              "load_average_before": [
+                8.5244140625,
+                7.623046875,
+                6.57080078125
+              ],
+              "candidate_command": [
+                "/private/tmp/fatstack-stable-island-final/host",
+                "benchmark",
+                "/private/tmp/fatstack-r3-vector-hermite/adaptive.dylib",
+                "48000",
+                "128",
+                "65",
+                "60",
+                "0",
+                "3",
+                "0",
+                "72013",
+                "563"
+              ],
+              "candidate_stderr": "",
+              "reference_command": [
+                "/private/tmp/fatstack-stable-island-final/host",
+                "benchmark",
+                "/private/tmp/fatstack-r3-vector-hermite/fixed.dylib",
+                "48000",
+                "128",
+                "65",
+                "60",
+                "0",
+                "3",
+                "0",
+                "72013",
+                "563"
+              ],
+              "reference_stderr": "",
+              "load_average_after": [
+                8.5244140625,
+                7.623046875,
+                6.57080078125
+              ]
+            },
+            "derived": {
+              "wall": {
+                "reference_seconds_per_iteration": 2.28637513321492e-05,
+                "candidate_seconds_per_iteration": 2.190778507992895e-05,
+                "speedup": 1.0436359152115322,
+                "reduction_percent": 4.181143497987783
+              },
+              "cpu": {
+                "reference_seconds_per_iteration": 2.2817051509769088e-05,
+                "candidate_seconds_per_iteration": 2.191296625222025e-05,
+                "speedup": 1.0412580043770767,
+                "reduction_percent": 3.9623229020706474
+              }
+            }
+          },
+          {
+            "pair_index": 2,
+            "reference": {
+              "wall_seconds": 0.012667584,
+              "cpu_seconds": 0.012666000000000004,
+              "iterations": 563,
+              "warmup_iterations": 64,
+              "checksum": 0.1758390226532356,
+              "actual_mode_frames": [
+                0,
+                0,
+                0,
+                296244
+              ],
+              "actual_switches": 0,
+              "replayed_frames": 0,
+              "safety_upshifts": 0
+            },
+            "candidate": {
+              "wall_seconds": 0.012657583,
+              "cpu_seconds": 0.012663999999999995,
+              "iterations": 563,
+              "warmup_iterations": 64,
+              "checksum": 0.1758390226532356,
+              "actual_mode_frames": [
+                0,
+                0,
+                0,
+                296244
+              ],
+              "actual_switches": 0,
+              "replayed_frames": 0,
+              "safety_upshifts": 0
+            },
+            "metadata": {
+              "order": [
+                "reference",
+                "candidate"
+              ],
+              "load_average_before": [
+                8.5244140625,
+                7.623046875,
+                6.57080078125
+              ],
+              "reference_command": [
+                "/private/tmp/fatstack-stable-island-final/host",
+                "benchmark",
+                "/private/tmp/fatstack-r3-vector-hermite/fixed.dylib",
+                "48000",
+                "128",
+                "65",
+                "60",
+                "0",
+                "3",
+                "0",
+                "72013",
+                "563"
+              ],
+              "reference_stderr": "",
+              "candidate_command": [
+                "/private/tmp/fatstack-stable-island-final/host",
+                "benchmark",
+                "/private/tmp/fatstack-r3-vector-hermite/adaptive.dylib",
+                "48000",
+                "128",
+                "65",
+                "60",
+                "0",
+                "3",
+                "0",
+                "72013",
+                "563"
+              ],
+              "candidate_stderr": "",
+              "load_average_after": [
+                8.24169921875,
+                7.5791015625,
+                6.5615234375
+              ]
+            },
+            "derived": {
+              "wall": {
+                "reference_seconds_per_iteration": 2.250014920071048e-05,
+                "candidate_seconds_per_iteration": 2.248238543516874e-05,
+                "speedup": 1.000790119251045,
+                "reduction_percent": 0.07894954554870104
+              },
+              "cpu": {
+                "reference_seconds_per_iteration": 2.2497335701598584e-05,
+                "candidate_seconds_per_iteration": 2.2493783303730008e-05,
+                "speedup": 1.0001579279848396,
+                "reduction_percent": 0.015790304752949513
+              }
+            }
+          }
+        ]
+      },
+      "cpu_ratios": [
+        1.0176870748299318,
+        0.9603767709792935,
+        0.9998420969524705
+      ]
+    },
+    {
+      "candidate": "guardband",
+      "workload": "mono_hot",
+      "block": 128,
+      "ceiling": "8x",
+      "baseline": "8x",
+      "controls": [
+        65,
+        60,
+        0
+      ],
+      "input_sha256": "3ec8b0b1b3590867b49d9117c4900e97c252dfda86bfeac5bf677fbd8055f0aa",
+      "timing": {
+        "schema": "dsp-lab-paired-timing-v1",
+        "pair_count": 3,
+        "normalization": "raw batch totals divided only by explicit iterations",
+        "filtering": "none",
+        "statistics": {
+          "wall": {
+            "reference_seconds_per_iteration": {
+              "count": 3,
+              "undefined_count": 0,
+              "minimum": 2.1581852575488455e-05,
+              "median": 2.24598134991119e-05,
+              "maximum": 2.289801776198934e-05,
+              "mad": 4.3820426287744047e-07
+            },
+            "candidate_seconds_per_iteration": {
+              "count": 3,
+              "undefined_count": 0,
+              "minimum": 2.220100710479574e-05,
+              "median": 2.2422440497335703e-05,
+              "maximum": 2.2759325044404973e-05,
+              "mad": 2.21433392539965e-07
+            },
+            "speedup": {
+              "count": 3,
+              "undefined_count": 0,
+              "minimum": 0.9721114215051291,
+              "median": 1.001666767798119,
+              "maximum": 1.0060938853552892,
+              "mad": 0.004427117557170179
+            },
+            "reduction_percent": {
+              "count": 3,
+              "undefined_count": 0,
+              "minimum": -2.8688664568605526,
+              "median": 0.16639943059935103,
+              "maximum": 0.6056974844984131,
+              "mad": 0.43929805389906207
+            }
+          },
+          "cpu": {
+            "reference_seconds_per_iteration": {
+              "count": 3,
+              "undefined_count": 0,
+              "minimum": 2.154884547069271e-05,
+              "median": 2.2444049733570175e-05,
+              "maximum": 2.2895204262877453e-05,
+              "mad": 4.5115452930727786e-07
+            },
+            "candidate_seconds_per_iteration": {
+              "count": 3,
+              "undefined_count": 0,
+              "minimum": 2.2111900532859683e-05,
+              "median": 2.242451154529308e-05,
+              "maximum": 2.272113676731795e-05,
+              "mad": 2.9662522202486725e-07
+            },
+            "speedup": {
+              "count": 3,
+              "undefined_count": 0,
+              "minimum": 0.9745361073178564,
+              "median": 1.000871287128713,
+              "maximum": 1.0076610381488431,
+              "mad": 0.006789751020130019
+            },
+            "reduction_percent": {
+              "count": 3,
+              "undefined_count": 0,
+              "minimum": -2.612924497197544,
+              "median": 0.08705286483067232,
+              "maximum": 0.7602792862684282,
+              "mad": 0.6732264214377559
+            }
+          }
+        },
+        "pairs": [
+          {
+            "pair_index": 0,
+            "reference": {
+              "wall_seconds": 0.012891584,
+              "cpu_seconds": 0.012890000000000006,
+              "iterations": 563,
+              "warmup_iterations": 64,
+              "checksum": 0.17560580024655792,
+              "actual_mode_frames": [
+                0,
+                0,
+                0,
+                296244
+              ],
+              "actual_switches": 0,
+              "replayed_frames": 0,
+              "safety_upshifts": 0
+            },
+            "candidate": {
+              "wall_seconds": 0.0128135,
+              "cpu_seconds": 0.012792000000000005,
+              "iterations": 563,
+              "warmup_iterations": 64,
+              "checksum": 0.17560580024655792,
+              "actual_mode_frames": [
+                0,
+                0,
+                0,
+                296244
+              ],
+              "actual_switches": 0,
+              "replayed_frames": 0,
+              "safety_upshifts": 0
+            },
+            "metadata": {
+              "order": [
+                "reference",
+                "candidate"
+              ],
+              "load_average_before": [
+                8.24169921875,
+                7.5791015625,
+                6.5615234375
+              ],
+              "reference_command": [
+                "/private/tmp/fatstack-stable-island-final/host",
+                "benchmark",
+                "/private/tmp/fatstack-r3-guardband/fixed.dylib",
+                "48000",
+                "128",
+                "65",
+                "60",
+                "0",
+                "3",
+                "0",
+                "72013",
+                "563"
+              ],
+              "reference_stderr": "",
+              "candidate_command": [
+                "/private/tmp/fatstack-stable-island-final/host",
+                "benchmark",
+                "/private/tmp/fatstack-r3-guardband/adaptive.dylib",
+                "48000",
+                "128",
+                "65",
+                "60",
+                "0",
+                "3",
+                "0",
+                "72013",
+                "563"
+              ],
+              "candidate_stderr": "",
+              "load_average_after": [
+                8.24169921875,
+                7.5791015625,
+                6.5615234375
+              ]
+            },
+            "derived": {
+              "wall": {
+                "reference_seconds_per_iteration": 2.289801776198934e-05,
+                "candidate_seconds_per_iteration": 2.2759325044404973e-05,
+                "speedup": 1.0060938853552892,
+                "reduction_percent": 0.6056974844984131
+              },
+              "cpu": {
+                "reference_seconds_per_iteration": 2.2895204262877453e-05,
+                "candidate_seconds_per_iteration": 2.272113676731795e-05,
+                "speedup": 1.0076610381488431,
+                "reduction_percent": 0.7602792862684282
+              }
+            }
+          },
+          {
+            "pair_index": 1,
+            "reference": {
+              "wall_seconds": 0.012150583,
+              "cpu_seconds": 0.012131999999999997,
+              "iterations": 563,
+              "warmup_iterations": 64,
+              "checksum": 0.17560580024655792,
+              "actual_mode_frames": [
+                0,
+                0,
+                0,
+                296244
+              ],
+              "actual_switches": 0,
+              "replayed_frames": 0,
+              "safety_upshifts": 0
+            },
+            "candidate": {
+              "wall_seconds": 0.012499167,
+              "cpu_seconds": 0.012449000000000002,
+              "iterations": 563,
+              "warmup_iterations": 64,
+              "checksum": 0.17560580024655792,
+              "actual_mode_frames": [
+                0,
+                0,
+                0,
+                296244
+              ],
+              "actual_switches": 0,
+              "replayed_frames": 0,
+              "safety_upshifts": 0
+            },
+            "metadata": {
+              "order": [
+                "candidate",
+                "reference"
+              ],
+              "load_average_before": [
+                8.24169921875,
+                7.5791015625,
+                6.5615234375
+              ],
+              "candidate_command": [
+                "/private/tmp/fatstack-stable-island-final/host",
+                "benchmark",
+                "/private/tmp/fatstack-r3-guardband/adaptive.dylib",
+                "48000",
+                "128",
+                "65",
+                "60",
+                "0",
+                "3",
+                "0",
+                "72013",
+                "563"
+              ],
+              "candidate_stderr": "",
+              "reference_command": [
+                "/private/tmp/fatstack-stable-island-final/host",
+                "benchmark",
+                "/private/tmp/fatstack-r3-guardband/fixed.dylib",
+                "48000",
+                "128",
+                "65",
+                "60",
+                "0",
+                "3",
+                "0",
+                "72013",
+                "563"
+              ],
+              "reference_stderr": "",
+              "load_average_after": [
+                8.24169921875,
+                7.5791015625,
+                6.5615234375
+              ]
+            },
+            "derived": {
+              "wall": {
+                "reference_seconds_per_iteration": 2.1581852575488455e-05,
+                "candidate_seconds_per_iteration": 2.220100710479574e-05,
+                "speedup": 0.9721114215051291,
+                "reduction_percent": -2.8688664568605526
+              },
+              "cpu": {
+                "reference_seconds_per_iteration": 2.154884547069271e-05,
+                "candidate_seconds_per_iteration": 2.2111900532859683e-05,
+                "speedup": 0.9745361073178564,
+                "reduction_percent": -2.612924497197544
+              }
+            }
+          },
+          {
+            "pair_index": 2,
+            "reference": {
+              "wall_seconds": 0.012644875,
+              "cpu_seconds": 0.012636000000000008,
+              "iterations": 563,
+              "warmup_iterations": 64,
+              "checksum": 0.17560580024655792,
+              "actual_mode_frames": [
+                0,
+                0,
+                0,
+                296244
+              ],
+              "actual_switches": 0,
+              "replayed_frames": 0,
+              "safety_upshifts": 0
+            },
+            "candidate": {
+              "wall_seconds": 0.012623834,
+              "cpu_seconds": 0.012625000000000004,
+              "iterations": 563,
+              "warmup_iterations": 64,
+              "checksum": 0.17560580024655792,
+              "actual_mode_frames": [
+                0,
+                0,
+                0,
+                296244
+              ],
+              "actual_switches": 0,
+              "replayed_frames": 0,
+              "safety_upshifts": 0
+            },
+            "metadata": {
+              "order": [
+                "reference",
+                "candidate"
+              ],
+              "load_average_before": [
+                8.24169921875,
+                7.5791015625,
+                6.5615234375
+              ],
+              "reference_command": [
+                "/private/tmp/fatstack-stable-island-final/host",
+                "benchmark",
+                "/private/tmp/fatstack-r3-guardband/fixed.dylib",
+                "48000",
+                "128",
+                "65",
+                "60",
+                "0",
+                "3",
+                "0",
+                "72013",
+                "563"
+              ],
+              "reference_stderr": "",
+              "candidate_command": [
+                "/private/tmp/fatstack-stable-island-final/host",
+                "benchmark",
+                "/private/tmp/fatstack-r3-guardband/adaptive.dylib",
+                "48000",
+                "128",
+                "65",
+                "60",
+                "0",
+                "3",
+                "0",
+                "72013",
+                "563"
+              ],
+              "candidate_stderr": "",
+              "load_average_after": [
+                8.24169921875,
+                7.5791015625,
+                6.5615234375
+              ]
+            },
+            "derived": {
+              "wall": {
+                "reference_seconds_per_iteration": 2.24598134991119e-05,
+                "candidate_seconds_per_iteration": 2.2422440497335703e-05,
+                "speedup": 1.001666767798119,
+                "reduction_percent": 0.16639943059935103
+              },
+              "cpu": {
+                "reference_seconds_per_iteration": 2.2444049733570175e-05,
+                "candidate_seconds_per_iteration": 2.242451154529308e-05,
+                "speedup": 1.000871287128713,
+                "reduction_percent": 0.08705286483067232
+              }
+            }
+          }
+        ]
+      },
+      "cpu_ratios": [
+        0.9923972071373157,
+        1.0261292449719754,
+        0.9991294713516933
+      ]
+    }
+  ]
+}

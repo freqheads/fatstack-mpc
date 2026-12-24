@@ -1,0 +1,97 @@
+--- /dev/null
++++ b/src/dsp_lab/phase_residual_bound.py
+@@ -0,0 +1,55 @@
++"""Explicit-input real-arithmetic nonlinear multirate difference envelope.
++Arrays have time axis first; mono inputs only. Outputs include complete FIR tails.
++No state is hidden; callers supply complete history and knee/gain timelines.
++Coefficients must be finite; knees in (0,1]; input and gains must be finite.
++This is a research Float64 envelope, not a floating-point rounding theorem.
++"""
++import numpy as np
++
++def residual_bound(envelope, knee):
++    e, k = np.broadcast_arrays(np.asarray(envelope), np.asarray(knee))
++    a = np.maximum(e-k, 0.)
++    w = 1-k
++    return np.minimum(a, np.divide(a*a*a, 3*w*w, out=a.copy(), where=w>0))
++
++def path_bound(x, knees, taps, factor):
++    """Return linear base-rate kernel, residual envelope and MAC count.
++
++    Causal upsample/filter/nonlinearity/filter/decimate; downsampling phase zero.
++    Knee timeline must cover all high-rate samples, including zero-input tail.
++    No allocations or throughput guarantee; arrays and convolution are offline.
++    """
++    x=np.asarray(x,dtype=float); h=np.asarray(taps,dtype=float)
++    up=np.zeros(len(x)*factor); up[::factor]=np.abs(x)
++    env=np.convolve(up, np.abs(h*factor))
++    if len(knees)!=len(env): raise ValueError('knee timeline must cover interpolation tail')
++    residual=residual_bound(env, knees)
++    out=np.convolve(residual,np.abs(h))[::factor]
++    linear=np.convolve(h*factor,h)[::factor]
++    # Sparse polyphase arithmetic, not dense numpy implementation work.
++    products=(len(h)*len(x)) + (len(h)*len(out))
++    return linear,out,products
++
++def difference_bound(x,knee2,knee4,h2,h4,gain):
++    """Peak-safe pointwise envelope including linear response and output gain.
++
++    gain has one entry per base-rate output sample, typically delayed controls.
++    Nonfinite data rejected. Inputs in linear PCM; positive/negative gains allowed.
++    """
++    for a in (x,knee2,knee4,h2,h4,gain):
++        if not np.all(np.isfinite(a)): raise ValueError('finite inputs required')
++    if np.any(np.asarray(knee2)<=0) or np.any(np.asarray(knee2)>1) or np.any(np.asarray(knee4)<=0) or np.any(np.asarray(knee4)>1):
++        raise ValueError('knees must be in (0,1]')
++    # Under these explicit nesting preconditions, 2x interpolation and knee
++    # samples equal the even 4x phases. The changed-factor residual weights
++    # are +h4 on even taps and -h4 on odd taps: only one envelope is needed.
++    if not np.array_equal(np.asarray(h2),2*np.asarray(h4)[::2]): raise ValueError('nested coefficients required')
++    if not np.array_equal(np.asarray(knee2),np.asarray(knee4)[::2]): raise ValueError('nested knee phases required')
++    g2=np.convolve(np.asarray(h2)*2,h2)[::2]
++    g4,r4,c4=path_bound(x,knee4,h4,4)
++    delta=g2-g4
++    linear=np.convolve(np.abs(x),np.abs(delta))
++    n=len(r4)
++    linear=np.pad(linear,(0,n-len(linear)))
++    if len(gain)!=n: raise ValueError('gain must cover all output samples')
++    return (linear+r4)*np.abs(gain), {'coefficient_products':c4+len(delta)*len(x),'linear_kernel_l1_difference':float(np.abs(delta).sum())}
+--- /dev/null
++++ b/PHASE_RESIDUAL_BOUND.md
+@@ -0,0 +1,36 @@
++# Nested multirate nonlinear envelope (private rejected-cost prototype)
++
++`difference_bound(x,knee2,knee4,h2,h4,gain)` takes complete finite mono
++history, phase-rate knees in (0,1], causal FIR taps and base-output gains.
++All arrays and coefficients are explicit. No hidden state, plugin identifiers,
++resets, automatic alignment, allocations policy or latency adaptation exists.
++It allocates NumPy arrays and returns all causal FIR tails. Inputs are linear
++PCM; gains multiply the final output. The wrapper is responsible for its
++16-frame knee and 32-frame gain delays and complete stereo timelines.
++
++Require h2 == 2*h4[::2] and knee2 == knee4[::2]. Then u2 equals the even
++samples of u4 in exact real arithmetic. With r(u,k)=clip(u,k)-u,
++changed-factor residual coefficients are +h4 at even taps and -h4 at odd taps.
++Thus one absolute h4 convolution bounds the residual difference, rather than
++rendering both nonlinear factors. The remaining linear term is bounded using
++the absolute coefficient difference of the two combined base-rate FIRs.
++
++For E >= |u|, a=max(E-k,0), w=1-k, |r| <= min(a,a^3/(3*w*w)) when
++w>0, and |r|<=a when w=0. This follows from tanh(z)>=z-z^3/3 and
++tanh(z)>=0 for z>=0. Phase envelopes are convolutions of abs(input) with
++absolute interpolation coefficients. The final nonnegative bound multiplies
++abs(gain), including the output tail. There is no fitted gain/delay or trimming.
++
++The runtime is Float64 NumPy. This is a real-arithmetic analytical envelope
++checked numerically, not a CMSIS Float32 rounding theorem. IEEE rounding,
++FMA, approximated tanh, nonfinite policies and actual consumer transitions
++need separate analysis before runtime use. Invalid nonfinite inputs, unsupported
++knee values and non-nested taps/controls raise ValueError. Full package tests
++and packaging are not claimed for this private rejected proposal.
++
++Sparse product accounting: 129 per-base interpolation contributions, 129
++residual decimation contributions and 65 linear-envelope contributions =323.
++Adding a separately rendered 2x path costs130 more, versus258 at fixed4x.
++No CPU or speed conclusion follows solely from operation counts, but this
++proposal does not establish cheap factor reduction. Further algebra or
++conservative block bounds would be a different proposal needing new tests.

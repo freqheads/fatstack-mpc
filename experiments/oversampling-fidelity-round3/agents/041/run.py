@@ -1,0 +1,32 @@
+from pathlib import Path
+import ctypes,json,re,sys
+import numpy as np
+from dsp_lab.provenance import sha256,write_json
+from dsp_lab.workspace import audio_workspace
+A=Path(__file__).resolve().parent;O=Path('/private/tmp/fatstack-r3-041');O.mkdir(exist_ok=True)
+plan={'frozen_before_measurement':True,'cases':['quiet_bass','busy_transients','quiet_to_hot','silence_wake'],'factors':[2,4,8],'rate':48000,'method':'Original prior085 complete stereo captured limiter inputs/knees. Existing017 actual CMSIS/Hermite stages,64-base internal processing. Cold zero-state first repetition and warm second repetition of identical capture; warm refers only to reconstructed resampler/clipper, not upstream core. Exact Float32 clipped-minus-up residual nonzero, no epsilon. Per-channel rolling current plus64 history abs<=8; stereo fallback OR is additionally reported. All frames retained. Work counts follow036 event scatter including pending contributions beyond record end. No CPU timing.','work':'All interpolation phase tap MACs +65 per safe base-channel frame + event scatter phase taps per exact safe nonzero residual + full D taps per unsafe frame. Clip calls always n*f. MACs mathematical coefficient operations, not instruction counts; memory/state/detection overhead excluded and explicitly enumerated.'}
+write_json(A/'PLAN.json',plan)
+stage=Path('/private/tmp/fatstack-r3-017/stages.dylib');s=ctypes.CDLL(str(stage));fp=np.ctypeslib.ndpointer(np.float32,flags='C_CONTIGUOUS');s.stages.argtypes=[fp,ctypes.c_int,ctypes.c_int,fp,fp,fp,fp,fp]
+coef=Path('/private/tmp/fatstack-r3-guardband/src/GuardbandCoefficients.h');proto=np.array([float.fromhex(t[:-1]) for t in re.findall(r'-?0x[0-9a-f.]+p[+-][0-9]+f',coef.read_text())])
+prior=A.parents[2]/'oversampling-near1x-round2/agents/085/result.json'
+prior_result=json.loads(prior.read_text())
+rows=[];hashpaths=[Path(__file__),A/'PLAN.json',stage,coef,A.parent/'017/stages.cpp',A.parent/'036/result.json',prior,prior.parent/'capture.cpp',Path('/private/tmp/fatstack-r2-085/capture.dylib')];raw={}
+for name in plan['cases']:
+ p=Path('/private/tmp/fatstack-r2-085')/(name+'-capture.npy');hashpaths.append(p);cap=np.load(p);n=len(cap);twice=np.concatenate([cap,cap]);nn=len(twice);knees=np.ascontiguousarray(twice[:,2],np.float32)
+ for f in plan['factors']:
+  taps=proto[::8//f];L=len(taps);events=np.zeros((nn,f,2),bool);safe=np.zeros((nn,2),bool)
+  for ch in range(2):
+   x=np.ascontiguousarray(twice[:,ch],np.float32);arr=[np.empty(nn*f,'f4')for _ in range(3)];y=np.empty(nn,'f4');s.stages(x,nn,f,knees,*arr,y)
+   residual=np.subtract(arr[1],arr[0],dtype=np.float32).reshape(nn,f);events[:,:,ch]=residual!=0
+   peak=np.max(np.lib.stride_tricks.sliding_window_view(np.pad(abs(x),(64,0)),65),axis=1);safe[:,ch]=np.isfinite(peak)&(peak<=8)
+   raw[f'{name}_{f}_{ch}_residual']=residual
+  for repetition,label in enumerate(['cold','warm_repeated_limiter_capture']):
+   sl=slice(repetition*n,(repetition+1)*n);ev=events[sl];sa=safe[sl];selected=ev&sa[:,None,:];phase_counts=selected.sum(axis=(0,2));all_counts=ev.sum(axis=(0,2));phase_taps=[len(range((-phase)%f,L,f)) for phase in range(f)];scatter=int(np.dot(phase_counts,phase_taps));safe_n=int(sa.sum());bad=int((~sa).sum());up=2*n*L;direct=2*n*L;g=65*safe_n;fallback=L*bad
+   rows.append({'case':name,'state':label,'factor':f,'frames':n,'channels':2,'tap_count':L,'capture_limiter_abs_peak':float(abs(cap[:,:2]).max()),'nonzero_events_per_phase':all_counts.tolist(),'safe_nonzero_events_per_phase':phase_counts.tolist(),'exact_residual_event_fraction':float(ev.mean()),'safe_channel_frames':safe_n,'fallback_channel_frames':bad,'fallback_channel_fraction':bad/(2*n),'stereo_fallback_frames':int((~sa).any(axis=1).sum()),'scatter_taps_per_event_by_phase':phase_taps,'all_up_macs':up,'all_clip_samples':2*n*f,'extra_base_g_macs':g,'sparse_event_macs':scatter,'fallback_direct_D_macs':fallback,'candidate_total_fir_macs':up+g+scatter+fallback,'direct_total_fir_macs':up+direct,'candidate_over_direct_fir_mac_ratio':(up+g+scatter+fallback)/(up+direct),'nonfinite_residual_samples':int(sum(np.count_nonzero(~np.isfinite(raw[f'{name}_{f}_{ch}_residual'][sl]))for ch in range(2)))})
+with audio_workspace()as w:
+ p=w/'residuals.npz';np.savez(p,**raw);(O/'residuals.npz').write_bytes(p.read_bytes())
+hashpaths += [O/'residuals.npz',Path(sys.executable)]
+shared=Path('/private/tmp/fatstack-r3-vector-hermite/dsp-lab/src/dsp_lab/include/dsp_lab');hashpaths += [shared/x for x in ['runtime_fir_f32.hpp','runtime_cmsis_fir_f32.hpp','runtime_hermite_tanh_block.hpp','runtime_tanh_lut.hpp']]
+fail=[{'case':r['case'],'factor':r['factor'],'state':r['state'],'issue':'FIR MAC count does not improve','ratio':r['candidate_over_direct_fir_mac_ratio']}for r in rows if r['candidate_over_direct_fir_mac_ratio']>=1]
+write_json(A/'result.json',{'worker_id':'041','question':'Actual original four captured-limiter sparse-event density and bounded fallback work audit','kind':'actual_capture_work_audit','status':'complete_no_wrapper_promotion','method':plan,'commands':[sys.executable+' '+str(Path(__file__))],'hashes':{str(p):sha256(p)for p in hashpaths},'scalar_metrics':rows,'full_failures':fail,'conclusion':'Actual complete-record event and fallback counts retained. MAC work alone cannot establish CPU benefit;036 already fails exact arithmetic gate. No larger wrapper justified by this count audit alone.','limitations':['Original085 upstream capture is reused, not recaptured under a new upstream topology.017 reconstruction is actual CMSIS/Hermite guardband limiter only.','Warm state repeats captured limiter metadata; not a complete warm plugin capture. All original frames including startup, events, silence and tails retained.','No full wrapper integration or new numerical equivalence gate;036 exact failures remain.','Counts include all U, all clip samples,65-base g and fallback/event D; exclude detector scans/history, pending additions/indexing/clears, copies, coefficient padding SIMD overhead, and upstream/control/output costs. Not total CPU estimate.','No timing, hardware, listening, source/pin/production edits. Existing DSP Lab APIs only; no new generic framework.'],'artifacts':{'runnable':str(Path(__file__)),'raw_residuals':str(O/'residuals.npz')}})
+print(json.dumps([{'case':r['case'],'state':r['state'],'f':r['factor'],'events':r['exact_residual_event_fraction'],'fallback':r['fallback_channel_fraction'],'mac_ratio':r['candidate_over_direct_fir_mac_ratio']}for r in rows],indent=2))

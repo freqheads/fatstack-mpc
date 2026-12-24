@@ -1,0 +1,11 @@
+# BALANCED state lineage audit
+
+The actual private BALANCED implementation already provides the requested product mapping. A fresh experimental instance starts with adaptive lineage. The existing oversampling parameter still has four choices, 1x/2x/4x/8x, and exactly 17 parameter IDs remain. There is no additional Adaptive toggle. Factory programs currently choose 1x; selecting an oversampled value subsequently uses the adaptive graph for that lineage.
+
+`FSAC`, version 1, carries one Boolean in the MPCP extra-state payload. Missing extra state explicitly stages legacy fixed full-core lineage in the custom `effSetChunk` dispatcher before SDK parameter loading. A saved legacy instance carries false; an adaptive instance carries true. Reset adopts the staged lineage. Factor automation and factory selection retain it. Factory selection preserves live Output trim; project loading restores saved Output.
+
+The compiled contract exercises the actual SDK dispatcher and BALANCED implementation, not a model of the framing. It confirms 17 ID strings, eight factor/lineage roundtrips, fourteen factory/trim/lineage combinations, and four malformed-frame rejections. The retained integrated harness additionally checks 770 ceiling routes and compares 12,288 legacy audio words against the actual released binary, with zero unequal words. These counts are overlapping engineering assertions, not independent sound trials.
+
+Compatibility depends on a host restoring MPCP chunks through the custom dispatcher. A host restoring only parameter values supplies no lineage signal; a fresh instance then remains adaptive. That product compatibility case is unproven. Direct SDK extra-state calls, clone/export paths, concurrent host/audio restoration, actual MPC project saves/reloads, unknown older plugin resaves, and other plugin formats remain unqualified. Older releases stripping the marker would cause a later conservative legacy load. The 44.1 kHz partition failures reported elsewhere remain unresolved.
+
+No implementation changes are proposed here: no generic API is needed for this plugin-specific state contract, and no production UI/SDK/DSP Lab/pin was edited. Run `run.py` with the campaign Python to rebuild the bounded native test. Results are correctness evidence only; no CPU, hardware, listening, quality-over-1x, or production-readiness claim follows.

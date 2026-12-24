@@ -1,0 +1,11 @@
+# Private prepared sparse composition contract
+
+`BoundedSparseComposition::configure(d,g,f,interpolationSupport)` owns coefficient and state storage. Coefficients are newest-first Float32 FIR taps; f is high-rate samples per base-rate frame. interpolationSupport and maximum magnitude use base-rate frames and input amplitude respectively. Existing finite input eligibility, interpolation admission and decimator drain semantics remain unchanged.
+
+`prepareLinear(input, output, count)` advances the CMSIS G FIR for a contiguous input batch of 0..64 base-rate frames. A false return means invalid batch dimensions or pointers; no scalar G fallback exists. Input/output must provide count elements. Call it exactly once per batch, then call `processPrepared(input[n], up+n*f, clipped+n*f, maximum, output[n])` sequentially for every frame before the next batch or signal-state copy. The caller owns those buffers. No allocation occurs in either process call. Input values must be identical across the two calls. No interleaving, abandoned batches or mid-batch signal-state copy is supported. Finite production caller inputs are the supported prepared G domain; exceptional-input/fenv equivalence is unqualified.
+
+`processPrepared` advances circular eligibility and clipped histories and the existing sparse event queue. It consumes the prepared G result only when eligibility and drain permit; otherwise it computes direct newest-first D arithmetic. CMSIS uses its own Float32 accumulation order. Bit equality with the former scalar G is not promised. This adds no delay: G and event paths retain their original phase and declared external latency.
+
+Reset clears all circular heads, owned histories, G state, event state and accounting. Compatible `copySignalStateFrom` copies signal state including G and circular heads; accounting is intentionally not copied. Configure/reset/copy are caller controlled, with no concurrent mutation allowed. Copy only between completed batches. Allocation and malformed configuration behavior follow existing FIR APIs. Generic maximum64 is explicit and unsuitable for a caller passing larger callbacks without segmentation.
+
+No CPU claim follows from removed shifts or calls. G now executes even during fallback, eligibility still scans the bounded input history, and circular indexing carries cost.

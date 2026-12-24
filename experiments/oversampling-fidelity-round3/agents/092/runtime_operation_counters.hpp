@@ -1,0 +1,3 @@
+#pragma once
+#include <cstdint>
+namespace r92 { enum Key {fir_calls,fir_inputs,fir_outputs,fir_nominal_macs,fir_history_copy_model_bytes,sparse_base_mirror_writes,sparse_hi_mirror_writes,sparse_event_push,sparse_nonzero_events,sparse_event_macs,sparse_direct_macs,hermite_block_inputs,hermite_vector_groups,hermite_vector_polynomial_lanes,hermite_scalar_tanh,lut_scalar_tanh,detector_frames,detector_history_visits,history_frame_writes,replay_base_frames,fade_frames,native_scalar_values,path_channel_frames,up_high_samples,down_high_samples,fused_base_samples, END}; inline std::uint64_t v[END]{};inline void add(Key k,std::uint64_t n=1){v[k]+=n;}inline void clear(){for(auto& x:v)x=0;}}

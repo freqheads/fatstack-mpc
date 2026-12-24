@@ -1,0 +1,107 @@
+--- a/uniform/src/Fatstack.cpp
++++ b/macro-guards/src/Fatstack.cpp
+@@ -369,7 +369,11 @@
+         }
+         return 1; // Returning zero tells the host to stop the idle timer.
+     }
++#ifdef FATSTACK_LIMITER_ISLAND
+     bool adaptiveGraph=true, pendingAdaptive=true;
++#else
++    bool adaptiveGraph=false, pendingAdaptive=false;
++#endif
+     void saveExtraState(std::vector<uint8_t>& out) override {
+         out={'F','S','A','C',1,uint8_t(pendingAdaptive)};
+     }
+@@ -396,10 +400,12 @@
+     void publicRateNotify(double rate) {
+         if (!lifecyclePrepared()) return;
+         updateRateConstants(rate);
++#ifdef FATSTACK_LIMITER_ISLAND
+ if(adaptiveGraph) {
+         commonCore.publicRateNotify(sampleRate);
+         island.rateChanged(sampleRate);
+ }
++#endif
+ {
+         for (auto& engine : engines) engine.publicRateNotify(sampleRate);
+ }
+@@ -408,9 +414,11 @@
+     void reserveBlock(int maxFrames) {
+         const int requested = std::max(512, maxFrames);
+         if (requested <= capacity) return;
++#ifdef FATSTACK_LIMITER_ISLAND
+ if(adaptiveGraph) {
+         island.reserve(requested);
+ }
++#endif
+ {
+         for (auto& engine : engines) engine.resizeScratch(requested);
+ }
+@@ -430,11 +438,13 @@
+         }
+         sampleRate = std::isfinite(rate) ? std::clamp(rate, 8000.0, 384000.0) : 44100;
+         capacity = std::max(512, maxFrames);
++#ifdef FATSTACK_LIMITER_ISLAND
+ {
+         commonCore.prepare(sampleRate,capacity);
+         commonCore.setLimiterObserver(&FatstackLimiterIsland::observe,&island);
+         island.prepare(capacity,sampleRate);
+ }
++#endif
+ {
+         for (size_t i = 0; i < engines.size(); ++i) engines[i].prepare(sampleRate, capacity, 1 << i);
+ }
+@@ -445,12 +455,19 @@
+         reset();
+     }
+     void reset() override {
++#ifdef FATSTACK_LIMITER_ISLAND
+         adaptiveGraph=pendingAdaptive;
++#else
++        adaptiveGraph=false;
++#endif
+         closeUiPopups();
++#ifdef FATSTACK_LIMITER_ISLAND
+ if(adaptiveGraph) {
+         commonCore.set(0,0);commonCore.set(1,safe(1));commonCore.set(2,safe(2));commonCore.setNormalised(3,getNormalised(3));commonCore.reset();
+         island.reset(std::clamp(static_cast<int>(safe(4)),0,3));
+-} else {
++} else
++#endif
++{
+         for (auto& engine : engines) {
+             engine.parameters(safe(1), safe(2), getNormalised(3)); engine.reset();
+         }
+@@ -473,9 +490,12 @@
+         }
+         const int desired = std::clamp(static_cast<int>(safe(4)), 0, 3);
+         const float fatness = safe(1), color = safe(2), gain = getNormalised(3);
++#ifdef FATSTACK_LIMITER_ISLAND
+ if(adaptiveGraph) {
+         commonCore.set(0,0);commonCore.set(1,fatness);commonCore.set(2,color);commonCore.setNormalised(3,gain);
+-} else {
++} else
++#endif
++{
+         for (auto& engine : engines) engine.parameters(fatness, color, gain);
+         if (desired != activeMode) {
+             previousMode = activeMode; activeMode = desired;
+@@ -488,6 +508,7 @@
+         float* priorOutput[2] = {oldWet[0].data(), oldWet[1].data()};
+         for (int offset = 0; offset < context.numFrames; offset += capacity) {
+             const int count = std::min(capacity, context.numFrames - offset);
++#ifdef FATSTACK_LIMITER_ISLAND
+ if(adaptiveGraph) {
+             island.begin(desired);
+             // Match the released1x wrapper's finite-input boundary before the
+@@ -500,7 +521,9 @@
+             mpc::ProcessContext baseContext;baseContext.inputs=baseInputs;baseContext.outputs=mainOutput;
+             baseContext.numInputs=baseContext.numOutputs=2;baseContext.numFrames=count;
+             commonCore.process(baseContext);island.copy(mainOutput,count);
+-} else {
++} else
++#endif
++{
+             engines[static_cast<size_t>(activeMode)].render(context.inputs, context.numInputs, offset, count, mainOutput);
+             if (transition > 0) engines[static_cast<size_t>(previousMode)].render(context.inputs, context.numInputs, offset, count, priorOutput);
+ }

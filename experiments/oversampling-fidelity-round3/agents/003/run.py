@@ -1,0 +1,33 @@
+from pathlib import Path
+import sys,json,hashlib,shutil,subprocess,difflib
+import numpy as np
+from types import SimpleNamespace
+H=Path(__file__).resolve().parent; R=H.parents[3]; O=Path('/private/tmp/fatstack-r3-003');sys.path.insert(0,str(R/'experiments/adaptive-oversampling'));import run_study as study
+sha=lambda p:hashlib.sha256(Path(p).read_bytes()).hexdigest()
+source=Path('/private/tmp/fatstack-r3-002/src');shutil.copytree(source,O/'src',dirs_exist_ok=True)
+f=O/'src/FatstackCore.h';before=f.read_text();after=before.replace('offset+=64','offset+=1').replace('std::min(64,context.numFrames-offset)','std::min(1,context.numFrames-offset)'); assert before!=after;f.write_text(after)
+(H/'schedule.patch').write_text(''.join(difflib.unified_diff(before.splitlines(True),after.splitlines(True),fromfile='a/FatstackCore.h',tofile='b/FatstackCore.h')))
+cmd=json.loads((H.parent/'002/result.json').read_text())['commands'][2];cmd=[str(O/'src/Fatstack.cpp') if a==str(source/'Fatstack.cpp') else str(O/'perframe.dylib') if a=='/private/tmp/fatstack-r3-002/adaptive.dylib' else a for a in cmd];subprocess.run(cmd,check=True,capture_output=True)
+x=np.zeros((3077,2),np.float32);v=np.tile(np.array([.5,np.nextafter(np.float32(.5),np.float32(1)),.9,np.nextafter(np.float32(.9),np.float32(0)),-.5,-.9],np.float32),334)[:2000];x[64:2064,0]=v;x[64:2064,1]=v;x[1024:1536,1]*=-1
+np.save(O/'input.npy',x);rows=[]
+libs={'prior_cmsis':'/private/tmp/fatstack-r2-knee-hoist/auto.dylib','guarded':'/private/tmp/fatstack-r3-002/adaptive.dylib','perframe':str(O/'perframe.dylib')}
+for label,lib in libs.items():
+ for factor in ('2x','4x','8x'):
+  ys={}; traces={}
+  for block in (37,128):
+   y,t=study.render(SimpleNamespace(output=Path('/private/tmp/fatstack-stable-island-final'),plugin=Path(lib)),x,48000,block,[65,60,0],factor,False);np.save(O/f'{label}-{factor}-{block}.npy',y);ys[block]=y;traces[block]=t
+  delta=np.argwhere(ys[37].view(np.uint32)!=ys[128].view(np.uint32));rows.append({'candidate':label,'factor':factor,'metrics':study.score(ys[37],ys[128],48000),'first_unequal_frame':int(delta[0,0]) if len(delta) else None,'outputs':{str(b):sha(O/f'{label}-{factor}-{b}.npy') for b in ys},'traces':traces})
+res={'worker_id':'003','question':'Localize and reproduce prior058 near-knee callback failures; test per-frame scheduling','kind':'replication_and_corrected_schedule_experiment','status':'measured','method':'Original3077frame stereo rounding witness, complete startup/events/tail, original controls and untouched screen. Three ceilings,37/128callbacks. Plugin-specific prospective schedule runs existing gate/control topology one frame at a time, preserving callbackFloor policy. No new generic mechanism.','commands':[cmd,str(H/'run.py')],'hashes':{'recipe':sha(H/'run.py'),'source_before':sha(source/'FatstackCore.h'),'source_after':sha(f),'input':sha(O/'input.npy'),'libraries':{k:sha(v) for k,v in libs.items()}},'scalar_findings':rows,'full_failures':[r for r in rows if not r['metrics']['screen_pass']],'conclusion':'Pending analysis','limits':['Single original failing witness; no subnormal/boundary rerun.','No CPU timing, hardware, listening or production qualification.','Per-frame schedule may be expensive and changes wake/control semantics; experimental only.','CallbackFloor remains callback-dependent; exact global partition invariance not asserted.'],'runnable_artifact':str(H/'run.py'),'raw_records':str(O)}
+(H/'result.json').write_text(json.dumps(res,indent=2));print(json.dumps([{k:r[k] for k in ('candidate','factor','first_unequal_frame')}|{'rms':r['metrics']['residual_rms_dbfs'],'peak':r['metrics']['residual_peak_dbfs'],'pass':r['metrics']['screen_pass'],'unequal':r['metrics']['unequal_float_words']} for r in rows],indent=2))
+res['localization']={'input_onset_frame':64,'common_core_chunk_count_limit_before':64,'common_core_chunk_count_limit_after':1,'first_input_idle_gate_wake_frame':{'37_callback_original':37,'128_callback_original':64,'37_callback_perframe':64,'128_callback_perframe':64},'mechanism':'IdleGate.begin scans the entire current commonCore chunk, then applies awake status to all frames in that chunk. With source onset64, the37-frame chunk starting37 sees onset64 and wakes27frames early; the128-frame call partitions into64-frame chunks and first wakes at64. Control wake histories, filter active clocks and coefficient ramps therefore have different timelines. This changed one-frame schedule removes the large residual while preserving callbackFloor. It localizes to commonCore chunk scheduling collectively; no single downstream stage isolated.'}
+res['original_failure_provenance']={'path':str(R/'experiments/oversampling-near1x-round2/agents/058/result.json'),'sha256':sha(R/'experiments/oversampling-near1x-round2/agents/058/result.json'),'retained_unchanged':True}
+for row in res['scalar_findings']:
+ label=row['candidate'];factor=row['factor'];a=np.load(O/f'{label}-{factor}-37.npy');b=np.load(O/f'{label}-{factor}-128.npy');d=a.astype(np.float64)-b.astype(np.float64);row['raw_max_abs_residual']=float(np.max(np.abs(d)));row['raw_residual_rms']=float(np.sqrt(np.mean(d*d)))
+res['same_callback_guarded_vs_prior']={f'{f}-{b}':bool(np.array_equal(np.load(O/f'prior_cmsis-{f}-{b}.npy').view(np.uint32),np.load(O/f'guarded-{f}-{b}.npy').view(np.uint32))) for f in ('2x','4x','8x') for b in (37,128)}
+res['hashes']['host_binary']=sha('/private/tmp/fatstack-stable-island-final/host');res['hashes']['linked_objects']={v:sha(v) for v in cmd if v.endswith('.o')};res['hashes']['direct_headers']={str(p.relative_to(O/'src')):sha(p) for p in (O/'src').rglob('*.h')};res['hashes']['recipe']=sha(H/'run.py')
+res['conclusion']='Reproduced all three original cmsis near-knee failures at identical scalar metrics and verified guarded stage word-exact to prior for both callbacks. Whole-chunk lookahead wakes commonCore stages before actual input onset on37-frame callbacks; per-frame processing gives the same onset timeline and passes all three original screens.48–50 remaining unequal words are extremely small; no exact partition-invariance claim. This is an expensive diagnostic correction, not a qualified optimization.'
+(H/'result.json').write_text(json.dumps(res,indent=2))
+include_dirs=[Path(v[2:]) for v in cmd if v.startswith('-I') and 'dsp_lab/include' in v]
+res['hashes']['shared_dependency_header_trees']={str(d):{str(p.relative_to(d)):sha(p) for p in sorted(d.rglob('*.hpp'))} for d in include_dirs}
+res['limits'].append('Shared header trees and linked objects hashed; SDK/system/compiler transitive dependency closure not established. No installed package or full-suite claim.')
+res['hashes']['recipe']=sha(H/'run.py');(H/'result.json').write_text(json.dumps(res,indent=2))

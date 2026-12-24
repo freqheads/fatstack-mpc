@@ -1,0 +1,414 @@
+{
+  "worker_id": "036",
+  "question": "Same-factor g_f*x plus truly sparse residual D_f(clip(U_f*x)-U_f*x) with bounded ordered fallback",
+  "kind": "bounded_private_prototype_and_falsification",
+  "status": "exact_gate_failed_partial_prototype",
+  "method": "Scalar Float direct ordered reference versus same-factor fused base FIR plus chronological sparse event scatter; current+65-frame-history bound <=8, otherwise direct ordered fallback. Full startup/tails; no fitting.",
+  "commands": [
+    "clang++ -std=c++17 -O2 -ffp-contract=off -fno-fast-math -isystem /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1 -I/private/tmp/fatstack-r3-036/dsp-lab/src/dsp_lab/include -I/private/tmp/fatstack-r3-vector-hermite/dsp-lab/src/dsp_lab/include /private/tmp/fatstack-r3-036/probe.cpp -o /private/tmp/fatstack-r3-036/probe",
+    "/private/tmp/fatstack-r3-036/probe > /private/tmp/fatstack-r3-036/rows.jsonl"
+  ],
+  "hashes": {
+    "/private/tmp/fatstack-r3-036/probe.cpp": "bce04096512cbac9bbfd6b87eab2509ce1d583a439a358e27cdb06e94e9b5384",
+    "/private/tmp/fatstack-r3-036/probe": "c15a0e643f5de15984bd887ee5edba0333135029a84adb8f927b55db2b599989",
+    "/private/tmp/fatstack-r3-036/GuardbandCoefficients.h": "f5086d763beda288b1d171c80edef31a92bcf1c68f175183ff4f668906db423d",
+    "/private/tmp/fatstack-r3-036/dsp-lab/src/dsp_lab/include/dsp_lab/runtime_sparse_event_decimator.hpp": "60ec1099fe55ee3ec60acc4f83b9fea136802c9493e657b3165a427aa6894baa",
+    "/private/tmp/fatstack-r3-vector-hermite/dsp-lab/src/dsp_lab/include/dsp_lab/runtime_hermite_tanh_block.hpp": "d664ed8aa209219b811b7ca8f3f6316d2c0815c7cb427443bb9e66103bf9c666",
+    "/private/tmp/fatstack-r3-036/input-2-hostile_hf.f32": "b0db646430a3f0a3552734fbff3e887e4b6ae6e4e2eef6c540dcf0f35dccc40b",
+    "/private/tmp/fatstack-r3-036/input-4-max.f32": "bb29cbe971446e7b257cf278ea3988f7493fd5d1a12e2f6534c3627ca669f0b5",
+    "/private/tmp/fatstack-r3-036/input-4-hostile_hf.f32": "b0db646430a3f0a3552734fbff3e887e4b6ae6e4e2eef6c540dcf0f35dccc40b",
+    "/private/tmp/fatstack-r3-036/input-8-max_to_quiet.f32": "f6e4e571e7792c96e68faa85433769ea5484bad3a9e04b59d884d909da9b6a4e",
+    "/private/tmp/fatstack-r3-036/input-2-max_to_quiet.f32": "f6e4e571e7792c96e68faa85433769ea5484bad3a9e04b59d884d909da9b6a4e",
+    "/private/tmp/fatstack-r3-036/input-4-hot.f32": "cf28924c4884d336f2eda160f3d0b2220b45dcafa3293fe3f923f560e858c240",
+    "/private/tmp/fatstack-r3-036/input-4-old002_22500.f32": "1f47cfb8b0c4dc42621e18c4fe776ce9bed115a8c0591b9b90769d5625863bde",
+    "/private/tmp/fatstack-r3-036/input-8-hostile_hf.f32": "b0db646430a3f0a3552734fbff3e887e4b6ae6e4e2eef6c540dcf0f35dccc40b",
+    "/private/tmp/fatstack-r3-036/input-8-old002_22500.f32": "1f47cfb8b0c4dc42621e18c4fe776ce9bed115a8c0591b9b90769d5625863bde",
+    "/private/tmp/fatstack-r3-036/input-8-hot.f32": "cf28924c4884d336f2eda160f3d0b2220b45dcafa3293fe3f923f560e858c240",
+    "/private/tmp/fatstack-r3-036/input-2-max.f32": "bb29cbe971446e7b257cf278ea3988f7493fd5d1a12e2f6534c3627ca669f0b5",
+    "/private/tmp/fatstack-r3-036/input-8-quiet.f32": "b239ffbd491b802ed99b8b8c9d1ceeda2b61480e77a4435bf847b4804402e709",
+    "/private/tmp/fatstack-r3-036/input-4-max_to_quiet.f32": "f6e4e571e7792c96e68faa85433769ea5484bad3a9e04b59d884d909da9b6a4e",
+    "/private/tmp/fatstack-r3-036/input-2-hot.f32": "cf28924c4884d336f2eda160f3d0b2220b45dcafa3293fe3f923f560e858c240",
+    "/private/tmp/fatstack-r3-036/input-8-max.f32": "bb29cbe971446e7b257cf278ea3988f7493fd5d1a12e2f6534c3627ca669f0b5",
+    "/private/tmp/fatstack-r3-036/input-2-quiet.f32": "b239ffbd491b802ed99b8b8c9d1ceeda2b61480e77a4435bf847b4804402e709",
+    "/private/tmp/fatstack-r3-036/input-2-old002_22500.f32": "1f47cfb8b0c4dc42621e18c4fe776ce9bed115a8c0591b9b90769d5625863bde",
+    "/private/tmp/fatstack-r3-036/input-4-quiet.f32": "b239ffbd491b802ed99b8b8c9d1ceeda2b61480e77a4435bf847b4804402e709"
+  },
+  "scalar_metrics": {
+    "records": 18,
+    "max_abs": 2.6226e-06,
+    "nonfinite": 0,
+    "exact_failed_records": 18
+  },
+  "records": [
+    {
+      "factor": 2,
+      "case": "quiet",
+      "max_abs": 5.96046e-08,
+      "rms": 1.28034e-08,
+      "unequal": 2652,
+      "nonfinite": 0,
+      "fallback_frames": 0,
+      "extra_base_macs": 266240,
+      "event_macs": 0,
+      "events": 0,
+      "high_samples": 8192,
+      "fallback_macs": 0
+    },
+    {
+      "factor": 2,
+      "case": "hot",
+      "max_abs": 1.54972e-06,
+      "rms": 2.8456e-07,
+      "unequal": 2796,
+      "nonfinite": 0,
+      "fallback_frames": 0,
+      "extra_base_macs": 266240,
+      "event_macs": 145470,
+      "events": 4476,
+      "high_samples": 8192,
+      "fallback_macs": 0
+    },
+    {
+      "factor": 2,
+      "case": "hostile_hf",
+      "max_abs": 2.29478e-06,
+      "rms": 4.19112e-07,
+      "unequal": 2990,
+      "nonfinite": 0,
+      "fallback_frames": 0,
+      "extra_base_macs": 266240,
+      "event_macs": 170210,
+      "events": 5234,
+      "high_samples": 8192,
+      "fallback_macs": 0
+    },
+    {
+      "factor": 2,
+      "case": "max",
+      "max_abs": 5.96046e-08,
+      "rms": 1.27093e-08,
+      "unequal": 2598,
+      "nonfinite": 0,
+      "fallback_frames": 65,
+      "extra_base_macs": 262015,
+      "event_macs": 0,
+      "events": 0,
+      "high_samples": 8192,
+      "fallback_macs": 4225
+    },
+    {
+      "factor": 2,
+      "case": "max_to_quiet",
+      "max_abs": 5.96046e-08,
+      "rms": 1.27093e-08,
+      "unequal": 2598,
+      "nonfinite": 0,
+      "fallback_frames": 65,
+      "extra_base_macs": 262015,
+      "event_macs": 0,
+      "events": 0,
+      "high_samples": 8192,
+      "fallback_macs": 4225
+    },
+    {
+      "factor": 2,
+      "case": "old002_22500",
+      "max_abs": 4.76837e-07,
+      "rms": 1.36851e-07,
+      "unequal": 2743,
+      "nonfinite": 0,
+      "fallback_frames": 0,
+      "extra_base_macs": 266240,
+      "event_macs": 106048,
+      "events": 3260,
+      "high_samples": 8192,
+      "fallback_macs": 0
+    },
+    {
+      "factor": 4,
+      "case": "quiet",
+      "max_abs": 7.45058e-08,
+      "rms": 1.49064e-08,
+      "unequal": 2684,
+      "nonfinite": 0,
+      "fallback_frames": 0,
+      "extra_base_macs": 266240,
+      "event_macs": 0,
+      "events": 0,
+      "high_samples": 16384,
+      "fallback_macs": 0
+    },
+    {
+      "factor": 4,
+      "case": "hot",
+      "max_abs": 1.66893e-06,
+      "rms": 3.03245e-07,
+      "unequal": 2823,
+      "nonfinite": 0,
+      "fallback_frames": 0,
+      "extra_base_macs": 266240,
+      "event_macs": 288766,
+      "events": 8954,
+      "high_samples": 16384,
+      "fallback_macs": 0
+    },
+    {
+      "factor": 4,
+      "case": "hostile_hf",
+      "max_abs": 2.14577e-06,
+      "rms": 4.24844e-07,
+      "unequal": 2987,
+      "nonfinite": 0,
+      "fallback_frames": 0,
+      "extra_base_macs": 266240,
+      "event_macs": 340034,
+      "events": 10541,
+      "high_samples": 16384,
+      "fallback_macs": 0
+    },
+    {
+      "factor": 4,
+      "case": "max",
+      "max_abs": 7.45058e-08,
+      "rms": 1.47673e-08,
+      "unequal": 2630,
+      "nonfinite": 0,
+      "fallback_frames": 65,
+      "extra_base_macs": 262015,
+      "event_macs": 0,
+      "events": 0,
+      "high_samples": 16384,
+      "fallback_macs": 8385
+    },
+    {
+      "factor": 4,
+      "case": "max_to_quiet",
+      "max_abs": 7.45058e-08,
+      "rms": 1.47673e-08,
+      "unequal": 2630,
+      "nonfinite": 0,
+      "fallback_frames": 65,
+      "extra_base_macs": 262015,
+      "event_macs": 0,
+      "events": 0,
+      "high_samples": 16384,
+      "fallback_macs": 8385
+    },
+    {
+      "factor": 4,
+      "case": "old002_22500",
+      "max_abs": 3.57628e-07,
+      "rms": 1.19611e-07,
+      "unequal": 2545,
+      "nonfinite": 0,
+      "fallback_frames": 0,
+      "extra_base_macs": 266240,
+      "event_macs": 216576,
+      "events": 6714,
+      "high_samples": 16384,
+      "fallback_macs": 0
+    },
+    {
+      "factor": 8,
+      "case": "quiet",
+      "max_abs": 9.68575e-08,
+      "rms": 1.92164e-08,
+      "unequal": 2793,
+      "nonfinite": 0,
+      "fallback_frames": 0,
+      "extra_base_macs": 266240,
+      "event_macs": 0,
+      "events": 0,
+      "high_samples": 32768,
+      "fallback_macs": 0
+    },
+    {
+      "factor": 8,
+      "case": "hot",
+      "max_abs": 1.90735e-06,
+      "rms": 3.62411e-07,
+      "unequal": 2905,
+      "nonfinite": 0,
+      "fallback_frames": 0,
+      "extra_base_macs": 266240,
+      "event_macs": 575198,
+      "events": 17905,
+      "high_samples": 32768,
+      "fallback_macs": 0
+    },
+    {
+      "factor": 8,
+      "case": "hostile_hf",
+      "max_abs": 2.6226e-06,
+      "rms": 4.74297e-07,
+      "unequal": 3002,
+      "nonfinite": 0,
+      "fallback_frames": 0,
+      "extra_base_macs": 266240,
+      "event_macs": 677634,
+      "events": 21091,
+      "high_samples": 32768,
+      "fallback_macs": 0
+    },
+    {
+      "factor": 8,
+      "case": "max",
+      "max_abs": 9.68575e-08,
+      "rms": 1.90315e-08,
+      "unequal": 2733,
+      "nonfinite": 0,
+      "fallback_frames": 65,
+      "extra_base_macs": 262015,
+      "event_macs": 0,
+      "events": 0,
+      "high_samples": 32768,
+      "fallback_macs": 16705
+    },
+    {
+      "factor": 8,
+      "case": "max_to_quiet",
+      "max_abs": 9.68575e-08,
+      "rms": 1.90315e-08,
+      "unequal": 2733,
+      "nonfinite": 0,
+      "fallback_frames": 65,
+      "extra_base_macs": 262015,
+      "event_macs": 0,
+      "events": 0,
+      "high_samples": 32768,
+      "fallback_macs": 16705
+    },
+    {
+      "factor": 8,
+      "case": "old002_22500",
+      "max_abs": 5.96046e-07,
+      "rms": 1.44753e-07,
+      "unequal": 2736,
+      "nonfinite": 0,
+      "fallback_frames": 0,
+      "extra_base_macs": 266240,
+      "event_macs": 437504,
+      "events": 13618,
+      "high_samples": 32768,
+      "fallback_macs": 0
+    }
+  ],
+  "full_failures": [
+    {
+      "gate": "word_exact",
+      "factor": 2,
+      "case": "quiet",
+      "unequal": 2652
+    },
+    {
+      "gate": "word_exact",
+      "factor": 2,
+      "case": "hot",
+      "unequal": 2796
+    },
+    {
+      "gate": "word_exact",
+      "factor": 2,
+      "case": "hostile_hf",
+      "unequal": 2990
+    },
+    {
+      "gate": "word_exact",
+      "factor": 2,
+      "case": "max",
+      "unequal": 2598
+    },
+    {
+      "gate": "word_exact",
+      "factor": 2,
+      "case": "max_to_quiet",
+      "unequal": 2598
+    },
+    {
+      "gate": "word_exact",
+      "factor": 2,
+      "case": "old002_22500",
+      "unequal": 2743
+    },
+    {
+      "gate": "word_exact",
+      "factor": 4,
+      "case": "quiet",
+      "unequal": 2684
+    },
+    {
+      "gate": "word_exact",
+      "factor": 4,
+      "case": "hot",
+      "unequal": 2823
+    },
+    {
+      "gate": "word_exact",
+      "factor": 4,
+      "case": "hostile_hf",
+      "unequal": 2987
+    },
+    {
+      "gate": "word_exact",
+      "factor": 4,
+      "case": "max",
+      "unequal": 2630
+    },
+    {
+      "gate": "word_exact",
+      "factor": 4,
+      "case": "max_to_quiet",
+      "unequal": 2630
+    },
+    {
+      "gate": "word_exact",
+      "factor": 4,
+      "case": "old002_22500",
+      "unequal": 2545
+    },
+    {
+      "gate": "word_exact",
+      "factor": 8,
+      "case": "quiet",
+      "unequal": 2793
+    },
+    {
+      "gate": "word_exact",
+      "factor": 8,
+      "case": "hot",
+      "unequal": 2905
+    },
+    {
+      "gate": "word_exact",
+      "factor": 8,
+      "case": "hostile_hf",
+      "unequal": 3002
+    },
+    {
+      "gate": "word_exact",
+      "factor": 8,
+      "case": "max",
+      "unequal": 2733
+    },
+    {
+      "gate": "word_exact",
+      "factor": 8,
+      "case": "max_to_quiet",
+      "unequal": 2733
+    },
+    {
+      "gate": "word_exact",
+      "factor": 8,
+      "case": "old002_22500",
+      "unequal": 2736
+    }
+  ],
+  "conclusion": "True sparse MAC skipping works in this isolated mechanism, but regrouped Float arithmetic is not exact. Quiet residuals perform zero event MACs while still paying 65 base MACs and interpolation. Do not promote or infer speed.",
+  "limitations": [
+    "Probe reference separately evaluates full D for correctness; candidate evaluates D only on unsafe frames. MAC counters exclude reference work. Both paths still interpolate every high-rate sample; scatter costs include actual nonzero residual MACs plus 65 MACs per safe base frame. Pending-buffer work, comparisons, shifting and clip work also cost CPU. No speed claim.",
+    "18 mono numeric records include 2/4/8, quiet/hot/HF, the old002 22.5kHz/48k amplitude1.5 knee0.7 witness, FLT_MAX impulse and recovery. Complete 4096-frame startup/tails retained without fitting. These are scalar ordered FIR probes, not actual CMSIS stereo wrappers. Exact equality fails even in quiet cases because fused coefficients/order differ. Full-wrapper acceptance, old002 complete stereo controls corpus, dynamic-knee automation, nonfinite inputs, wider amplitudes, factor changes, default builds, independent reference/quality-over1x and hardware remain open.\n"
+  ],
+  "runnable_artifact": "/private/tmp/fatstack-r3-036/probe",
+  "private_shared_stage": "/private/tmp/fatstack-r3-036/dsp-lab",
+  "initial_build_failure": "clang++ required explicit libc++ include system path; corrected build passed."
+}

@@ -1,0 +1,42 @@
+{
+  "worker_id": "013",
+  "frozen_before_probe": true,
+  "factor": 8,
+  "up_taps": 257,
+  "down_taps": 257,
+  "total_base_delay": 32,
+  "sample_rate": 48000,
+  "passband_hz": [
+    0,
+    20000
+  ],
+  "stopband_hz": [
+    28000,
+    192000
+  ],
+  "hypothesis": "20\u201328k guardband is engineering hypothesis, not approved product or audibility spec",
+  "mechanism": "Upstream phase-constrained interpolation retained; decimator independently fits unity DC and exact zero centered moments orders2,4 at combined32-frame delay.",
+  "design_grid": {
+    "pass_points": 1025,
+    "stop_points": 4097,
+    "stop_weight": 100
+  },
+  "criteria": {
+    "individual_passband_max_abs_db": 0.05,
+    "product_passband_max_abs_db": 0.1,
+    "individual_stopband_max_db": -75,
+    "quantized_phase_sum_error": 1e-06,
+    "quantized_dc_error": 1e-06,
+    "delay_frames": 32
+  },
+  "retained_old_gate": {
+    "stop_from_hz": 24000,
+    "max_db": -75
+  },
+  "nonlinear_probe": "Full stereo startup/events/silence/tails, fixed knee.95 actual shifted/scaled tanh, amplitudes .1/1.3/3, tones 18/20/22/24k left plus low tone; right detuned phase-offset. Complete records versus1025-tap Kaiser beta12 cutoff24k reference, convergence2049; analytical padding96/224frames, raw retained. No approved nonlinear tolerance; relative1x error diagnostic only.",
+  "scope": "Float32 coefficients applied through scipy upfirdn Float64 arithmetic; no actual runtime Float32/FMA or plugin integration.",
+  "moment_orders": [
+    2,
+    4
+  ]
+}

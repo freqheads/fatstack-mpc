@@ -1,0 +1,175 @@
+{
+  "worker_id": "084",
+  "question": "Shared bad counts, phase/state contracts and actual vendor C sanitizer instrumentation",
+  "kind": "vendor_instrumented_bounds_and_contract_negatives",
+  "status": "pass_with_explicit_contract_limits",
+  "method": "Offline rebuild four vendor C objects with ASan/UBSan, nm undefined instrumentation symbols, wrapper guard tests and full prior dyadic oracle, four raw vendor undersized-state negatives and phase assertion negative",
+  "commands": "raw-commands.json",
+  "source_binary_input_shared_dependency_hashes": {
+    "/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/fatstack-mpc/experiments/oversampling-fidelity-round3/agents/084/bounds.cpp": "1e697f6556599164e59a4904614acd44d56d4cb47dc8426471cbad09a8707c08",
+    "/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/fatstack-mpc/experiments/oversampling-fidelity-round3/agents/084/vendor_negative.c": "2bc8db11048639e2a0ca1cc2b831e244a5eeb12b389d05e696ec9b5aca48bebb",
+    "/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/fatstack-mpc/experiments/oversampling-fidelity-round3/agents/084/run.py": "ef46b50702071dd5878be718b2545c74d2930eac46ae09e7ed397e7e6b8bfe18",
+    "/private/tmp/fatstack-r3-084/wrong-phase.cpp": "1dcbd9ab97d60d4cd1b611a8a590630f8cc9906046428aca8249710a3a1a77d0",
+    "/private/tmp/fatstack-r3-084/arm_fir_f32.o": "3704814ba953889b3989ca1ae4ae04247b0fe1cb75e845a60ce94caf23e4b9d5",
+    "/private/tmp/fatstack-r3-084/arm_fir_init_f32.o": "177476b1e6a6c8a450d17fa84d811bf9262e5ed03ce7b754df1a581a91e984f9",
+    "/private/tmp/fatstack-r3-084/arm_fir_decimate_f32.o": "37c6760b8739d803f6f9f733fce1c79a44c2a77b8289f579028a968b7ad7c8cc",
+    "/private/tmp/fatstack-r3-084/arm_fir_decimate_init_f32.o": "95e5855cbb46ca8f3928be38c3d9e2d9a6d99daacf43011f86860b2ad186485f",
+    "/private/tmp/fatstack-r3-084/bounds": "9f62c07130b9bb60bdc6568f82d6a2bfc646173d292f9808748a9a9d4d1e349c",
+    "/private/tmp/fatstack-r3-084/oracle": "7156cc91fb2d1feeb553a8ac2dc4ef42ef9efb17c12e3fc8bbb2548140ba91ec",
+    "/private/tmp/fatstack-r3-084/vendor-negative": "1866ece76698795408311834d91f95888d09a577ac87ec82511fd954d567a063",
+    "/private/tmp/fatstack-r3-084/wrong-phase": "8a74d60890803d0fdf257107b60191e80fe4affdb4962eb237cdfb9c77c894be",
+    "/private/tmp/fatstack-r2-cmsis/Source/FilteringFunctions/arm_fir_init_f32.c": "62de7ec64f78757f9c81d4529c9908b409859fedee46dfd7d9126deeabec24ec",
+    "/private/tmp/fatstack-r2-cmsis/Source/FilteringFunctions/arm_fir_decimate_f32.c": "e42fd9e6830d059efdbb90fc774878c0eb83cd942a13bb3efe4f17a7da85c794",
+    "/private/tmp/fatstack-r2-cmsis/Source/FilteringFunctions/arm_fir_decimate_init_f32.c": "82c7075f69cdf34f049432220233f1a95cf8a7b5e51551e0042079c4e4ace64b",
+    "/private/tmp/fatstack-r2-cmsis/Source/FilteringFunctions/arm_fir_f32.c": "fc97bba5e52bf729fcecc0fbec2ea130285dc4486da012ae75ae71c4642d2b1f",
+    "/private/tmp/fatstack-r3-084/dsp-lab/src/dsp_lab/include/dsp_lab/runtime_profile.hpp": "98930cba8b6442f8414cd3d3466c42e280b0ba014966de4dddaef2856ec5f658",
+    "/private/tmp/fatstack-r3-084/dsp-lab/src/dsp_lab/include/dsp_lab/runtime_sparse_event_decimator.hpp": "85276c6cd9fb18106bd13de0882aedc8d9486a5e8e0e4d56be8f1f91518dce34",
+    "/private/tmp/fatstack-r3-084/dsp-lab/src/dsp_lab/include/dsp_lab/runtime_limiter.hpp": "3933995d31e9b3f1060db6bc4a16b49eb1e33f7223dad1a05dd4304784f2f9ae",
+    "/private/tmp/fatstack-r3-084/dsp-lab/src/dsp_lab/include/dsp_lab/runtime_cmsis_fir_f32.hpp": "998ed4abe975aa38e55629f6c84e9e7fe6a0d72db250b7d8e07b25dc781b2147",
+    "/private/tmp/fatstack-r3-084/dsp-lab/src/dsp_lab/include/dsp_lab/runtime_fft.hpp": "d5057c6d565673268d227895c7befe7b6dc361fcc87cab156c0ba432b86e81b3",
+    "/private/tmp/fatstack-r3-084/dsp-lab/src/dsp_lab/include/dsp_lab/runtime_smoothing.hpp": "604a824ec3980adf16dd5854e87f898e5eea53d26c53f58ade0cafb61301ad13",
+    "/private/tmp/fatstack-r3-084/dsp-lab/src/dsp_lab/include/dsp_lab/runtime.hpp": "0aefbd2faa405a49e55908dc802343f39b5d7a0227f5d61b4d98d26002e8be7d",
+    "/private/tmp/fatstack-r3-084/dsp-lab/src/dsp_lab/include/dsp_lab/runtime_cmsis_fir.hpp": "2a820c5ec25655f8102e450615d0784613e13bf6a8616758f2b652151221c963",
+    "/private/tmp/fatstack-r3-084/dsp-lab/src/dsp_lab/include/dsp_lab/runtime_hermite_tanh_block.hpp": "d664ed8aa209219b811b7ca8f3f6316d2c0815c7cb427443bb9e66103bf9c666",
+    "/private/tmp/fatstack-r3-084/dsp-lab/src/dsp_lab/include/dsp_lab/runtime_delay.hpp": "9b47dd4c97ddd1450793c0f3ee9efd68cc42d7ceb38e9699efec9f474010f12a",
+    "/private/tmp/fatstack-r3-084/dsp-lab/src/dsp_lab/include/dsp_lab/runtime_bounded_sparse_composition.hpp": "2c868319934250806c0d18edf5736bbeb4b1f68e5ba55ef79a9387b1493ea7ae",
+    "/private/tmp/fatstack-r3-084/dsp-lab/src/dsp_lab/include/dsp_lab/runtime_tanh_reduced.hpp": "e0b384c84fec05d0e3aed768a41af23b2204bb2ef6d868667e4bc886ffc950a8",
+    "/private/tmp/fatstack-r3-084/dsp-lab/src/dsp_lab/include/dsp_lab/runtime_pair.hpp": "99797ef7ef311d19a2d92bdc593a3e729c95941444708c64ef1ae507af343394",
+    "/private/tmp/fatstack-r3-084/dsp-lab/src/dsp_lab/include/dsp_lab/runtime_vital.hpp": "343367d0afdc595ff68933e0d74556573bbeb655d11b56211d513fdb1aa9e81d",
+    "/private/tmp/fatstack-r3-084/dsp-lab/src/dsp_lab/include/dsp_lab/runtime_dynamics.hpp": "4a6236ea2270d8d3efb7a0e2ca9a3331b9d6ebc6808f059201d87b0d88783726",
+    "/private/tmp/fatstack-r3-084/dsp-lab/src/dsp_lab/include/dsp_lab/runtime_filters.hpp": "8b2236875fa898af216e7ef222681804b16ab59a05d8b53aeb1ccb223df8dc26",
+    "/private/tmp/fatstack-r3-084/dsp-lab/src/dsp_lab/include/dsp_lab/runtime_monotonic_window.hpp": "8dc6eeedf929a907227ea2cc0dae56e1ddc14f78b379c0fb80c161eebcdbe4b5",
+    "/private/tmp/fatstack-r3-084/dsp-lab/src/dsp_lab/include/dsp_lab/runtime_softclip_block.hpp": "be378d34fb370b526b4d5f639d63ab8a97f9d689af2226d27b5525eb95cada7d",
+    "/private/tmp/fatstack-r3-084/dsp-lab/src/dsp_lab/include/dsp_lab/runtime_fir_f32.hpp": "9d437f12b5acf54dcaf816cea537a572b6b1f428e3b1991e2c5d5a4f084db087",
+    "/private/tmp/fatstack-r3-084/dsp-lab/src/dsp_lab/include/dsp_lab/runtime_fir.hpp": "14821c2e84503493efc91d9a1ab69892a466248d8299017ac0848a0ca549f0dc",
+    "/private/tmp/fatstack-r3-084/dsp-lab/src/dsp_lab/include/dsp_lab/runtime_idle.hpp": "b7e38495dfb44093fe918714c305e856c16d9487237f4bd987ff3c79baac43c1",
+    "/private/tmp/fatstack-r3-084/dsp-lab/src/dsp_lab/include/dsp_lab/runtime_blocks.hpp": "f66b5151a8d81854f0f4dca42549d4ef22c7d60ce61e8a4c6d1bfdeb3054f274",
+    "/private/tmp/fatstack-r3-084/dsp-lab/src/dsp_lab/include/dsp_lab/runtime_tanh_lut.hpp": "c1515d259326c8b6d03d5af561101c98fd5c538adb4cd09cd6c9cf72826ff565",
+    "/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/fatstack-mpc/experiments/oversampling-fidelity-round3/agents/084/README.md": "538278fbfcabd81f4ed35a5f6195d72ee5294dbc198aab8163dada2ec9de8516",
+    "/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/fatstack-mpc/experiments/oversampling-fidelity-round3/agents/084/raw-commands.json": "e9decc0b9683684c1448b138b8d260ae874cab7f1b776a8a585166c6c4827170",
+    "/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/fatstack-mpc/experiments/oversampling-fidelity-round3/agents/084/initial-missing-source.json": "b37209683784e783a6d4c45bf1ba53a5e12a0f67681cd2706442124525ddf58c",
+    "/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/fatstack-mpc/experiments/oversampling-fidelity-round3/agents/084/shared-contract.patch": "4af55c54b088af34174d686fa81d4282d31748b4082d139782e4f4bb9c3ebf1d",
+    "/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/fatstack-mpc/experiments/oversampling-fidelity-round3/agents/082/runtime_sparse_contract.cpp": "145fed224ded79c54b901b5bd2972f3f25de565d7737a8151c5dcc45201075b2"
+  },
+  "scalar_metrics": {
+    "vendor_objects_rebuilt": 4,
+    "vendor_state_negatives": 4,
+    "unexpected_failures": 0,
+    "runs": 19,
+    "wrapper_bounds_checks": 268,
+    "dyadic_oracle_checks": 248099,
+    "phase_negative_controls": 1,
+    "vendor_objects_with_asan_and_ubsan_symbols": 4
+  },
+  "full_failures": [],
+  "expected_failures": [
+    {
+      "argv": [
+        "/private/tmp/fatstack-r3-084/wrong-phase"
+      ],
+      "returncode": -6,
+      "stdout": "",
+      "stderr": "Assertion failed: (value), function check, file wrong-phase.cpp, line 19.\n",
+      "expect": "assertion"
+    },
+    {
+      "argv": [
+        "/private/tmp/fatstack-r3-084/vendor-negative",
+        "0"
+      ],
+      "returncode": -6,
+      "stdout": "",
+      "stderr": "=================================================================\n==35328==ERROR: AddressSanitizer: heap-buffer-overflow on address 0x602000000294 at pc 0x000104f12fbc bp 0x00016b741a80 sp 0x00016b741a58\nWRITE of size 320 at 0x602000000294 thread T0\n==35328==WARNING: Can't read from symbolizer at fd 3\n==35328==WARNING: atos failed to symbolize address \"0x104f12fb8\"\n==35328==WARNING: Can't read from symbolizer at fd 3\n==35328==WARNING: atos failed to symbolize address \"0x1046be2f0\"\n==35328==WARNING: Can't read from symbolizer at fd 3\n==35328==WARNING: atos failed to symbolize address \"0x1046bc954\"\n==35328==WARNING: Can't read from symbolizer at fd 3\n==35328==WARNING: atos failed to symbolize address \"0x186f5d4e0\"\n    #0 0x000104f12fb8 in __asan_memset+0x1e0 (/Library/Developer/CommandLineTools/usr/lib/clang/21/lib/darwin/libclang_rt.asan_osx_dynamic.dylib:arm64e+0x3efb8)\n    #1 0x0001046be2f0 in arm_fir_init_f32+0x90 (/private/tmp/fatstack-r3-084/vendor-negative:arm64+0x1000022f0)\n    #2 0x0001046bc954 in main+0x2b4 (/private/tmp/fatstack-r3-084/vendor-negative:arm64+0x100000954)\n    #3 0x000186f5d4e0 in start+0x1b4c (/usr/lib/dyld:arm64e+0x204e0)\n\n0x602000000294 is located 0 bytes after 4-byte region [0x602000000290,0x602000000294)\nallocated by thread T0 here:\n==35328==WARNING: Can't read from symbolizer at fd 3\n==35328==WARNING: atos failed to symbolize address \"0x104f15274\"\n==35328==WARNING: Can't read from symbolizer at fd 3\n==35328==WARNING: atos failed to symbolize address \"0x1046bc87c\"\n==35328==WARNING: Can't read from symbolizer at fd 3\n==35328==WARNING: atos failed to symbolize address \"0x186f5d4e0\"\n    #0 0x000104f15274 in malloc+0x78 (/Library/Developer/CommandLineTools/usr/lib/clang/21/lib/darwin/libclang_rt.asan_osx_dynamic.dylib:arm64e+0x41274)\n    #1 0x0001046bc87c in main+0x1dc (/private/tmp/fatstack-r3-084/vendor-negative:arm64+0x10000087c)\n    #2 0x000186f5d4e0 in start+0x1b4c (/usr/lib/dyld:arm64e+0x204e0)\n\n==35328==WARNING: Can't read from symbolizer at fd 3\n==35328==WARNING: atos failed to symbolize address \"0x104f12fb8\"\n==35328==WARNING: Can't read from symbolizer at fd 3\n==35328==WARNING: atos failed to symbolize address \"0x1046be2f0\"\nSUMMARY: AddressSanitizer: heap-buffer-overflow (/private/tmp/fatstack-r3-084/vendor-negative:arm64+0x1000022f0) in arm_fir_init_f32+0x90\nShadow bytes around the buggy address:\n  0x602000000000: fa fa fd fa fa fa fd fd fa fa fd fd fa fa 00 00\n  0x602000000080: fa fa fd fa fa fa fd fa fa fa fd fa fa fa fd fd\n  0x602000000100: fa fa fd fa fa fa fd fa fa fa fd fa fa fa fd fa\n  0x602000000180: fa fa fd fd fa fa fd fa fa fa fd fa fa fa fd fa\n  0x602000000200: fa fa fd fa fa fa 00 06 fa fa 00 06 fa fa 00 fa\n=>0x602000000280: fa fa[04]fa fa fa fa fa fa fa fa fa fa fa fa fa\n  0x602000000300: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa\n  0x602000000380: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa\n  0x602000000400: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa\n  0x602000000480: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa\n  0x602000000500: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa\nShadow byte legend (one shadow byte represents 8 application bytes):\n  Addressable:           00\n  Partially addressable: 01 02 03 04 05 06 07 \n  Heap left redzone:       fa\n  Freed heap region:       fd\n  Stack left redzone:      f1\n  Stack mid redzone:       f2\n  Stack right redzone:     f3\n  Stack after return:      f5\n  Stack use after scope:   f8\n  Global redzone:          f9\n  Global init order:       f6\n  Poisoned by user:        f7\n  Container overflow:      fc\n  Array cookie:            ac\n  Intra object redzone:    bb\n  ASan internal:           fe\n  Left alloca redzone:     ca\n  Right alloca redzone:    cb\n==35328==ABORTING\n",
+      "expect": "asan"
+    },
+    {
+      "argv": [
+        "/private/tmp/fatstack-r3-084/vendor-negative",
+        "1"
+      ],
+      "returncode": -6,
+      "stdout": "",
+      "stderr": "=================================================================\n==35330==ERROR: AddressSanitizer: heap-buffer-overflow on address 0x602000000294 at pc 0x0001033fefbc bp 0x00016d389a70 sp 0x00016d389a48\nWRITE of size 316 at 0x602000000294 thread T0\n==35330==WARNING: external symbolizer didn't start up correctly!\n==35330==WARNING: Can't read from symbolizer at fd 3\n==35330==WARNING: atos failed to symbolize address \"0x1033fefb8\"\n==35330==WARNING: Can't read from symbolizer at fd 3\n==35330==WARNING: atos failed to symbolize address \"0x102a781fc\"\n==35330==WARNING: Can't read from symbolizer at fd 3\n==35330==WARNING: atos failed to symbolize address \"0x102a748c0\"\n==35330==WARNING: Can't read from symbolizer at fd 3\n==35330==WARNING: atos failed to symbolize address \"0x186f5d4e0\"\n    #0 0x0001033fefb8 in __asan_memset+0x1e0 (/Library/Developer/CommandLineTools/usr/lib/clang/21/lib/darwin/libclang_rt.asan_osx_dynamic.dylib:arm64e+0x3efb8)\n    #1 0x000102a781fc in arm_fir_decimate_init_f32+0xbc (/private/tmp/fatstack-r3-084/vendor-negative:arm64+0x1000041fc)\n    #2 0x000102a748c0 in main+0x220 (/private/tmp/fatstack-r3-084/vendor-negative:arm64+0x1000008c0)\n    #3 0x000186f5d4e0 in start+0x1b4c (/usr/lib/dyld:arm64e+0x204e0)\n\n0x602000000294 is located 0 bytes after 4-byte region [0x602000000290,0x602000000294)\nallocated by thread T0 here:\n==35330==WARNING: Can't read from symbolizer at fd 3\n==35330==WARNING: atos failed to symbolize address \"0x103401274\"\n==35330==WARNING: Can't read from symbolizer at fd 3\n==35330==WARNING: atos failed to symbolize address \"0x102a7487c\"\n==35330==WARNING: Can't read from symbolizer at fd 3\n==35330==WARNING: atos failed to symbolize address \"0x186f5d4e0\"\n    #0 0x000103401274 in malloc+0x78 (/Library/Developer/CommandLineTools/usr/lib/clang/21/lib/darwin/libclang_rt.asan_osx_dynamic.dylib:arm64e+0x41274)\n    #1 0x000102a7487c in main+0x1dc (/private/tmp/fatstack-r3-084/vendor-negative:arm64+0x10000087c)\n    #2 0x000186f5d4e0 in start+0x1b4c (/usr/lib/dyld:arm64e+0x204e0)\n\n==35330==WARNING: Can't read from symbolizer at fd 3\n==35330==WARNING: atos failed to symbolize address \"0x1033fefb8\"\n==35330==WARNING: Can't read from symbolizer at fd 3\n==35330==WARNING: atos failed to symbolize address \"0x102a781fc\"\nSUMMARY: AddressSanitizer: heap-buffer-overflow (/private/tmp/fatstack-r3-084/vendor-negative:arm64+0x1000041fc) in arm_fir_decimate_init_f32+0xbc\nShadow bytes around the buggy address:\n  0x602000000000: fa fa fd fa fa fa fd fd fa fa fd fd fa fa 00 00\n  0x602000000080: fa fa fd fa fa fa fd fa fa fa fd fa fa fa fd fd\n  0x602000000100: fa fa fd fa fa fa fd fa fa fa fd fa fa fa fd fa\n  0x602000000180: fa fa fd fd fa fa fd fa fa fa fd fa fa fa fd fa\n  0x602000000200: fa fa fd fa fa fa 00 06 fa fa 00 06 fa fa 00 fa\n=>0x602000000280: fa fa[04]fa fa fa fa fa fa fa fa fa fa fa fa fa\n  0x602000000300: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa\n  0x602000000380: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa\n  0x602000000400: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa\n  0x602000000480: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa\n  0x602000000500: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa\nShadow byte legend (one shadow byte represents 8 application bytes):\n  Addressable:           00\n  Partially addressable: 01 02 03 04 05 06 07 \n  Heap left redzone:       fa\n  Freed heap region:       fd\n  Stack left redzone:      f1\n  Stack mid redzone:       f2\n  Stack right redzone:     f3\n  Stack after return:      f5\n  Stack use after scope:   f8\n  Global redzone:          f9\n  Global init order:       f6\n  Poisoned by user:        f7\n  Container overflow:      fc\n  Array cookie:            ac\n  Intra object redzone:    bb\n  ASan internal:           fe\n  Left alloca redzone:     ca\n  Right alloca redzone:    cb\n==35330==ABORTING\n",
+      "expect": "asan"
+    },
+    {
+      "argv": [
+        "/private/tmp/fatstack-r3-084/vendor-negative",
+        "2"
+      ],
+      "returncode": -6,
+      "stdout": "",
+      "stderr": "=================================================================\n==35332==ERROR: AddressSanitizer: heap-buffer-overflow on address 0x6020000002d0 at pc 0x0001044c20d0 bp 0x00016b93d960 sp 0x00016b93d958\nWRITE of size 16 at 0x6020000002d0 thread T0\n==35332==WARNING: external symbolizer didn't start up correctly!\n==35332==WARNING: Can't read from symbolizer at fd 3\n==35332==WARNING: atos failed to symbolize address \"0x1044c20cc\"\n==35332==WARNING: Can't read from symbolizer at fd 3\n==35332==WARNING: atos failed to symbolize address \"0x1044c0ac4\"\n==35332==WARNING: Can't read from symbolizer at fd 3\n==35332==WARNING: atos failed to symbolize address \"0x186f5d4e0\"\n    #0 0x0001044c20cc in arm_fir_f32+0x15b4 (/private/tmp/fatstack-r3-084/vendor-negative:arm64+0x1000020cc)\n    #1 0x0001044c0ac4 in main+0x424 (/private/tmp/fatstack-r3-084/vendor-negative:arm64+0x100000ac4)\n    #2 0x000186f5d4e0 in start+0x1b4c (/usr/lib/dyld:arm64e+0x204e0)\n\n0x6020000002d0 is located 60 bytes after 4-byte region [0x602000000290,0x602000000294)\nallocated by thread T0 here:\n==35332==WARNING: Can't read from symbolizer at fd 3\n==35332==WARNING: atos failed to symbolize address \"0x104cfd274\"\n==35332==WARNING: Can't read from symbolizer at fd 3\n==35332==WARNING: atos failed to symbolize address \"0x1044c087c\"\n==35332==WARNING: Can't read from symbolizer at fd 3\n==35332==WARNING: atos failed to symbolize address \"0x186f5d4e0\"\n    #0 0x000104cfd274 in malloc+0x78 (/Library/Developer/CommandLineTools/usr/lib/clang/21/lib/darwin/libclang_rt.asan_osx_dynamic.dylib:arm64e+0x41274)\n    #1 0x0001044c087c in main+0x1dc (/private/tmp/fatstack-r3-084/vendor-negative:arm64+0x10000087c)\n    #2 0x000186f5d4e0 in start+0x1b4c (/usr/lib/dyld:arm64e+0x204e0)\n\n==35332==WARNING: Can't read from symbolizer at fd 3\n==35332==WARNING: atos failed to symbolize address \"0x1044c20cc\"\nSUMMARY: AddressSanitizer: heap-buffer-overflow (/private/tmp/fatstack-r3-084/vendor-negative:arm64+0x1000020cc) in arm_fir_f32+0x15b4\nShadow bytes around the buggy address:\n  0x602000000000: fa fa fd fa fa fa fd fd fa fa fd fd fa fa 00 00\n  0x602000000080: fa fa fd fa fa fa fd fa fa fa fd fa fa fa fd fd\n  0x602000000100: fa fa fd fa fa fa fd fa fa fa fd fa fa fa fd fa\n  0x602000000180: fa fa fd fd fa fa fd fa fa fa fd fa fa fa fd fa\n  0x602000000200: fa fa fd fa fa fa 00 06 fa fa 00 06 fa fa 00 fa\n=>0x602000000280: fa fa 04 fa fa fa fa fa fa fa[fa]fa fa fa fa fa\n  0x602000000300: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa\n  0x602000000380: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa\n  0x602000000400: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa\n  0x602000000480: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa\n  0x602000000500: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa\nShadow byte legend (one shadow byte represents 8 application bytes):\n  Addressable:           00\n  Partially addressable: 01 02 03 04 05 06 07 \n  Heap left redzone:       fa\n  Freed heap region:       fd\n  Stack left redzone:      f1\n  Stack mid redzone:       f2\n  Stack right redzone:     f3\n  Stack after return:      f5\n  Stack use after scope:   f8\n  Global redzone:          f9\n  Global init order:       f6\n  Poisoned by user:        f7\n  Container overflow:      fc\n  Array cookie:            ac\n  Intra object redzone:    bb\n  ASan internal:           fe\n  Left alloca redzone:     ca\n  Right alloca redzone:    cb\n==35332==ABORTING\n",
+      "expect": "asan"
+    },
+    {
+      "argv": [
+        "/private/tmp/fatstack-r3-084/vendor-negative",
+        "3"
+      ],
+      "returncode": -6,
+      "stdout": "",
+      "stderr": "=================================================================\n==35334==ERROR: AddressSanitizer: heap-buffer-overflow on address 0x6020000002cc at pc 0x000104177f14 bp 0x00016bc89920 sp 0x00016bc89918\nWRITE of size 4 at 0x6020000002cc thread T0\n==35334==WARNING: external symbolizer didn't start up correctly!\n==35334==WARNING: Can't read from symbolizer at fd 3\n==35334==WARNING: atos failed to symbolize address \"0x104177f10\"\n==35334==WARNING: Can't read from symbolizer at fd 3\n==35334==WARNING: atos failed to symbolize address \"0x104174a80\"\n==35334==WARNING: Can't read from symbolizer at fd 3\n==35334==WARNING: atos failed to symbolize address \"0x186f5d4e0\"\n    #0 0x000104177f10 in arm_fir_decimate_f32+0x1b04 (/private/tmp/fatstack-r3-084/vendor-negative:arm64+0x100003f10)\n    #1 0x000104174a80 in main+0x3e0 (/private/tmp/fatstack-r3-084/vendor-negative:arm64+0x100000a80)\n    #2 0x000186f5d4e0 in start+0x1b4c (/usr/lib/dyld:arm64e+0x204e0)\n\n0x6020000002cc is located 56 bytes after 4-byte region [0x602000000290,0x602000000294)\nallocated by thread T0 here:\n==35334==WARNING: Can't read from symbolizer at fd 3\n==35334==WARNING: atos failed to symbolize address \"0x1049b1274\"\n==35334==WARNING: Can't read from symbolizer at fd 3\n==35334==WARNING: atos failed to symbolize address \"0x10417487c\"\n==35334==WARNING: Can't read from symbolizer at fd 3\n==35334==WARNING: atos failed to symbolize address \"0x186f5d4e0\"\n    #0 0x0001049b1274 in malloc+0x78 (/Library/Developer/CommandLineTools/usr/lib/clang/21/lib/darwin/libclang_rt.asan_osx_dynamic.dylib:arm64e+0x41274)\n    #1 0x00010417487c in main+0x1dc (/private/tmp/fatstack-r3-084/vendor-negative:arm64+0x10000087c)\n    #2 0x000186f5d4e0 in start+0x1b4c (/usr/lib/dyld:arm64e+0x204e0)\n\n==35334==WARNING: Can't read from symbolizer at fd 3\n==35334==WARNING: atos failed to symbolize address \"0x104177f10\"\nSUMMARY: AddressSanitizer: heap-buffer-overflow (/private/tmp/fatstack-r3-084/vendor-negative:arm64+0x100003f10) in arm_fir_decimate_f32+0x1b04\nShadow bytes around the buggy address:\n  0x602000000000: fa fa fd fa fa fa fd fd fa fa fd fd fa fa 00 00\n  0x602000000080: fa fa fd fa fa fa fd fa fa fa fd fa fa fa fd fd\n  0x602000000100: fa fa fd fa fa fa fd fa fa fa fd fa fa fa fd fa\n  0x602000000180: fa fa fd fd fa fa fd fa fa fa fd fa fa fa fd fa\n  0x602000000200: fa fa fd fa fa fa 00 06 fa fa 00 06 fa fa 00 fa\n=>0x602000000280: fa fa 04 fa fa fa fa fa fa[fa]fa fa fa fa fa fa\n  0x602000000300: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa\n  0x602000000380: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa\n  0x602000000400: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa\n  0x602000000480: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa\n  0x602000000500: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa\nShadow byte legend (one shadow byte represents 8 application bytes):\n  Addressable:           00\n  Partially addressable: 01 02 03 04 05 06 07 \n  Heap left redzone:       fa\n  Freed heap region:       fd\n  Stack left redzone:      f1\n  Stack mid redzone:       f2\n  Stack right redzone:     f3\n  Stack after return:      f5\n  Stack use after scope:   f8\n  Global redzone:          f9\n  Global init order:       f6\n  Poisoned by user:        f7\n  Container overflow:      fc\n  Array cookie:            ac\n  Intra object redzone:    bb\n  ASan internal:           fe\n  Left alloca redzone:     ca\n  Right alloca redzone:    cb\n==35334==ABORTING\n",
+      "expect": "asan"
+    }
+  ],
+  "conclusion": "See README.md; sanitizer scope includes newly rebuilt vendor objects and wrapper examples, not parent binaries.",
+  "limitations": [
+    "No complete plugin instrumented run, CPU timing, hardware, listening or production qualification.",
+    "processPrepared raw pointer lengths and configure-before-push are caller preconditions, not guarded rejection APIs.",
+    "No huge allocation attempted: stateSize UINT32 bound is arithmetic-only on 64-bit host.",
+    "No claim of atomic state rollback after failed configure or arbitrary misuse safety."
+  ],
+  "runnable_artifact_path": "/private/tmp/fatstack-r3-084/bounds",
+  "shared_stage": "/private/tmp/fatstack-r3-084/dsp-lab",
+  "vendor_provenance": {
+    "revision": "6c27d38bd524ad829e20b2f95d6e792bea6b9b52",
+    "source_hash_comparisons": {
+      "Source/FilteringFunctions/arm_fir_f32.c": {
+        "actual": "fc97bba5e52bf729fcecc0fbec2ea130285dc4486da012ae75ae71c4642d2b1f",
+        "manifest": "fc97bba5e52bf729fcecc0fbec2ea130285dc4486da012ae75ae71c4642d2b1f",
+        "match": true
+      },
+      "Source/FilteringFunctions/arm_fir_init_f32.c": {
+        "actual": "62de7ec64f78757f9c81d4529c9908b409859fedee46dfd7d9126deeabec24ec",
+        "manifest": "62de7ec64f78757f9c81d4529c9908b409859fedee46dfd7d9126deeabec24ec",
+        "match": true
+      },
+      "Source/FilteringFunctions/arm_fir_decimate_f32.c": {
+        "actual": "e42fd9e6830d059efdbb90fc774878c0eb83cd942a13bb3efe4f17a7da85c794",
+        "manifest": "e42fd9e6830d059efdbb90fc774878c0eb83cd942a13bb3efe4f17a7da85c794",
+        "match": true
+      },
+      "Source/FilteringFunctions/arm_fir_decimate_init_f32.c": {
+        "actual": "82c7075f69cdf34f049432220233f1a95cf8a7b5e51551e0042079c4e4ace64b",
+        "manifest": "82c7075f69cdf34f049432220233f1a95cf8a7b5e51551e0042079c4e4ace64b",
+        "match": true
+      }
+    },
+    "manifest_sha256": "8f5537ffd7f9267916112ae47d2d61e838ccdca142a902b0dae43a0bf1b6a636"
+  },
+  "vendor_instrumentation": [
+    {
+      "object": "/private/tmp/fatstack-r3-084/arm_fir_f32.o",
+      "asan_symbols": true,
+      "ubsan_symbols": true
+    },
+    {
+      "object": "/private/tmp/fatstack-r3-084/arm_fir_init_f32.o",
+      "asan_symbols": true,
+      "ubsan_symbols": true
+    },
+    {
+      "object": "/private/tmp/fatstack-r3-084/arm_fir_decimate_f32.o",
+      "asan_symbols": true,
+      "ubsan_symbols": true
+    },
+    {
+      "object": "/private/tmp/fatstack-r3-084/arm_fir_decimate_init_f32.o",
+      "asan_symbols": true,
+      "ubsan_symbols": true
+    }
+  ],
+  "initial_setup_failure": "initial-missing-source.json: declared checkout had only Float64 C files; recovered using supplied offline Float32 cache",
+  "input_policy": "Deterministic numeric fixtures fully specified in bounds.cpp, vendor_negative.c and worker082 runtime_sparse_contract.cpp; no audio files"
+}

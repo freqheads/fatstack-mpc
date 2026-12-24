@@ -1,0 +1,56 @@
+--- 
++++ 
+@@ -45,6 +45,7 @@
+         }
+         void reset(){equalSinceReset=true;sharedFrames=0;for(int c=0;c<2;++c){up[c].reset();down[c].reset();fused[c].reset();sparse[c].reset();}}
+         void render(const std::array<Frame,128>& history,std::uint64_t start,int count) {
++            trace065.add(factor,0,count);
+             // Both channels use the same knee timeline. Keep the original
+             // double expression for ramps; finite positive constants cast exactly.
+             const float firstKnee=history[(start-16)&127].knee;
+@@ -71,8 +72,8 @@
+                 }
+                 std::array<float,64> in{};std::array<float,512> hi{};
+                 for(int n=0;n<count;++n)in[n]=history[(start+n)&127].input[c];
+-                if(linearOnly){fused[c].process(in.data(),output[c].data(),std::size_t(count));continue;}
+-                up[c].process(in.data(),hi.data(),std::size_t(count));upSamples+=count*factor;
++                if(linearOnly){trace065.add(factor,3,count);fused[c].process(in.data(),output[c].data(),std::size_t(count));continue;}
++                trace065.add(factor,1,count);up[c].process(in.data(),hi.data(),std::size_t(count));upSamples+=count*factor;
+                 const auto unclipped=hi;clipSamples+=count*factor;
+                 if(constantKnee){
+                     fatstackHermiteBlock.softClip(hi.data(),std::size_t(count*factor),firstKnee);
+@@ -80,7 +81,7 @@
+                     for(int p=0;p<count*factor;++p)
+                         hi[p]=dsp_lab::runtime::softClipWithTanh(hi[p],phaseKnees[p],fatstackIslandTanhTable);
+                 }
+-                if(factor==2){down[c].process(hi.data(),output[c].data(),std::size_t(count*factor));directSamples+=count*factor;}
++                if(factor==2){trace065.add(factor,2,count*factor);down[c].process(hi.data(),output[c].data(),std::size_t(count*factor));directSamples+=count*factor;}
+                 else {std::array<float,64> linear{};sparse[c].prepareLinear(in.data(),linear.data(),size_t(count));for(int n=0;n<count;++n){auto& b=sparse[c];const std::uint64_t before[]={b.baseMAC,b.directMAC,b.fallback,b.frames,b.admittedFallback,b.omitted,b.drainFrames,b.eventMAC(),b.eventCount()};output[c][n]=b.processPrepared(in[n],unclipped.data()+n*factor,hi.data()+n*factor,8.f,linear[n]);const std::uint64_t after[]={b.baseMAC,b.directMAC,b.fallback,b.frames,b.admittedFallback,b.omitted,b.drainFrames,b.eventMAC(),b.eventCount()};for(int j=0;j<9;++j)sparseWork[j]+=after[j]-before[j];}}
+             }
+         }
+@@ -98,7 +99,7 @@
+ #ifndef FATSTACK_ISLAND_SHADOW
+         if(target){auto& path=paths[std::size_t(target-1)];path.reset();
+             const auto first=std::max(epochStart,cursor>64?cursor-64:std::uint64_t(0));
+-            if(cursor>first){path.render(history,first,int(cursor-first));replayFrames+=cursor-first;}
++            if(cursor>first){trace065.warm=1;path.render(history,first,int(cursor-first));trace065.warm=0;replayFrames+=cursor-first;}
+         }
+ #else
+         (void)target;
+@@ -127,7 +128,7 @@
+ #endif
+     float value(int selected,int channel,int n,std::uint64_t start)const {
+         const auto& delayed=history[(start+std::uint64_t(n)-32)&127];
+-        if(selected==0){
++        if(selected==0){trace065.add(1,4,1);
+             const double clipped=delayed.active?fatstackDynamics::softClip(float(delayed.input[channel]),delayed.knee):delayed.input[channel];
+             const double post=delayed.post?fatstackDynamics::multiply(float(clipped),fatstackMath::decibels(-.1f)):clipped;
+             return float(post*delayed.gain);
+@@ -142,6 +143,7 @@
+         warm(mode);
+     }
+ public:
++    int fade065()const{return remaining;}
+     void physicalWork(std::uint64_t* v)const{for(int j=0;j<13;++j)v[j]=0;for(const auto& p:paths){v[0]+=p.upSamples;v[1]+=p.clipSamples;v[2]+=p.directSamples;v[3]+=p.copiedSamples;for(int j=0;j<9;++j)v[4+j]+=p.sparseWork[j];}}
+     void reserve(int capacity){for(auto& v:output)v.resize(std::size_t(capacity));}
+     void prepare(int capacity,double rate){sampleRate=rate;interpolationBound=1;for(int i=0;i<6;++i){paths[std::size_t(i)].linearOnly=i>=3;paths[std::size_t(i)].configure(2<<(i%3));interpolationBound=std::max(interpolationBound,paths[std::size_t(i)].interpolationL1);}reserve(capacity);reset(0);}

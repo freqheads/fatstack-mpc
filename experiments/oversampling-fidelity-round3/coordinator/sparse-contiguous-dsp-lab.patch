@@ -1,0 +1,264 @@
+--- a/src/dsp_lab/include/dsp_lab/runtime_sparse_event_decimator.hpp
++++ b/src/dsp_lab/include/dsp_lab/runtime_sparse_event_decimator.hpp
+@@ -3,28 +3,38 @@
+ #include <algorithm>
+ #include <cstdint>
+ #include <stdexcept>
++#if defined(__aarch64__)
++#include <arm_neon.h>
++#endif
+ namespace dsp_lab { namespace runtime {
+-// Event scatter: an exactly zero input performs no coefficient MACs.
++// Independent output lanes retain chronological event summation.
+ class SparseEventDecimator {
+- std::vector<float> b_,pending_; unsigned f_=1; std::uint64_t t_=0,macs_=0,events_=0;
++ std::vector<float> b_,pending_;std::vector<std::vector<float>> coefficients_;
++ unsigned f_=1,phase_=0;std::size_t head_=0;std::uint64_t t_=0,macs_=0,events_=0;
++ static void add(float* out,const float* c,std::size_t n,float residual){std::size_t i=0;
++#if defined(__aarch64__)
++  const auto r=vdupq_n_f32(residual);
++  for(;i+4<=n;i+=4)vst1q_f32(out+i,vaddq_f32(vld1q_f32(out+i),vmulq_f32(r,vld1q_f32(c+i))));
++#endif
++  for(;i<n;++i)out[i]+=residual*c[i];
++ }
+ public:
+- void configure(const std::vector<float>& b,unsigned factor) {
++ void configure(const std::vector<float>&b,unsigned factor){
+   if(b.empty()||!factor)throw std::invalid_argument("empty FIR or zero factor");
+-  b_=b;f_=factor;pending_.assign((b.size()+factor-1)/factor+1,0);reset();
++  b_=b;f_=factor;pending_.assign((b.size()+factor-1)/factor+1,0);coefficients_.assign(factor,{});
++  for(unsigned phase=0;phase<factor;++phase)for(std::size_t k=phase;k<b.size();k+=factor)coefficients_[phase].push_back(b[k]);reset();
+  }
+- bool copySignalStateFrom(const SparseEventDecimator& o){if(b_.empty()||f_!=o.f_||b_!=o.b_||pending_.size()!=o.pending_.size())return false;std::copy(o.pending_.begin(),o.pending_.end(),pending_.begin());t_=o.t_;return true;}
+- void reset(){std::fill(pending_.begin(),pending_.end(),0);t_=macs_=events_=0;}
+- // No allocations. Caller supplies finite, bounded residuals. No implicit threshold.
+- bool push(float residual,float& output){
+-  if(residual!=0){++events_;unsigned phase=unsigned((f_-t_%f_)%f_);
+-   for(std::size_t k=phase;k<b_.size();k+=f_){
+-    pending_[((t_+k)/f_)%pending_.size()]+=residual*b_[k];++macs_;
+-   }
+-  }
+-  bool emits=t_%f_==0;
+-  if(emits){auto j=(t_/f_)%pending_.size();output=pending_[j];pending_[j]=0;}
+-  ++t_;return emits;
++ bool copySignalStateFrom(const SparseEventDecimator&o){
++  if(b_.empty()||f_!=o.f_||b_!=o.b_||pending_.size()!=o.pending_.size())return false;
++  std::copy(o.pending_.begin(),o.pending_.end(),pending_.begin());t_=o.t_;phase_=o.phase_;head_=o.head_;return true;
+  }
+- std::uint64_t macs()const{return macs_;} std::uint64_t events()const{return events_;}
++ void reset(){std::fill(pending_.begin(),pending_.end(),0);t_=macs_=events_=0;phase_=0;head_=0;}
++ bool push(float residual,float&output){
++  if(residual!=0){++events_;const auto&c=coefficients_[phase_?f_-phase_:0];std::size_t first=head_+(phase_?1:0);if(first==pending_.size())first=0;
++   const auto n=std::min(c.size(),pending_.size()-first);add(pending_.data()+first,c.data(),n,residual);if(n<c.size())add(pending_.data(),c.data()+n,c.size()-n,residual);macs_+=c.size();}
++  const bool emit=phase_==0;if(emit){output=pending_[head_];pending_[head_]=0;}
++  if(++phase_==f_){phase_=0;if(++head_==pending_.size())head_=0;}if(++t_==0){phase_=0;head_=0;}return emit;
++ }
++ std::uint64_t macs()const{return macs_;}std::uint64_t events()const{return events_;}
+ };
+ }}
+--- a/src/dsp_lab/include/dsp_lab/runtime_bounded_sparse_composition.hpp
++++ b/src/dsp_lab/include/dsp_lab/runtime_bounded_sparse_composition.hpp
+@@ -1,25 +1,39 @@
+ #pragma once
+ #include "runtime_sparse_event_decimator.hpp"
++#include "runtime_cmsis_fir_f32.hpp"
+ #include <cmath>
+-#include "runtime_cmsis_fir_f32.hpp"
++#include <limits>
+ namespace dsp_lab { namespace runtime {
+ class BoundedSparseComposition {
+- std::vector<float>d_,g_,base_,history_;CmsisFirF32 linear_;size_t baseHead_=0,historyHead_=0;SparseEventDecimator events_;unsigned f_=1,uSupport_=1,drain_=0,dHorizon_=0;
++ std::vector<float>d_,g_,base_,history_;CmsisFirF32 linear_;
++ std::size_t baseHead_=0,historyHead_=0,baseInvalid_=0,upInvalid_=0;float maximum_=std::numeric_limits<float>::quiet_NaN();
++ SparseEventDecimator events_;unsigned f_=1,uSupport_=1,drain_=0,dHorizon_=0;
++ static bool valid(float x,float maximum){return std::isfinite(x)&&std::abs(x)<=maximum;}
+ public:
+  uint64_t baseMAC=0,directMAC=0,fallback=0,frames=0,admittedFallback=0,omitted=0,drainFrames=0;
+- void configure(const std::vector<float>&d,const std::vector<float>&g,unsigned f,unsigned interpolationSupport){if(d.empty()||g.empty()||!f||!interpolationSupport||interpolationSupport>g.size())throw std::invalid_argument("dimensions");d_=d;g_=g;f_=f;uSupport_=interpolationSupport;dHorizon_=unsigned((d.size()+f-1)/f);base_.resize(g.size());history_.resize(d.size());events_.configure(d,f);linear_.configure(g,64);reset();}
+- bool copySignalStateFrom(const BoundedSparseComposition& o){if(d_.empty()||f_!=o.f_||uSupport_!=o.uSupport_||d_!=o.d_||g_!=o.g_)return false;if(!events_.copySignalStateFrom(o.events_))return false;if(!linear_.copySignalStateFrom(o.linear_))return false;baseHead_=o.baseHead_;historyHead_=o.historyHead_;std::copy(o.base_.begin(),o.base_.end(),base_.begin());std::copy(o.history_.begin(),o.history_.end(),history_.begin());drain_=o.drain_;return true;}
+- bool prepareLinear(const float* input,float* output,size_t count){return linear_.process(input,output,count);}
+- void reset(){linear_.reset();baseHead_=historyHead_=0;std::fill(base_.begin(),base_.end(),0);std::fill(history_.begin(),history_.end(),0);events_.reset();baseMAC=directMAC=fallback=frames=admittedFallback=omitted=drainFrames=drain_=0;}
++ void configure(const std::vector<float>&d,const std::vector<float>&g,unsigned f,unsigned interpolationSupport){
++  if(d.empty()||g.empty()||!f||!interpolationSupport||interpolationSupport>g.size())throw std::invalid_argument("dimensions");
++  d_=d;g_=g;f_=f;uSupport_=interpolationSupport;dHorizon_=unsigned((d.size()+f-1)/f);base_.resize(2*g.size());history_.resize(2*d.size());events_.configure(d,f);linear_.configure(g,64);reset();
++ }
++ bool copySignalStateFrom(const BoundedSparseComposition&o){
++  if(d_.empty()||f_!=o.f_||uSupport_!=o.uSupport_||d_!=o.d_||g_!=o.g_)return false;
++  if(!events_.copySignalStateFrom(o.events_)||!linear_.copySignalStateFrom(o.linear_))return false;
++  baseHead_=o.baseHead_;historyHead_=o.historyHead_;baseInvalid_=o.baseInvalid_;upInvalid_=o.upInvalid_;maximum_=o.maximum_;
++  std::copy(o.base_.begin(),o.base_.end(),base_.begin());std::copy(o.history_.begin(),o.history_.end(),history_.begin());drain_=o.drain_;return true;
++ }
++ bool prepareLinear(const float*input,float*output,size_t count){return linear_.process(input,output,count);}
++ void reset(){linear_.reset();baseHead_=historyHead_=baseInvalid_=upInvalid_=0;maximum_=std::numeric_limits<float>::quiet_NaN();std::fill(base_.begin(),base_.end(),0);std::fill(history_.begin(),history_.end(),0);events_.reset();baseMAC=directMAC=fallback=frames=admittedFallback=omitted=drainFrames=drain_=0;}
+  float processPrepared(float x,const float*up,const float*clipped,float maximum,float prepared){
+-  baseHead_=(baseHead_+base_.size()-1)%base_.size();base_[baseHead_]=x;bool baseSafe=f_!=2,uSafe=true;for(size_t j=0;j<base_.size();++j){bool ok=std::isfinite(base_[(baseHead_+j)%base_.size()])&&std::abs(base_[(baseHead_+j)%base_.size()])<=maximum;baseSafe=baseSafe&&ok;if(j<uSupport_)uSafe=uSafe&&ok;}
+-  // The residual queue must never receive nonfinite/unsafe input. Missing events
+-  // force direct output until their entire high-rate D support has expired.
+-  bool admit=uSafe;for(unsigned p=0;p<f_;++p)admit=admit&&std::isfinite(up[p])&&std::isfinite(clipped[p])&&std::isfinite(clipped[p]-up[p]);
+-  if(!admit)drain_=dHorizon_;else if(drain_)--drain_;
+-  bool safe=baseSafe&&drain_==0;if(drain_)++drainFrames;
+-  float linear=0;if(safe){linear=prepared;baseMAC+=g_.size();}else ++fallback;
+-  float y=0;for(unsigned p=0;p<f_;++p){historyHead_=(historyHead_+history_.size()-1)%history_.size();history_[historyHead_]=clipped[p];float correction=0;float residual=admit?clipped[p]-up[p]:0;if(!admit)++omitted;else if(!safe&&residual!=0)++admittedFallback;bool emit=events_.push(residual,correction);if(emit){if(safe)y=linear+correction;else {y=0;for(size_t j=0;j<d_.size();++j)y+=history_[(historyHead_+j)%history_.size()]*d_[j];directMAC+=d_.size();}}}++frames;return y;
++  if(!(maximum==maximum_)){maximum_=maximum;baseInvalid_=upInvalid_=0;for(size_t j=0;j<g_.size();++j){const bool invalid=!valid(base_[baseHead_+j],maximum);baseInvalid_+=invalid;if(j<uSupport_)upInvalid_+=invalid;}}
++  const auto next=baseHead_?baseHead_-1:g_.size()-1;const bool invalid=!valid(x,maximum);
++  upInvalid_-=!valid(base_[baseHead_+uSupport_-1],maximum);baseInvalid_-=!valid(base_[next],maximum);baseInvalid_+=invalid;upInvalid_+=invalid;baseHead_=next;base_[next]=base_[next+g_.size()]=x;
++  const bool baseSafe=f_!=2&&baseInvalid_==0;bool admit=upInvalid_==0;
++  for(unsigned p=0;p<f_;++p)admit=admit&&std::isfinite(up[p])&&std::isfinite(clipped[p])&&std::isfinite(clipped[p]-up[p]);
++  if(!admit)drain_=dHorizon_;else if(drain_)--drain_;const bool safe=baseSafe&&drain_==0;if(drain_)++drainFrames;
++  float linear=0;if(safe){linear=prepared;baseMAC+=g_.size();}else ++fallback;float y=0;
++  for(unsigned p=0;p<f_;++p){historyHead_=historyHead_?historyHead_-1:d_.size()-1;history_[historyHead_]=history_[historyHead_+d_.size()]=clipped[p];float correction=0;const float residual=admit?clipped[p]-up[p]:0;if(!admit)++omitted;else if(!safe&&residual!=0)++admittedFallback;
++   if(events_.push(residual,correction)){if(safe)y=linear+correction;else{y=0;for(size_t j=0;j<d_.size();++j)y+=history_[historyHead_+j]*d_[j];directMAC+=d_.size();}}}
++  ++frames;return y;
+  }
+  uint64_t eventMAC()const{return events_.macs();}uint64_t eventCount()const{return events_.events();}
+ };
+--- /dev/null
++++ b/docs/BOUNDED_SPARSE_CONTIGUOUS.md
+@@ -0,0 +1,15 @@
++# Contiguous sparse FIR proposal
++
++This optional private proposal preserves the previous scalar event accumulation order while changing storage and scheduling. It is not a published or default backend.
++
++`SparseEventDecimator::configure(coefficients, factor)` accepts a nonempty Float32 FIR and positive integer factor. It allocates phase coefficient vectors and pending output storage outside processing. `push(residual, output)` requires configured state and finite, bounded residuals; it emits on the first sample and every `factor` samples thereafter. Exactly zero residuals perform no coefficient MACs. Coefficients are kept in chronological order for each independent output lane. AArch64 scatters four future outputs with separate Float multiplication and addition; scalar tails and other targets use the same order. Use the same compiler contraction and floating-point environment as the reference. FMA contraction and exception-flag preservation are not independently qualified.
++
++Each phase uses at most two contiguous ring spans. No modulo remains inside the tap loop. The uint64 sample clock retains its original wrap policy. `reset()` clears pending signal and statistics. `copySignalStateFrom()` requires matching coefficients/factor and copies signal chronology without copying work counters; incompatible configuration returns false. Calls must be externally serialized. Processing does not allocate.
++
++`BoundedSparseComposition` retains the prepared-linear API: `configure(d, g, factor, interpolationSupport)`, then `prepareLinear(input, output, count)` for 1..64 frames, followed by exactly one `processPrepared()` for each frame in that batch. The prepared CMSIS filter runs for all input frames, including direct fallback. Copy signal state only after a complete prepared batch; match configuration and copy/reset both channel owners consistently.
++
++Its direct Float32 dot product still accumulates in the original coefficient order. Base and clipped histories now have mirrored storage, doubling those two history arrays. Incremental invalid counts cover the complete base history and the interpolation support separately. A changed maximum magnitude triggers a full rescan before advancing the current frame. Nonfinite input, negative/NaN bounds, unsafe residual admission and the original drain horizon retain their original eligibility semantics. Floating-point exception activity can change because redundant scans are omitted. State copies include both mirrors, positions, bound and validity counts. Processing performs no allocations; configuration and its allocation failures retain the existing nontransactional behavior.
++
++The reference headers under `tests/cpp/reference_sparse_*` are frozen copies of the preceding implementation in a distinct test namespace. `tests/cpp/sparse_contiguous_test.cpp` checks exact output words and work counters across factors 1/2/3/4/8/11, dynamic bounds, resets, complete-batch state copies, unsafe inputs, empty phases and ring/vector tails. Its CMSIS objects must be supplied by the build. Sanitizing this executable instruments these headers and the caller, but does not instrument previously built vendor objects.
++
++Fewer scans or divisions are not a CPU result. Complete-consumer output, timing, supported-platform and listening qualification remain separate gates.
+--- a/docs/RUNTIME_DSP.md
++++ b/docs/RUNTIME_DSP.md
+@@ -467,3 +467,7 @@
+ ## Vector cubic-Hermite clipping proposal
+ 
+ See [HermiteTanhBlock API](api/hermite_tanh_block.md) for the private table/evaluation policy, memory, ownership, latency, contracts and limits. This is an optional approximation, not a production replacement.
++
++## Private contiguous sparse proposal
++
++See [the contiguous sparse contract](BOUNDED_SPARSE_CONTIGUOUS.md) for phase-lane accumulation, prepared-batch ownership, dynamic validity bounds, mirrored-state costs and the exact reference test. This is an optional research proposal, not a default backend or a performance claim.
+--- /dev/null
++++ b/tests/cpp/reference_sparse_event.hpp
+@@ -0,0 +1,30 @@
++#pragma once
++#include <vector>
++#include <algorithm>
++#include <cstdint>
++#include <stdexcept>
++namespace reference_lab { namespace runtime {
++// Event scatter: an exactly zero input performs no coefficient MACs.
++class SparseEventDecimator {
++ std::vector<float> b_,pending_; unsigned f_=1; std::uint64_t t_=0,macs_=0,events_=0;
++public:
++ void configure(const std::vector<float>& b,unsigned factor) {
++  if(b.empty()||!factor)throw std::invalid_argument("empty FIR or zero factor");
++  b_=b;f_=factor;pending_.assign((b.size()+factor-1)/factor+1,0);reset();
++ }
++ bool copySignalStateFrom(const SparseEventDecimator& o){if(b_.empty()||f_!=o.f_||b_!=o.b_||pending_.size()!=o.pending_.size())return false;std::copy(o.pending_.begin(),o.pending_.end(),pending_.begin());t_=o.t_;return true;}
++ void reset(){std::fill(pending_.begin(),pending_.end(),0);t_=macs_=events_=0;}
++ // No allocations. Caller supplies finite, bounded residuals. No implicit threshold.
++ bool push(float residual,float& output){
++  if(residual!=0){++events_;unsigned phase=unsigned((f_-t_%f_)%f_);
++   for(std::size_t k=phase;k<b_.size();k+=f_){
++    pending_[((t_+k)/f_)%pending_.size()]+=residual*b_[k];++macs_;
++   }
++  }
++  bool emits=t_%f_==0;
++  if(emits){auto j=(t_/f_)%pending_.size();output=pending_[j];pending_[j]=0;}
++  ++t_;return emits;
++ }
++ std::uint64_t macs()const{return macs_;} std::uint64_t events()const{return events_;}
++};
++}}
+--- /dev/null
++++ b/tests/cpp/reference_sparse_composition.hpp
+@@ -0,0 +1,27 @@
++#pragma once
++#include "reference_sparse_event.hpp"
++#include <cmath>
++#include <dsp_lab/runtime_cmsis_fir_f32.hpp>
++namespace reference_lab { namespace runtime {
++using ::dsp_lab::runtime::CmsisFirF32;
++class BoundedSparseComposition {
++ std::vector<float>d_,g_,base_,history_;CmsisFirF32 linear_;size_t baseHead_=0,historyHead_=0;SparseEventDecimator events_;unsigned f_=1,uSupport_=1,drain_=0,dHorizon_=0;
++public:
++ uint64_t baseMAC=0,directMAC=0,fallback=0,frames=0,admittedFallback=0,omitted=0,drainFrames=0;
++ void configure(const std::vector<float>&d,const std::vector<float>&g,unsigned f,unsigned interpolationSupport){if(d.empty()||g.empty()||!f||!interpolationSupport||interpolationSupport>g.size())throw std::invalid_argument("dimensions");d_=d;g_=g;f_=f;uSupport_=interpolationSupport;dHorizon_=unsigned((d.size()+f-1)/f);base_.resize(g.size());history_.resize(d.size());events_.configure(d,f);linear_.configure(g,64);reset();}
++ bool copySignalStateFrom(const BoundedSparseComposition& o){if(d_.empty()||f_!=o.f_||uSupport_!=o.uSupport_||d_!=o.d_||g_!=o.g_)return false;if(!events_.copySignalStateFrom(o.events_))return false;if(!linear_.copySignalStateFrom(o.linear_))return false;baseHead_=o.baseHead_;historyHead_=o.historyHead_;std::copy(o.base_.begin(),o.base_.end(),base_.begin());std::copy(o.history_.begin(),o.history_.end(),history_.begin());drain_=o.drain_;return true;}
++ bool prepareLinear(const float* input,float* output,size_t count){return linear_.process(input,output,count);}
++ void reset(){linear_.reset();baseHead_=historyHead_=0;std::fill(base_.begin(),base_.end(),0);std::fill(history_.begin(),history_.end(),0);events_.reset();baseMAC=directMAC=fallback=frames=admittedFallback=omitted=drainFrames=drain_=0;}
++ float processPrepared(float x,const float*up,const float*clipped,float maximum,float prepared){
++  baseHead_=(baseHead_+base_.size()-1)%base_.size();base_[baseHead_]=x;bool baseSafe=f_!=2,uSafe=true;for(size_t j=0;j<base_.size();++j){bool ok=std::isfinite(base_[(baseHead_+j)%base_.size()])&&std::abs(base_[(baseHead_+j)%base_.size()])<=maximum;baseSafe=baseSafe&&ok;if(j<uSupport_)uSafe=uSafe&&ok;}
++  // The residual queue must never receive nonfinite/unsafe input. Missing events
++  // force direct output until their entire high-rate D support has expired.
++  bool admit=uSafe;for(unsigned p=0;p<f_;++p)admit=admit&&std::isfinite(up[p])&&std::isfinite(clipped[p])&&std::isfinite(clipped[p]-up[p]);
++  if(!admit)drain_=dHorizon_;else if(drain_)--drain_;
++  bool safe=baseSafe&&drain_==0;if(drain_)++drainFrames;
++  float linear=0;if(safe){linear=prepared;baseMAC+=g_.size();}else ++fallback;
++  float y=0;for(unsigned p=0;p<f_;++p){historyHead_=(historyHead_+history_.size()-1)%history_.size();history_[historyHead_]=clipped[p];float correction=0;float residual=admit?clipped[p]-up[p]:0;if(!admit)++omitted;else if(!safe&&residual!=0)++admittedFallback;bool emit=events_.push(residual,correction);if(emit){if(safe)y=linear+correction;else {y=0;for(size_t j=0;j<d_.size();++j)y+=history_[(historyHead_+j)%history_.size()]*d_[j];directMAC+=d_.size();}}}++frames;return y;
++ }
++ uint64_t eventMAC()const{return events_.macs();}uint64_t eventCount()const{return events_.events();}
++};
++}}
+--- /dev/null
++++ b/tests/cpp/sparse_contiguous_test.cpp
+@@ -0,0 +1,56 @@
++#include <dsp_lab/runtime_bounded_sparse_composition.hpp>
++#include "reference_sparse_composition.hpp"
++#include <array>
++#include <cassert>
++#include <cstring>
++#include <iostream>
++#include <limits>
++
++bool same(float x,float y){return std::memcmp(&x,&y,sizeof(float))==0;}
++int main(){
++ unsigned compared=0;
++ for(unsigned factor: {1u,2u,3u,4u,8u,11u}){
++  std::vector<float>d(32*factor+1),g(65);
++  for(unsigned j=0;j<d.size();++j)d[j]=float(std::sin(j*.17)*.013);
++  for(unsigned j=0;j<g.size();++j)g[j]=float(std::cos(j*.19)*.017);
++  dsp_lab::runtime::BoundedSparseComposition current,copy;
++  reference_lab::runtime::BoundedSparseComposition reference,referenceCopy;
++  for(auto*p:{&current,&copy})p->configure(d,g,factor,33);
++  for(auto*p:{&reference,&referenceCopy})p->configure(d,g,factor,33);
++  for(unsigned batch=0;batch<96;++batch){
++   if(batch==32||batch==63){current.reset();reference.reset();}
++   std::array<float,64>input{},prepared{},oldPrepared{};
++   const unsigned count=1+(batch*37)%64;
++   for(unsigned j=0;j<count;++j){input[j]=float(std::sin((batch*64+j)*.071)*((batch%7==0)?14:1));if(batch%19==0&&j==0)input[j]=std::numeric_limits<float>::quiet_NaN();}
++   assert(current.prepareLinear(input.data(),prepared.data(),count));
++   assert(reference.prepareLinear(input.data(),oldPrepared.data(),count));
++   for(unsigned j=0;j<count;++j){
++    std::array<float,16>up{},clipped{};
++    for(unsigned phase=0;phase<factor;++phase){up[phase]=float(std::sin((batch*64+j)*.031+phase*.12)*1.7);clipped[phase]=std::tanh(up[phase]);}
++    float maximum=batch%5==0?.1f:8.f;
++    if(j%29==0)maximum=-1;
++    if(j%31==0)maximum=std::numeric_limits<float>::quiet_NaN();
++    if(j%37==0)up[0]=std::numeric_limits<float>::infinity();
++    const float a=current.processPrepared(input[j],up.data(),clipped.data(),maximum,prepared[j]);
++    const float b=reference.processPrepared(input[j],up.data(),clipped.data(),maximum,oldPrepared[j]);
++    assert(same(a,b));++compared;
++    assert(current.baseMAC==reference.baseMAC&&current.directMAC==reference.directMAC&&current.fallback==reference.fallback&&current.frames==reference.frames&&current.admittedFallback==reference.admittedFallback&&current.omitted==reference.omitted&&current.drainFrames==reference.drainFrames&&current.eventMAC()==reference.eventMAC()&&current.eventCount()==reference.eventCount());
++   }
++   if(batch%13==0){
++    assert(copy.copySignalStateFrom(current)&&referenceCopy.copySignalStateFrom(reference));
++    float x=.017f,a=0,b=0;assert(copy.prepareLinear(&x,&a,1)&&referenceCopy.prepareLinear(&x,&b,1));
++    std::array<float,16>up{},clipped{};
++    const float ca=copy.processPrepared(x,up.data(),clipped.data(),8,a),cb=referenceCopy.processPrepared(x,up.data(),clipped.data(),8,b);
++    assert(same(ca,cb));++compared;
++   }
++  }
++ }
++ // Short filters exercise empty coefficient phases and split-ring vector tails.
++ for(unsigned factor:{1u,2u,3u,8u,11u})for(unsigned taps:{1u,2u,3u,4u,7u,13u,65u}){
++  std::vector<float>d(taps);for(unsigned j=0;j<taps;++j)d[j]=float(std::cos(j)*.13);
++  dsp_lab::runtime::SparseEventDecimator a;reference_lab::runtime::SparseEventDecimator b;
++  a.configure(d,factor);b.configure(d,factor);
++  for(unsigned n=0;n<1337;++n){float residual=n%7==0?0:float(std::sin(n*.13));float x=-99,y=-99;assert(a.push(residual,x)==b.push(residual,y));assert(same(x,y));assert(a.macs()==b.macs()&&a.events()==b.events());++compared;}
++ }
++ std::cout<<compared<<" exact outputs and chronology/counters; dynamic bounds, reset, copy, empty phases, unsafe input\n";
++}

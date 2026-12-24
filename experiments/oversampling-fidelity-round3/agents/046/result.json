@@ -1,0 +1,3384 @@
+{
+  "worker_id": "046",
+  "question": "Exact mono right state copy on first divergence before left advancement",
+  "kind": "actual_sdk_and_kernel_state_experiment",
+  "status": "tested_exact_on_bounded_corpus",
+  "method": "Private guardband source uses existing shared copySignalStateFrom API. On shared blocks retain left owned state and mark right deferred. On first bitwise float input divergence copy left to right before either advances, then process independently. Reset clears deferred flag. Negative omits copy as in prior075. Native compiler settings unchanged.",
+  "commands": [
+    [
+      "clang++",
+      "-I/private/tmp/fatstack-r3-vector-hermite/dsp-lab/src/dsp_lab/include",
+      "-DFATSTACK_ISLAND_AUTO=1",
+      "-DFATSTACK_LIMITER_ISLAND=1",
+      "-std=c++17",
+      "-O2",
+      "-ffp-contract=off",
+      "-fno-fast-math",
+      "-isystem",
+      "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1",
+      "-I/Users/cnolet/Documents/New project 2/FATSTACK-build/mpc-plugin-builder-sdk/framework",
+      "-DFATSTACK_FIR_BACKEND=2",
+      "-D__GNUC_PYTHON__",
+      "-DDISABLEFLOAT16",
+      "-DARM_MATH_NEON",
+      "-DARM_MATH_LOOPUNROLL",
+      "-I/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/CMSIS-DSP/Include",
+      "-I/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/CMSIS-DSP/PrivateInclude",
+      "-I/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/CMSIS-DSP/ComputeLibrary/Include",
+      "/private/tmp/fatstack-r3-046/baseline/src/Fatstack.cpp",
+      "/private/tmp/fatstack-1.3.0/Fatstack/cmsis-objects/native/arm_fir_f64.o",
+      "/private/tmp/fatstack-1.3.0/Fatstack/cmsis-objects/native/arm_fir_init_f64.o",
+      "/private/tmp/fatstack-1.3.0/Fatstack/cmsis-objects/native/arm_fir_decimate_f64.o",
+      "/private/tmp/fatstack-1.3.0/Fatstack/cmsis-objects/native/arm_fir_decimate_init_f64.o",
+      "-shared",
+      "-dynamiclib",
+      "/private/tmp/fatstack-r2-023/objects/arm_fir_f32.o",
+      "/private/tmp/fatstack-r2-023/objects/arm_fir_init_f32.o",
+      "/private/tmp/fatstack-r2-023/objects/arm_fir_decimate_f32.o",
+      "/private/tmp/fatstack-r2-023/objects/arm_fir_decimate_init_f32.o",
+      "-o",
+      "/private/tmp/fatstack-r3-046/baseline/adaptive.dylib"
+    ],
+    [
+      "clang++",
+      "-I/private/tmp/fatstack-r3-vector-hermite/dsp-lab/src/dsp_lab/include",
+      "-DFATSTACK_ISLAND_AUTO=1",
+      "-DFATSTACK_LIMITER_ISLAND=1",
+      "-std=c++17",
+      "-O2",
+      "-ffp-contract=off",
+      "-fno-fast-math",
+      "-isystem",
+      "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1",
+      "-I/Users/cnolet/Documents/New project 2/FATSTACK-build/mpc-plugin-builder-sdk/framework",
+      "-DFATSTACK_FIR_BACKEND=2",
+      "-D__GNUC_PYTHON__",
+      "-DDISABLEFLOAT16",
+      "-DARM_MATH_NEON",
+      "-DARM_MATH_LOOPUNROLL",
+      "-I/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/CMSIS-DSP/Include",
+      "-I/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/CMSIS-DSP/PrivateInclude",
+      "-I/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/CMSIS-DSP/ComputeLibrary/Include",
+      "/private/tmp/fatstack-r3-046/candidate/src/Fatstack.cpp",
+      "/private/tmp/fatstack-1.3.0/Fatstack/cmsis-objects/native/arm_fir_f64.o",
+      "/private/tmp/fatstack-1.3.0/Fatstack/cmsis-objects/native/arm_fir_init_f64.o",
+      "/private/tmp/fatstack-1.3.0/Fatstack/cmsis-objects/native/arm_fir_decimate_f64.o",
+      "/private/tmp/fatstack-1.3.0/Fatstack/cmsis-objects/native/arm_fir_decimate_init_f64.o",
+      "-shared",
+      "-dynamiclib",
+      "/private/tmp/fatstack-r2-023/objects/arm_fir_f32.o",
+      "/private/tmp/fatstack-r2-023/objects/arm_fir_init_f32.o",
+      "/private/tmp/fatstack-r2-023/objects/arm_fir_decimate_f32.o",
+      "/private/tmp/fatstack-r2-023/objects/arm_fir_decimate_init_f32.o",
+      "-o",
+      "/private/tmp/fatstack-r3-046/candidate/adaptive.dylib"
+    ],
+    [
+      "clang++",
+      "-I/private/tmp/fatstack-r3-vector-hermite/dsp-lab/src/dsp_lab/include",
+      "-DFATSTACK_ISLAND_AUTO=1",
+      "-DFATSTACK_LIMITER_ISLAND=1",
+      "-std=c++17",
+      "-O2",
+      "-ffp-contract=off",
+      "-fno-fast-math",
+      "-isystem",
+      "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1",
+      "-I/Users/cnolet/Documents/New project 2/FATSTACK-build/mpc-plugin-builder-sdk/framework",
+      "-DFATSTACK_FIR_BACKEND=2",
+      "-D__GNUC_PYTHON__",
+      "-DDISABLEFLOAT16",
+      "-DARM_MATH_NEON",
+      "-DARM_MATH_LOOPUNROLL",
+      "-I/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/CMSIS-DSP/Include",
+      "-I/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/CMSIS-DSP/PrivateInclude",
+      "-I/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/CMSIS-DSP/ComputeLibrary/Include",
+      "/private/tmp/fatstack-r3-046/negative/src/Fatstack.cpp",
+      "/private/tmp/fatstack-1.3.0/Fatstack/cmsis-objects/native/arm_fir_f64.o",
+      "/private/tmp/fatstack-1.3.0/Fatstack/cmsis-objects/native/arm_fir_init_f64.o",
+      "/private/tmp/fatstack-1.3.0/Fatstack/cmsis-objects/native/arm_fir_decimate_f64.o",
+      "/private/tmp/fatstack-1.3.0/Fatstack/cmsis-objects/native/arm_fir_decimate_init_f64.o",
+      "-shared",
+      "-dynamiclib",
+      "/private/tmp/fatstack-r2-023/objects/arm_fir_f32.o",
+      "/private/tmp/fatstack-r2-023/objects/arm_fir_init_f32.o",
+      "/private/tmp/fatstack-r2-023/objects/arm_fir_decimate_f32.o",
+      "/private/tmp/fatstack-r2-023/objects/arm_fir_decimate_init_f32.o",
+      "-o",
+      "/private/tmp/fatstack-r3-046/negative/adaptive.dylib"
+    ],
+    [
+      "clang++",
+      "-I/private/tmp/fatstack-r3-vector-hermite/dsp-lab/src/dsp_lab/include",
+      "-DFATSTACK_ISLAND_AUTO=1",
+      "-DFATSTACK_LIMITER_ISLAND=1",
+      "-std=c++17",
+      "-O2",
+      "-ffp-contract=off",
+      "-fno-fast-math",
+      "-isystem",
+      "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1",
+      "-I/Users/cnolet/Documents/New project 2/FATSTACK-build/mpc-plugin-builder-sdk/framework",
+      "-DFATSTACK_FIR_BACKEND=2",
+      "-D__GNUC_PYTHON__",
+      "-DDISABLEFLOAT16",
+      "-DARM_MATH_NEON",
+      "-DARM_MATH_LOOPUNROLL",
+      "-I/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/CMSIS-DSP/Include",
+      "-I/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/CMSIS-DSP/PrivateInclude",
+      "-I/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/CMSIS-DSP/ComputeLibrary/Include",
+      "/private/tmp/fatstack-r3-046/baseline/harness.cpp",
+      "/private/tmp/fatstack-1.3.0/Fatstack/cmsis-objects/native/arm_fir_f64.o",
+      "/private/tmp/fatstack-1.3.0/Fatstack/cmsis-objects/native/arm_fir_init_f64.o",
+      "/private/tmp/fatstack-1.3.0/Fatstack/cmsis-objects/native/arm_fir_decimate_f64.o",
+      "/private/tmp/fatstack-1.3.0/Fatstack/cmsis-objects/native/arm_fir_decimate_init_f64.o",
+      "/private/tmp/fatstack-r2-023/objects/arm_fir_f32.o",
+      "/private/tmp/fatstack-r2-023/objects/arm_fir_init_f32.o",
+      "/private/tmp/fatstack-r2-023/objects/arm_fir_decimate_f32.o",
+      "/private/tmp/fatstack-r2-023/objects/arm_fir_decimate_init_f32.o",
+      "-o",
+      "/private/tmp/fatstack-r3-046/baseline/harness"
+    ],
+    [
+      "/private/tmp/fatstack-r3-046/baseline/harness",
+      "/private/tmp/fatstack-r3-046/baseline/path.f32"
+    ],
+    [
+      "clang++",
+      "-I/private/tmp/fatstack-r3-vector-hermite/dsp-lab/src/dsp_lab/include",
+      "-DFATSTACK_ISLAND_AUTO=1",
+      "-DFATSTACK_LIMITER_ISLAND=1",
+      "-std=c++17",
+      "-O2",
+      "-ffp-contract=off",
+      "-fno-fast-math",
+      "-isystem",
+      "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1",
+      "-I/Users/cnolet/Documents/New project 2/FATSTACK-build/mpc-plugin-builder-sdk/framework",
+      "-DFATSTACK_FIR_BACKEND=2",
+      "-D__GNUC_PYTHON__",
+      "-DDISABLEFLOAT16",
+      "-DARM_MATH_NEON",
+      "-DARM_MATH_LOOPUNROLL",
+      "-I/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/CMSIS-DSP/Include",
+      "-I/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/CMSIS-DSP/PrivateInclude",
+      "-I/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/CMSIS-DSP/ComputeLibrary/Include",
+      "/private/tmp/fatstack-r3-046/candidate/harness.cpp",
+      "/private/tmp/fatstack-1.3.0/Fatstack/cmsis-objects/native/arm_fir_f64.o",
+      "/private/tmp/fatstack-1.3.0/Fatstack/cmsis-objects/native/arm_fir_init_f64.o",
+      "/private/tmp/fatstack-1.3.0/Fatstack/cmsis-objects/native/arm_fir_decimate_f64.o",
+      "/private/tmp/fatstack-1.3.0/Fatstack/cmsis-objects/native/arm_fir_decimate_init_f64.o",
+      "/private/tmp/fatstack-r2-023/objects/arm_fir_f32.o",
+      "/private/tmp/fatstack-r2-023/objects/arm_fir_init_f32.o",
+      "/private/tmp/fatstack-r2-023/objects/arm_fir_decimate_f32.o",
+      "/private/tmp/fatstack-r2-023/objects/arm_fir_decimate_init_f32.o",
+      "-o",
+      "/private/tmp/fatstack-r3-046/candidate/harness"
+    ],
+    [
+      "/private/tmp/fatstack-r3-046/candidate/harness",
+      "/private/tmp/fatstack-r3-046/candidate/path.f32"
+    ],
+    [
+      "clang++",
+      "-I/private/tmp/fatstack-r3-vector-hermite/dsp-lab/src/dsp_lab/include",
+      "-DFATSTACK_ISLAND_AUTO=1",
+      "-DFATSTACK_LIMITER_ISLAND=1",
+      "-std=c++17",
+      "-O2",
+      "-ffp-contract=off",
+      "-fno-fast-math",
+      "-isystem",
+      "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1",
+      "-I/Users/cnolet/Documents/New project 2/FATSTACK-build/mpc-plugin-builder-sdk/framework",
+      "-DFATSTACK_FIR_BACKEND=2",
+      "-D__GNUC_PYTHON__",
+      "-DDISABLEFLOAT16",
+      "-DARM_MATH_NEON",
+      "-DARM_MATH_LOOPUNROLL",
+      "-I/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/CMSIS-DSP/Include",
+      "-I/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/CMSIS-DSP/PrivateInclude",
+      "-I/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/CMSIS-DSP/ComputeLibrary/Include",
+      "/private/tmp/fatstack-r3-046/negative/harness.cpp",
+      "/private/tmp/fatstack-1.3.0/Fatstack/cmsis-objects/native/arm_fir_f64.o",
+      "/private/tmp/fatstack-1.3.0/Fatstack/cmsis-objects/native/arm_fir_init_f64.o",
+      "/private/tmp/fatstack-1.3.0/Fatstack/cmsis-objects/native/arm_fir_decimate_f64.o",
+      "/private/tmp/fatstack-1.3.0/Fatstack/cmsis-objects/native/arm_fir_decimate_init_f64.o",
+      "/private/tmp/fatstack-r2-023/objects/arm_fir_f32.o",
+      "/private/tmp/fatstack-r2-023/objects/arm_fir_init_f32.o",
+      "/private/tmp/fatstack-r2-023/objects/arm_fir_decimate_f32.o",
+      "/private/tmp/fatstack-r2-023/objects/arm_fir_decimate_init_f32.o",
+      "-o",
+      "/private/tmp/fatstack-r3-046/negative/harness"
+    ],
+    [
+      "/private/tmp/fatstack-r3-046/negative/harness",
+      "/private/tmp/fatstack-r3-046/negative/path.f32"
+    ]
+  ],
+  "hashes": {
+    "/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/fatstack-mpc/experiments/oversampling-fidelity-round3/agents/046/run.py": "8049199234fe113842b0e1e05912f3886befc8848633aa98c6a73e7a8a40d0cf",
+    "/private/tmp/fatstack-r3-guardband/src/LimiterIsland.h": "08a704dd25060bcc4848f5a1acf366080b3d96429b4aea236e791b94efb1c581",
+    "/private/tmp/fatstack-r3-046/candidate/src/LimiterIsland.h": "27b5f833d796c15dbadba9897fcc1c8c7c15a6a494e7af1559d1fc4c5c958f52",
+    "/private/tmp/fatstack-r3-046/negative/src/LimiterIsland.h": "d152f1f4898e8b2f8734ad8dd35b160b88f70be21e295dcae165794c9f5a2b23",
+    "/private/tmp/fatstack-r3-046/baseline/src/LimiterIsland.h": "2cac175433cebb61fc41dda4c305a9584590c217471e7e92d0b15289de911a50",
+    "/private/tmp/fatstack-r3-046/candidate/adaptive.dylib": "2a10a236a341dbb4e3863501ea5961f0f42e978afe3c8a78dfccbc184557ac74",
+    "/private/tmp/fatstack-r3-046/negative/adaptive.dylib": "b5cf7e422b657174ba8c49093a00b7a9b184e452f603e032f75f7a406288922f",
+    "/private/tmp/fatstack-r3-046/baseline/adaptive.dylib": "6ae4f6509ed2e0f47dd810219742c4b2c6e111e72839682029f2f875ad8b631c",
+    "/private/tmp/fatstack-r3-046/candidate/harness": "4275e2a26ce893fa1572072a59ac8d1172d40609c43af5f7ff8e8e38d2f630ec",
+    "/private/tmp/fatstack-r3-046/negative/harness": "d8dd373eacbda3327527e0ee094e8bb26ecc3bd1b720ae53f97636d06be10b6a",
+    "/private/tmp/fatstack-r3-046/baseline/harness": "ff6d52258c6db1ef5f8c5d57e54034b1d2a7133d5d8c88cdbc51b48ce5894ad9",
+    "/private/tmp/fatstack-r3-046/candidate/path.f32": "750730801fa0df1a46f1c9213ae05a4f4dddabc54da203142dd9374ec158ee05",
+    "/private/tmp/fatstack-r3-046/negative/path.f32": "185f9faad131d8b68783dfe8bb6d3d8fd2c97961e4e4a05bc798d2110ee2b828",
+    "/private/tmp/fatstack-r3-046/baseline/path.f32": "750730801fa0df1a46f1c9213ae05a4f4dddabc54da203142dd9374ec158ee05",
+    "/private/tmp/fatstack-r3-vector-hermite/dsp-lab/src/dsp_lab/include/dsp_lab/runtime_profile.hpp": "98930cba8b6442f8414cd3d3466c42e280b0ba014966de4dddaef2856ec5f658",
+    "/private/tmp/fatstack-r3-vector-hermite/dsp-lab/src/dsp_lab/include/dsp_lab/runtime_limiter.hpp": "3933995d31e9b3f1060db6bc4a16b49eb1e33f7223dad1a05dd4304784f2f9ae",
+    "/private/tmp/fatstack-r3-vector-hermite/dsp-lab/src/dsp_lab/include/dsp_lab/runtime_cmsis_fir_f32.hpp": "998ed4abe975aa38e55629f6c84e9e7fe6a0d72db250b7d8e07b25dc781b2147",
+    "/private/tmp/fatstack-r3-vector-hermite/dsp-lab/src/dsp_lab/include/dsp_lab/runtime_fft.hpp": "d5057c6d565673268d227895c7befe7b6dc361fcc87cab156c0ba432b86e81b3",
+    "/private/tmp/fatstack-r3-vector-hermite/dsp-lab/src/dsp_lab/include/dsp_lab/runtime_smoothing.hpp": "604a824ec3980adf16dd5854e87f898e5eea53d26c53f58ade0cafb61301ad13",
+    "/private/tmp/fatstack-r3-vector-hermite/dsp-lab/src/dsp_lab/include/dsp_lab/runtime.hpp": "0aefbd2faa405a49e55908dc802343f39b5d7a0227f5d61b4d98d26002e8be7d",
+    "/private/tmp/fatstack-r3-vector-hermite/dsp-lab/src/dsp_lab/include/dsp_lab/runtime_cmsis_fir.hpp": "2a820c5ec25655f8102e450615d0784613e13bf6a8616758f2b652151221c963",
+    "/private/tmp/fatstack-r3-vector-hermite/dsp-lab/src/dsp_lab/include/dsp_lab/runtime_hermite_tanh_block.hpp": "d664ed8aa209219b811b7ca8f3f6316d2c0815c7cb427443bb9e66103bf9c666",
+    "/private/tmp/fatstack-r3-vector-hermite/dsp-lab/src/dsp_lab/include/dsp_lab/ui_spectrum.hpp": "bfc8a40f0672716e2b27c1b7914f7e9f96f11b352d934ecd91ebafbaaa6f2aa4",
+    "/private/tmp/fatstack-r3-vector-hermite/dsp-lab/src/dsp_lab/include/dsp_lab/ui_plotter.hpp": "0f5d91aef37d0de8fdb4b956005f23647d61925b1553520ebfe5408d94f41ddf",
+    "/private/tmp/fatstack-r3-vector-hermite/dsp-lab/src/dsp_lab/include/dsp_lab/runtime_delay.hpp": "9b47dd4c97ddd1450793c0f3ee9efd68cc42d7ceb38e9699efec9f474010f12a",
+    "/private/tmp/fatstack-r3-vector-hermite/dsp-lab/src/dsp_lab/include/dsp_lab/runtime_tanh_reduced.hpp": "e0b384c84fec05d0e3aed768a41af23b2204bb2ef6d868667e4bc886ffc950a8",
+    "/private/tmp/fatstack-r3-vector-hermite/dsp-lab/src/dsp_lab/include/dsp_lab/runtime_pair.hpp": "99797ef7ef311d19a2d92bdc593a3e729c95941444708c64ef1ae507af343394",
+    "/private/tmp/fatstack-r3-vector-hermite/dsp-lab/src/dsp_lab/include/dsp_lab/runtime_vital.hpp": "343367d0afdc595ff68933e0d74556573bbeb655d11b56211d513fdb1aa9e81d",
+    "/private/tmp/fatstack-r3-vector-hermite/dsp-lab/src/dsp_lab/include/dsp_lab/runtime_dynamics.hpp": "4a6236ea2270d8d3efb7a0e2ca9a3331b9d6ebc6808f059201d87b0d88783726",
+    "/private/tmp/fatstack-r3-vector-hermite/dsp-lab/src/dsp_lab/include/dsp_lab/rt_resource.hpp": "0984265b44f13cb159108de3265187c963b202e6daa19ea5d48ecd7500b35663",
+    "/private/tmp/fatstack-r3-vector-hermite/dsp-lab/src/dsp_lab/include/dsp_lab/words.hpp": "ae1f633a277602cb2291b300171c0b476c5efa4f9b4a0ccf5cea8fb3b8663433",
+    "/private/tmp/fatstack-r3-vector-hermite/dsp-lab/src/dsp_lab/include/dsp_lab/benchmark.hpp": "9f558d88c2a3e1f22c59384fc3153ebf6aa7445162032bb25e2660f574441a4b",
+    "/private/tmp/fatstack-r3-vector-hermite/dsp-lab/src/dsp_lab/include/dsp_lab/runtime_filters.hpp": "8b2236875fa898af216e7ef222681804b16ab59a05d8b53aeb1ccb223df8dc26",
+    "/private/tmp/fatstack-r3-vector-hermite/dsp-lab/src/dsp_lab/include/dsp_lab/runtime_softclip_block.hpp": "be378d34fb370b526b4d5f639d63ab8a97f9d689af2226d27b5525eb95cada7d",
+    "/private/tmp/fatstack-r3-vector-hermite/dsp-lab/src/dsp_lab/include/dsp_lab/runtime_fir_f32.hpp": "9d437f12b5acf54dcaf816cea537a572b6b1f428e3b1991e2c5d5a4f084db087",
+    "/private/tmp/fatstack-r3-vector-hermite/dsp-lab/src/dsp_lab/include/dsp_lab/ui_scalar_widgets.hpp": "ba9d4e97e658241d7fe669980f9e05c418f1203bad40dbe15ba9c49e1a1cf1c2",
+    "/private/tmp/fatstack-r3-vector-hermite/dsp-lab/src/dsp_lab/include/dsp_lab/runtime_fir.hpp": "14821c2e84503493efc91d9a1ab69892a466248d8299017ac0848a0ca549f0dc",
+    "/private/tmp/fatstack-r3-vector-hermite/dsp-lab/src/dsp_lab/include/dsp_lab/runtime_idle.hpp": "b7e38495dfb44093fe918714c305e856c16d9487237f4bd987ff3c79baac43c1",
+    "/private/tmp/fatstack-r3-vector-hermite/dsp-lab/src/dsp_lab/include/dsp_lab/runtime_blocks.hpp": "f66b5151a8d81854f0f4dca42549d4ef22c7d60ce61e8a4c6d1bfdeb3054f274",
+    "/private/tmp/fatstack-r3-vector-hermite/dsp-lab/src/dsp_lab/include/dsp_lab/runtime_tanh_lut.hpp": "c1515d259326c8b6d03d5af561101c98fd5c538adb4cd09cd6c9cf72826ff565"
+  },
+  "scalar_metrics": {
+    "candidate_cases": 33,
+    "candidate_failed_cases": 0,
+    "negative_failed_cases": 25,
+    "physical_copy_reduction_fraction": 0.968421052631579
+  },
+  "physical_copy_counts": [
+    {
+      "label": "baseline",
+      "physical_copies": 570,
+      "shared_frames": 30852
+    },
+    {
+      "label": "candidate",
+      "physical_copies": 18,
+      "shared_frames": 30852
+    },
+    {
+      "label": "negative",
+      "physical_copies": 0,
+      "shared_frames": 30852
+    }
+  ],
+  "cases": [
+    {
+      "scope": "actual_path",
+      "candidate": "candidate",
+      "words": 98304,
+      "unequal_words": 0
+    },
+    {
+      "scope": "actual_path",
+      "candidate": "negative",
+      "words": 98304,
+      "unequal_words": 1085
+    },
+    {
+      "scope": "actual_sdk",
+      "case": "midfade_early",
+      "block": 37,
+      "factor": "4x",
+      "candidate": "candidate",
+      "input_sha256": "32b1ff702b007d67d03024cbaf644895ea9b82b64367a6ad597a27c420ecf84e",
+      "unequal_words": 0,
+      "metrics": {
+        "original_frames": 19237,
+        "compared_frames": 19237,
+        "candidate_offset_frames": 0,
+        "sample_rate": 48000,
+        "reference": {
+          "rms_dbfs": -82.46849289070343,
+          "peak_dbfs": -72.46407020783654,
+          "dc_per_channel": [
+            3.936519554770257e-09,
+            5.5368309936909554e-09
+          ],
+          "clipped_samples": 0,
+          "silent": false
+        },
+        "candidate": {
+          "rms_dbfs": -82.46849289070343,
+          "peak_dbfs": -72.46407020783654,
+          "dc_per_channel": [
+            3.936519554770257e-09,
+            5.5368309936909554e-09
+          ],
+          "clipped_samples": 0,
+          "silent": false
+        },
+        "residual_rms_dbfs": -240.0,
+        "snr_db": 157.53150710929657,
+        "correlation": 1.0,
+        "level_delta_db": 0.0,
+        "envelope_rmse": 0.0,
+        "spectral_magnitude_rmse_db": 0.0,
+        "normalization": "none",
+        "status": "measurement_only_not_a_compatibility_verdict",
+        "residual_peak_dbfs": -240.0,
+        "worst_10ms_residual_rms_dbfs": -240.0,
+        "unequal_float_words": 0,
+        "float_words": 38474,
+        "screen_pass": true
+      }
+    },
+    {
+      "scope": "actual_sdk",
+      "case": "midfade_early",
+      "block": 37,
+      "factor": "4x",
+      "candidate": "negative",
+      "input_sha256": "32b1ff702b007d67d03024cbaf644895ea9b82b64367a6ad597a27c420ecf84e",
+      "unequal_words": 60,
+      "metrics": {
+        "original_frames": 19237,
+        "compared_frames": 19237,
+        "candidate_offset_frames": 0,
+        "sample_rate": 48000,
+        "reference": {
+          "rms_dbfs": -82.46849289070343,
+          "peak_dbfs": -72.46407020783654,
+          "dc_per_channel": [
+            3.936519554770257e-09,
+            5.5368309936909554e-09
+          ],
+          "clipped_samples": 0,
+          "silent": false
+        },
+        "candidate": {
+          "rms_dbfs": -82.47156509163023,
+          "peak_dbfs": -72.43165853789039,
+          "dc_per_channel": [
+            3.936519554770257e-09,
+            -1.0949236894930436e-07
+          ],
+          "clipped_samples": 0,
+          "silent": false
+        },
+        "residual_rms_dbfs": -113.98706725657885,
+        "snr_db": 31.51857436587541,
+        "correlation": 0.9996474756162246,
+        "level_delta_db": -0.0030722009267947215,
+        "envelope_rmse": 1.7341942282200762e-07,
+        "spectral_magnitude_rmse_db": 3.273911372332414,
+        "normalization": "none",
+        "status": "measurement_only_not_a_compatibility_verdict",
+        "residual_peak_dbfs": -82.0853768826835,
+        "worst_10ms_residual_rms_dbfs": -97.95810643145784,
+        "unequal_float_words": 60,
+        "float_words": 38474,
+        "screen_pass": true
+      }
+    },
+    {
+      "scope": "actual_sdk",
+      "case": "midfade_early",
+      "block": 37,
+      "factor": "8x",
+      "candidate": "candidate",
+      "input_sha256": "32b1ff702b007d67d03024cbaf644895ea9b82b64367a6ad597a27c420ecf84e",
+      "unequal_words": 0,
+      "metrics": {
+        "original_frames": 19237,
+        "compared_frames": 19237,
+        "candidate_offset_frames": 0,
+        "sample_rate": 48000,
+        "reference": {
+          "rms_dbfs": -82.46849289070343,
+          "peak_dbfs": -72.46407020783654,
+          "dc_per_channel": [
+            3.936587056330154e-09,
+            5.536932246030801e-09
+          ],
+          "clipped_samples": 0,
+          "silent": false
+        },
+        "candidate": {
+          "rms_dbfs": -82.46849289070343,
+          "peak_dbfs": -72.46407020783654,
+          "dc_per_channel": [
+            3.936587056330154e-09,
+            5.536932246030801e-09
+          ],
+          "clipped_samples": 0,
+          "silent": false
+        },
+        "residual_rms_dbfs": -240.0,
+        "snr_db": 157.53150710929657,
+        "correlation": 1.0,
+        "level_delta_db": 0.0,
+        "envelope_rmse": 0.0,
+        "spectral_magnitude_rmse_db": 0.0,
+        "normalization": "none",
+        "status": "measurement_only_not_a_compatibility_verdict",
+        "residual_peak_dbfs": -240.0,
+        "worst_10ms_residual_rms_dbfs": -240.0,
+        "unequal_float_words": 0,
+        "float_words": 38474,
+        "screen_pass": true
+      }
+    },
+    {
+      "scope": "actual_sdk",
+      "case": "midfade_early",
+      "block": 37,
+      "factor": "8x",
+      "candidate": "negative",
+      "input_sha256": "32b1ff702b007d67d03024cbaf644895ea9b82b64367a6ad597a27c420ecf84e",
+      "unequal_words": 61,
+      "metrics": {
+        "original_frames": 19237,
+        "compared_frames": 19237,
+        "candidate_offset_frames": 0,
+        "sample_rate": 48000,
+        "reference": {
+          "rms_dbfs": -82.46849289070343,
+          "peak_dbfs": -72.46407020783654,
+          "dc_per_channel": [
+            3.936587056330154e-09,
+            5.536932246030801e-09
+          ],
+          "clipped_samples": 0,
+          "silent": false
+        },
+        "candidate": {
+          "rms_dbfs": -82.47156509163023,
+          "peak_dbfs": -72.43165642256427,
+          "dc_per_channel": [
+            3.936587056330154e-09,
+            -1.0949197104537234e-07
+          ],
+          "clipped_samples": 0,
+          "silent": false
+        },
+        "residual_rms_dbfs": -113.98706626823554,
+        "snr_db": 31.518573377532096,
+        "correlation": 0.9996475090382131,
+        "level_delta_db": -0.0030722009267947215,
+        "envelope_rmse": 1.7341861280328885e-07,
+        "spectral_magnitude_rmse_db": 3.273910120511282,
+        "normalization": "none",
+        "status": "measurement_only_not_a_compatibility_verdict",
+        "residual_peak_dbfs": -82.08537577790307,
+        "worst_10ms_residual_rms_dbfs": -97.95810589694875,
+        "unequal_float_words": 61,
+        "float_words": 38474,
+        "screen_pass": true
+      }
+    },
+    {
+      "scope": "actual_sdk",
+      "case": "midfade_early",
+      "block": 128,
+      "factor": "4x",
+      "candidate": "candidate",
+      "input_sha256": "32b1ff702b007d67d03024cbaf644895ea9b82b64367a6ad597a27c420ecf84e",
+      "unequal_words": 0,
+      "metrics": {
+        "original_frames": 19237,
+        "compared_frames": 19237,
+        "candidate_offset_frames": 0,
+        "sample_rate": 48000,
+        "reference": {
+          "rms_dbfs": -82.46849289070343,
+          "peak_dbfs": -72.46407020783654,
+          "dc_per_channel": [
+            3.936519554770257e-09,
+            5.5368309936909554e-09
+          ],
+          "clipped_samples": 0,
+          "silent": false
+        },
+        "candidate": {
+          "rms_dbfs": -82.46849289070343,
+          "peak_dbfs": -72.46407020783654,
+          "dc_per_channel": [
+            3.936519554770257e-09,
+            5.5368309936909554e-09
+          ],
+          "clipped_samples": 0,
+          "silent": false
+        },
+        "residual_rms_dbfs": -240.0,
+        "snr_db": 157.53150710929657,
+        "correlation": 1.0,
+        "level_delta_db": 0.0,
+        "envelope_rmse": 0.0,
+        "spectral_magnitude_rmse_db": 0.0,
+        "normalization": "none",
+        "status": "measurement_only_not_a_compatibility_verdict",
+        "residual_peak_dbfs": -240.0,
+        "worst_10ms_residual_rms_dbfs": -240.0,
+        "unequal_float_words": 0,
+        "float_words": 38474,
+        "screen_pass": true
+      }
+    },
+    {
+      "scope": "actual_sdk",
+      "case": "midfade_early",
+      "block": 128,
+      "factor": "4x",
+      "candidate": "negative",
+      "input_sha256": "32b1ff702b007d67d03024cbaf644895ea9b82b64367a6ad597a27c420ecf84e",
+      "unequal_words": 61,
+      "metrics": {
+        "original_frames": 19237,
+        "compared_frames": 19237,
+        "candidate_offset_frames": 0,
+        "sample_rate": 48000,
+        "reference": {
+          "rms_dbfs": -82.46849289070343,
+          "peak_dbfs": -72.46407020783654,
+          "dc_per_channel": [
+            3.936519554770257e-09,
+            5.5368309936909554e-09
+          ],
+          "clipped_samples": 0,
+          "silent": false
+        },
+        "candidate": {
+          "rms_dbfs": -82.47592245887135,
+          "peak_dbfs": -72.46407020783654,
+          "dc_per_channel": [
+            3.936519554770257e-09,
+            -1.7170764010643325e-07
+          ],
+          "clipped_samples": 0,
+          "silent": false
+        },
+        "residual_rms_dbfs": -110.14876755794464,
+        "snr_db": 27.680274667241203,
+        "correlation": 0.9991466418619307,
+        "level_delta_db": -0.00742956816792173,
+        "envelope_rmse": 5.382631798056536e-07,
+        "spectral_magnitude_rmse_db": 4.241647724644361,
+        "normalization": "none",
+        "status": "measurement_only_not_a_compatibility_verdict",
+        "residual_peak_dbfs": -77.44111175190467,
+        "worst_10ms_residual_rms_dbfs": -94.12063840650525,
+        "unequal_float_words": 61,
+        "float_words": 38474,
+        "screen_pass": true
+      }
+    },
+    {
+      "scope": "actual_sdk",
+      "case": "midfade_early",
+      "block": 128,
+      "factor": "8x",
+      "candidate": "candidate",
+      "input_sha256": "32b1ff702b007d67d03024cbaf644895ea9b82b64367a6ad597a27c420ecf84e",
+      "unequal_words": 0,
+      "metrics": {
+        "original_frames": 19237,
+        "compared_frames": 19237,
+        "candidate_offset_frames": 0,
+        "sample_rate": 48000,
+        "reference": {
+          "rms_dbfs": -82.46849289070343,
+          "peak_dbfs": -72.46407020783654,
+          "dc_per_channel": [
+            3.936587056330154e-09,
+            5.536932246030801e-09
+          ],
+          "clipped_samples": 0,
+          "silent": false
+        },
+        "candidate": {
+          "rms_dbfs": -82.46849289070343,
+          "peak_dbfs": -72.46407020783654,
+          "dc_per_channel": [
+            3.936587056330154e-09,
+            5.536932246030801e-09
+          ],
+          "clipped_samples": 0,
+          "silent": false
+        },
+        "residual_rms_dbfs": -240.0,
+        "snr_db": 157.53150710929657,
+        "correlation": 1.0,
+        "level_delta_db": 0.0,
+        "envelope_rmse": 0.0,
+        "spectral_magnitude_rmse_db": 0.0,
+        "normalization": "none",
+        "status": "measurement_only_not_a_compatibility_verdict",
+        "residual_peak_dbfs": -240.0,
+        "worst_10ms_residual_rms_dbfs": -240.0,
+        "unequal_float_words": 0,
+        "float_words": 38474,
+        "screen_pass": true
+      }
+    },
+    {
+      "scope": "actual_sdk",
+      "case": "midfade_early",
+      "block": 128,
+      "factor": "8x",
+      "candidate": "negative",
+      "input_sha256": "32b1ff702b007d67d03024cbaf644895ea9b82b64367a6ad597a27c420ecf84e",
+      "unequal_words": 60,
+      "metrics": {
+        "original_frames": 19237,
+        "compared_frames": 19237,
+        "candidate_offset_frames": 0,
+        "sample_rate": 48000,
+        "reference": {
+          "rms_dbfs": -82.46849289070343,
+          "peak_dbfs": -72.46407020783654,
+          "dc_per_channel": [
+            3.936587056330154e-09,
+            5.536932246030801e-09
+          ],
+          "clipped_samples": 0,
+          "silent": false
+        },
+        "candidate": {
+          "rms_dbfs": -82.47592245887135,
+          "peak_dbfs": -72.46407020783654,
+          "dc_per_channel": [
+            3.936587056330154e-09,
+            -1.7170718535908236e-07
+          ],
+          "clipped_samples": 0,
+          "silent": false
+        },
+        "residual_rms_dbfs": -110.14876628730374,
+        "snr_db": 27.6802733966003,
+        "correlation": 0.9991466419189365,
+        "level_delta_db": -0.00742956816792173,
+        "envelope_rmse": 5.382631798056536e-07,
+        "spectral_magnitude_rmse_db": 4.241645901326436,
+        "normalization": "none",
+        "status": "measurement_only_not_a_compatibility_verdict",
+        "residual_peak_dbfs": -77.44111370832319,
+        "worst_10ms_residual_rms_dbfs": -94.12063773165406,
+        "unequal_float_words": 60,
+        "float_words": 38474,
+        "screen_pass": true
+      }
+    },
+    {
+      "scope": "actual_sdk",
+      "case": "midfade_late",
+      "block": 37,
+      "factor": "4x",
+      "candidate": "candidate",
+      "input_sha256": "1b2c999d26ad1ad2d048c3824d531f5ffa6ee8762bccb051078dd7a85881f571",
+      "unequal_words": 0,
+      "metrics": {
+        "original_frames": 19237,
+        "compared_frames": 19237,
+        "candidate_offset_frames": 0,
+        "sample_rate": 48000,
+        "reference": {
+          "rms_dbfs": -82.4614119876498,
+          "peak_dbfs": -72.25299261772001,
+          "dc_per_channel": [
+            3.936519554770257e-09,
+            5.931605429054798e-09
+          ],
+          "clipped_samples": 0,
+          "silent": false
+        },
+        "candidate": {
+          "rms_dbfs": -82.4614119876498,
+          "peak_dbfs": -72.25299261772001,
+          "dc_per_channel": [
+            3.936519554770257e-09,
+            5.931605429054798e-09
+          ],
+          "clipped_samples": 0,
+          "silent": false
+        },
+        "residual_rms_dbfs": -240.0,
+        "snr_db": 157.5385880123502,
+        "correlation": 1.0,
+        "level_delta_db": 0.0,
+        "envelope_rmse": 0.0,
+        "spectral_magnitude_rmse_db": 0.0,
+        "normalization": "none",
+        "status": "measurement_only_not_a_compatibility_verdict",
+        "residual_peak_dbfs": -240.0,
+        "worst_10ms_residual_rms_dbfs": -240.0,
+        "unequal_float_words": 0,
+        "float_words": 38474,
+        "screen_pass": true
+      }
+    },
+    {
+      "scope": "actual_sdk",
+      "case": "midfade_late",
+      "block": 37,
+      "factor": "4x",
+      "candidate": "negative",
+      "input_sha256": "1b2c999d26ad1ad2d048c3824d531f5ffa6ee8762bccb051078dd7a85881f571",
+      "unequal_words": 61,
+      "metrics": {
+        "original_frames": 19237,
+        "compared_frames": 19237,
+        "candidate_offset_frames": 0,
+        "sample_rate": 48000,
+        "reference": {
+          "rms_dbfs": -82.4614119876498,
+          "peak_dbfs": -72.25299261772001,
+          "dc_per_channel": [
+            3.936519554770257e-09,
+            5.931605429054798e-09
+          ],
+          "clipped_samples": 0,
+          "silent": false
+        },
+        "candidate": {
+          "rms_dbfs": -82.46635525315598,
+          "peak_dbfs": -72.26274081271337,
+          "dc_per_channel": [
+            3.936519554770257e-09,
+            -1.3661784237228858e-07
+          ],
+          "clipped_samples": 0,
+          "silent": false
+        },
+        "residual_rms_dbfs": -111.90354737578548,
+        "snr_db": 29.442135388135707,
+        "correlation": 0.9994312909110625,
+        "level_delta_db": -0.004943265506184957,
+        "envelope_rmse": 3.445570371241047e-07,
+        "spectral_magnitude_rmse_db": 4.11779690240823,
+        "normalization": "none",
+        "status": "measurement_only_not_a_compatibility_verdict",
+        "residual_peak_dbfs": -78.1908545064617,
+        "worst_10ms_residual_rms_dbfs": -95.87458618703354,
+        "unequal_float_words": 61,
+        "float_words": 38474,
+        "screen_pass": true
+      }
+    },
+    {
+      "scope": "actual_sdk",
+      "case": "midfade_late",
+      "block": 37,
+      "factor": "8x",
+      "candidate": "candidate",
+      "input_sha256": "1b2c999d26ad1ad2d048c3824d531f5ffa6ee8762bccb051078dd7a85881f571",
+      "unequal_words": 0,
+      "metrics": {
+        "original_frames": 19237,
+        "compared_frames": 19237,
+        "candidate_offset_frames": 0,
+        "sample_rate": 48000,
+        "reference": {
+          "rms_dbfs": -82.4614119876498,
+          "peak_dbfs": -72.25299054546102,
+          "dc_per_channel": [
+            3.936587056330154e-09,
+            5.931533930692012e-09
+          ],
+          "clipped_samples": 0,
+          "silent": false
+        },
+        "candidate": {
+          "rms_dbfs": -82.4614119876498,
+          "peak_dbfs": -72.25299054546102,
+          "dc_per_channel": [
+            3.936587056330154e-09,
+            5.931533930692012e-09
+          ],
+          "clipped_samples": 0,
+          "silent": false
+        },
+        "residual_rms_dbfs": -240.0,
+        "snr_db": 157.5385880123502,
+        "correlation": 1.0,
+        "level_delta_db": 0.0,
+        "envelope_rmse": 0.0,
+        "spectral_magnitude_rmse_db": 0.0,
+        "normalization": "none",
+        "status": "measurement_only_not_a_compatibility_verdict",
+        "residual_peak_dbfs": -240.0,
+        "worst_10ms_residual_rms_dbfs": -240.0,
+        "unequal_float_words": 0,
+        "float_words": 38474,
+        "screen_pass": true
+      }
+    },
+    {
+      "scope": "actual_sdk",
+      "case": "midfade_late",
+      "block": 37,
+      "factor": "8x",
+      "candidate": "negative",
+      "input_sha256": "1b2c999d26ad1ad2d048c3824d531f5ffa6ee8762bccb051078dd7a85881f571",
+      "unequal_words": 59,
+      "metrics": {
+        "original_frames": 19237,
+        "compared_frames": 19237,
+        "candidate_offset_frames": 0,
+        "sample_rate": 48000,
+        "reference": {
+          "rms_dbfs": -82.4614119876498,
+          "peak_dbfs": -72.25299054546102,
+          "dc_per_channel": [
+            3.936587056330154e-09,
+            5.931533930692012e-09
+          ],
+          "clipped_samples": 0,
+          "silent": false
+        },
+        "candidate": {
+          "rms_dbfs": -82.46635525315598,
+          "peak_dbfs": -72.26273873812737,
+          "dc_per_channel": [
+            3.936587056330154e-09,
+            -1.3661771447459614e-07
+          ],
+          "clipped_samples": 0,
+          "silent": false
+        },
+        "residual_rms_dbfs": -111.90354659822918,
+        "snr_db": 29.442134610579416,
+        "correlation": 0.9994312909110625,
+        "level_delta_db": -0.004943265506184957,
+        "envelope_rmse": 3.4455786135367816e-07,
+        "spectral_magnitude_rmse_db": 4.117793148851705,
+        "normalization": "none",
+        "status": "measurement_only_not_a_compatibility_verdict",
+        "residual_peak_dbfs": -78.19085758536363,
+        "worst_10ms_residual_rms_dbfs": -95.87458597041689,
+        "unequal_float_words": 59,
+        "float_words": 38474,
+        "screen_pass": true
+      }
+    },
+    {
+      "scope": "actual_sdk",
+      "case": "midfade_late",
+      "block": 128,
+      "factor": "4x",
+      "candidate": "candidate",
+      "input_sha256": "1b2c999d26ad1ad2d048c3824d531f5ffa6ee8762bccb051078dd7a85881f571",
+      "unequal_words": 0,
+      "metrics": {
+        "original_frames": 19237,
+        "compared_frames": 19237,
+        "candidate_offset_frames": 0,
+        "sample_rate": 48000,
+        "reference": {
+          "rms_dbfs": -82.4614119876498,
+          "peak_dbfs": -72.25299261772001,
+          "dc_per_channel": [
+            3.936519554770257e-09,
+            5.931605429054798e-09
+          ],
+          "clipped_samples": 0,
+          "silent": false
+        },
+        "candidate": {
+          "rms_dbfs": -82.4614119876498,
+          "peak_dbfs": -72.25299261772001,
+          "dc_per_channel": [
+            3.936519554770257e-09,
+            5.931605429054798e-09
+          ],
+          "clipped_samples": 0,
+          "silent": false
+        },
+        "residual_rms_dbfs": -240.0,
+        "snr_db": 157.5385880123502,
+        "correlation": 1.0,
+        "level_delta_db": 0.0,
+        "envelope_rmse": 0.0,
+        "spectral_magnitude_rmse_db": 0.0,
+        "normalization": "none",
+        "status": "measurement_only_not_a_compatibility_verdict",
+        "residual_peak_dbfs": -240.0,
+        "worst_10ms_residual_rms_dbfs": -240.0,
+        "unequal_float_words": 0,
+        "float_words": 38474,
+        "screen_pass": true
+      }
+    },
+    {
+      "scope": "actual_sdk",
+      "case": "midfade_late",
+      "block": 128,
+      "factor": "4x",
+      "candidate": "negative",
+      "input_sha256": "1b2c999d26ad1ad2d048c3824d531f5ffa6ee8762bccb051078dd7a85881f571",
+      "unequal_words": 60,
+      "metrics": {
+        "original_frames": 19237,
+        "compared_frames": 19237,
+        "candidate_offset_frames": 0,
+        "sample_rate": 48000,
+        "reference": {
+          "rms_dbfs": -82.4614119876498,
+          "peak_dbfs": -72.25299261772001,
+          "dc_per_channel": [
+            3.936519554770257e-09,
+            5.931605429054798e-09
+          ],
+          "clipped_samples": 0,
+          "silent": false
+        },
+        "candidate": {
+          "rms_dbfs": -82.47011788075088,
+          "peak_dbfs": -72.25299054546102,
+          "dc_per_channel": [
+            3.936519554770257e-09,
+            -1.8674782609195972e-07
+          ],
+          "clipped_samples": 0,
+          "silent": false
+        },
+        "residual_rms_dbfs": -109.44850658046076,
+        "snr_db": 26.98709459281097,
+        "correlation": 0.9989988995194756,
+        "level_delta_db": -0.008705893101080164,
+        "envelope_rmse": 6.154008929115662e-07,
+        "spectral_magnitude_rmse_db": 4.358497493135102,
+        "normalization": "none",
+        "status": "measurement_only_not_a_compatibility_verdict",
+        "residual_peak_dbfs": -77.66231438991983,
+        "worst_10ms_residual_rms_dbfs": -93.41954590453958,
+        "unequal_float_words": 60,
+        "float_words": 38474,
+        "screen_pass": true
+      }
+    },
+    {
+      "scope": "actual_sdk",
+      "case": "midfade_late",
+      "block": 128,
+      "factor": "8x",
+      "candidate": "candidate",
+      "input_sha256": "1b2c999d26ad1ad2d048c3824d531f5ffa6ee8762bccb051078dd7a85881f571",
+      "unequal_words": 0,
+      "metrics": {
+        "original_frames": 19237,
+        "compared_frames": 19237,
+        "candidate_offset_frames": 0,
+        "sample_rate": 48000,
+        "reference": {
+          "rms_dbfs": -82.4614119876498,
+          "peak_dbfs": -72.25299054546102,
+          "dc_per_channel": [
+            3.936587056330154e-09,
+            5.931533930692012e-09
+          ],
+          "clipped_samples": 0,
+          "silent": false
+        },
+        "candidate": {
+          "rms_dbfs": -82.4614119876498,
+          "peak_dbfs": -72.25299054546102,
+          "dc_per_channel": [
+            3.936587056330154e-09,
+            5.931533930692012e-09
+          ],
+          "clipped_samples": 0,
+          "silent": false
+        },
+        "residual_rms_dbfs": -240.0,
+        "snr_db": 157.5385880123502,
+        "correlation": 1.0,
+        "level_delta_db": 0.0,
+        "envelope_rmse": 0.0,
+        "spectral_magnitude_rmse_db": 0.0,
+        "normalization": "none",
+        "status": "measurement_only_not_a_compatibility_verdict",
+        "residual_peak_dbfs": -240.0,
+        "worst_10ms_residual_rms_dbfs": -240.0,
+        "unequal_float_words": 0,
+        "float_words": 38474,
+        "screen_pass": true
+      }
+    },
+    {
+      "scope": "actual_sdk",
+      "case": "midfade_late",
+      "block": 128,
+      "factor": "8x",
+      "candidate": "negative",
+      "input_sha256": "1b2c999d26ad1ad2d048c3824d531f5ffa6ee8762bccb051078dd7a85881f571",
+      "unequal_words": 60,
+      "metrics": {
+        "original_frames": 19237,
+        "compared_frames": 19237,
+        "candidate_offset_frames": 0,
+        "sample_rate": 48000,
+        "reference": {
+          "rms_dbfs": -82.4614119876498,
+          "peak_dbfs": -72.25299054546102,
+          "dc_per_channel": [
+            3.936587056330154e-09,
+            5.931533930692012e-09
+          ],
+          "clipped_samples": 0,
+          "silent": false
+        },
+        "candidate": {
+          "rms_dbfs": -82.47011788075088,
+          "peak_dbfs": -72.2529884732025,
+          "dc_per_channel": [
+            3.936587056330154e-09,
+            -1.8674765556170314e-07
+          ],
+          "clipped_samples": 0,
+          "silent": false
+        },
+        "residual_rms_dbfs": -109.44850658046076,
+        "snr_db": 26.98709459281097,
+        "correlation": 0.9989988995194756,
+        "level_delta_db": -0.008705893101080164,
+        "envelope_rmse": 6.154016887194302e-07,
+        "spectral_magnitude_rmse_db": 4.358497227286549,
+        "normalization": "none",
+        "status": "measurement_only_not_a_compatibility_verdict",
+        "residual_peak_dbfs": -77.66231343663543,
+        "worst_10ms_residual_rms_dbfs": -93.41954540298846,
+        "unequal_float_words": 60,
+        "float_words": 38474,
+        "screen_pass": true
+      }
+    },
+    {
+      "scope": "actual_sdk",
+      "case": "unequal_attack",
+      "block": 37,
+      "factor": "4x",
+      "candidate": "candidate",
+      "input_sha256": "db9f768af146c4ce79802e10abfb26fd9d29929dabcc0f7d5566d054a3c2cd0d",
+      "unequal_words": 0,
+      "metrics": {
+        "original_frames": 19237,
+        "compared_frames": 19237,
+        "candidate_offset_frames": 0,
+        "sample_rate": 48000,
+        "reference": {
+          "rms_dbfs": -28.231723815036823,
+          "peak_dbfs": 0.03754038919485732,
+          "dc_per_channel": [
+            3.936440506890904e-09,
+            -0.000439452996943146
+          ],
+          "clipped_samples": 2,
+          "silent": false
+        },
+        "candidate": {
+          "rms_dbfs": -28.231723815036823,
+          "peak_dbfs": 0.03754038919485732,
+          "dc_per_channel": [
+            3.936440506890904e-09,
+            -0.000439452996943146
+          ],
+          "clipped_samples": 2,
+          "silent": false
+        },
+        "residual_rms_dbfs": -240.0,
+        "snr_db": 211.76827618496318,
+        "correlation": 1.0,
+        "level_delta_db": 0.0,
+        "envelope_rmse": 0.0,
+        "spectral_magnitude_rmse_db": 0.0,
+        "normalization": "none",
+        "status": "measurement_only_not_a_compatibility_verdict",
+        "residual_peak_dbfs": -240.0,
+        "worst_10ms_residual_rms_dbfs": -240.0,
+        "unequal_float_words": 0,
+        "float_words": 38474,
+        "screen_pass": true
+      }
+    },
+    {
+      "scope": "actual_sdk",
+      "case": "unequal_attack",
+      "block": 37,
+      "factor": "4x",
+      "candidate": "negative",
+      "input_sha256": "db9f768af146c4ce79802e10abfb26fd9d29929dabcc0f7d5566d054a3c2cd0d",
+      "unequal_words": 40,
+      "metrics": {
+        "original_frames": 19237,
+        "compared_frames": 19237,
+        "candidate_offset_frames": 0,
+        "sample_rate": 48000,
+        "reference": {
+          "rms_dbfs": -28.231723815036823,
+          "peak_dbfs": 0.03754038919485732,
+          "dc_per_channel": [
+            3.936440506890904e-09,
+            -0.000439452996943146
+          ],
+          "clipped_samples": 2,
+          "silent": false
+        },
+        "candidate": {
+          "rms_dbfs": -28.231723815036823,
+          "peak_dbfs": 0.037562039605634055,
+          "dc_per_channel": [
+            3.936440506890904e-09,
+            -0.0004393364069983363
+          ],
+          "clipped_samples": 2,
+          "silent": false
+        },
+        "residual_rms_dbfs": -113.87128799614311,
+        "snr_db": 85.6395641811063,
+        "correlation": 1.0000000659880262,
+        "level_delta_db": 0.0,
+        "envelope_rmse": 3.33200089741581e-09,
+        "spectral_magnitude_rmse_db": 0.0010131472283874709,
+        "normalization": "none",
+        "status": "measurement_only_not_a_compatibility_verdict",
+        "residual_peak_dbfs": -82.29882071977994,
+        "worst_10ms_residual_rms_dbfs": -97.84232703825197,
+        "unequal_float_words": 40,
+        "float_words": 38474,
+        "screen_pass": true
+      }
+    },
+    {
+      "scope": "actual_sdk",
+      "case": "unequal_attack",
+      "block": 37,
+      "factor": "8x",
+      "candidate": "candidate",
+      "input_sha256": "db9f768af146c4ce79802e10abfb26fd9d29929dabcc0f7d5566d054a3c2cd0d",
+      "unequal_words": 0,
+      "metrics": {
+        "original_frames": 19237,
+        "compared_frames": 19237,
+        "candidate_offset_frames": 0,
+        "sample_rate": 48000,
+        "reference": {
+          "rms_dbfs": -28.231626983642045,
+          "peak_dbfs": 0.05319191727400402,
+          "dc_per_channel": [
+            3.936488024436358e-09,
+            -0.0004393880080897361
+          ],
+          "clipped_samples": 2,
+          "silent": false
+        },
+        "candidate": {
+          "rms_dbfs": -28.231626983642045,
+          "peak_dbfs": 0.05319191727400402,
+          "dc_per_channel": [
+            3.936488024436358e-09,
+            -0.0004393880080897361
+          ],
+          "clipped_samples": 2,
+          "silent": false
+        },
+        "residual_rms_dbfs": -240.0,
+        "snr_db": 211.76837301635797,
+        "correlation": 1.0,
+        "level_delta_db": 0.0,
+        "envelope_rmse": 0.0,
+        "spectral_magnitude_rmse_db": 0.0,
+        "normalization": "none",
+        "status": "measurement_only_not_a_compatibility_verdict",
+        "residual_peak_dbfs": -240.0,
+        "worst_10ms_residual_rms_dbfs": -240.0,
+        "unequal_float_words": 0,
+        "float_words": 38474,
+        "screen_pass": true
+      }
+    },
+    {
+      "scope": "actual_sdk",
+      "case": "unequal_attack",
+      "block": 37,
+      "factor": "8x",
+      "candidate": "negative",
+      "input_sha256": "db9f768af146c4ce79802e10abfb26fd9d29929dabcc0f7d5566d054a3c2cd0d",
+      "unequal_words": 41,
+      "metrics": {
+        "original_frames": 19237,
+        "compared_frames": 19237,
+        "candidate_offset_frames": 0,
+        "sample_rate": 48000,
+        "reference": {
+          "rms_dbfs": -28.231626983642045,
+          "peak_dbfs": 0.05319191727400402,
+          "dc_per_channel": [
+            3.936488024436358e-09,
+            -0.0004393880080897361
+          ],
+          "clipped_samples": 2,
+          "silent": false
+        },
+        "candidate": {
+          "rms_dbfs": -28.231626148893337,
+          "peak_dbfs": 0.0532207325060853,
+          "dc_per_channel": [
+            3.936488024436358e-09,
+            -0.0004392714472487569
+          ],
+          "clipped_samples": 2,
+          "silent": false
+        },
+        "residual_rms_dbfs": -113.87067750697909,
+        "snr_db": 85.63905052333703,
+        "correlation": 1.0000000000000087,
+        "level_delta_db": 8.347487074900073e-07,
+        "envelope_rmse": 3.33200089741581e-09,
+        "spectral_magnitude_rmse_db": 0.0010493832658899423,
+        "normalization": "none",
+        "status": "measurement_only_not_a_compatibility_verdict",
+        "residual_peak_dbfs": -82.29934775380401,
+        "worst_10ms_residual_rms_dbfs": -97.84171604225281,
+        "unequal_float_words": 41,
+        "float_words": 38474,
+        "screen_pass": true
+      }
+    },
+    {
+      "scope": "actual_sdk",
+      "case": "unequal_attack",
+      "block": 128,
+      "factor": "4x",
+      "candidate": "candidate",
+      "input_sha256": "db9f768af146c4ce79802e10abfb26fd9d29929dabcc0f7d5566d054a3c2cd0d",
+      "unequal_words": 0,
+      "metrics": {
+        "original_frames": 19237,
+        "compared_frames": 19237,
+        "candidate_offset_frames": 0,
+        "sample_rate": 48000,
+        "reference": {
+          "rms_dbfs": -28.231723815036823,
+          "peak_dbfs": 0.03754038919485732,
+          "dc_per_channel": [
+            3.936440506890904e-09,
+            -0.000439452996943146
+          ],
+          "clipped_samples": 2,
+          "silent": false
+        },
+        "candidate": {
+          "rms_dbfs": -28.231723815036823,
+          "peak_dbfs": 0.03754038919485732,
+          "dc_per_channel": [
+            3.936440506890904e-09,
+            -0.000439452996943146
+          ],
+          "clipped_samples": 2,
+          "silent": false
+        },
+        "residual_rms_dbfs": -240.0,
+        "snr_db": 211.76827618496318,
+        "correlation": 1.0,
+        "level_delta_db": 0.0,
+        "envelope_rmse": 0.0,
+        "spectral_magnitude_rmse_db": 0.0,
+        "normalization": "none",
+        "status": "measurement_only_not_a_compatibility_verdict",
+        "residual_peak_dbfs": -240.0,
+        "worst_10ms_residual_rms_dbfs": -240.0,
+        "unequal_float_words": 0,
+        "float_words": 38474,
+        "screen_pass": true
+      }
+    },
+    {
+      "scope": "actual_sdk",
+      "case": "unequal_attack",
+      "block": 128,
+      "factor": "4x",
+      "candidate": "negative",
+      "input_sha256": "db9f768af146c4ce79802e10abfb26fd9d29929dabcc0f7d5566d054a3c2cd0d",
+      "unequal_words": 49,
+      "metrics": {
+        "original_frames": 19237,
+        "compared_frames": 19237,
+        "candidate_offset_frames": 0,
+        "sample_rate": 48000,
+        "reference": {
+          "rms_dbfs": -28.231723815036823,
+          "peak_dbfs": 0.03754038919485732,
+          "dc_per_channel": [
+            3.936440506890904e-09,
+            -0.000439452996943146
+          ],
+          "clipped_samples": 2,
+          "silent": false
+        },
+        "candidate": {
+          "rms_dbfs": -28.231723815036823,
+          "peak_dbfs": 0.03754038919485732,
+          "dc_per_channel": [
+            3.936440506890904e-09,
+            -0.0004393226990941912
+          ],
+          "clipped_samples": 2,
+          "silent": false
+        },
+        "residual_rms_dbfs": -112.75196400604045,
+        "snr_db": 84.52024019100362,
+        "correlation": 1.0,
+        "level_delta_db": 0.0,
+        "envelope_rmse": 0.0,
+        "spectral_magnitude_rmse_db": 0.001561461415543031,
+        "normalization": "none",
+        "status": "measurement_only_not_a_compatibility_verdict",
+        "residual_peak_dbfs": -78.94776695903894,
+        "worst_10ms_residual_rms_dbfs": -96.72300300481679,
+        "unequal_float_words": 49,
+        "float_words": 38474,
+        "screen_pass": true
+      }
+    },
+    {
+      "scope": "actual_sdk",
+      "case": "unequal_attack",
+      "block": 128,
+      "factor": "8x",
+      "candidate": "candidate",
+      "input_sha256": "db9f768af146c4ce79802e10abfb26fd9d29929dabcc0f7d5566d054a3c2cd0d",
+      "unequal_words": 0,
+      "metrics": {
+        "original_frames": 19237,
+        "compared_frames": 19237,
+        "candidate_offset_frames": 0,
+        "sample_rate": 48000,
+        "reference": {
+          "rms_dbfs": -28.231626983642045,
+          "peak_dbfs": 0.05319191727400402,
+          "dc_per_channel": [
+            3.936536430160231e-09,
+            -0.0004393880080897361
+          ],
+          "clipped_samples": 2,
+          "silent": false
+        },
+        "candidate": {
+          "rms_dbfs": -28.231626983642045,
+          "peak_dbfs": 0.05319191727400402,
+          "dc_per_channel": [
+            3.936536430160231e-09,
+            -0.0004393880080897361
+          ],
+          "clipped_samples": 2,
+          "silent": false
+        },
+        "residual_rms_dbfs": -240.0,
+        "snr_db": 211.76837301635797,
+        "correlation": 1.0,
+        "level_delta_db": 0.0,
+        "envelope_rmse": 0.0,
+        "spectral_magnitude_rmse_db": 0.0,
+        "normalization": "none",
+        "status": "measurement_only_not_a_compatibility_verdict",
+        "residual_peak_dbfs": -240.0,
+        "worst_10ms_residual_rms_dbfs": -240.0,
+        "unequal_float_words": 0,
+        "float_words": 38474,
+        "screen_pass": true
+      }
+    },
+    {
+      "scope": "actual_sdk",
+      "case": "unequal_attack",
+      "block": 128,
+      "factor": "8x",
+      "candidate": "negative",
+      "input_sha256": "db9f768af146c4ce79802e10abfb26fd9d29929dabcc0f7d5566d054a3c2cd0d",
+      "unequal_words": 52,
+      "metrics": {
+        "original_frames": 19237,
+        "compared_frames": 19237,
+        "candidate_offset_frames": 0,
+        "sample_rate": 48000,
+        "reference": {
+          "rms_dbfs": -28.231626983642045,
+          "peak_dbfs": 0.05319191727400402,
+          "dc_per_channel": [
+            3.936536430160231e-09,
+            -0.0004393880080897361
+          ],
+          "clipped_samples": 2,
+          "silent": false
+        },
+        "candidate": {
+          "rms_dbfs": -28.231626983642045,
+          "peak_dbfs": 0.05319191727400402,
+          "dc_per_channel": [
+            3.936536430160231e-09,
+            -0.0004392579721752554
+          ],
+          "clipped_samples": 2,
+          "silent": false
+        },
+        "residual_rms_dbfs": -112.75196400604045,
+        "snr_db": 84.5203370223984,
+        "correlation": 1.0,
+        "level_delta_db": 0.0,
+        "envelope_rmse": 0.0,
+        "spectral_magnitude_rmse_db": 0.0016406650981233826,
+        "normalization": "none",
+        "status": "measurement_only_not_a_compatibility_verdict",
+        "residual_peak_dbfs": -78.94776695901714,
+        "worst_10ms_residual_rms_dbfs": -96.72300311023093,
+        "unequal_float_words": 52,
+        "float_words": 38474,
+        "screen_pass": true
+      }
+    },
+    {
+      "scope": "actual_sdk",
+      "case": "rejoin_then_attack",
+      "block": 37,
+      "factor": "4x",
+      "candidate": "candidate",
+      "input_sha256": "6dfb38718e82cd0b247bb21aeb72bb3c64cfed59626d28549ce8ab23f89e5905",
+      "unequal_words": 0,
+      "metrics": {
+        "original_frames": 19237,
+        "compared_frames": 19237,
+        "candidate_offset_frames": 0,
+        "sample_rate": 48000,
+        "reference": {
+          "rms_dbfs": -28.229744829147823,
+          "peak_dbfs": 0.03773008619708514,
+          "dc_per_channel": [
+            3.936488912614777e-09,
+            -0.000436690665083006
+          ],
+          "clipped_samples": 2,
+          "silent": false
+        },
+        "candidate": {
+          "rms_dbfs": -28.229744829147823,
+          "peak_dbfs": 0.03773008619708514,
+          "dc_per_channel": [
+            3.936488912614777e-09,
+            -0.000436690665083006
+          ],
+          "clipped_samples": 2,
+          "silent": false
+        },
+        "residual_rms_dbfs": -240.0,
+        "snr_db": 211.77025517085218,
+        "correlation": 1.0,
+        "level_delta_db": 0.0,
+        "envelope_rmse": 0.0,
+        "spectral_magnitude_rmse_db": 0.0,
+        "normalization": "none",
+        "status": "measurement_only_not_a_compatibility_verdict",
+        "residual_peak_dbfs": -240.0,
+        "worst_10ms_residual_rms_dbfs": -240.0,
+        "unequal_float_words": 0,
+        "float_words": 38474,
+        "screen_pass": true
+      }
+    },
+    {
+      "scope": "actual_sdk",
+      "case": "rejoin_then_attack",
+      "block": 37,
+      "factor": "4x",
+      "candidate": "negative",
+      "input_sha256": "6dfb38718e82cd0b247bb21aeb72bb3c64cfed59626d28549ce8ab23f89e5905",
+      "unequal_words": 61,
+      "metrics": {
+        "original_frames": 19237,
+        "compared_frames": 19237,
+        "candidate_offset_frames": 0,
+        "sample_rate": 48000,
+        "reference": {
+          "rms_dbfs": -28.229744829147823,
+          "peak_dbfs": 0.03773008619708514,
+          "dc_per_channel": [
+            3.936488912614777e-09,
+            -0.000436690665083006
+          ],
+          "clipped_samples": 2,
+          "silent": false
+        },
+        "candidate": {
+          "rms_dbfs": -28.229744829147823,
+          "peak_dbfs": 0.03773008619708514,
+          "dc_per_channel": [
+            3.936488912614777e-09,
+            -0.00043674916378222406
+          ],
+          "clipped_samples": 2,
+          "silent": false
+        },
+        "residual_rms_dbfs": -118.78919420627196,
+        "snr_db": 90.55944937712412,
+        "correlation": 1.0,
+        "level_delta_db": 0.0,
+        "envelope_rmse": 7.863798856533322e-08,
+        "spectral_magnitude_rmse_db": 6.75683763210879e-07,
+        "normalization": "none",
+        "status": "measurement_only_not_a_compatibility_verdict",
+        "residual_peak_dbfs": -82.50295140570748,
+        "worst_10ms_residual_rms_dbfs": -102.76023323806099,
+        "unequal_float_words": 61,
+        "float_words": 38474,
+        "screen_pass": true
+      }
+    },
+    {
+      "scope": "actual_sdk",
+      "case": "rejoin_then_attack",
+      "block": 37,
+      "factor": "8x",
+      "candidate": "candidate",
+      "input_sha256": "6dfb38718e82cd0b247bb21aeb72bb3c64cfed59626d28549ce8ab23f89e5905",
+      "unequal_words": 0,
+      "metrics": {
+        "original_frames": 19237,
+        "compared_frames": 19237,
+        "candidate_offset_frames": 0,
+        "sample_rate": 48000,
+        "reference": {
+          "rms_dbfs": -28.229645516136994,
+          "peak_dbfs": 0.05342243645407096,
+          "dc_per_channel": [
+            3.936342807264737e-09,
+            -0.00043662465759553015
+          ],
+          "clipped_samples": 2,
+          "silent": false
+        },
+        "candidate": {
+          "rms_dbfs": -28.229645516136994,
+          "peak_dbfs": 0.05342243645407096,
+          "dc_per_channel": [
+            3.936342807264737e-09,
+            -0.00043662465759553015
+          ],
+          "clipped_samples": 2,
+          "silent": false
+        },
+        "residual_rms_dbfs": -240.0,
+        "snr_db": 211.770354483863,
+        "correlation": 1.0,
+        "level_delta_db": 0.0,
+        "envelope_rmse": 0.0,
+        "spectral_magnitude_rmse_db": 0.0,
+        "normalization": "none",
+        "status": "measurement_only_not_a_compatibility_verdict",
+        "residual_peak_dbfs": -240.0,
+        "worst_10ms_residual_rms_dbfs": -240.0,
+        "unequal_float_words": 0,
+        "float_words": 38474,
+        "screen_pass": true
+      }
+    },
+    {
+      "scope": "actual_sdk",
+      "case": "rejoin_then_attack",
+      "block": 37,
+      "factor": "8x",
+      "candidate": "negative",
+      "input_sha256": "6dfb38718e82cd0b247bb21aeb72bb3c64cfed59626d28549ce8ab23f89e5905",
+      "unequal_words": 61,
+      "metrics": {
+        "original_frames": 19237,
+        "compared_frames": 19237,
+        "candidate_offset_frames": 0,
+        "sample_rate": 48000,
+        "reference": {
+          "rms_dbfs": -28.229645516136994,
+          "peak_dbfs": 0.05342243645407096,
+          "dc_per_channel": [
+            3.936342807264737e-09,
+            -0.00043662465759553015
+          ],
+          "clipped_samples": 2,
+          "silent": false
+        },
+        "candidate": {
+          "rms_dbfs": -28.229645516136994,
+          "peak_dbfs": 0.05342243645407096,
+          "dc_per_channel": [
+            3.936342807264737e-09,
+            -0.00043668333091773093
+          ],
+          "clipped_samples": 2,
+          "silent": false
+        },
+        "residual_rms_dbfs": -118.78919334728974,
+        "snr_db": 90.55954783115271,
+        "correlation": 1.0,
+        "level_delta_db": 0.0,
+        "envelope_rmse": 7.863961570819811e-08,
+        "spectral_magnitude_rmse_db": 7.82122054342246e-07,
+        "normalization": "none",
+        "status": "measurement_only_not_a_compatibility_verdict",
+        "residual_peak_dbfs": -82.50295093149327,
+        "worst_10ms_residual_rms_dbfs": -102.76023184779947,
+        "unequal_float_words": 61,
+        "float_words": 38474,
+        "screen_pass": true
+      }
+    },
+    {
+      "scope": "actual_sdk",
+      "case": "rejoin_then_attack",
+      "block": 128,
+      "factor": "4x",
+      "candidate": "candidate",
+      "input_sha256": "6dfb38718e82cd0b247bb21aeb72bb3c64cfed59626d28549ce8ab23f89e5905",
+      "unequal_words": 0,
+      "metrics": {
+        "original_frames": 19237,
+        "compared_frames": 19237,
+        "candidate_offset_frames": 0,
+        "sample_rate": 48000,
+        "reference": {
+          "rms_dbfs": -28.229744829147823,
+          "peak_dbfs": 0.03773008619708514,
+          "dc_per_channel": [
+            3.936488912614777e-09,
+            -0.000436690665083006
+          ],
+          "clipped_samples": 2,
+          "silent": false
+        },
+        "candidate": {
+          "rms_dbfs": -28.229744829147823,
+          "peak_dbfs": 0.03773008619708514,
+          "dc_per_channel": [
+            3.936488912614777e-09,
+            -0.000436690665083006
+          ],
+          "clipped_samples": 2,
+          "silent": false
+        },
+        "residual_rms_dbfs": -240.0,
+        "snr_db": 211.77025517085218,
+        "correlation": 1.0,
+        "level_delta_db": 0.0,
+        "envelope_rmse": 0.0,
+        "spectral_magnitude_rmse_db": 0.0,
+        "normalization": "none",
+        "status": "measurement_only_not_a_compatibility_verdict",
+        "residual_peak_dbfs": -240.0,
+        "worst_10ms_residual_rms_dbfs": -240.0,
+        "unequal_float_words": 0,
+        "float_words": 38474,
+        "screen_pass": true
+      }
+    },
+    {
+      "scope": "actual_sdk",
+      "case": "rejoin_then_attack",
+      "block": 128,
+      "factor": "4x",
+      "candidate": "negative",
+      "input_sha256": "6dfb38718e82cd0b247bb21aeb72bb3c64cfed59626d28549ce8ab23f89e5905",
+      "unequal_words": 61,
+      "metrics": {
+        "original_frames": 19237,
+        "compared_frames": 19237,
+        "candidate_offset_frames": 0,
+        "sample_rate": 48000,
+        "reference": {
+          "rms_dbfs": -28.229744829147823,
+          "peak_dbfs": 0.03773008619708514,
+          "dc_per_channel": [
+            3.936488912614777e-09,
+            -0.000436690665083006
+          ],
+          "clipped_samples": 2,
+          "silent": false
+        },
+        "candidate": {
+          "rms_dbfs": -28.229744829147823,
+          "peak_dbfs": 0.03773008619708514,
+          "dc_per_channel": [
+            3.936488912614777e-09,
+            -0.000436690665083006
+          ],
+          "clipped_samples": 2,
+          "silent": false
+        },
+        "residual_rms_dbfs": -123.1572115428724,
+        "snr_db": 94.92746671372458,
+        "correlation": 1.0,
+        "level_delta_db": 0.0,
+        "envelope_rmse": 2.8532697982086574e-08,
+        "spectral_magnitude_rmse_db": 6.451214447352805e-07,
+        "normalization": "none",
+        "status": "measurement_only_not_a_compatibility_verdict",
+        "residual_peak_dbfs": -86.27062065104296,
+        "worst_10ms_residual_rms_dbfs": -107.12825059841178,
+        "unequal_float_words": 61,
+        "float_words": 38474,
+        "screen_pass": true
+      }
+    },
+    {
+      "scope": "actual_sdk",
+      "case": "rejoin_then_attack",
+      "block": 128,
+      "factor": "8x",
+      "candidate": "candidate",
+      "input_sha256": "6dfb38718e82cd0b247bb21aeb72bb3c64cfed59626d28549ce8ab23f89e5905",
+      "unequal_words": 0,
+      "metrics": {
+        "original_frames": 19237,
+        "compared_frames": 19237,
+        "candidate_offset_frames": 0,
+        "sample_rate": 48000,
+        "reference": {
+          "rms_dbfs": -28.229645516136994,
+          "peak_dbfs": 0.05342243645407096,
+          "dc_per_channel": [
+            3.936342807264737e-09,
+            -0.00043662465759553015
+          ],
+          "clipped_samples": 2,
+          "silent": false
+        },
+        "candidate": {
+          "rms_dbfs": -28.229645516136994,
+          "peak_dbfs": 0.05342243645407096,
+          "dc_per_channel": [
+            3.936342807264737e-09,
+            -0.00043662465759553015
+          ],
+          "clipped_samples": 2,
+          "silent": false
+        },
+        "residual_rms_dbfs": -240.0,
+        "snr_db": 211.770354483863,
+        "correlation": 1.0,
+        "level_delta_db": 0.0,
+        "envelope_rmse": 0.0,
+        "spectral_magnitude_rmse_db": 0.0,
+        "normalization": "none",
+        "status": "measurement_only_not_a_compatibility_verdict",
+        "residual_peak_dbfs": -240.0,
+        "worst_10ms_residual_rms_dbfs": -240.0,
+        "unequal_float_words": 0,
+        "float_words": 38474,
+        "screen_pass": true
+      }
+    },
+    {
+      "scope": "actual_sdk",
+      "case": "rejoin_then_attack",
+      "block": 128,
+      "factor": "8x",
+      "candidate": "negative",
+      "input_sha256": "6dfb38718e82cd0b247bb21aeb72bb3c64cfed59626d28549ce8ab23f89e5905",
+      "unequal_words": 60,
+      "metrics": {
+        "original_frames": 19237,
+        "compared_frames": 19237,
+        "candidate_offset_frames": 0,
+        "sample_rate": 48000,
+        "reference": {
+          "rms_dbfs": -28.229645516136994,
+          "peak_dbfs": 0.05342243645407096,
+          "dc_per_channel": [
+            3.936342807264737e-09,
+            -0.00043662465759553015
+          ],
+          "clipped_samples": 2,
+          "silent": false
+        },
+        "candidate": {
+          "rms_dbfs": -28.229645516136994,
+          "peak_dbfs": 0.05342243645407096,
+          "dc_per_channel": [
+            3.936342807264737e-09,
+            -0.0004366248322185129
+          ],
+          "clipped_samples": 2,
+          "silent": false
+        },
+        "residual_rms_dbfs": -123.15720941239823,
+        "snr_db": 94.92756389626123,
+        "correlation": 1.0,
+        "level_delta_db": 0.0,
+        "envelope_rmse": 2.853351155351902e-08,
+        "spectral_magnitude_rmse_db": 8.209304099741232e-07,
+        "normalization": "none",
+        "status": "measurement_only_not_a_compatibility_verdict",
+        "residual_peak_dbfs": -86.27061935018625,
+        "worst_10ms_residual_rms_dbfs": -107.12824848134794,
+        "unequal_float_words": 60,
+        "float_words": 38474,
+        "screen_pass": true
+      }
+    },
+    {
+      "scope": "actual_sdk",
+      "case": "right_only_attack",
+      "block": 37,
+      "factor": "4x",
+      "candidate": "candidate",
+      "input_sha256": "c12bae7c3a93df92f197446310b0e486b2fa453a202a4a7c85f7c2b1cbe7e021",
+      "unequal_words": 0,
+      "metrics": {
+        "original_frames": 19237,
+        "compared_frames": 19237,
+        "candidate_offset_frames": 0,
+        "sample_rate": 48000,
+        "reference": {
+          "rms_dbfs": -26.98610738247536,
+          "peak_dbfs": 0.5508243583420586,
+          "dc_per_channel": [
+            3.93639210116703e-09,
+            -0.0013524257810786366
+          ],
+          "clipped_samples": 2,
+          "silent": false
+        },
+        "candidate": {
+          "rms_dbfs": -26.98610738247536,
+          "peak_dbfs": 0.5508243583420586,
+          "dc_per_channel": [
+            3.93639210116703e-09,
+            -0.0013524257810786366
+          ],
+          "clipped_samples": 2,
+          "silent": false
+        },
+        "residual_rms_dbfs": -240.0,
+        "snr_db": 213.01389261752465,
+        "correlation": 1.0,
+        "level_delta_db": 0.0,
+        "envelope_rmse": 0.0,
+        "spectral_magnitude_rmse_db": 0.0,
+        "normalization": "none",
+        "status": "measurement_only_not_a_compatibility_verdict",
+        "residual_peak_dbfs": -240.0,
+        "worst_10ms_residual_rms_dbfs": -240.0,
+        "unequal_float_words": 0,
+        "float_words": 38474,
+        "screen_pass": true
+      }
+    },
+    {
+      "scope": "actual_sdk",
+      "case": "right_only_attack",
+      "block": 37,
+      "factor": "4x",
+      "candidate": "negative",
+      "input_sha256": "c12bae7c3a93df92f197446310b0e486b2fa453a202a4a7c85f7c2b1cbe7e021",
+      "unequal_words": 44,
+      "metrics": {
+        "original_frames": 19237,
+        "compared_frames": 19237,
+        "candidate_offset_frames": 0,
+        "sample_rate": 48000,
+        "reference": {
+          "rms_dbfs": -26.98610738247536,
+          "peak_dbfs": 0.5508243583420586,
+          "dc_per_channel": [
+            3.93639210116703e-09,
+            -0.0013524257810786366
+          ],
+          "clipped_samples": 2,
+          "silent": false
+        },
+        "candidate": {
+          "rms_dbfs": -26.986106659239788,
+          "peak_dbfs": 0.5508476818487601,
+          "dc_per_channel": [
+            3.93639210116703e-09,
+            -0.0013522262452170253
+          ],
+          "clipped_samples": 2,
+          "silent": false
+        },
+        "residual_rms_dbfs": -109.18095475871468,
+        "snr_db": 82.19484737623931,
+        "correlation": 1.0000000495340027,
+        "level_delta_db": 7.232355727637696e-07,
+        "envelope_rmse": 3.33200089741581e-09,
+        "spectral_magnitude_rmse_db": 0.0009273517489211205,
+        "normalization": "none",
+        "status": "measurement_only_not_a_compatibility_verdict",
+        "residual_peak_dbfs": -77.64276016258658,
+        "worst_10ms_residual_rms_dbfs": -93.1519937614672,
+        "unequal_float_words": 44,
+        "float_words": 38474,
+        "screen_pass": true
+      }
+    },
+    {
+      "scope": "actual_sdk",
+      "case": "right_only_attack",
+      "block": 37,
+      "factor": "8x",
+      "candidate": "candidate",
+      "input_sha256": "c12bae7c3a93df92f197446310b0e486b2fa453a202a4a7c85f7c2b1cbe7e021",
+      "unequal_words": 0,
+      "metrics": {
+        "original_frames": 19237,
+        "compared_frames": 19237,
+        "candidate_offset_frames": 0,
+        "sample_rate": 48000,
+        "reference": {
+          "rms_dbfs": -26.986552907033065,
+          "peak_dbfs": 0.5204653423105186,
+          "dc_per_channel": [
+            3.936536430160231e-09,
+            -0.0013527597766369581
+          ],
+          "clipped_samples": 2,
+          "silent": false
+        },
+        "candidate": {
+          "rms_dbfs": -26.986552907033065,
+          "peak_dbfs": 0.5204653423105186,
+          "dc_per_channel": [
+            3.936536430160231e-09,
+            -0.0013527597766369581
+          ],
+          "clipped_samples": 2,
+          "silent": false
+        },
+        "residual_rms_dbfs": -240.0,
+        "snr_db": 213.01344709296694,
+        "correlation": 1.0,
+        "level_delta_db": 0.0,
+        "envelope_rmse": 0.0,
+        "spectral_magnitude_rmse_db": 0.0,
+        "normalization": "none",
+        "status": "measurement_only_not_a_compatibility_verdict",
+        "residual_peak_dbfs": -240.0,
+        "worst_10ms_residual_rms_dbfs": -240.0,
+        "unequal_float_words": 0,
+        "float_words": 38474,
+        "screen_pass": true
+      }
+    },
+    {
+      "scope": "actual_sdk",
+      "case": "right_only_attack",
+      "block": 37,
+      "factor": "8x",
+      "candidate": "negative",
+      "input_sha256": "c12bae7c3a93df92f197446310b0e486b2fa453a202a4a7c85f7c2b1cbe7e021",
+      "unequal_words": 44,
+      "metrics": {
+        "original_frames": 19237,
+        "compared_frames": 19237,
+        "candidate_offset_frames": 0,
+        "sample_rate": 48000,
+        "reference": {
+          "rms_dbfs": -26.986552907033065,
+          "peak_dbfs": 0.5204653423105186,
+          "dc_per_channel": [
+            3.936536430160231e-09,
+            -0.0013527597766369581
+          ],
+          "clipped_samples": 2,
+          "silent": false
+        },
+        "candidate": {
+          "rms_dbfs": -26.986552907033065,
+          "peak_dbfs": 0.520489722694356,
+          "dc_per_channel": [
+            3.936536430160231e-09,
+            -0.0013525602407753468
+          ],
+          "clipped_samples": 2,
+          "silent": false
+        },
+        "residual_rms_dbfs": -109.18093884542897,
+        "snr_db": 82.1943859383959,
+        "correlation": 1.0000000495390922,
+        "level_delta_db": 0.0,
+        "envelope_rmse": 3.33200089741581e-09,
+        "spectral_magnitude_rmse_db": 0.0009215344475600773,
+        "normalization": "none",
+        "status": "measurement_only_not_a_compatibility_verdict",
+        "residual_peak_dbfs": -77.64276016258658,
+        "worst_10ms_residual_rms_dbfs": -93.15197774668441,
+        "unequal_float_words": 44,
+        "float_words": 38474,
+        "screen_pass": true
+      }
+    },
+    {
+      "scope": "actual_sdk",
+      "case": "right_only_attack",
+      "block": 128,
+      "factor": "4x",
+      "candidate": "candidate",
+      "input_sha256": "c12bae7c3a93df92f197446310b0e486b2fa453a202a4a7c85f7c2b1cbe7e021",
+      "unequal_words": 0,
+      "metrics": {
+        "original_frames": 19237,
+        "compared_frames": 19237,
+        "candidate_offset_frames": 0,
+        "sample_rate": 48000,
+        "reference": {
+          "rms_dbfs": -26.98610738247536,
+          "peak_dbfs": 0.5508243583420586,
+          "dc_per_channel": [
+            3.93639210116703e-09,
+            -0.0013524257810786366
+          ],
+          "clipped_samples": 2,
+          "silent": false
+        },
+        "candidate": {
+          "rms_dbfs": -26.98610738247536,
+          "peak_dbfs": 0.5508243583420586,
+          "dc_per_channel": [
+            3.93639210116703e-09,
+            -0.0013524257810786366
+          ],
+          "clipped_samples": 2,
+          "silent": false
+        },
+        "residual_rms_dbfs": -240.0,
+        "snr_db": 213.01389261752465,
+        "correlation": 1.0,
+        "level_delta_db": 0.0,
+        "envelope_rmse": 0.0,
+        "spectral_magnitude_rmse_db": 0.0,
+        "normalization": "none",
+        "status": "measurement_only_not_a_compatibility_verdict",
+        "residual_peak_dbfs": -240.0,
+        "worst_10ms_residual_rms_dbfs": -240.0,
+        "unequal_float_words": 0,
+        "float_words": 38474,
+        "screen_pass": true
+      }
+    },
+    {
+      "scope": "actual_sdk",
+      "case": "right_only_attack",
+      "block": 128,
+      "factor": "4x",
+      "candidate": "negative",
+      "input_sha256": "c12bae7c3a93df92f197446310b0e486b2fa453a202a4a7c85f7c2b1cbe7e021",
+      "unequal_words": 47,
+      "metrics": {
+        "original_frames": 19237,
+        "compared_frames": 19237,
+        "candidate_offset_frames": 0,
+        "sample_rate": 48000,
+        "reference": {
+          "rms_dbfs": -26.98610738247536,
+          "peak_dbfs": 0.5508243583420586,
+          "dc_per_channel": [
+            3.93639210116703e-09,
+            -0.0013524257810786366
+          ],
+          "clipped_samples": 2,
+          "silent": false
+        },
+        "candidate": {
+          "rms_dbfs": -26.98610738247536,
+          "peak_dbfs": 0.5508224147136732,
+          "dc_per_channel": [
+            3.93639210116703e-09,
+            -0.0013522417284548283
+          ],
+          "clipped_samples": 2,
+          "silent": false
+        },
+        "residual_rms_dbfs": -109.83252015721276,
+        "snr_db": 82.84641277473739,
+        "correlation": 1.0,
+        "level_delta_db": 0.0,
+        "envelope_rmse": 0.0,
+        "spectral_magnitude_rmse_db": 0.0009488116738770602,
+        "normalization": "none",
+        "status": "measurement_only_not_a_compatibility_verdict",
+        "residual_peak_dbfs": -77.43943010103834,
+        "worst_10ms_residual_rms_dbfs": -93.80355922278007,
+        "unequal_float_words": 47,
+        "float_words": 38474,
+        "screen_pass": true
+      }
+    },
+    {
+      "scope": "actual_sdk",
+      "case": "right_only_attack",
+      "block": 128,
+      "factor": "8x",
+      "candidate": "candidate",
+      "input_sha256": "c12bae7c3a93df92f197446310b0e486b2fa453a202a4a7c85f7c2b1cbe7e021",
+      "unequal_words": 0,
+      "metrics": {
+        "original_frames": 19237,
+        "compared_frames": 19237,
+        "candidate_offset_frames": 0,
+        "sample_rate": 48000,
+        "reference": {
+          "rms_dbfs": -26.986552907033065,
+          "peak_dbfs": 0.5204653423105186,
+          "dc_per_channel": [
+            3.936536430160231e-09,
+            -0.0013527597766369581
+          ],
+          "clipped_samples": 2,
+          "silent": false
+        },
+        "candidate": {
+          "rms_dbfs": -26.986552907033065,
+          "peak_dbfs": 0.5204653423105186,
+          "dc_per_channel": [
+            3.936536430160231e-09,
+            -0.0013527597766369581
+          ],
+          "clipped_samples": 2,
+          "silent": false
+        },
+        "residual_rms_dbfs": -240.0,
+        "snr_db": 213.01344709296694,
+        "correlation": 1.0,
+        "level_delta_db": 0.0,
+        "envelope_rmse": 0.0,
+        "spectral_magnitude_rmse_db": 0.0,
+        "normalization": "none",
+        "status": "measurement_only_not_a_compatibility_verdict",
+        "residual_peak_dbfs": -240.0,
+        "worst_10ms_residual_rms_dbfs": -240.0,
+        "unequal_float_words": 0,
+        "float_words": 38474,
+        "screen_pass": true
+      }
+    },
+    {
+      "scope": "actual_sdk",
+      "case": "right_only_attack",
+      "block": 128,
+      "factor": "8x",
+      "candidate": "negative",
+      "input_sha256": "c12bae7c3a93df92f197446310b0e486b2fa453a202a4a7c85f7c2b1cbe7e021",
+      "unequal_words": 46,
+      "metrics": {
+        "original_frames": 19237,
+        "compared_frames": 19237,
+        "candidate_offset_frames": 0,
+        "sample_rate": 48000,
+        "reference": {
+          "rms_dbfs": -26.986552907033065,
+          "peak_dbfs": 0.5204653423105186,
+          "dc_per_channel": [
+            3.936536430160231e-09,
+            -0.0013527597766369581
+          ],
+          "clipped_samples": 2,
+          "silent": false
+        },
+        "candidate": {
+          "rms_dbfs": -26.986552907033065,
+          "peak_dbfs": 0.5204633918768552,
+          "dc_per_channel": [
+            3.936536430160231e-09,
+            -0.0013525757240131497
+          ],
+          "clipped_samples": 2,
+          "silent": false
+        },
+        "residual_rms_dbfs": -109.83251954460782,
+        "snr_db": 82.84596663757476,
+        "correlation": 1.0,
+        "level_delta_db": 0.0,
+        "envelope_rmse": 0.0,
+        "spectral_magnitude_rmse_db": 0.0009426259637979861,
+        "normalization": "none",
+        "status": "measurement_only_not_a_compatibility_verdict",
+        "residual_peak_dbfs": -77.43944516108535,
+        "worst_10ms_residual_rms_dbfs": -93.80355817175757,
+        "unequal_float_words": 46,
+        "float_words": 38474,
+        "screen_pass": true
+      }
+    },
+    {
+      "scope": "actual_sdk",
+      "case": "antiphase",
+      "block": 37,
+      "factor": "4x",
+      "candidate": "candidate",
+      "input_sha256": "53cd3e85cbbbcc7c04bf88d635d1b22555f32c374ebb3736d61b0a5d17d56c1b",
+      "unequal_words": 0,
+      "metrics": {
+        "original_frames": 19237,
+        "compared_frames": 19237,
+        "candidate_offset_frames": 0,
+        "sample_rate": 48000,
+        "reference": {
+          "rms_dbfs": -82.50873078512276,
+          "peak_dbfs": -77.16740825418842,
+          "dc_per_channel": [
+            3.936519554770257e-09,
+            -3.936519554770257e-09
+          ],
+          "clipped_samples": 0,
+          "silent": false
+        },
+        "candidate": {
+          "rms_dbfs": -82.50873078512276,
+          "peak_dbfs": -77.16740825418842,
+          "dc_per_channel": [
+            3.936519554770257e-09,
+            -3.936519554770257e-09
+          ],
+          "clipped_samples": 0,
+          "silent": false
+        },
+        "residual_rms_dbfs": -240.0,
+        "snr_db": 157.49126921487724,
+        "correlation": 1.0,
+        "level_delta_db": 0.0,
+        "envelope_rmse": 0.0,
+        "spectral_magnitude_rmse_db": 0.0,
+        "normalization": "none",
+        "status": "measurement_only_not_a_compatibility_verdict",
+        "residual_peak_dbfs": -240.0,
+        "worst_10ms_residual_rms_dbfs": -240.0,
+        "unequal_float_words": 0,
+        "float_words": 38474,
+        "screen_pass": true
+      }
+    },
+    {
+      "scope": "actual_sdk",
+      "case": "antiphase",
+      "block": 37,
+      "factor": "4x",
+      "candidate": "negative",
+      "input_sha256": "53cd3e85cbbbcc7c04bf88d635d1b22555f32c374ebb3736d61b0a5d17d56c1b",
+      "unequal_words": 0,
+      "metrics": {
+        "original_frames": 19237,
+        "compared_frames": 19237,
+        "candidate_offset_frames": 0,
+        "sample_rate": 48000,
+        "reference": {
+          "rms_dbfs": -82.50873078512276,
+          "peak_dbfs": -77.16740825418842,
+          "dc_per_channel": [
+            3.936519554770257e-09,
+            -3.936519554770257e-09
+          ],
+          "clipped_samples": 0,
+          "silent": false
+        },
+        "candidate": {
+          "rms_dbfs": -82.50873078512276,
+          "peak_dbfs": -77.16740825418842,
+          "dc_per_channel": [
+            3.936519554770257e-09,
+            -3.936519554770257e-09
+          ],
+          "clipped_samples": 0,
+          "silent": false
+        },
+        "residual_rms_dbfs": -240.0,
+        "snr_db": 157.49126921487724,
+        "correlation": 1.0,
+        "level_delta_db": 0.0,
+        "envelope_rmse": 0.0,
+        "spectral_magnitude_rmse_db": 0.0,
+        "normalization": "none",
+        "status": "measurement_only_not_a_compatibility_verdict",
+        "residual_peak_dbfs": -240.0,
+        "worst_10ms_residual_rms_dbfs": -240.0,
+        "unequal_float_words": 0,
+        "float_words": 38474,
+        "screen_pass": true
+      }
+    },
+    {
+      "scope": "actual_sdk",
+      "case": "antiphase",
+      "block": 37,
+      "factor": "8x",
+      "candidate": "candidate",
+      "input_sha256": "53cd3e85cbbbcc7c04bf88d635d1b22555f32c374ebb3736d61b0a5d17d56c1b",
+      "unequal_words": 0,
+      "metrics": {
+        "original_frames": 19237,
+        "compared_frames": 19237,
+        "candidate_offset_frames": 0,
+        "sample_rate": 48000,
+        "reference": {
+          "rms_dbfs": -82.50873078512276,
+          "peak_dbfs": -77.1674064297264,
+          "dc_per_channel": [
+            3.936587056330154e-09,
+            -3.936587056330154e-09
+          ],
+          "clipped_samples": 0,
+          "silent": false
+        },
+        "candidate": {
+          "rms_dbfs": -82.50873078512276,
+          "peak_dbfs": -77.1674064297264,
+          "dc_per_channel": [
+            3.936587056330154e-09,
+            -3.936587056330154e-09
+          ],
+          "clipped_samples": 0,
+          "silent": false
+        },
+        "residual_rms_dbfs": -240.0,
+        "snr_db": 157.49126921487724,
+        "correlation": 1.0,
+        "level_delta_db": 0.0,
+        "envelope_rmse": 0.0,
+        "spectral_magnitude_rmse_db": 0.0,
+        "normalization": "none",
+        "status": "measurement_only_not_a_compatibility_verdict",
+        "residual_peak_dbfs": -240.0,
+        "worst_10ms_residual_rms_dbfs": -240.0,
+        "unequal_float_words": 0,
+        "float_words": 38474,
+        "screen_pass": true
+      }
+    },
+    {
+      "scope": "actual_sdk",
+      "case": "antiphase",
+      "block": 37,
+      "factor": "8x",
+      "candidate": "negative",
+      "input_sha256": "53cd3e85cbbbcc7c04bf88d635d1b22555f32c374ebb3736d61b0a5d17d56c1b",
+      "unequal_words": 0,
+      "metrics": {
+        "original_frames": 19237,
+        "compared_frames": 19237,
+        "candidate_offset_frames": 0,
+        "sample_rate": 48000,
+        "reference": {
+          "rms_dbfs": -82.50873078512276,
+          "peak_dbfs": -77.1674064297264,
+          "dc_per_channel": [
+            3.936587056330154e-09,
+            -3.936587056330154e-09
+          ],
+          "clipped_samples": 0,
+          "silent": false
+        },
+        "candidate": {
+          "rms_dbfs": -82.50873078512276,
+          "peak_dbfs": -77.1674064297264,
+          "dc_per_channel": [
+            3.936587056330154e-09,
+            -3.936587056330154e-09
+          ],
+          "clipped_samples": 0,
+          "silent": false
+        },
+        "residual_rms_dbfs": -240.0,
+        "snr_db": 157.49126921487724,
+        "correlation": 1.0,
+        "level_delta_db": 0.0,
+        "envelope_rmse": 0.0,
+        "spectral_magnitude_rmse_db": 0.0,
+        "normalization": "none",
+        "status": "measurement_only_not_a_compatibility_verdict",
+        "residual_peak_dbfs": -240.0,
+        "worst_10ms_residual_rms_dbfs": -240.0,
+        "unequal_float_words": 0,
+        "float_words": 38474,
+        "screen_pass": true
+      }
+    },
+    {
+      "scope": "actual_sdk",
+      "case": "antiphase",
+      "block": 128,
+      "factor": "4x",
+      "candidate": "candidate",
+      "input_sha256": "53cd3e85cbbbcc7c04bf88d635d1b22555f32c374ebb3736d61b0a5d17d56c1b",
+      "unequal_words": 0,
+      "metrics": {
+        "original_frames": 19237,
+        "compared_frames": 19237,
+        "candidate_offset_frames": 0,
+        "sample_rate": 48000,
+        "reference": {
+          "rms_dbfs": -82.50873078512276,
+          "peak_dbfs": -77.16740825418842,
+          "dc_per_channel": [
+            3.936519554770257e-09,
+            -3.936519554770257e-09
+          ],
+          "clipped_samples": 0,
+          "silent": false
+        },
+        "candidate": {
+          "rms_dbfs": -82.50873078512276,
+          "peak_dbfs": -77.16740825418842,
+          "dc_per_channel": [
+            3.936519554770257e-09,
+            -3.936519554770257e-09
+          ],
+          "clipped_samples": 0,
+          "silent": false
+        },
+        "residual_rms_dbfs": -240.0,
+        "snr_db": 157.49126921487724,
+        "correlation": 1.0,
+        "level_delta_db": 0.0,
+        "envelope_rmse": 0.0,
+        "spectral_magnitude_rmse_db": 0.0,
+        "normalization": "none",
+        "status": "measurement_only_not_a_compatibility_verdict",
+        "residual_peak_dbfs": -240.0,
+        "worst_10ms_residual_rms_dbfs": -240.0,
+        "unequal_float_words": 0,
+        "float_words": 38474,
+        "screen_pass": true
+      }
+    },
+    {
+      "scope": "actual_sdk",
+      "case": "antiphase",
+      "block": 128,
+      "factor": "4x",
+      "candidate": "negative",
+      "input_sha256": "53cd3e85cbbbcc7c04bf88d635d1b22555f32c374ebb3736d61b0a5d17d56c1b",
+      "unequal_words": 0,
+      "metrics": {
+        "original_frames": 19237,
+        "compared_frames": 19237,
+        "candidate_offset_frames": 0,
+        "sample_rate": 48000,
+        "reference": {
+          "rms_dbfs": -82.50873078512276,
+          "peak_dbfs": -77.16740825418842,
+          "dc_per_channel": [
+            3.936519554770257e-09,
+            -3.936519554770257e-09
+          ],
+          "clipped_samples": 0,
+          "silent": false
+        },
+        "candidate": {
+          "rms_dbfs": -82.50873078512276,
+          "peak_dbfs": -77.16740825418842,
+          "dc_per_channel": [
+            3.936519554770257e-09,
+            -3.936519554770257e-09
+          ],
+          "clipped_samples": 0,
+          "silent": false
+        },
+        "residual_rms_dbfs": -240.0,
+        "snr_db": 157.49126921487724,
+        "correlation": 1.0,
+        "level_delta_db": 0.0,
+        "envelope_rmse": 0.0,
+        "spectral_magnitude_rmse_db": 0.0,
+        "normalization": "none",
+        "status": "measurement_only_not_a_compatibility_verdict",
+        "residual_peak_dbfs": -240.0,
+        "worst_10ms_residual_rms_dbfs": -240.0,
+        "unequal_float_words": 0,
+        "float_words": 38474,
+        "screen_pass": true
+      }
+    },
+    {
+      "scope": "actual_sdk",
+      "case": "antiphase",
+      "block": 128,
+      "factor": "8x",
+      "candidate": "candidate",
+      "input_sha256": "53cd3e85cbbbcc7c04bf88d635d1b22555f32c374ebb3736d61b0a5d17d56c1b",
+      "unequal_words": 0,
+      "metrics": {
+        "original_frames": 19237,
+        "compared_frames": 19237,
+        "candidate_offset_frames": 0,
+        "sample_rate": 48000,
+        "reference": {
+          "rms_dbfs": -82.50873078512276,
+          "peak_dbfs": -77.1674064297264,
+          "dc_per_channel": [
+            3.936587056330154e-09,
+            -3.936587056330154e-09
+          ],
+          "clipped_samples": 0,
+          "silent": false
+        },
+        "candidate": {
+          "rms_dbfs": -82.50873078512276,
+          "peak_dbfs": -77.1674064297264,
+          "dc_per_channel": [
+            3.936587056330154e-09,
+            -3.936587056330154e-09
+          ],
+          "clipped_samples": 0,
+          "silent": false
+        },
+        "residual_rms_dbfs": -240.0,
+        "snr_db": 157.49126921487724,
+        "correlation": 1.0,
+        "level_delta_db": 0.0,
+        "envelope_rmse": 0.0,
+        "spectral_magnitude_rmse_db": 0.0,
+        "normalization": "none",
+        "status": "measurement_only_not_a_compatibility_verdict",
+        "residual_peak_dbfs": -240.0,
+        "worst_10ms_residual_rms_dbfs": -240.0,
+        "unequal_float_words": 0,
+        "float_words": 38474,
+        "screen_pass": true
+      }
+    },
+    {
+      "scope": "actual_sdk",
+      "case": "antiphase",
+      "block": 128,
+      "factor": "8x",
+      "candidate": "negative",
+      "input_sha256": "53cd3e85cbbbcc7c04bf88d635d1b22555f32c374ebb3736d61b0a5d17d56c1b",
+      "unequal_words": 0,
+      "metrics": {
+        "original_frames": 19237,
+        "compared_frames": 19237,
+        "candidate_offset_frames": 0,
+        "sample_rate": 48000,
+        "reference": {
+          "rms_dbfs": -82.50873078512276,
+          "peak_dbfs": -77.1674064297264,
+          "dc_per_channel": [
+            3.936587056330154e-09,
+            -3.936587056330154e-09
+          ],
+          "clipped_samples": 0,
+          "silent": false
+        },
+        "candidate": {
+          "rms_dbfs": -82.50873078512276,
+          "peak_dbfs": -77.1674064297264,
+          "dc_per_channel": [
+            3.936587056330154e-09,
+            -3.936587056330154e-09
+          ],
+          "clipped_samples": 0,
+          "silent": false
+        },
+        "residual_rms_dbfs": -240.0,
+        "snr_db": 157.49126921487724,
+        "correlation": 1.0,
+        "level_delta_db": 0.0,
+        "envelope_rmse": 0.0,
+        "spectral_magnitude_rmse_db": 0.0,
+        "normalization": "none",
+        "status": "measurement_only_not_a_compatibility_verdict",
+        "residual_peak_dbfs": -240.0,
+        "worst_10ms_residual_rms_dbfs": -240.0,
+        "unequal_float_words": 0,
+        "float_words": 38474,
+        "screen_pass": true
+      }
+    },
+    {
+      "scope": "actual_sdk",
+      "case": "hot_mono_then_unequal",
+      "block": 37,
+      "factor": "4x",
+      "candidate": "candidate",
+      "input_sha256": "4e88f6fbe185b6f3bc2338d832c0876bde2ce4a9c4fa92c23e9b14da2f7811ed",
+      "unequal_words": 0,
+      "metrics": {
+        "original_frames": 19237,
+        "compared_frames": 19237,
+        "candidate_offset_frames": 0,
+        "sample_rate": 48000,
+        "reference": {
+          "rms_dbfs": -4.5378525006424235,
+          "peak_dbfs": 0.023014208170330813,
+          "dc_per_channel": [
+            7.115836342563853e-05,
+            0.00030677905306220055
+          ],
+          "clipped_samples": 2,
+          "silent": false
+        },
+        "candidate": {
+          "rms_dbfs": -4.5378525006424235,
+          "peak_dbfs": 0.023014208170330813,
+          "dc_per_channel": [
+            7.115836342563853e-05,
+            0.00030677905306220055
+          ],
+          "clipped_samples": 2,
+          "silent": false
+        },
+        "residual_rms_dbfs": -240.0,
+        "snr_db": 235.46214749935757,
+        "correlation": 1.0,
+        "level_delta_db": 0.0,
+        "envelope_rmse": 0.0,
+        "spectral_magnitude_rmse_db": 0.0,
+        "normalization": "none",
+        "status": "measurement_only_not_a_compatibility_verdict",
+        "residual_peak_dbfs": -240.0,
+        "worst_10ms_residual_rms_dbfs": -240.0,
+        "unequal_float_words": 0,
+        "float_words": 38474,
+        "screen_pass": true
+      }
+    },
+    {
+      "scope": "actual_sdk",
+      "case": "hot_mono_then_unequal",
+      "block": 37,
+      "factor": "4x",
+      "candidate": "negative",
+      "input_sha256": "4e88f6fbe185b6f3bc2338d832c0876bde2ce4a9c4fa92c23e9b14da2f7811ed",
+      "unequal_words": 60,
+      "metrics": {
+        "original_frames": 19237,
+        "compared_frames": 19237,
+        "candidate_offset_frames": 0,
+        "sample_rate": 48000,
+        "reference": {
+          "rms_dbfs": -4.5378525006424235,
+          "peak_dbfs": 0.023014208170330813,
+          "dc_per_channel": [
+            7.115836342563853e-05,
+            0.00030677905306220055
+          ],
+          "clipped_samples": 2,
+          "silent": false
+        },
+        "candidate": {
+          "rms_dbfs": -4.541269007476888,
+          "peak_dbfs": 0.023014208170330813,
+          "dc_per_channel": [
+            7.115836342563853e-05,
+            0.001188715803436935
+          ],
+          "clipped_samples": 2,
+          "silent": false
+        },
+        "residual_rms_dbfs": -35.603738792780575,
+        "snr_db": 31.065886292138153,
+        "correlation": 0.9996087248100034,
+        "level_delta_db": -0.0034165068344647054,
+        "envelope_rmse": 0.0019956419710069895,
+        "spectral_magnitude_rmse_db": 2.988052162893273,
+        "normalization": "none",
+        "status": "measurement_only_not_a_compatibility_verdict",
+        "residual_peak_dbfs": -1.125340122470714,
+        "worst_10ms_residual_rms_dbfs": -19.574777093120304,
+        "unequal_float_words": 60,
+        "float_words": 38474,
+        "screen_pass": false
+      }
+    },
+    {
+      "scope": "actual_sdk",
+      "case": "hot_mono_then_unequal",
+      "block": 37,
+      "factor": "8x",
+      "candidate": "candidate",
+      "input_sha256": "4e88f6fbe185b6f3bc2338d832c0876bde2ce4a9c4fa92c23e9b14da2f7811ed",
+      "unequal_words": 0,
+      "metrics": {
+        "original_frames": 19237,
+        "compared_frames": 19237,
+        "candidate_offset_frames": 0,
+        "sample_rate": 48000,
+        "reference": {
+          "rms_dbfs": -4.537853373587778,
+          "peak_dbfs": 0.024930685804781416,
+          "dc_per_channel": [
+            7.115698099369183e-05,
+            0.0003066046629101038
+          ],
+          "clipped_samples": 2,
+          "silent": false
+        },
+        "candidate": {
+          "rms_dbfs": -4.537853373587778,
+          "peak_dbfs": 0.024930685804781416,
+          "dc_per_channel": [
+            7.115698099369183e-05,
+            0.0003066046629101038
+          ],
+          "clipped_samples": 2,
+          "silent": false
+        },
+        "residual_rms_dbfs": -240.0,
+        "snr_db": 235.46214662641222,
+        "correlation": 1.0,
+        "level_delta_db": 0.0,
+        "envelope_rmse": 0.0,
+        "spectral_magnitude_rmse_db": 0.0,
+        "normalization": "none",
+        "status": "measurement_only_not_a_compatibility_verdict",
+        "residual_peak_dbfs": -240.0,
+        "worst_10ms_residual_rms_dbfs": -240.0,
+        "unequal_float_words": 0,
+        "float_words": 38474,
+        "screen_pass": true
+      }
+    },
+    {
+      "scope": "actual_sdk",
+      "case": "hot_mono_then_unequal",
+      "block": 37,
+      "factor": "8x",
+      "candidate": "negative",
+      "input_sha256": "4e88f6fbe185b6f3bc2338d832c0876bde2ce4a9c4fa92c23e9b14da2f7811ed",
+      "unequal_words": 60,
+      "metrics": {
+        "original_frames": 19237,
+        "compared_frames": 19237,
+        "candidate_offset_frames": 0,
+        "sample_rate": 48000,
+        "reference": {
+          "rms_dbfs": -4.537853373587778,
+          "peak_dbfs": 0.024930685804781416,
+          "dc_per_channel": [
+            7.115698099369183e-05,
+            0.0003066046629101038
+          ],
+          "clipped_samples": 2,
+          "silent": false
+        },
+        "candidate": {
+          "rms_dbfs": -4.5412698807656735,
+          "peak_dbfs": 0.024930685804781416,
+          "dc_per_channel": [
+            7.115698099369183e-05,
+            0.0011885324493050575
+          ],
+          "clipped_samples": 2,
+          "silent": false
+        },
+        "residual_rms_dbfs": -35.60373586692723,
+        "snr_db": 31.065882493339455,
+        "correlation": 0.9996087247535207,
+        "level_delta_db": -0.0034165071778957667,
+        "envelope_rmse": 0.0019955954048782587,
+        "spectral_magnitude_rmse_db": 2.9821439637404317,
+        "normalization": "none",
+        "status": "measurement_only_not_a_compatibility_verdict",
+        "residual_peak_dbfs": -1.1253376914687525,
+        "worst_10ms_residual_rms_dbfs": -19.574775345984406,
+        "unequal_float_words": 60,
+        "float_words": 38474,
+        "screen_pass": false
+      }
+    },
+    {
+      "scope": "actual_sdk",
+      "case": "hot_mono_then_unequal",
+      "block": 128,
+      "factor": "4x",
+      "candidate": "candidate",
+      "input_sha256": "4e88f6fbe185b6f3bc2338d832c0876bde2ce4a9c4fa92c23e9b14da2f7811ed",
+      "unequal_words": 0,
+      "metrics": {
+        "original_frames": 19237,
+        "compared_frames": 19237,
+        "candidate_offset_frames": 0,
+        "sample_rate": 48000,
+        "reference": {
+          "rms_dbfs": -4.5378525006424235,
+          "peak_dbfs": 0.023014208170330813,
+          "dc_per_channel": [
+            7.115836342563853e-05,
+            0.00030677905306220055
+          ],
+          "clipped_samples": 2,
+          "silent": false
+        },
+        "candidate": {
+          "rms_dbfs": -4.5378525006424235,
+          "peak_dbfs": 0.023014208170330813,
+          "dc_per_channel": [
+            7.115836342563853e-05,
+            0.00030677905306220055
+          ],
+          "clipped_samples": 2,
+          "silent": false
+        },
+        "residual_rms_dbfs": -240.0,
+        "snr_db": 235.46214749935757,
+        "correlation": 1.0,
+        "level_delta_db": 0.0,
+        "envelope_rmse": 0.0,
+        "spectral_magnitude_rmse_db": 0.0,
+        "normalization": "none",
+        "status": "measurement_only_not_a_compatibility_verdict",
+        "residual_peak_dbfs": -240.0,
+        "worst_10ms_residual_rms_dbfs": -240.0,
+        "unequal_float_words": 0,
+        "float_words": 38474,
+        "screen_pass": true
+      }
+    },
+    {
+      "scope": "actual_sdk",
+      "case": "hot_mono_then_unequal",
+      "block": 128,
+      "factor": "4x",
+      "candidate": "negative",
+      "input_sha256": "4e88f6fbe185b6f3bc2338d832c0876bde2ce4a9c4fa92c23e9b14da2f7811ed",
+      "unequal_words": 61,
+      "metrics": {
+        "original_frames": 19237,
+        "compared_frames": 19237,
+        "candidate_offset_frames": 0,
+        "sample_rate": 48000,
+        "reference": {
+          "rms_dbfs": -4.5378525006424235,
+          "peak_dbfs": 0.023014208170330813,
+          "dc_per_channel": [
+            7.115836342563853e-05,
+            0.00030677905306220055
+          ],
+          "clipped_samples": 2,
+          "silent": false
+        },
+        "candidate": {
+          "rms_dbfs": -4.544641429920291,
+          "peak_dbfs": 0.023014208170330813,
+          "dc_per_channel": [
+            7.115836342563853e-05,
+            0.00165496114641428
+          ],
+          "clipped_samples": 2,
+          "silent": false
+        },
+        "residual_rms_dbfs": -32.607004148025524,
+        "snr_db": 28.0691516473831,
+        "correlation": 0.9992197879901171,
+        "level_delta_db": -0.006788929277867339,
+        "envelope_rmse": 0.004022644832730293,
+        "spectral_magnitude_rmse_db": 3.4013900949706897,
+        "normalization": "none",
+        "status": "measurement_only_not_a_compatibility_verdict",
+        "residual_peak_dbfs": -1.1266333333157623,
+        "worst_10ms_residual_rms_dbfs": -16.57804295482063,
+        "unequal_float_words": 61,
+        "float_words": 38474,
+        "screen_pass": false
+      }
+    },
+    {
+      "scope": "actual_sdk",
+      "case": "hot_mono_then_unequal",
+      "block": 128,
+      "factor": "8x",
+      "candidate": "candidate",
+      "input_sha256": "4e88f6fbe185b6f3bc2338d832c0876bde2ce4a9c4fa92c23e9b14da2f7811ed",
+      "unequal_words": 0,
+      "metrics": {
+        "original_frames": 19237,
+        "compared_frames": 19237,
+        "candidate_offset_frames": 0,
+        "sample_rate": 48000,
+        "reference": {
+          "rms_dbfs": -4.537853373587778,
+          "peak_dbfs": 0.024930685804781416,
+          "dc_per_channel": [
+            7.115698099369183e-05,
+            0.0003066046629101038
+          ],
+          "clipped_samples": 2,
+          "silent": false
+        },
+        "candidate": {
+          "rms_dbfs": -4.537853373587778,
+          "peak_dbfs": 0.024930685804781416,
+          "dc_per_channel": [
+            7.115698099369183e-05,
+            0.0003066046629101038
+          ],
+          "clipped_samples": 2,
+          "silent": false
+        },
+        "residual_rms_dbfs": -240.0,
+        "snr_db": 235.46214662641222,
+        "correlation": 1.0,
+        "level_delta_db": 0.0,
+        "envelope_rmse": 0.0,
+        "spectral_magnitude_rmse_db": 0.0,
+        "normalization": "none",
+        "status": "measurement_only_not_a_compatibility_verdict",
+        "residual_peak_dbfs": -240.0,
+        "worst_10ms_residual_rms_dbfs": -240.0,
+        "unequal_float_words": 0,
+        "float_words": 38474,
+        "screen_pass": true
+      }
+    },
+    {
+      "scope": "actual_sdk",
+      "case": "hot_mono_then_unequal",
+      "block": 128,
+      "factor": "8x",
+      "candidate": "negative",
+      "input_sha256": "4e88f6fbe185b6f3bc2338d832c0876bde2ce4a9c4fa92c23e9b14da2f7811ed",
+      "unequal_words": 61,
+      "metrics": {
+        "original_frames": 19237,
+        "compared_frames": 19237,
+        "candidate_offset_frames": 0,
+        "sample_rate": 48000,
+        "reference": {
+          "rms_dbfs": -4.537853373587778,
+          "peak_dbfs": 0.024930685804781416,
+          "dc_per_channel": [
+            7.115698099369183e-05,
+            0.0003066046629101038
+          ],
+          "clipped_samples": 2,
+          "silent": false
+        },
+        "candidate": {
+          "rms_dbfs": -4.544642303548209,
+          "peak_dbfs": 0.024930685804781416,
+          "dc_per_channel": [
+            7.115698099369183e-05,
+            0.0016547853592783213
+          ],
+          "clipped_samples": 2,
+          "silent": false
+        },
+        "residual_rms_dbfs": -32.60700276660914,
+        "snr_db": 28.06914939302137,
+        "correlation": 0.999219823987505,
+        "level_delta_db": -0.006788929960431567,
+        "envelope_rmse": 0.004022657871246338,
+        "spectral_magnitude_rmse_db": 3.3951543404682254,
+        "normalization": "none",
+        "status": "measurement_only_not_a_compatibility_verdict",
+        "residual_peak_dbfs": -1.126632666852737,
+        "worst_10ms_residual_rms_dbfs": -16.578041716720666,
+        "unequal_float_words": 61,
+        "float_words": 38474,
+        "screen_pass": false
+      }
+    },
+    {
+      "scope": "actual_sdk",
+      "case": "signed_zero",
+      "block": 37,
+      "factor": "4x",
+      "candidate": "candidate",
+      "input_sha256": "980473a3956f058ec97f4d8e0bed0f53fff81b12594db36896be688694aa7ca8",
+      "unequal_words": 0,
+      "metrics": {
+        "original_frames": 19237,
+        "compared_frames": 19237,
+        "candidate_offset_frames": 0,
+        "sample_rate": 48000,
+        "reference": {
+          "rms_dbfs": -82.51943348996413,
+          "peak_dbfs": -77.16740825418842,
+          "dc_per_channel": [
+            3.333929132764979e-09,
+            3.333929132764979e-09
+          ],
+          "clipped_samples": 0,
+          "silent": false
+        },
+        "candidate": {
+          "rms_dbfs": -82.51943348996413,
+          "peak_dbfs": -77.16740825418842,
+          "dc_per_channel": [
+            3.333929132764979e-09,
+            3.333929132764979e-09
+          ],
+          "clipped_samples": 0,
+          "silent": false
+        },
+        "residual_rms_dbfs": -240.0,
+        "snr_db": 157.48056651003589,
+        "correlation": 1.0,
+        "level_delta_db": 0.0,
+        "envelope_rmse": 0.0,
+        "spectral_magnitude_rmse_db": 0.0,
+        "normalization": "none",
+        "status": "measurement_only_not_a_compatibility_verdict",
+        "residual_peak_dbfs": -240.0,
+        "worst_10ms_residual_rms_dbfs": -240.0,
+        "unequal_float_words": 0,
+        "float_words": 38474,
+        "screen_pass": true
+      }
+    },
+    {
+      "scope": "actual_sdk",
+      "case": "signed_zero",
+      "block": 37,
+      "factor": "4x",
+      "candidate": "negative",
+      "input_sha256": "980473a3956f058ec97f4d8e0bed0f53fff81b12594db36896be688694aa7ca8",
+      "unequal_words": 0,
+      "metrics": {
+        "original_frames": 19237,
+        "compared_frames": 19237,
+        "candidate_offset_frames": 0,
+        "sample_rate": 48000,
+        "reference": {
+          "rms_dbfs": -82.51943348996413,
+          "peak_dbfs": -77.16740825418842,
+          "dc_per_channel": [
+            3.333929132764979e-09,
+            3.333929132764979e-09
+          ],
+          "clipped_samples": 0,
+          "silent": false
+        },
+        "candidate": {
+          "rms_dbfs": -82.51943348996413,
+          "peak_dbfs": -77.16740825418842,
+          "dc_per_channel": [
+            3.333929132764979e-09,
+            3.333929132764979e-09
+          ],
+          "clipped_samples": 0,
+          "silent": false
+        },
+        "residual_rms_dbfs": -240.0,
+        "snr_db": 157.48056651003589,
+        "correlation": 1.0,
+        "level_delta_db": 0.0,
+        "envelope_rmse": 0.0,
+        "spectral_magnitude_rmse_db": 0.0,
+        "normalization": "none",
+        "status": "measurement_only_not_a_compatibility_verdict",
+        "residual_peak_dbfs": -240.0,
+        "worst_10ms_residual_rms_dbfs": -240.0,
+        "unequal_float_words": 0,
+        "float_words": 38474,
+        "screen_pass": true
+      }
+    },
+    {
+      "scope": "actual_sdk",
+      "case": "signed_zero",
+      "block": 37,
+      "factor": "8x",
+      "candidate": "candidate",
+      "input_sha256": "980473a3956f058ec97f4d8e0bed0f53fff81b12594db36896be688694aa7ca8",
+      "unequal_words": 0,
+      "metrics": {
+        "original_frames": 19237,
+        "compared_frames": 19237,
+        "candidate_offset_frames": 0,
+        "sample_rate": 48000,
+        "reference": {
+          "rms_dbfs": -82.51943348996413,
+          "peak_dbfs": -77.1674064297264,
+          "dc_per_channel": [
+            3.334147624656225e-09,
+            3.334147624656225e-09
+          ],
+          "clipped_samples": 0,
+          "silent": false
+        },
+        "candidate": {
+          "rms_dbfs": -82.51943348996413,
+          "peak_dbfs": -77.1674064297264,
+          "dc_per_channel": [
+            3.334147624656225e-09,
+            3.334147624656225e-09
+          ],
+          "clipped_samples": 0,
+          "silent": false
+        },
+        "residual_rms_dbfs": -240.0,
+        "snr_db": 157.48056651003589,
+        "correlation": 1.0,
+        "level_delta_db": 0.0,
+        "envelope_rmse": 0.0,
+        "spectral_magnitude_rmse_db": 0.0,
+        "normalization": "none",
+        "status": "measurement_only_not_a_compatibility_verdict",
+        "residual_peak_dbfs": -240.0,
+        "worst_10ms_residual_rms_dbfs": -240.0,
+        "unequal_float_words": 0,
+        "float_words": 38474,
+        "screen_pass": true
+      }
+    },
+    {
+      "scope": "actual_sdk",
+      "case": "signed_zero",
+      "block": 37,
+      "factor": "8x",
+      "candidate": "negative",
+      "input_sha256": "980473a3956f058ec97f4d8e0bed0f53fff81b12594db36896be688694aa7ca8",
+      "unequal_words": 0,
+      "metrics": {
+        "original_frames": 19237,
+        "compared_frames": 19237,
+        "candidate_offset_frames": 0,
+        "sample_rate": 48000,
+        "reference": {
+          "rms_dbfs": -82.51943348996413,
+          "peak_dbfs": -77.1674064297264,
+          "dc_per_channel": [
+            3.334147624656225e-09,
+            3.334147624656225e-09
+          ],
+          "clipped_samples": 0,
+          "silent": false
+        },
+        "candidate": {
+          "rms_dbfs": -82.51943348996413,
+          "peak_dbfs": -77.1674064297264,
+          "dc_per_channel": [
+            3.334147624656225e-09,
+            3.334147624656225e-09
+          ],
+          "clipped_samples": 0,
+          "silent": false
+        },
+        "residual_rms_dbfs": -240.0,
+        "snr_db": 157.48056651003589,
+        "correlation": 1.0,
+        "level_delta_db": 0.0,
+        "envelope_rmse": 0.0,
+        "spectral_magnitude_rmse_db": 0.0,
+        "normalization": "none",
+        "status": "measurement_only_not_a_compatibility_verdict",
+        "residual_peak_dbfs": -240.0,
+        "worst_10ms_residual_rms_dbfs": -240.0,
+        "unequal_float_words": 0,
+        "float_words": 38474,
+        "screen_pass": true
+      }
+    },
+    {
+      "scope": "actual_sdk",
+      "case": "signed_zero",
+      "block": 128,
+      "factor": "4x",
+      "candidate": "candidate",
+      "input_sha256": "980473a3956f058ec97f4d8e0bed0f53fff81b12594db36896be688694aa7ca8",
+      "unequal_words": 0,
+      "metrics": {
+        "original_frames": 19237,
+        "compared_frames": 19237,
+        "candidate_offset_frames": 0,
+        "sample_rate": 48000,
+        "reference": {
+          "rms_dbfs": -82.51943348996413,
+          "peak_dbfs": -77.16740825418842,
+          "dc_per_channel": [
+            3.333929132764979e-09,
+            3.333929132764979e-09
+          ],
+          "clipped_samples": 0,
+          "silent": false
+        },
+        "candidate": {
+          "rms_dbfs": -82.51943348996413,
+          "peak_dbfs": -77.16740825418842,
+          "dc_per_channel": [
+            3.333929132764979e-09,
+            3.333929132764979e-09
+          ],
+          "clipped_samples": 0,
+          "silent": false
+        },
+        "residual_rms_dbfs": -240.0,
+        "snr_db": 157.48056651003589,
+        "correlation": 1.0,
+        "level_delta_db": 0.0,
+        "envelope_rmse": 0.0,
+        "spectral_magnitude_rmse_db": 0.0,
+        "normalization": "none",
+        "status": "measurement_only_not_a_compatibility_verdict",
+        "residual_peak_dbfs": -240.0,
+        "worst_10ms_residual_rms_dbfs": -240.0,
+        "unequal_float_words": 0,
+        "float_words": 38474,
+        "screen_pass": true
+      }
+    },
+    {
+      "scope": "actual_sdk",
+      "case": "signed_zero",
+      "block": 128,
+      "factor": "4x",
+      "candidate": "negative",
+      "input_sha256": "980473a3956f058ec97f4d8e0bed0f53fff81b12594db36896be688694aa7ca8",
+      "unequal_words": 0,
+      "metrics": {
+        "original_frames": 19237,
+        "compared_frames": 19237,
+        "candidate_offset_frames": 0,
+        "sample_rate": 48000,
+        "reference": {
+          "rms_dbfs": -82.51943348996413,
+          "peak_dbfs": -77.16740825418842,
+          "dc_per_channel": [
+            3.333929132764979e-09,
+            3.333929132764979e-09
+          ],
+          "clipped_samples": 0,
+          "silent": false
+        },
+        "candidate": {
+          "rms_dbfs": -82.51943348996413,
+          "peak_dbfs": -77.16740825418842,
+          "dc_per_channel": [
+            3.333929132764979e-09,
+            3.333929132764979e-09
+          ],
+          "clipped_samples": 0,
+          "silent": false
+        },
+        "residual_rms_dbfs": -240.0,
+        "snr_db": 157.48056651003589,
+        "correlation": 1.0,
+        "level_delta_db": 0.0,
+        "envelope_rmse": 0.0,
+        "spectral_magnitude_rmse_db": 0.0,
+        "normalization": "none",
+        "status": "measurement_only_not_a_compatibility_verdict",
+        "residual_peak_dbfs": -240.0,
+        "worst_10ms_residual_rms_dbfs": -240.0,
+        "unequal_float_words": 0,
+        "float_words": 38474,
+        "screen_pass": true
+      }
+    },
+    {
+      "scope": "actual_sdk",
+      "case": "signed_zero",
+      "block": 128,
+      "factor": "8x",
+      "candidate": "candidate",
+      "input_sha256": "980473a3956f058ec97f4d8e0bed0f53fff81b12594db36896be688694aa7ca8",
+      "unequal_words": 0,
+      "metrics": {
+        "original_frames": 19237,
+        "compared_frames": 19237,
+        "candidate_offset_frames": 0,
+        "sample_rate": 48000,
+        "reference": {
+          "rms_dbfs": -82.51943348996413,
+          "peak_dbfs": -77.1674064297264,
+          "dc_per_channel": [
+            3.334147624656225e-09,
+            3.334147624656225e-09
+          ],
+          "clipped_samples": 0,
+          "silent": false
+        },
+        "candidate": {
+          "rms_dbfs": -82.51943348996413,
+          "peak_dbfs": -77.1674064297264,
+          "dc_per_channel": [
+            3.334147624656225e-09,
+            3.334147624656225e-09
+          ],
+          "clipped_samples": 0,
+          "silent": false
+        },
+        "residual_rms_dbfs": -240.0,
+        "snr_db": 157.48056651003589,
+        "correlation": 1.0,
+        "level_delta_db": 0.0,
+        "envelope_rmse": 0.0,
+        "spectral_magnitude_rmse_db": 0.0,
+        "normalization": "none",
+        "status": "measurement_only_not_a_compatibility_verdict",
+        "residual_peak_dbfs": -240.0,
+        "worst_10ms_residual_rms_dbfs": -240.0,
+        "unequal_float_words": 0,
+        "float_words": 38474,
+        "screen_pass": true
+      }
+    },
+    {
+      "scope": "actual_sdk",
+      "case": "signed_zero",
+      "block": 128,
+      "factor": "8x",
+      "candidate": "negative",
+      "input_sha256": "980473a3956f058ec97f4d8e0bed0f53fff81b12594db36896be688694aa7ca8",
+      "unequal_words": 0,
+      "metrics": {
+        "original_frames": 19237,
+        "compared_frames": 19237,
+        "candidate_offset_frames": 0,
+        "sample_rate": 48000,
+        "reference": {
+          "rms_dbfs": -82.51943348996413,
+          "peak_dbfs": -77.1674064297264,
+          "dc_per_channel": [
+            3.334147624656225e-09,
+            3.334147624656225e-09
+          ],
+          "clipped_samples": 0,
+          "silent": false
+        },
+        "candidate": {
+          "rms_dbfs": -82.51943348996413,
+          "peak_dbfs": -77.1674064297264,
+          "dc_per_channel": [
+            3.334147624656225e-09,
+            3.334147624656225e-09
+          ],
+          "clipped_samples": 0,
+          "silent": false
+        },
+        "residual_rms_dbfs": -240.0,
+        "snr_db": 157.48056651003589,
+        "correlation": 1.0,
+        "level_delta_db": 0.0,
+        "envelope_rmse": 0.0,
+        "spectral_magnitude_rmse_db": 0.0,
+        "normalization": "none",
+        "status": "measurement_only_not_a_compatibility_verdict",
+        "residual_peak_dbfs": -240.0,
+        "worst_10ms_residual_rms_dbfs": -240.0,
+        "unequal_float_words": 0,
+        "float_words": 38474,
+        "screen_pass": true
+      }
+    }
+  ],
+  "failures": [],
+  "conclusion": "Copy-on-divergence is byte-exact only within recorded complete SDK and Path corpus; inspect counts for physical-copy reduction. No speed claim.",
+  "limitations": [
+    "Native macOS only; no CPU timing, MPC, hardware or listening evidence.",
+    "No floating exception/trap equivalence established.",
+    "Copy failure is fatal in this bounded configured-path prototype; generic APIs return false on incompatible configuration, which is not expected after matching configure.",
+    "Path tests cover reset and signedzero; SDK witness targets fade period but remaining fade counter not independently traced.",
+    "Plugin-specific routing only, no new reusable generic API required; shared existing APIs used unchanged."
+  ],
+  "artifact": "/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/fatstack-mpc/experiments/oversampling-fidelity-round3/agents/046/run.py",
+  "execution_notes": [
+    "Initial correctness build was terminated by a one-second command timeout, with no test result; subsequent complete run succeeded in full.",
+    "candidate.patch excludes counting instrumentation; run.py applies instrumentation only to private staged sources."
+  ]
+}

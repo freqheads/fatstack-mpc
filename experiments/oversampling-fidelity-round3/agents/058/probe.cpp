@@ -1,0 +1,19 @@
+#include SOURCE058
+#include <iostream>
+#include <dlfcn.h>
+#include <cmath>
+FILE* input058=nullptr;
+using Bytes=std::vector<uint8_t>;
+auto cb058=+[](AEffect*,VstInt32 op,VstInt32,VstIntPtr,void*,float)->VstIntPtr{return op==audioMasterVersion?2400:0;};
+AEffect* make058(){auto* e=mpc::detail::createEffect(new FatstackSkin(),cb058);e->dispatcher=&fatstackSkinDispatcher;e->dispatcher(e,effSetSampleRate,0,0,nullptr,48000);e->dispatcher(e,effSetBlockSize,0,37,nullptr,0);return e;}
+FatstackSkin* skin(AEffect* e){return static_cast<FatstackSkin*>(mpc::detail::self(e));}
+Bytes save(AEffect*e){void*p=nullptr;auto n=e->dispatcher(e,effGetChunk,0,0,&p,0);return Bytes((uint8_t*)p,(uint8_t*)p+n);}
+bool load(AEffect*e,Bytes&b){return e->dispatcher(e,effSetChunk,0,b.size(),b.data(),0);}
+std::vector<float> render(AEffect*e,int blocks,bool quiet){std::vector<float>r;float l[37],rr[37],a[37],b[37];float* in[]={l,rr};float*out[]={a,b};for(int k=0;k<blocks;k++){for(int n=0;n<37;n++){l[n]=float((quiet?.0001:1.4)*std::sin((k*37+n)*.137));rr[n]=-.73f*l[n];}if(input058){fwrite(l,4,37,input058);fwrite(rr,4,37,input058);}if(k%31==0)e->setParameter(e,2,float((k/31)%3)*.3f);e->processReplacing(e,in,out,37);for(int n=0;n<37;n++){r.push_back(a[n]);r.push_back(b[n]);}}return r;}
+int main(int argc,char**argv){FILE*rec=fopen(argv[1],"wb");input058=fopen((std::string(argv[1])+".inputs").c_str(),"wb");auto* source=make058();render(source,1,true);auto fresh=save(source);void*lib=dlopen("/private/tmp/fatstack-1.3.0/Fatstack/build/native/fatstack.dylib",RTLD_NOW|RTLD_LOCAL);auto entry=(AEffect*(*)(audioMasterCallback))dlsym(lib,"VSTPluginMain");auto*old=entry(cb058);auto released=save(old);for(auto z:{std::make_pair(std::string(".fresh"),fresh),std::make_pair(std::string(".released"),released)}){auto* f=fopen((std::string(argv[1])+z.first).c_str(),"wb");fwrite(z.second.data(),1,z.second.size(),f);fclose(f);}int cases=0;
+for(int typ=0;typ<4;typ++){auto chunk=typ==2?released:fresh;auto*a=make058();auto*b=make058();a->setParameter(a,4,1);render(a,30,false);bool active=false;int fade=0,calls=30;for(int k=0;k<600;k++){render(a,1,true);++calls;fade=skin(a)->fade058();if(fade>0){active=true;break;}}
+if(typ==3 && calls%2)render(b,1,true);
+if(typ==1){a->dispatcher(a,effSetProgram,0,1,nullptr,0);b->dispatcher(b,effSetProgram,0,1,nullptr,0);}else{load(a,chunk);load(b,chunk);}skin(a)->reset();skin(b)->reset();auto sa=save(a),sb=save(b);auto x=render(a,150,false),y=render(b,150,false);fwrite(x.data(),4,x.size(),rec);fwrite(y.data(),4,y.size(),rec);size_t unequal=0;double peak=0;for(size_t i=0;i<x.size();i++){unequal+=std::memcmp(&x[i],&y[i],4)!=0;peak=std::max(peak,std::abs(double(x[i])-y[i]));}std::cout<<"{\"case\":"<<typ<<",\"active_fade_observed\":"<<active<<",\"fade_remaining\":"<<fade<<",\"reset_chunk_equal\":"<<(sa==sb)<<",\"output_unequal_words\":"<<unequal<<",\"peak\":"<<peak<<",\"final_chunk_equal\":"<<(save(a)==save(b))<<",\"adaptive\":"<<skin(a)->adaptiveGraph<<",\"params\":"<<skin(a)->numParams()<<"}\n";
+// Framing/extension malformed inputs must be rejected atomically.
+int rejected=0,changed=0,total=0;auto valid=save(a);std::vector<Bytes> bad;for(size_t n:{size_t(0),size_t(4),size_t(11),valid.size()-1})bad.emplace_back(valid.begin(),valid.begin()+n);auto q=valid;q[0]='Z';bad.push_back(q);q=valid;q[4]=3;bad.push_back(q);q=valid;q.push_back(0);bad.push_back(q);if(typ!=2){q=valid;q.back()=99;bad.push_back(q);}for(auto& v:bad){auto before=save(a);bool pending=skin(a)->pendingAdaptive;total++;rejected+=!load(a,v);changed+=(before!=save(a)||pending!=skin(a)->pendingAdaptive);}std::cout<<"{\"negative_case\":"<<typ<<",\"count\":"<<total<<",\"rejected\":"<<rejected<<",\"mutated\":"<<changed<<"}\n";for(auto*e:{a,b})e->dispatcher(e,effClose,0,0,nullptr,0);cases++;}
+source->dispatcher(source,effClose,0,0,nullptr,0);old->dispatcher(old,effClose,0,0,nullptr,0);dlclose(lib);fclose(rec);fclose(input058);}

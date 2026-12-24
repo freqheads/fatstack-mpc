@@ -1,0 +1,48 @@
+--- a/LimiterIsland.h
++++ b/LimiterIsland.h
+@@ -157,10 +157,41 @@
+     }
+     void capture(const double* left,const double* right,const float* knees,
+                  const float* legacyL,const float* legacyR,const double* gains,bool active,bool post,int count){
+-        if(count>1){for(int n=0;n<count;++n)capture(left+n,right+n,knees+n,legacyL+n,legacyR+n,gains+n,active,post,1);return;}
+-        // Warm before current writes: all previous80 input/control frames must remain available.
+-#ifdef FATSTACK_ISLAND_AUTO
+-        automatic(left,right,knees,count);
++        if(count>1){
++            int done=0;
++            while(done<count){
++                int span=1;
++#ifdef FATSTACK_ISLAND_AUTO
++                auto pw=peakWindow;auto kw=kneeWindow;
++                auto safe=safeFrames;int firstRequest=-1;
++                const int limit=std::min({64,count-done,remaining?remaining:64});
++                for(int i=0;i<limit;++i){
++                    const int j=done+i;
++                    const double peak=pw.push(std::max(std::abs(left[j]),std::abs(right[j])));
++                    const float knee=std::min(1.f,kw.push(knees[j]));
++                    const bool linear=peak*interpolationBound<double(knee)*.98;
++                    safe=linear?safe+1:0;
++                    const int request=ceiling?(linear&&safe>=std::uint64_t(sampleRate*.25)?ceiling+3:ceiling):0;
++                    if(i==0)firstRequest=request;
++                    if(request!=firstRequest)break;
++                    span=i+1;
++                }
++#else
++                span=std::min(64,count-done);
++#endif
++                renderSpan(left+done,right+done,knees+done,legacyL+done,legacyR+done,gains+done,active,post,span);
++                done+=span;
++            }
++            return;
++        }
++        renderSpan(left,right,knees,legacyL,legacyR,gains,active,post,count);
++    }
++    void renderSpan(const double* left,const double* right,const float* knees,
++                 const float* legacyL,const float* legacyR,const double* gains,bool active,bool post,int count){
++        // Decide every current/past frame; one unchanged-route span never crosses
++        // hold eligibility, safety request or an existing fade completion.
++#ifdef FATSTACK_ISLAND_AUTO
++        for(int n=0;n<count;++n)automatic(left+n,right+n,knees+n,1);
+ #endif
+         change();
+         selectedFrames[std::size_t(mode>3?mode-3:mode)]+=std::uint64_t(count);

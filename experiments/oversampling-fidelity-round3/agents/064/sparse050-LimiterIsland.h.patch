@@ -1,0 +1,10 @@
+--- 
++++ 
+@@ -142,6 +142,7 @@
+         warm(mode);
+     }
+ public:
++    void poison064(){for(auto&f:history){f.input[0]=7;f.input[1]=-9;f.legacy[0]=13;f.legacy[1]=-17;f.knee=.07f;f.gain=23;f.active=true;f.post=true;}}
+     void physicalWork(std::uint64_t* v)const{for(int j=0;j<13;++j)v[j]=0;for(const auto& p:paths){v[0]+=p.upSamples;v[1]+=p.clipSamples;v[2]+=p.directSamples;v[3]+=p.copiedSamples;for(int j=0;j<9;++j)v[4+j]+=p.sparseWork[j];}}
+     void reserve(int capacity){for(auto& v:output)v.resize(std::size_t(capacity));}
+     void prepare(int capacity,double rate){sampleRate=rate;interpolationBound=1;for(int i=0;i<6;++i){paths[std::size_t(i)].linearOnly=i>=3;paths[std::size_t(i)].configure(2<<(i%3));interpolationBound=std::max(interpolationBound,paths[std::size_t(i)].interpolationL1);}reserve(capacity);reset(0);}

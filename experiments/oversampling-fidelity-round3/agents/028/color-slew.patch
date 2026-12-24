@@ -1,0 +1,29 @@
+--- a/LimiterIsland.h
++++ b/LimiterIsland.h
+@@ -112,14 +112,19 @@
+     bool permitsLinear(const double* left,const double* right,const float* knees,int count){
+         if(remaining||mode<4||mode!=ceiling+3||requested!=mode||
+            safeFrames<std::uint64_t(sampleRate*.25)||safeFrames<81||cursor<80)return false;
+-        double peak=0;float knee=1;
++        // Plugin-specific Color mapping guarantees the .9f floor only for
++        // validated actual knee histories. Invalid controls fail closed.
++        double peak=0,slew=0,last=0;bool first=true;
++        auto observe=[&](double l,double r,float k){
++            if(!std::isfinite(l)||!std::isfinite(r)||!std::isfinite(k)||k<.9f||k>1.f)return false;
++            peak=std::max(peak,std::max(std::abs(l),std::abs(r)));
++            if(!first)slew=std::max(slew,std::abs(double(k)-last));
++            first=false;last=k;return true;};
+         for(auto t=cursor-80;t<cursor;++t){const auto& f=history[t&127];
+-            if(!std::isfinite(f.input[0])||!std::isfinite(f.input[1])||!std::isfinite(f.knee))return false;
+-            peak=std::max(peak,std::max(std::abs(f.input[0]),std::abs(f.input[1])));knee=std::min(knee,f.knee);}
+-        for(int i=0;i<count;++i){
+-            if(!std::isfinite(left[i])||!std::isfinite(right[i])||!std::isfinite(knees[i]))return false;
+-            peak=std::max(peak,std::max(std::abs(left[i]),std::abs(right[i])));knee=std::min(knee,knees[i]);}
+-        return peak*interpolationBound<double(knee)*.98;
++            if(!observe(f.input[0],f.input[1],f.knee))return false;}
++        for(int i=0;i<count;++i)if(!observe(left[i],right[i],knees[i]))return false;
++        const double lower=std::max(double(.9f),std::nextafter(last-double(80+count-1)*slew,-INFINITY));
++        return peak*interpolationBound<lower*.98;
+     }
+     struct Observation {bool linear; int request;};
+     Observation observeFrame(double left,double right,float kneeValue){

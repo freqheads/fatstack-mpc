@@ -1,0 +1,96 @@
+{
+  "worker_id": "047",
+  "question": "Stereo FIR coefficient-load sharing with independent channel states and explicit accumulation policy",
+  "kind": "private_generic_kernel_implementation_and_bounded_validation",
+  "status": "isolated_scalar_kernel_pass_complete_CMSIS_composition_unqualified",
+  "method": "Private DSP Lab header reuses current FirF32 validation and compares pair output word-for-word to two current FirF32 objects. Deterministic seed=42 LCG, 4 tap lengths x 4 strides x 5 block sizes, 12 blocks per configuration. Signed-zero inputs, mono/divergence/reset/tails. No fitting or trimming.",
+  "commands": [
+    [
+      "c++",
+      "-std=c++17",
+      "-O3",
+      "-ffp-contract=off",
+      "-isysroot",
+      "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk",
+      "-isystem",
+      "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1",
+      "-I/private/tmp/fatstack-r3-047/dsp-lab/src/dsp_lab/include",
+      "/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/fatstack-mpc/experiments/oversampling-fidelity-round3/agents/047/probe.cpp",
+      "-o",
+      "/private/tmp/fatstack-r3-047/probe-off"
+    ],
+    [
+      "/private/tmp/fatstack-r3-047/probe-off"
+    ],
+    [
+      "c++",
+      "-std=c++17",
+      "-O3",
+      "-ffp-contract=fast",
+      "-isysroot",
+      "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk",
+      "-isystem",
+      "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1",
+      "-I/private/tmp/fatstack-r3-047/dsp-lab/src/dsp_lab/include",
+      "/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/fatstack-mpc/experiments/oversampling-fidelity-round3/agents/047/probe.cpp",
+      "-o",
+      "/private/tmp/fatstack-r3-047/probe-fast"
+    ],
+    [
+      "/private/tmp/fatstack-r3-047/probe-fast"
+    ]
+  ],
+  "hashes": {
+    "/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/fatstack-mpc/experiments/oversampling-fidelity-round3/agents/047/probe.cpp": "e814ce6337924bf6664a2f2fbd6f9c5e23dc722e6f7484cd934f3fb4207f46f5",
+    "/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/fatstack-mpc/experiments/oversampling-fidelity-round3/agents/047/run.py": "1f860377c6ea02e7ef3133ee04eaf39edca1168f677e6ee67a509f5723a0bb73",
+    "/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/fatstack-mpc/experiments/oversampling-fidelity-round3/agents/047/runtime_stereo_fir_f32.hpp": "ef516e6c77583efa1772d0d2ceae733325dabc13eaf08b687c6a443ba0d491a4",
+    "/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/fatstack-mpc/experiments/oversampling-fidelity-round3/agents/047/API.md": "de9be20f921d2b5a21f3e06f0e19ea95812c079888bb8329de24d1aea6285df0",
+    "/private/tmp/fatstack-r3-vector-hermite/dsp-lab/src/dsp_lab/include/dsp_lab/runtime_fir_f32.hpp": "9d437f12b5acf54dcaf816cea537a572b6b1f428e3b1991e2c5d5a4f084db087",
+    "/private/tmp/fatstack-r3-047/probe-off": "8134ce72f8daf2e2f9d93232f63055b55c0c4edf3f70160a37d681a9f5accfff",
+    "/private/tmp/fatstack-r3-047/probe-fast": "c0b44bfdc1509667f51bd60f299b926ac10a22ce97fcab4afef64762b4d7ae27",
+    "/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/fatstack-mpc/experiments/oversampling-fidelity-round3/agents/047/dsp-lab.patch": "40c443f93c13501355d66f9432d224fa1ec70d1d938d9582e97379f527b0f502"
+  },
+  "input": "Generated inline in hashed probe.cpp; deterministic seed 42, no external audio.",
+  "scalar_metrics": {
+    "off": {
+      "cases": 80,
+      "words": 261504,
+      "word_mismatches": 0,
+      "invalid_contract_failures": 0
+    },
+    "fast": {
+      "cases": 80,
+      "words": 261504,
+      "word_mismatches": 0,
+      "invalid_contract_failures": 0
+    }
+  },
+  "full_failures": [
+    {
+      "phase": "initial_compile",
+      "diagnostic": "Default c++ lookup lacked C++ standard headers (algorithm not found). Explicit SDK C++ include path resolved build."
+    },
+    {
+      "phase": "requested_read",
+      "diagnostic": "round3/coordinator/NEXT_STEPS.md absent; prior round NEXT_STEPS.md read instead."
+    },
+    {
+      "phase": "complete_wrapper_qualification",
+      "diagnostic": "Not attempted: paired generic kernel explicitly preserves newest-first FirF32 policy, whereas CMSIS backend arithmetic differs. No full CMSIS/Hermite/guardband wrapper equivalence established."
+    }
+  ],
+  "conclusion": "One source-level coefficient load replaces two for each tap/four stereo outputs while retaining eight accumulators. This is a scalar shared-baseline kernel candidate only; current CMSIS replacement is not qualified.",
+  "limitations": [
+    "No actual emitted load or cycle count; compiler can transform source.",
+    "No CPU timing, hearing, hardware, SDK output, whole-plugin fidelity or production readiness claim.",
+    "NaN payloads, signaling exceptions, denormals and traps unqualified.",
+    "Signed-zero input blocks covered by bitwise comparison; no exhaustive signed-zero coefficient/state combinations.",
+    "No production, dependency pin, device or shared checkout changes."
+  ],
+  "runnable_artifact_path": "/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/fatstack-mpc/experiments/oversampling-fidelity-round3/agents/047/run.py",
+  "private_shared_stage": "/private/tmp/fatstack-r3-047/dsp-lab",
+  "shared_dependency_hashes": {
+    "/private/tmp/fatstack-r3-vector-hermite/dsp-lab/src/dsp_lab/provenance.py": "204ea53e5f69a214c022d1f48051c58108c34678778e9fb71fadfbd975a9f545",
+    "/private/tmp/fatstack-r3-vector-hermite/dsp-lab/src/dsp_lab/workspace.py": "236efe82024fd19a08dec5971a9119001dc709357dfb317eb1dc406c6a594718"
+  }
+}

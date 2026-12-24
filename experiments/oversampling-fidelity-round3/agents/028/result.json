@@ -1,0 +1,1356 @@
+{
+  "worker_id": "028",
+  "question": "Color-dependent maximal actual knee slew jointly with causal signal/history",
+  "kind": "actual_private_limiter_island_bound_and_falsification",
+  "status": "completed_limited",
+  "method": {
+    "worker_id": "028",
+    "frozen_before_probe": true,
+    "question": "Can actual Color-dependent knee slew provide a sufficient stay-linear permit jointly with signal history?",
+    "candidate": "Retain045 permit-only eligibility/fallback. Scan actual past80 plus current <=64 signal/knee frames. Require knees within [.9f,1f]. With J=80+count-1, S=max absolute adjacent actual knee differences, Klo=max(.9f,nextafter(Klast-J*S,-infinity)). Permit iff joint signal peak*existing interpolation L1 < .98*Klo. This is a lower-bound experiment, not a cheaper implementation claim.",
+    "acceptance": {
+      "candidate_false_permits": 0,
+      "lower_bound_violations": 0,
+      "output_unequal_words_to033": 0,
+      "output_unequal_words_to045": 0
+    },
+    "negative_controls": [
+      "Color alone without signal",
+      "current knee without delayed history",
+      "current signal without history",
+      "assuming ordinary single-step smoothing across wake catch-up"
+    ],
+    "probe": "120 seconds per 8/44.1/48/96/192kHz, deterministic nonmusical numeric stereo, callbacks1/37/64, actual fused/stagnation knee smoothing, .9+.1*Color targets, long silence and elapsed-decay wake, resets at45/90sec, selected ceiling changes2/4/8. All original outputs retained without trimming/fitting. Bound audit includes actual per-phase interpolation at2/4/8.",
+    "scope": "Actual isolated limiter-island oracle/policy comparison, not complete upstream compressor or host automation cadence. Control targets change at probe callback boundaries. No speed/listening/hardware/quality-over1x claim. No generic new infrastructure; reuse private copies of existing DSP Lab runtime smoothing/windows/provenance."
+  },
+  "commands": [
+    [
+      "clang++",
+      "-I/private/tmp/fatstack-r3-028/dsp-lab/src/dsp_lab/include",
+      "-DFATSTACK_ISLAND_AUTO=1",
+      "-DFATSTACK_LIMITER_ISLAND=1",
+      "-std=c++17",
+      "-O2",
+      "-ffp-contract=off",
+      "-fno-fast-math",
+      "-isystem",
+      "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1",
+      "-I/Users/cnolet/Documents/New project 2/FATSTACK-build/mpc-plugin-builder-sdk/framework",
+      "-DFATSTACK_FIR_BACKEND=2",
+      "-D__GNUC_PYTHON__",
+      "-DDISABLEFLOAT16",
+      "-DARM_MATH_NEON",
+      "-DARM_MATH_LOOPUNROLL",
+      "-I/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/CMSIS-DSP/Include",
+      "-I/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/CMSIS-DSP/PrivateInclude",
+      "-I/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/CMSIS-DSP/ComputeLibrary/Include",
+      "/private/tmp/fatstack-1.3.0/Fatstack/cmsis-objects/native/arm_fir_f64.o",
+      "/private/tmp/fatstack-1.3.0/Fatstack/cmsis-objects/native/arm_fir_init_f64.o",
+      "/private/tmp/fatstack-1.3.0/Fatstack/cmsis-objects/native/arm_fir_decimate_f64.o",
+      "/private/tmp/fatstack-1.3.0/Fatstack/cmsis-objects/native/arm_fir_decimate_init_f64.o",
+      "/private/tmp/fatstack-r2-023/objects/arm_fir_f32.o",
+      "/private/tmp/fatstack-r2-023/objects/arm_fir_init_f32.o",
+      "/private/tmp/fatstack-r2-023/objects/arm_fir_decimate_f32.o",
+      "/private/tmp/fatstack-r2-023/objects/arm_fir_decimate_init_f32.o",
+      "-I/private/tmp/fatstack-r3-033/src",
+      "-I/private/tmp/fatstack-r3-028/033",
+      "/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/fatstack-mpc/experiments/oversampling-fidelity-round3/agents/028/probe.cpp",
+      "-o",
+      "/private/tmp/fatstack-r3-028/033/probe"
+    ],
+    [
+      "clang++",
+      "-I/private/tmp/fatstack-r3-028/dsp-lab/src/dsp_lab/include",
+      "-DFATSTACK_ISLAND_AUTO=1",
+      "-DFATSTACK_LIMITER_ISLAND=1",
+      "-std=c++17",
+      "-O2",
+      "-ffp-contract=off",
+      "-fno-fast-math",
+      "-isystem",
+      "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1",
+      "-I/Users/cnolet/Documents/New project 2/FATSTACK-build/mpc-plugin-builder-sdk/framework",
+      "-DFATSTACK_FIR_BACKEND=2",
+      "-D__GNUC_PYTHON__",
+      "-DDISABLEFLOAT16",
+      "-DARM_MATH_NEON",
+      "-DARM_MATH_LOOPUNROLL",
+      "-I/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/CMSIS-DSP/Include",
+      "-I/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/CMSIS-DSP/PrivateInclude",
+      "-I/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/CMSIS-DSP/ComputeLibrary/Include",
+      "/private/tmp/fatstack-1.3.0/Fatstack/cmsis-objects/native/arm_fir_f64.o",
+      "/private/tmp/fatstack-1.3.0/Fatstack/cmsis-objects/native/arm_fir_init_f64.o",
+      "/private/tmp/fatstack-1.3.0/Fatstack/cmsis-objects/native/arm_fir_decimate_f64.o",
+      "/private/tmp/fatstack-1.3.0/Fatstack/cmsis-objects/native/arm_fir_decimate_init_f64.o",
+      "/private/tmp/fatstack-r2-023/objects/arm_fir_f32.o",
+      "/private/tmp/fatstack-r2-023/objects/arm_fir_init_f32.o",
+      "/private/tmp/fatstack-r2-023/objects/arm_fir_decimate_f32.o",
+      "/private/tmp/fatstack-r2-023/objects/arm_fir_decimate_init_f32.o",
+      "-I/private/tmp/fatstack-r3-045/src",
+      "-I/private/tmp/fatstack-r3-028/045",
+      "/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/fatstack-mpc/experiments/oversampling-fidelity-round3/agents/028/probe.cpp",
+      "-o",
+      "/private/tmp/fatstack-r3-028/045/probe",
+      "-DHAS_CERTIFIED_FRAMES"
+    ],
+    [
+      "clang++",
+      "-I/private/tmp/fatstack-r3-028/dsp-lab/src/dsp_lab/include",
+      "-DFATSTACK_ISLAND_AUTO=1",
+      "-DFATSTACK_LIMITER_ISLAND=1",
+      "-std=c++17",
+      "-O2",
+      "-ffp-contract=off",
+      "-fno-fast-math",
+      "-isystem",
+      "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1",
+      "-I/Users/cnolet/Documents/New project 2/FATSTACK-build/mpc-plugin-builder-sdk/framework",
+      "-DFATSTACK_FIR_BACKEND=2",
+      "-D__GNUC_PYTHON__",
+      "-DDISABLEFLOAT16",
+      "-DARM_MATH_NEON",
+      "-DARM_MATH_LOOPUNROLL",
+      "-I/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/CMSIS-DSP/Include",
+      "-I/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/CMSIS-DSP/PrivateInclude",
+      "-I/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/CMSIS-DSP/ComputeLibrary/Include",
+      "/private/tmp/fatstack-1.3.0/Fatstack/cmsis-objects/native/arm_fir_f64.o",
+      "/private/tmp/fatstack-1.3.0/Fatstack/cmsis-objects/native/arm_fir_init_f64.o",
+      "/private/tmp/fatstack-1.3.0/Fatstack/cmsis-objects/native/arm_fir_decimate_f64.o",
+      "/private/tmp/fatstack-1.3.0/Fatstack/cmsis-objects/native/arm_fir_decimate_init_f64.o",
+      "/private/tmp/fatstack-r2-023/objects/arm_fir_f32.o",
+      "/private/tmp/fatstack-r2-023/objects/arm_fir_init_f32.o",
+      "/private/tmp/fatstack-r2-023/objects/arm_fir_decimate_f32.o",
+      "/private/tmp/fatstack-r2-023/objects/arm_fir_decimate_init_f32.o",
+      "-I/private/tmp/fatstack-r3-028/src",
+      "-I/private/tmp/fatstack-r3-028/028",
+      "/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/fatstack-mpc/experiments/oversampling-fidelity-round3/agents/028/probe.cpp",
+      "-o",
+      "/private/tmp/fatstack-r3-028/028/probe",
+      "-DHAS_CERTIFIED_FRAMES"
+    ],
+    [
+      "/private/tmp/fatstack-r3-028/033/probe",
+      "8000",
+      "/private/tmp/fatstack-r3-028/plugin-audio-test-1lsbdfu1/033-8000.f32"
+    ],
+    [
+      "/private/tmp/fatstack-r3-028/045/probe",
+      "8000",
+      "/private/tmp/fatstack-r3-028/plugin-audio-test-1lsbdfu1/045-8000.f32"
+    ],
+    [
+      "/private/tmp/fatstack-r3-028/028/probe",
+      "8000",
+      "/private/tmp/fatstack-r3-028/plugin-audio-test-1lsbdfu1/028-8000.f32"
+    ],
+    [
+      "/private/tmp/fatstack-r3-028/033/probe",
+      "44100",
+      "/private/tmp/fatstack-r3-028/plugin-audio-test-1lsbdfu1/033-44100.f32"
+    ],
+    [
+      "/private/tmp/fatstack-r3-028/045/probe",
+      "44100",
+      "/private/tmp/fatstack-r3-028/plugin-audio-test-1lsbdfu1/045-44100.f32"
+    ],
+    [
+      "/private/tmp/fatstack-r3-028/028/probe",
+      "44100",
+      "/private/tmp/fatstack-r3-028/plugin-audio-test-1lsbdfu1/028-44100.f32"
+    ],
+    [
+      "/private/tmp/fatstack-r3-028/033/probe",
+      "48000",
+      "/private/tmp/fatstack-r3-028/plugin-audio-test-1lsbdfu1/033-48000.f32"
+    ],
+    [
+      "/private/tmp/fatstack-r3-028/045/probe",
+      "48000",
+      "/private/tmp/fatstack-r3-028/plugin-audio-test-1lsbdfu1/045-48000.f32"
+    ],
+    [
+      "/private/tmp/fatstack-r3-028/028/probe",
+      "48000",
+      "/private/tmp/fatstack-r3-028/plugin-audio-test-1lsbdfu1/028-48000.f32"
+    ],
+    [
+      "/private/tmp/fatstack-r3-028/033/probe",
+      "96000",
+      "/private/tmp/fatstack-r3-028/plugin-audio-test-1lsbdfu1/033-96000.f32"
+    ],
+    [
+      "/private/tmp/fatstack-r3-028/045/probe",
+      "96000",
+      "/private/tmp/fatstack-r3-028/plugin-audio-test-1lsbdfu1/045-96000.f32"
+    ],
+    [
+      "/private/tmp/fatstack-r3-028/028/probe",
+      "96000",
+      "/private/tmp/fatstack-r3-028/plugin-audio-test-1lsbdfu1/028-96000.f32"
+    ],
+    [
+      "/private/tmp/fatstack-r3-028/033/probe",
+      "192000",
+      "/private/tmp/fatstack-r3-028/plugin-audio-test-1lsbdfu1/033-192000.f32"
+    ],
+    [
+      "/private/tmp/fatstack-r3-028/045/probe",
+      "192000",
+      "/private/tmp/fatstack-r3-028/plugin-audio-test-1lsbdfu1/045-192000.f32"
+    ],
+    [
+      "/private/tmp/fatstack-r3-028/028/probe",
+      "192000",
+      "/private/tmp/fatstack-r3-028/plugin-audio-test-1lsbdfu1/028-192000.f32"
+    ]
+  ],
+  "hashes": {
+    "/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/fatstack-mpc/experiments/oversampling-fidelity-round3/agents/028/PLAN.json": "7e4b8563acb798c4e5f2391aa34397f18cd7920c0815ae99b4c0bba68f8a918b",
+    "/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/fatstack-mpc/experiments/oversampling-fidelity-round3/agents/028/probe.cpp": "e57d97e0961c71c3095110f022de6f65d26d8cbbc0a81845a984d0077db90744",
+    "/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/fatstack-mpc/experiments/oversampling-fidelity-round3/agents/028/run.py": "8c9136fae25473d0cc4a07103915d69241a88181ba38b85dafe6396358c161f5",
+    "/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/fatstack-mpc/experiments/oversampling-fidelity-round3/agents/028/color-slew.patch": "793fb9959fb07aee74f04359955433e3d32eceb93b1fb56e346f3af69807db50",
+    "/private/tmp/fatstack-r3-028/src/FatstackCore.h": "925b484d977dcbaacc066df04aa8c300fb16a58538b9e94975d5c3290ab243f9",
+    "/private/tmp/fatstack-r3-028/src/GuardbandCoefficients.h": "f5086d763beda288b1d171c80edef31a92bcf1c68f175183ff4f668906db423d",
+    "/private/tmp/fatstack-r3-028/src/HighpassControl.h": "b708059265f2eee02dd60107d6ec4c4757591a731f328c9b67c7eaa6d970ae8b",
+    "/private/tmp/fatstack-1.3.0/Fatstack/cmsis-objects/native/arm_fir_f64.o": "ef7f3d698af9d23bab1ea458353dc484b27f657f34d87f4109f60a8512b344e7",
+    "/private/tmp/fatstack-1.3.0/Fatstack/cmsis-objects/native/arm_fir_init_f64.o": "bd5f30f155f000be004c7a79a4e901885b3052d434c191957a77926c6d9f8534",
+    "/private/tmp/fatstack-1.3.0/Fatstack/cmsis-objects/native/arm_fir_decimate_f64.o": "356ba4efda7151886f4cf8da8d432ffdb2e17f5f5498ba50fcc7e46cbc3c36a1",
+    "/private/tmp/fatstack-1.3.0/Fatstack/cmsis-objects/native/arm_fir_decimate_init_f64.o": "125ceae5919c41615e9231efddff945e0d7a543a56f8714b0a43039c8eeefd5c",
+    "/private/tmp/fatstack-r2-023/objects/arm_fir_f32.o": "5b4bb292d1af7fd5035f7e27c983ecdd5045544728ea8fb85ee3288f01b8bfe0",
+    "/private/tmp/fatstack-r2-023/objects/arm_fir_init_f32.o": "a2d58783dd1092ac158b6d103bc1e55cc548340f179ab9b47a4abf14cc29851d",
+    "/private/tmp/fatstack-r2-023/objects/arm_fir_decimate_f32.o": "b4881e5e7e2ebb2967b9c773a02668990370d2c88dd176b2718be7df2c047ac7",
+    "/private/tmp/fatstack-r2-023/objects/arm_fir_decimate_init_f32.o": "3b29bd1e8d1867a3aa0246b3d03da2e60775fb075037769ac491604710a784c3",
+    "/private/tmp/fatstack-r3-028/src/ColorFilter.h": "f24523f15471e909cd360ff2961a641e2fe792e367a7c6d2f177366501afe723",
+    "/private/tmp/fatstack-r3-028/src/ControlTargets.h": "ed9beb33203345ebaed335c68f36c12354c22ab9e4afc6e93d0ea46bfec1001b",
+    "/private/tmp/fatstack-r3-028/src/DynamicsMath.h": "5ca0d6d057df572a40987dbf359a223ebfece3d969f6c5c31985912872242da3",
+    "/private/tmp/fatstack-r3-028/src/FastApproxMath.h": "045045860b5fbb610c57577b8781e4450ddf5c80eace18657dce2f45b2df6ed4",
+    "/private/tmp/fatstack-r3-028/src/ControlSmoothing.h": "82d348de98aab892e3dae2e518367f47a0869267196cdd0a0e0aea4061b1e6b7",
+    "/private/tmp/fatstack-r3-028/src/FloatGainMapping.h": "04ab6e7f012c8677919fbc17dac1b23def030954ed98313dda9c5cd18d37a54c",
+    "/private/tmp/fatstack-r3-028/src/ColorRamp.h": "958bddb4b443119c2567d53f03eeb5171cf539897018e53ce0362fa101a34e8a",
+    "/private/tmp/fatstack-r3-028/src/HighpassTarget.h": "de9ee2282310986a21b555dd97bd23be28ee8c83dea593fbc571c1444b2bb4c9",
+    "/private/tmp/fatstack-r3-028/src/LimiterIsland.h": "076a695ff68233245ce6071811162ae12b5a6ad8476669563897c012574775f8",
+    "/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/fatstack-mpc/requirements-dsp-lab.txt": "e043c5ae4c78141edeffa87ed647479050f3f9e89987c64d729f56d1a576f8fd"
+  },
+  "source_binary_hashes": {
+    "033": {
+      "header": "0852470fbdf7df599f2479e30991cb4fbde12142327b5b518dfb1a98bf429af8",
+      "instrumented_header": "9677d6f162495f0e429c31ebd5c81db6626631f4e80f2df3bdcc4dd1a79d22e1",
+      "binary": "5d328e3769b58f6acf1e2cdaaa8f3baac9f410c5c4f641845d3be0381b33084e"
+    },
+    "045": {
+      "header": "4571b313afac8a8829117db59a1be28b4260d8d35bddc26442816454ad7d2cc9",
+      "instrumented_header": "02850e7730a53b9bbee9a125bdabd5e0bf2a70f1ce2237bd43b8b333040db943",
+      "binary": "d61afe6bf5ec13af3b98d0d2c129cb24cd56319356d4a3d5a29d69a81e992e95"
+    },
+    "028": {
+      "header": "076a695ff68233245ce6071811162ae12b5a6ad8476669563897c012574775f8",
+      "instrumented_header": "64e1e6bf755ba7a9081041fb8c3d8d25fdfd8fd699498acdd2d0d2aad93fef47",
+      "binary": "67de6b35c86ff146fe8c427e3855c28ba0d288e79488ab6ae7fcc6c2470e5c02"
+    }
+  },
+  "shared_dependency_hashes": {
+    "src/dsp_lab/include/dsp_lab/runtime_profile.hpp": "98930cba8b6442f8414cd3d3466c42e280b0ba014966de4dddaef2856ec5f658",
+    "src/dsp_lab/include/dsp_lab/runtime_limiter.hpp": "3933995d31e9b3f1060db6bc4a16b49eb1e33f7223dad1a05dd4304784f2f9ae",
+    "src/dsp_lab/include/dsp_lab/runtime_cmsis_fir_f32.hpp": "998ed4abe975aa38e55629f6c84e9e7fe6a0d72db250b7d8e07b25dc781b2147",
+    "src/dsp_lab/include/dsp_lab/runtime_fft.hpp": "d5057c6d565673268d227895c7befe7b6dc361fcc87cab156c0ba432b86e81b3",
+    "src/dsp_lab/include/dsp_lab/runtime_smoothing.hpp": "604a824ec3980adf16dd5854e87f898e5eea53d26c53f58ade0cafb61301ad13",
+    "src/dsp_lab/include/dsp_lab/runtime.hpp": "0aefbd2faa405a49e55908dc802343f39b5d7a0227f5d61b4d98d26002e8be7d",
+    "src/dsp_lab/include/dsp_lab/runtime_cmsis_fir.hpp": "2a820c5ec25655f8102e450615d0784613e13bf6a8616758f2b652151221c963",
+    "src/dsp_lab/include/dsp_lab/runtime_hermite_tanh_block.hpp": "d664ed8aa209219b811b7ca8f3f6316d2c0815c7cb427443bb9e66103bf9c666",
+    "src/dsp_lab/include/dsp_lab/ui_spectrum.hpp": "bfc8a40f0672716e2b27c1b7914f7e9f96f11b352d934ecd91ebafbaaa6f2aa4",
+    "src/dsp_lab/include/dsp_lab/ui_plotter.hpp": "0f5d91aef37d0de8fdb4b956005f23647d61925b1553520ebfe5408d94f41ddf",
+    "src/dsp_lab/include/dsp_lab/runtime_delay.hpp": "9b47dd4c97ddd1450793c0f3ee9efd68cc42d7ceb38e9699efec9f474010f12a",
+    "src/dsp_lab/include/dsp_lab/runtime_tanh_reduced.hpp": "e0b384c84fec05d0e3aed768a41af23b2204bb2ef6d868667e4bc886ffc950a8",
+    "src/dsp_lab/include/dsp_lab/runtime_pair.hpp": "99797ef7ef311d19a2d92bdc593a3e729c95941444708c64ef1ae507af343394",
+    "src/dsp_lab/include/dsp_lab/runtime_vital.hpp": "343367d0afdc595ff68933e0d74556573bbeb655d11b56211d513fdb1aa9e81d",
+    "src/dsp_lab/include/dsp_lab/runtime_dynamics.hpp": "4a6236ea2270d8d3efb7a0e2ca9a3331b9d6ebc6808f059201d87b0d88783726",
+    "src/dsp_lab/include/dsp_lab/rt_resource.hpp": "0984265b44f13cb159108de3265187c963b202e6daa19ea5d48ecd7500b35663",
+    "src/dsp_lab/include/dsp_lab/words.hpp": "ae1f633a277602cb2291b300171c0b476c5efa4f9b4a0ccf5cea8fb3b8663433",
+    "src/dsp_lab/include/dsp_lab/benchmark.hpp": "9f558d88c2a3e1f22c59384fc3153ebf6aa7445162032bb25e2660f574441a4b",
+    "src/dsp_lab/include/dsp_lab/runtime_filters.hpp": "8b2236875fa898af216e7ef222681804b16ab59a05d8b53aeb1ccb223df8dc26",
+    "src/dsp_lab/include/dsp_lab/runtime_monotonic_window.hpp": "8dc6eeedf929a907227ea2cc0dae56e1ddc14f78b379c0fb80c161eebcdbe4b5",
+    "src/dsp_lab/include/dsp_lab/runtime_softclip_block.hpp": "be378d34fb370b526b4d5f639d63ab8a97f9d689af2226d27b5525eb95cada7d",
+    "src/dsp_lab/include/dsp_lab/runtime_fir_f32.hpp": "9d437f12b5acf54dcaf816cea537a572b6b1f428e3b1991e2c5d5a4f084db087",
+    "src/dsp_lab/include/dsp_lab/ui_scalar_widgets.hpp": "ba9d4e97e658241d7fe669980f9e05c418f1203bad40dbe15ba9c49e1a1cf1c2",
+    "src/dsp_lab/include/dsp_lab/runtime_fir.hpp": "14821c2e84503493efc91d9a1ab69892a466248d8299017ac0848a0ca549f0dc",
+    "src/dsp_lab/include/dsp_lab/runtime_idle.hpp": "b7e38495dfb44093fe918714c305e856c16d9487237f4bd987ff3c79baac43c1",
+    "src/dsp_lab/include/dsp_lab/runtime_blocks.hpp": "f66b5151a8d81854f0f4dca42549d4ef22c7d60ce61e8a4c6d1bfdeb3054f274",
+    "src/dsp_lab/include/dsp_lab/runtime_tanh_lut.hpp": "c1515d259326c8b6d03d5af561101c98fd5c538adb4cd09cd6c9cf72826ff565"
+  },
+  "records": [
+    {
+      "rate": 8000,
+      "seconds": 120,
+      "records": {
+        "033": {
+          "rate": 8000,
+          "frames": 960000,
+          "audits": 28230,
+          "permits": 20937,
+          "lower_bound_violations": 0,
+          "false_permits": 0,
+          "current_knee_false_permits": 121,
+          "color_only_false_permits": 1750,
+          "no_history_false_permits": 2119,
+          "wake_slew_violations": 4,
+          "ordinary_slew_violations": 4,
+          "phase_lower_bound_violations": 0,
+          "minimum_lower_slack": 0,
+          "largest_knee_step": 0.10000002384185791,
+          "largest_wake_step": 0.10000002384185791,
+          "input_fnv1a": "88083e3b04feea3e",
+          "knee_fnv1a": "170262e4b510ae80",
+          "actual_certified_frames": 0,
+          "negative_first_witnesses": [
+            {
+              "control": 0,
+              "frame": 25844,
+              "values": [
+                0.40475280384527357,
+                0.9486650228500366,
+                0.9526038765907288,
+                2.304643920082526
+              ]
+            },
+            {
+              "control": 1,
+              "frame": 7994,
+              "values": [
+                1.6,
+                1,
+                1,
+                2.304643920082526
+              ]
+            },
+            {
+              "control": 2,
+              "frame": 4016,
+              "values": [
+                1.6,
+                0.8999999761581421,
+                0.8999999761581421,
+                2.304643920082526
+              ]
+            },
+            {
+              "control": 3,
+              "frame": 288048,
+              "values": [
+                0.09997081756591797,
+                0.001246882731628418,
+                0,
+                0.9875335693359375
+              ]
+            }
+          ]
+        },
+        "045": {
+          "rate": 8000,
+          "frames": 960000,
+          "audits": 28230,
+          "permits": 20937,
+          "lower_bound_violations": 0,
+          "false_permits": 0,
+          "current_knee_false_permits": 121,
+          "color_only_false_permits": 1750,
+          "no_history_false_permits": 2119,
+          "wake_slew_violations": 4,
+          "ordinary_slew_violations": 4,
+          "phase_lower_bound_violations": 0,
+          "minimum_lower_slack": 0,
+          "largest_knee_step": 0.10000002384185791,
+          "largest_wake_step": 0.10000002384185791,
+          "input_fnv1a": "88083e3b04feea3e",
+          "knee_fnv1a": "170262e4b510ae80",
+          "actual_certified_frames": 316716,
+          "negative_first_witnesses": [
+            {
+              "control": 0,
+              "frame": 25844,
+              "values": [
+                0.40475280384527357,
+                0.9486650228500366,
+                0.9526038765907288,
+                2.304643920082526
+              ]
+            },
+            {
+              "control": 1,
+              "frame": 7994,
+              "values": [
+                1.6,
+                1,
+                1,
+                2.304643920082526
+              ]
+            },
+            {
+              "control": 2,
+              "frame": 4016,
+              "values": [
+                1.6,
+                0.8999999761581421,
+                0.8999999761581421,
+                2.304643920082526
+              ]
+            },
+            {
+              "control": 3,
+              "frame": 288048,
+              "values": [
+                0.09997081756591797,
+                0.001246882731628418,
+                0,
+                0.9875335693359375
+              ]
+            }
+          ]
+        },
+        "028": {
+          "rate": 8000,
+          "frames": 960000,
+          "audits": 28230,
+          "permits": 20937,
+          "lower_bound_violations": 0,
+          "false_permits": 0,
+          "current_knee_false_permits": 121,
+          "color_only_false_permits": 1750,
+          "no_history_false_permits": 2119,
+          "wake_slew_violations": 4,
+          "ordinary_slew_violations": 4,
+          "phase_lower_bound_violations": 0,
+          "minimum_lower_slack": 0,
+          "largest_knee_step": 0.10000002384185791,
+          "largest_wake_step": 0.10000002384185791,
+          "input_fnv1a": "88083e3b04feea3e",
+          "knee_fnv1a": "170262e4b510ae80",
+          "actual_certified_frames": 315955,
+          "negative_first_witnesses": [
+            {
+              "control": 0,
+              "frame": 25844,
+              "values": [
+                0.40475280384527357,
+                0.9486650228500366,
+                0.9526038765907288,
+                2.304643920082526
+              ]
+            },
+            {
+              "control": 1,
+              "frame": 7994,
+              "values": [
+                1.6,
+                1,
+                1,
+                2.304643920082526
+              ]
+            },
+            {
+              "control": 2,
+              "frame": 4016,
+              "values": [
+                1.6,
+                0.8999999761581421,
+                0.8999999761581421,
+                2.304643920082526
+              ]
+            },
+            {
+              "control": 3,
+              "frame": 288048,
+              "values": [
+                0.09997081756591797,
+                0.001246882731628418,
+                0,
+                0.9875335693359375
+              ]
+            }
+          ]
+        }
+      },
+      "comparison": {
+        "033": {
+          "unequal_words": 0,
+          "peak_raw_error": 0.0,
+          "rms_raw_error": 0.0
+        },
+        "045": {
+          "unequal_words": 0,
+          "peak_raw_error": 0.0,
+          "rms_raw_error": 0.0
+        }
+      },
+      "output_sha256": {
+        "033": "86a0e90342a93f58e06ef0ed886f3926ca11a4b41d4da0daecf0dbbb02708914",
+        "045": "86a0e90342a93f58e06ef0ed886f3926ca11a4b41d4da0daecf0dbbb02708914",
+        "028": "86a0e90342a93f58e06ef0ed886f3926ca11a4b41d4da0daecf0dbbb02708914"
+      }
+    },
+    {
+      "rate": 44100,
+      "seconds": 120,
+      "records": {
+        "033": {
+          "rate": 44100,
+          "frames": 5292000,
+          "audits": 155640,
+          "permits": 117167,
+          "lower_bound_violations": 0,
+          "false_permits": 0,
+          "current_knee_false_permits": 619,
+          "color_only_false_permits": 10797,
+          "no_history_false_permits": 10966,
+          "wake_slew_violations": 9,
+          "ordinary_slew_violations": 9,
+          "phase_lower_bound_violations": 0,
+          "minimum_lower_slack": 0,
+          "largest_knee_step": 0.10000002384185791,
+          "largest_wake_step": 0.10000002384185791,
+          "input_fnv1a": "bd2fd6c5cfb031db",
+          "knee_fnv1a": "4b5dc8ec7049a9fa",
+          "actual_certified_frames": 0,
+          "negative_first_witnesses": [
+            {
+              "control": 0,
+              "frame": 139166,
+              "values": [
+                0.4038752574959945,
+                0.9485787153244019,
+                0.9497959017753601,
+                2.304643920082526
+              ]
+            },
+            {
+              "control": 1,
+              "frame": 44065,
+              "values": [
+                1.6,
+                0.985092043876648,
+                0.9885416626930237,
+                2.304643920082526
+              ]
+            },
+            {
+              "control": 2,
+              "frame": 22070,
+              "values": [
+                1.6,
+                0.955166220664978,
+                0.955166220664978,
+                2.304643920082526
+              ]
+            },
+            {
+              "control": 3,
+              "frame": 529214,
+              "values": [
+                0.08799999952316284,
+                0.00022683166275024413,
+                0,
+                0.9977340698242188
+              ]
+            }
+          ]
+        },
+        "045": {
+          "rate": 44100,
+          "frames": 5292000,
+          "audits": 155640,
+          "permits": 117167,
+          "lower_bound_violations": 0,
+          "false_permits": 0,
+          "current_knee_false_permits": 619,
+          "color_only_false_permits": 10797,
+          "no_history_false_permits": 10966,
+          "wake_slew_violations": 9,
+          "ordinary_slew_violations": 9,
+          "phase_lower_bound_violations": 0,
+          "minimum_lower_slack": 0,
+          "largest_knee_step": 0.10000002384185791,
+          "largest_wake_step": 0.10000002384185791,
+          "input_fnv1a": "bd2fd6c5cfb031db",
+          "knee_fnv1a": "4b5dc8ec7049a9fa",
+          "actual_certified_frames": 733653,
+          "negative_first_witnesses": [
+            {
+              "control": 0,
+              "frame": 139166,
+              "values": [
+                0.4038752574959945,
+                0.9485787153244019,
+                0.9497959017753601,
+                2.304643920082526
+              ]
+            },
+            {
+              "control": 1,
+              "frame": 44065,
+              "values": [
+                1.6,
+                0.985092043876648,
+                0.9885416626930237,
+                2.304643920082526
+              ]
+            },
+            {
+              "control": 2,
+              "frame": 22070,
+              "values": [
+                1.6,
+                0.955166220664978,
+                0.955166220664978,
+                2.304643920082526
+              ]
+            },
+            {
+              "control": 3,
+              "frame": 529214,
+              "values": [
+                0.08799999952316284,
+                0.00022683166275024413,
+                0,
+                0.9977340698242188
+              ]
+            }
+          ]
+        },
+        "028": {
+          "rate": 44100,
+          "frames": 5292000,
+          "audits": 155640,
+          "permits": 117167,
+          "lower_bound_violations": 0,
+          "false_permits": 0,
+          "current_knee_false_permits": 619,
+          "color_only_false_permits": 10797,
+          "no_history_false_permits": 10966,
+          "wake_slew_violations": 9,
+          "ordinary_slew_violations": 9,
+          "phase_lower_bound_violations": 0,
+          "minimum_lower_slack": 0,
+          "largest_knee_step": 0.10000002384185791,
+          "largest_wake_step": 0.10000002384185791,
+          "input_fnv1a": "bd2fd6c5cfb031db",
+          "knee_fnv1a": "4b5dc8ec7049a9fa",
+          "actual_certified_frames": 733653,
+          "negative_first_witnesses": [
+            {
+              "control": 0,
+              "frame": 139166,
+              "values": [
+                0.4038752574959945,
+                0.9485787153244019,
+                0.9497959017753601,
+                2.304643920082526
+              ]
+            },
+            {
+              "control": 1,
+              "frame": 44065,
+              "values": [
+                1.6,
+                0.985092043876648,
+                0.9885416626930237,
+                2.304643920082526
+              ]
+            },
+            {
+              "control": 2,
+              "frame": 22070,
+              "values": [
+                1.6,
+                0.955166220664978,
+                0.955166220664978,
+                2.304643920082526
+              ]
+            },
+            {
+              "control": 3,
+              "frame": 529214,
+              "values": [
+                0.08799999952316284,
+                0.00022683166275024413,
+                0,
+                0.9977340698242188
+              ]
+            }
+          ]
+        }
+      },
+      "comparison": {
+        "033": {
+          "unequal_words": 0,
+          "peak_raw_error": 0.0,
+          "rms_raw_error": 0.0
+        },
+        "045": {
+          "unequal_words": 0,
+          "peak_raw_error": 0.0,
+          "rms_raw_error": 0.0
+        }
+      },
+      "output_sha256": {
+        "033": "23c58e97c252629e73f4455650449eb50749014f5aa092074d2a5a3bf8154b2e",
+        "045": "23c58e97c252629e73f4455650449eb50749014f5aa092074d2a5a3bf8154b2e",
+        "028": "23c58e97c252629e73f4455650449eb50749014f5aa092074d2a5a3bf8154b2e"
+      }
+    },
+    {
+      "rate": 48000,
+      "seconds": 120,
+      "records": {
+        "033": {
+          "rate": 48000,
+          "frames": 5760000,
+          "audits": 169407,
+          "permits": 127938,
+          "lower_bound_violations": 0,
+          "false_permits": 0,
+          "current_knee_false_permits": 663,
+          "color_only_false_permits": 11989,
+          "no_history_false_permits": 11806,
+          "wake_slew_violations": 9,
+          "ordinary_slew_violations": 9,
+          "phase_lower_bound_violations": 0,
+          "minimum_lower_slack": 0,
+          "largest_knee_step": 0.10000002384185791,
+          "largest_wake_step": 0.10000002384185791,
+          "input_fnv1a": "b58e332a7d11befe",
+          "knee_fnv1a": "ed3e525a4333b91c",
+          "actual_certified_frames": 0,
+          "negative_first_witnesses": [
+            {
+              "control": 0,
+              "frame": 147020,
+              "values": [
+                0.39982124055848023,
+                0.9286197423934937,
+                0.9469934105873108,
+                2.304643920082526
+              ]
+            },
+            {
+              "control": 1,
+              "frame": 23971,
+              "values": [
+                1.6,
+                0.9833590984344482,
+                0.9866262078285217,
+                2.304643920082526
+              ]
+            },
+            {
+              "control": 2,
+              "frame": 24008,
+              "values": [
+                1.6,
+                0.9758235812187195,
+                0.9758235812187195,
+                2.304643920082526
+              ]
+            },
+            {
+              "control": 3,
+              "frame": 576032,
+              "values": [
+                0.06055861711502075,
+                0.00020813962745666503,
+                0,
+                0.9979209899902344
+              ]
+            }
+          ]
+        },
+        "045": {
+          "rate": 48000,
+          "frames": 5760000,
+          "audits": 169407,
+          "permits": 127938,
+          "lower_bound_violations": 0,
+          "false_permits": 0,
+          "current_knee_false_permits": 663,
+          "color_only_false_permits": 11989,
+          "no_history_false_permits": 11806,
+          "wake_slew_violations": 9,
+          "ordinary_slew_violations": 9,
+          "phase_lower_bound_violations": 0,
+          "minimum_lower_slack": 0,
+          "largest_knee_step": 0.10000002384185791,
+          "largest_wake_step": 0.10000002384185791,
+          "input_fnv1a": "b58e332a7d11befe",
+          "knee_fnv1a": "ed3e525a4333b91c",
+          "actual_certified_frames": 669107,
+          "negative_first_witnesses": [
+            {
+              "control": 0,
+              "frame": 147020,
+              "values": [
+                0.39982124055848023,
+                0.9286197423934937,
+                0.9469934105873108,
+                2.304643920082526
+              ]
+            },
+            {
+              "control": 1,
+              "frame": 23971,
+              "values": [
+                1.6,
+                0.9833590984344482,
+                0.9866262078285217,
+                2.304643920082526
+              ]
+            },
+            {
+              "control": 2,
+              "frame": 24008,
+              "values": [
+                1.6,
+                0.9758235812187195,
+                0.9758235812187195,
+                2.304643920082526
+              ]
+            },
+            {
+              "control": 3,
+              "frame": 576032,
+              "values": [
+                0.06055861711502075,
+                0.00020813962745666503,
+                0,
+                0.9979209899902344
+              ]
+            }
+          ]
+        },
+        "028": {
+          "rate": 48000,
+          "frames": 5760000,
+          "audits": 169407,
+          "permits": 127938,
+          "lower_bound_violations": 0,
+          "false_permits": 0,
+          "current_knee_false_permits": 663,
+          "color_only_false_permits": 11989,
+          "no_history_false_permits": 11806,
+          "wake_slew_violations": 9,
+          "ordinary_slew_violations": 9,
+          "phase_lower_bound_violations": 0,
+          "minimum_lower_slack": 0,
+          "largest_knee_step": 0.10000002384185791,
+          "largest_wake_step": 0.10000002384185791,
+          "input_fnv1a": "b58e332a7d11befe",
+          "knee_fnv1a": "ed3e525a4333b91c",
+          "actual_certified_frames": 669107,
+          "negative_first_witnesses": [
+            {
+              "control": 0,
+              "frame": 147020,
+              "values": [
+                0.39982124055848023,
+                0.9286197423934937,
+                0.9469934105873108,
+                2.304643920082526
+              ]
+            },
+            {
+              "control": 1,
+              "frame": 23971,
+              "values": [
+                1.6,
+                0.9833590984344482,
+                0.9866262078285217,
+                2.304643920082526
+              ]
+            },
+            {
+              "control": 2,
+              "frame": 24008,
+              "values": [
+                1.6,
+                0.9758235812187195,
+                0.9758235812187195,
+                2.304643920082526
+              ]
+            },
+            {
+              "control": 3,
+              "frame": 576032,
+              "values": [
+                0.06055861711502075,
+                0.00020813962745666503,
+                0,
+                0.9979209899902344
+              ]
+            }
+          ]
+        }
+      },
+      "comparison": {
+        "033": {
+          "unequal_words": 0,
+          "peak_raw_error": 0.0,
+          "rms_raw_error": 0.0
+        },
+        "045": {
+          "unequal_words": 0,
+          "peak_raw_error": 0.0,
+          "rms_raw_error": 0.0
+        }
+      },
+      "output_sha256": {
+        "033": "c9b4f1011d544d19968af1e1ff4999cec5982e49212cfd1c19cbcf3b832af4b8",
+        "045": "c9b4f1011d544d19968af1e1ff4999cec5982e49212cfd1c19cbcf3b832af4b8",
+        "028": "c9b4f1011d544d19968af1e1ff4999cec5982e49212cfd1c19cbcf3b832af4b8"
+      }
+    },
+    {
+      "rate": 96000,
+      "seconds": 120,
+      "records": {
+        "033": {
+          "rate": 96000,
+          "frames": 11520000,
+          "audits": 338816,
+          "permits": 256222,
+          "lower_bound_violations": 0,
+          "false_permits": 0,
+          "current_knee_false_permits": 1366,
+          "color_only_false_permits": 27854,
+          "no_history_false_permits": 24790,
+          "wake_slew_violations": 9,
+          "ordinary_slew_violations": 9,
+          "phase_lower_bound_violations": 0,
+          "minimum_lower_slack": 0,
+          "largest_knee_step": 0.0991356372833252,
+          "largest_wake_step": 0.0991356372833252,
+          "input_fnv1a": "0ee6f0d5e6a785a2",
+          "knee_fnv1a": "9763974f9194fc24",
+          "actual_certified_frames": 0,
+          "negative_first_witnesses": [
+            {
+              "control": 0,
+              "frame": 289783,
+              "values": [
+                0.3993392080567636,
+                0.9366360902786255,
+                0.9438250064849854,
+                2.304643920082526
+              ]
+            },
+            {
+              "control": 1,
+              "frame": 47978,
+              "values": [
+                1.6,
+                0.9957011342048645,
+                0.9960063695907593,
+                2.304643920082526
+              ]
+            },
+            {
+              "control": 2,
+              "frame": 48042,
+              "values": [
+                1.6,
+                0.9957662224769592,
+                0.9960105419158936,
+                2.304643920082526
+              ]
+            },
+            {
+              "control": 3,
+              "frame": 1152026,
+              "values": [
+                0.033157944679260254,
+                0.00010399828796386718,
+                0,
+                0.99896240234375
+              ]
+            }
+          ]
+        },
+        "045": {
+          "rate": 96000,
+          "frames": 11520000,
+          "audits": 338816,
+          "permits": 256222,
+          "lower_bound_violations": 0,
+          "false_permits": 0,
+          "current_knee_false_permits": 1366,
+          "color_only_false_permits": 27854,
+          "no_history_false_permits": 24790,
+          "wake_slew_violations": 9,
+          "ordinary_slew_violations": 9,
+          "phase_lower_bound_violations": 0,
+          "minimum_lower_slack": 0,
+          "largest_knee_step": 0.0991356372833252,
+          "largest_wake_step": 0.0991356372833252,
+          "input_fnv1a": "0ee6f0d5e6a785a2",
+          "knee_fnv1a": "9763974f9194fc24",
+          "actual_certified_frames": 0,
+          "negative_first_witnesses": [
+            {
+              "control": 0,
+              "frame": 289783,
+              "values": [
+                0.3993392080567636,
+                0.9366360902786255,
+                0.9438250064849854,
+                2.304643920082526
+              ]
+            },
+            {
+              "control": 1,
+              "frame": 47978,
+              "values": [
+                1.6,
+                0.9957011342048645,
+                0.9960063695907593,
+                2.304643920082526
+              ]
+            },
+            {
+              "control": 2,
+              "frame": 48042,
+              "values": [
+                1.6,
+                0.9957662224769592,
+                0.9960105419158936,
+                2.304643920082526
+              ]
+            },
+            {
+              "control": 3,
+              "frame": 1152026,
+              "values": [
+                0.033157944679260254,
+                0.00010399828796386718,
+                0,
+                0.99896240234375
+              ]
+            }
+          ]
+        },
+        "028": {
+          "rate": 96000,
+          "frames": 11520000,
+          "audits": 338816,
+          "permits": 256222,
+          "lower_bound_violations": 0,
+          "false_permits": 0,
+          "current_knee_false_permits": 1366,
+          "color_only_false_permits": 27854,
+          "no_history_false_permits": 24790,
+          "wake_slew_violations": 9,
+          "ordinary_slew_violations": 9,
+          "phase_lower_bound_violations": 0,
+          "minimum_lower_slack": 0,
+          "largest_knee_step": 0.0991356372833252,
+          "largest_wake_step": 0.0991356372833252,
+          "input_fnv1a": "0ee6f0d5e6a785a2",
+          "knee_fnv1a": "9763974f9194fc24",
+          "actual_certified_frames": 0,
+          "negative_first_witnesses": [
+            {
+              "control": 0,
+              "frame": 289783,
+              "values": [
+                0.3993392080567636,
+                0.9366360902786255,
+                0.9438250064849854,
+                2.304643920082526
+              ]
+            },
+            {
+              "control": 1,
+              "frame": 47978,
+              "values": [
+                1.6,
+                0.9957011342048645,
+                0.9960063695907593,
+                2.304643920082526
+              ]
+            },
+            {
+              "control": 2,
+              "frame": 48042,
+              "values": [
+                1.6,
+                0.9957662224769592,
+                0.9960105419158936,
+                2.304643920082526
+              ]
+            },
+            {
+              "control": 3,
+              "frame": 1152026,
+              "values": [
+                0.033157944679260254,
+                0.00010399828796386718,
+                0,
+                0.99896240234375
+              ]
+            }
+          ]
+        }
+      },
+      "comparison": {
+        "033": {
+          "unequal_words": 0,
+          "peak_raw_error": 0.0,
+          "rms_raw_error": 0.0
+        },
+        "045": {
+          "unequal_words": 0,
+          "peak_raw_error": 0.0,
+          "rms_raw_error": 0.0
+        }
+      },
+      "output_sha256": {
+        "033": "15e72222a9d38bb7f54b43a1c40e9fd95ac5cf379fb89de41119ecf378290b94",
+        "045": "15e72222a9d38bb7f54b43a1c40e9fd95ac5cf379fb89de41119ecf378290b94",
+        "028": "15e72222a9d38bb7f54b43a1c40e9fd95ac5cf379fb89de41119ecf378290b94"
+      }
+    },
+    {
+      "rate": 192000,
+      "seconds": 120,
+      "records": {
+        "033": {
+          "rate": 192000,
+          "frames": 23040000,
+          "audits": 677640,
+          "permits": 518872,
+          "lower_bound_violations": 0,
+          "false_permits": 0,
+          "current_knee_false_permits": 1507,
+          "color_only_false_permits": 61862,
+          "no_history_false_permits": 47767,
+          "wake_slew_violations": 9,
+          "ordinary_slew_violations": 22,
+          "phase_lower_bound_violations": 0,
+          "minimum_lower_slack": 0,
+          "largest_knee_step": 0.10000002384185791,
+          "largest_wake_step": 0.10000002384185791,
+          "input_fnv1a": "4479d913046756ec",
+          "knee_fnv1a": "ed58a07b6d5dd0fe",
+          "actual_certified_frames": 0,
+          "negative_first_witnesses": [
+            {
+              "control": 0,
+              "frame": 582152,
+              "values": [
+                0.4043696498054475,
+                0.9508768320083618,
+                0.951019287109375,
+                2.304643920082526
+              ]
+            },
+            {
+              "control": 1,
+              "frame": 95983,
+              "values": [
+                1.6,
+                0.9415680170059204,
+                0.9449571967124939,
+                2.304643920082526
+              ]
+            },
+            {
+              "control": 2,
+              "frame": 96020,
+              "values": [
+                1.6,
+                0.9426711797714233,
+                0.9467422366142273,
+                2.304643920082526
+              ]
+            },
+            {
+              "control": 3,
+              "frame": 2304014,
+              "values": [
+                0.056581199169158936,
+                5.173688316345215e-05,
+                0,
+                0.9994850158691406
+              ]
+            }
+          ]
+        },
+        "045": {
+          "rate": 192000,
+          "frames": 23040000,
+          "audits": 677640,
+          "permits": 518872,
+          "lower_bound_violations": 0,
+          "false_permits": 0,
+          "current_knee_false_permits": 1507,
+          "color_only_false_permits": 61862,
+          "no_history_false_permits": 47767,
+          "wake_slew_violations": 9,
+          "ordinary_slew_violations": 22,
+          "phase_lower_bound_violations": 0,
+          "minimum_lower_slack": 0,
+          "largest_knee_step": 0.10000002384185791,
+          "largest_wake_step": 0.10000002384185791,
+          "input_fnv1a": "4479d913046756ec",
+          "knee_fnv1a": "ed58a07b6d5dd0fe",
+          "actual_certified_frames": 0,
+          "negative_first_witnesses": [
+            {
+              "control": 0,
+              "frame": 582152,
+              "values": [
+                0.4043696498054475,
+                0.9508768320083618,
+                0.951019287109375,
+                2.304643920082526
+              ]
+            },
+            {
+              "control": 1,
+              "frame": 95983,
+              "values": [
+                1.6,
+                0.9415680170059204,
+                0.9449571967124939,
+                2.304643920082526
+              ]
+            },
+            {
+              "control": 2,
+              "frame": 96020,
+              "values": [
+                1.6,
+                0.9426711797714233,
+                0.9467422366142273,
+                2.304643920082526
+              ]
+            },
+            {
+              "control": 3,
+              "frame": 2304014,
+              "values": [
+                0.056581199169158936,
+                5.173688316345215e-05,
+                0,
+                0.9994850158691406
+              ]
+            }
+          ]
+        },
+        "028": {
+          "rate": 192000,
+          "frames": 23040000,
+          "audits": 677640,
+          "permits": 518872,
+          "lower_bound_violations": 0,
+          "false_permits": 0,
+          "current_knee_false_permits": 1507,
+          "color_only_false_permits": 61862,
+          "no_history_false_permits": 47767,
+          "wake_slew_violations": 9,
+          "ordinary_slew_violations": 22,
+          "phase_lower_bound_violations": 0,
+          "minimum_lower_slack": 0,
+          "largest_knee_step": 0.10000002384185791,
+          "largest_wake_step": 0.10000002384185791,
+          "input_fnv1a": "4479d913046756ec",
+          "knee_fnv1a": "ed58a07b6d5dd0fe",
+          "actual_certified_frames": 0,
+          "negative_first_witnesses": [
+            {
+              "control": 0,
+              "frame": 582152,
+              "values": [
+                0.4043696498054475,
+                0.9508768320083618,
+                0.951019287109375,
+                2.304643920082526
+              ]
+            },
+            {
+              "control": 1,
+              "frame": 95983,
+              "values": [
+                1.6,
+                0.9415680170059204,
+                0.9449571967124939,
+                2.304643920082526
+              ]
+            },
+            {
+              "control": 2,
+              "frame": 96020,
+              "values": [
+                1.6,
+                0.9426711797714233,
+                0.9467422366142273,
+                2.304643920082526
+              ]
+            },
+            {
+              "control": 3,
+              "frame": 2304014,
+              "values": [
+                0.056581199169158936,
+                5.173688316345215e-05,
+                0,
+                0.9994850158691406
+              ]
+            }
+          ]
+        }
+      },
+      "comparison": {
+        "033": {
+          "unequal_words": 0,
+          "peak_raw_error": 0.0,
+          "rms_raw_error": 0.0
+        },
+        "045": {
+          "unequal_words": 0,
+          "peak_raw_error": 0.0,
+          "rms_raw_error": 0.0
+        }
+      },
+      "output_sha256": {
+        "033": "70065ac4b0ef67b47df02974f8c1d5f87d65de4e5ca3850aa99b5899a2f974ac",
+        "045": "70065ac4b0ef67b47df02974f8c1d5f87d65de4e5ca3850aa99b5899a2f974ac",
+        "028": "70065ac4b0ef67b47df02974f8c1d5f87d65de4e5ca3850aa99b5899a2f974ac"
+      }
+    }
+  ],
+  "scalar_metrics": {
+    "rates": 5,
+    "numeric_seconds_per_implementation": 600,
+    "frames_per_implementation": 46572000,
+    "false_permits": 0,
+    "lower_bound_violations": 0,
+    "phase_lower_bound_violations": 0,
+    "unequal_words_to033": 0,
+    "unequal_words_to045": 0,
+    "negative_current_knee_false": 4276,
+    "negative_color_only_false": 114252,
+    "negative_no_signal_history_false": 97448,
+    "negative_ordinary_wake_slew_violations": 40,
+    "actual_certified_frames_028": 1718715,
+    "actual_certified_frames_045": 1719476,
+    "input_fingerprints_equal_all": true
+  },
+  "failures": [],
+  "conclusion": "The actual-history slew lower bound is sufficient in this cohort; it does not establish a cheaper implementation. Current Color/instantaneous knee and ordinary smoothing cadence are not safe certificates. Exact causal fallback is retained.",
+  "limitations": [
+    "Actual isolated limiter island, not full plugin/upstream compressor; no quality-over1x result.",
+    "Probe source control cadence is1/37/64 callbacks; it is not the full wrapper host/control/gate clock. Sleep and elapsed wake are explicit prescribed fixtures.",
+    "Observed history maximum slew is used; extrapolating future Color changes is not justified.",
+    "No new generic API or duplicate window: plugin mapping/routing patch only, existing private DSP Lab smoothing/windows reused.",
+    "No CPU timing/speed, listening, hardware, latency promotion, production defaults or pin changes.",
+    "Input/knee FNV1a fingerprints accompany SHA256 source/binary/output hashes; disposable dense outputs removed by shared audio_workspace.",
+    "No eligible fast spans occurred at96/192kHz: the prescribed ceiling-change cadence resets the250ms hold too often. Phase/lower-bound audits still cover those rates, but actual fast-path output preservation is exercised at8/44.1/48kHz only."
+  ],
+  "artifact": "/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/fatstack-mpc/experiments/oversampling-fidelity-round3/agents/028/run.py"
+}

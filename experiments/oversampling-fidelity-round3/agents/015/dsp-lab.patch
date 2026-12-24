@@ -1,0 +1,73 @@
+--- /dev/null
++++ b/src/dsp_lab/frequency_sampling.py
+@@ -0,0 +1,30 @@
++"""Offline frequency-sampling FIR design; optional NumPy/SciPy dependencies."""
++def prewarped_frequency_fir(numtaps, sample_rate, pass_edge, stop_edge, *, exponent=1., grid_points=16385, window_beta=8.):
++    """Return owned Float64 linear-phase unity-DC coefficients.
++
++    Frequencies/sample_rate are Hz; numtaps must be odd >=3. Requires
++    0<pass_edge<stop_edge<sample_rate/2, finite exponent>0, grid_points>=numtaps.
++    Tangent prewarp is evaluated only inside transition. A raised cosine in
++    warped progress defines amplitude; firwin2 samples that target and applies
++    a Kaiser window. No promised ripple/alias bound. Delay=(numtaps-1)/2
++    high-rate frames. Allocates offline; no state/reset, clipping or resampling.
++    Invalid arguments raise ValueError. Requires optional scipy/numpy imports.
++    """
++    import numpy as np
++    from scipy.signal import firwin2
++    if not isinstance(numtaps,int) or numtaps<3 or numtaps%2!=1:
++        raise ValueError('numtaps must be odd and >=3')
++    values=(sample_rate,pass_edge,stop_edge,exponent,window_beta)
++    if not np.isfinite(values).all() or not 0<pass_edge<stop_edge<sample_rate/2 or exponent<=0 or window_beta<0:
++        raise ValueError('invalid frequency, exponent or window bounds')
++    if not isinstance(grid_points,int) or grid_points<numtaps:
++        raise ValueError('grid_points must be integer >= numtaps')
++    f=np.unique(np.r_[np.linspace(0,sample_rate/2,grid_points),pass_edge,stop_edge])
++    gain=np.ones_like(f); gain[f>=stop_edge]=0
++    take=(f>pass_edge)&(f<stop_edge)
++    lo=np.tan(np.pi*pass_edge/sample_rate);hi=np.tan(np.pi*stop_edge/sample_rate)
++    p=(np.tan(np.pi*f[take]/sample_rate)-lo)/(hi-lo)
++    gain[take]=.5*(1+np.cos(np.pi*p**exponent))
++    nfreqs=2**int(np.ceil(np.log2(max(grid_points,numtaps))))+1
++    h=firwin2(numtaps,f,gain,fs=sample_rate,nfreqs=nfreqs,window=('kaiser',window_beta))
++    return h/h.sum()
+--- /dev/null
++++ b/docs/api/frequency_sampling.md
+@@ -0,0 +1,7 @@
++# Private frequency-sampling proposal
++
++`prewarped_frequency_fir(numtaps, sample_rate, pass_edge, stop_edge, *, exponent=1., grid_points=16385, window_beta=8.)` returns owned Float64 FIR coefficients. All frequencies are Hz. Requires odd integer taps >=3, finite ordered positive edges below Nyquist, positive finite exponent, nonnegative finite Kaiser beta and integer grid size at least taps; raises ValueError otherwise. Optional scipy/numpy are loaded on call.
++
++The raised cosine transition uses normalized tangent-warped frequency progress raised to exponent. Kaiser-windowed inverse frequency sampling approximates the target; DC normalization does not establish a ripple or alias bound. Delay is (taps-1)/2 input-rate frames. This is an allocating offline design function with no runtime state, reset, or ownership beyond the returned array. The caller owns coefficient quantization, factor, topology and acceptance.
++
++Example: `h=prewarped_frequency_fir(257,384000.,20000.,28000.)`. Inspect response before using. No production qualification.
+--- a/docs/USAGE.md
++++ b/docs/USAGE.md
+@@ -188,3 +188,5 @@
+ See [diagnostic runtime profiling](RUNTIME_PROFILE.md) for callback/worker CPU,
+ bounded JSON reports and read-only exported-ZIP collection. Diagnostic clocks
+ include overhead and require separate target-device qualification.
++
++Private proposal: see [frequency-sampling API](api/frequency_sampling.md). Offline allocating designer; optional NumPy/SciPy.
+--- a/docs/reference.md
++++ b/docs/reference.md
+@@ -1184,3 +1184,5 @@
+ ```
+ 
+ Return the packaged C++ wrapper source to build with the upstream disassembler.
++
++Private proposal: see [frequency-sampling API](api/frequency_sampling.md). Offline allocating designer; optional NumPy/SciPy.
+--- /dev/null
++++ b/tests/test_frequency_sampling.py
+@@ -0,0 +1,11 @@
++import unittest
++import numpy as np
++from dsp_lab.frequency_sampling import prewarped_frequency_fir as design
++class Contract(unittest.TestCase):
++ def test_symmetry_dc_delay(self):
++  h=design(257,384000,20000,28000)
++  self.assertEqual(h.shape,(257,)); self.assertLess(abs(h.sum()-1),1e-14)
++  self.assertLess(np.max(abs(h-h[::-1])),1e-14)
++ def test_invalid(self):
++  for args in ((2,48000,100,200),(9,48000,200,100),(9,48000,100,24000)):
++   with self.assertRaises(ValueError):design(*args)

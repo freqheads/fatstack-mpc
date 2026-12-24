@@ -1,0 +1,538 @@
+--- a/docs/RUNTIME_DSP.md
++++ b/docs/RUNTIME_DSP.md
+@@ -459,3 +459,7 @@
+ ## Delayed-last block filtering
+ 
+ [`biquadDf1DelayedLastBlock<T>`](CALLBACK_BLOCK_FILTERS.md) retains the explicit direct-form-I arithmetic and caller-owned history while processing a buffer in place. The API guide documents the precision/grouping, independent-lane policy, count/nonaliasing preconditions, reset/ownership, no-allocation behavior and zero added buffering latency.
++
++## Selected experimental Float32 proposals
++
++See [the consolidated API and contracts](api/runtime_f32_selected.md). These remain optional private research, not production defaults.
+--- /dev/null
++++ b/docs/api/runtime_f32_selected.md
+@@ -0,0 +1,80 @@
++# Selected experimental Float32 runtime APIs
++
++This private proposal consolidates one compatible baseline for FirF32,
++PolyphaseFirF32, CmsisFirF32, CubicTanhLut, tanhReducedFloat and the optional
++uniform-region softclip block. It does not select the conflicting zero-tail or
++history-prime extensions from the previous study. No installed consumer pin is
++changed.
++
++## FIR buffers and state
++
++`configure(coefficients, maximum, stride=1)` takes newest-input-first Float
++coefficients, an input-frame capacity and phase-zero decimation stride. It
++allocates/reset state outside processing, throws invalid_argument for empty or
++more than65535 taps, zero capacity, invalid stride or a capacity not divisible
++by stride, and length_error for impossible state extents. Scalar FirF32 uses
++ordered Float multiplication/addition; CMSIS uses its own reduction order and
++requires matching C/header ARM_MATH_NEON settings. Never assume scalar/CMSIS
++word equality. Coefficients stay owned by each instance.
++
++`process(input, output, count) noexcept -> bool` processes the complete input
++history and writes count/stride outputs. It rejects unconfigured or oversized
++counts, nondividing counts and null nonempty buffers. A configured count0 is
++successful with no access. Calls allocate nothing; input/output overlap must
++follow the concrete kernel contract. Polyphase input and output are explicitly
++disjoint; output holds count*factor time-interleaved phase samples. Configure
++coefficient scaling explicitly in the caller. No extra latency beyond the FIR
++phase/group response is introduced. No concurrent calls on an instance.
++
++`reserve(maximum)` may allocate, retains signal history and never shrinks.
++`reset()` clears histories without allocation. `storageBytes()` reports owned
++vector payload capacity, excluding object/allocator/stack overhead.
++`copySignalStateFrom(other) noexcept -> bool` requires identical coefficients,
++capacity, stride and state shape, copies owned signal values without replacing
++ownership or pointers, and allocates nothing. Scalar and CMSIS both provide the
++method. Incompatible scalar/CMSIS copies fail before changing state; unconfigured scalar copies return false. A
++polyphase copy can change earlier phases before a later phase failure: callers
++must ensure identical configurations. Scratch is not signal state.
++
++Example: configure two FirF32 objects with `{.5f,.5f}`,64; process one input
++block, then copySignalStateFrom to establish independent equal histories.
++Selected CMSIS coefficients have four zero guards and state has eight extra
++Float guards; logical taps and output count are unchanged. The optional
++external CMSIS source remains Apache-2.0; no vendor C source is copied here.
++
++## Nonlinear evaluators
++
++`CubicTanhLut<N=512,SaturateFloatPlateau=false>` owns values/slopes, initialized
++outside processing with std::tanh. Dimensionless Float evaluation is stateless,
++nonallocating, zero buffering latency. Explicit true enables the native
++Float plateau shortcut at abs(x)>=10; default false retains the original
++std::tanh fallback. Construction/arithmetic varies by platform. No universal
++approximation bound is claimed.
++
++`tanhReducedFloat(x) noexcept` uses the retained quarter-range rational and two
++double-angle steps, preserving tiny signed inputs and saturating at abs>=10.
++`softClipWithTanh(input,knee,evaluator)` sanitizes input/knee and uses the
++explicit shifted/scaled Float FMA curve. The caller maps physical controls.
++The evaluator must be nonallocating and nonthrowing.
++
++`softClipReducedBlockPolicy<UniformRegions=false>(values,count,knee) noexcept`
++transforms exactly count contiguous samples in place; count0 accesses none.
++Knee is clamped0..1 with nonfinite mapped1; NaN input becomes0 and infinities
++become signedFLTMAX. ARM64 uses explicit SIMD FMA/division; tails and other
++architectures use the scalar primitive. The legacy softClipReducedBlock entry
++calls false. True elides evaluator work only for all-linear or safely
++all-saturated four-lane groups. Saturation guard fma(16,1-knee,knee) is wider
++than the normalized evaluator plateau10. It has no owned state, allocation or
++latency. Skipped math may change exception status flags; trap/status equivalence
++is not claimed. Example: softClipReducedBlockPolicy<true>(buffer,128,.95f).
++
++## Integration and evidence limits
++
++All selected headers resolve through this one private include tree. Standalone
++include builds and concrete contracts accompany this proposal. The generic
++compile_fir/compile_f32 build dispatcher retains compile_f64 compatibility.
++Python package data already includes include/dsp_lab/*.hpp and MANIFEST.in
++includes C++ contracts/API Markdown. Wheel/sdist construction is an actual
++separate check; missing offline build backend remains a blocker if unavailable.
++No full shared suite, published pin, MPC execution, listening or CPU claim follows
++from these contracts.
+--- a/src/dsp_lab/cmsis.py
++++ b/src/dsp_lab/cmsis.py
+@@ -66,3 +66,67 @@
+     write_json(output/'build.json',report)
+     if failure:raise failure
+     return report
++
++F32_SOURCES=tuple(p.replace("f64","f32") for p in F64_SOURCES)
++
++def compile_f32(source, output, *, compiler=('cc',), flags=('-O2', '-ffp-contract=off', '-fno-fast-math'),
++                neon=False, loop_unroll=True, expected_revision=None, timeout=120):
++    """Compile four owned external C sources into a NEW local output directory.
++
++    source is an explicit CMSIS-DSP checkout. No source is fetched or changed.
++    expected_revision optionally requires its exact Git HEAD; selected source,
++    headers and licence hashes are always retained. compiler/flags are argv
++    sequences, never shell text. HOST-style __GNUC_PYTHON__ removes a CMSIS
++    Core dependency. neon is explicit (never inferred from the build machine).
++    C/C++ callers must use the returned defines/includes consistently. This
++    function neither links nor executes code and does not select CPU targets.
++    Failures retain build.json and diagnostics and raise CalledProcessError.
++    """
++    source=Path(source).resolve();output=Path(output).resolve()
++    if isinstance(compiler,str) or isinstance(flags,str) or not compiler:
++        raise ValueError('compiler and flags must be argv sequences')
++    files=[source/p for p in F32_SOURCES]
++    headers=[p for name in ('Include','PrivateInclude','ComputeLibrary/Include') for p in sorted((source/name).rglob('*.h'))]
++    if not all(p.is_file() for p in [*files,source/'LICENSE']) or not headers:
++        raise ValueError('Missing CMSIS-DSP f32 sources, headers or licence')
++    head=(source/'.git/HEAD').read_text().strip()
++    revision=(source/'.git'/head[5:]).read_text().strip() if head.startswith('ref: ') else head
++    if expected_revision and revision!=expected_revision:
++        raise ValueError('CMSIS-DSP HEAD differs from expected immutable revision')
++    watched=[*files,*headers,source/'LICENSE']
++    before={p.relative_to(source).as_posix():sha256(p) for p in watched}
++    output.mkdir(parents=True,exist_ok=False)
++    defines=['-D__GNUC_PYTHON__','-DDISABLEFLOAT16']
++    if neon:defines+=['-DARM_MATH_NEON']
++    if loop_unroll:defines+=['-DARM_MATH_LOOPUNROLL']
++    includes=['-I'+str(source/p) for p in ('Include','PrivateInclude','ComputeLibrary/Include')]
++    report={'cmsis_revision':revision,'source_files_sha256':before,'compiler':list(compiler),'flags':list(flags),
++            'defines':defines,'include_flags':includes,'neon_requested':bool(neon),'loop_unroll':bool(loop_unroll),
++            'scope':'f32 FIR has AArch64 Neon; f32 decimator at this revision uses NEON when explicitly enabled.',
++            'commands':[],'objects':[],'status':'building'}
++    failure=None
++    try:
++        for path in files:
++            obj=output/(path.stem+'.o')
++            cmd=[*compiler,'-std=c11',*flags,*defines,*includes,'-c',str(path),'-o',str(obj)]
++            try:
++                result=subprocess.run(cmd,capture_output=True,text=True,timeout=timeout)
++            except subprocess.TimeoutExpired:
++                report['commands'].append({'argv':cmd,'returncode':None,'timed_out':True,'timeout_seconds':timeout})
++                raise
++            report['commands'].append({'argv':cmd,'returncode':result.returncode,'diagnostics':result.stdout+result.stderr})
++            if result.returncode:raise subprocess.CalledProcessError(result.returncode,cmd,result.stdout,result.stderr)
++            report['objects'].append({'path':str(obj),'sha256':sha256(obj)})
++        if before!={p.relative_to(source).as_posix():sha256(p) for p in watched}:
++            raise RuntimeError('CMSIS-DSP source changed during build')
++        report['status']='PASS'
++    except Exception as exc:
++        failure=exc;report.update(status='FAIL',error=str(exc))
++    write_json(output/'build.json',report)
++    if failure:raise failure
++    return report
++
++
++def compile_fir(source,output,*,sample_type="f64",**kwargs):
++    if sample_type not in ("f32","f64"):raise ValueError("sample_type must be f32/f64")
++    return (compile_f32 if sample_type=="f32" else compile_f64)(source,output,**kwargs)
+--- /dev/null
++++ b/src/dsp_lab/include/dsp_lab/runtime_cmsis_fir_f32.hpp
+@@ -0,0 +1,53 @@
++#pragma once
++// Optional dependency: compile/link CMSIS-DSP's f32 FIR + decimator kernels
++// and initialization functions with the SAME ARM_MATH_NEON definition as here.
++#include "runtime_fir_f32.hpp"
++#include <dsp/filtering_functions.h>
++#include <cstring>
++
++namespace dsp_lab { namespace runtime {
++// Owns coefficient/state storage. API matches FirF32, including phase-0 stride.
++// CMSIS expects reversed coefficients and accumulates in a different order;
++// this backend does NOT promise bitwise equivalence to FirF32.
++class CmsisFirF32 {
++    std::vector<float> reversed_,state_;
++    arm_fir_instance_f32 fir_{};
++    arm_fir_decimate_instance_f32 decimator_{};
++    std::size_t maximum_=0;
++    unsigned stride_=1;
++public:
++    CmsisFirF32()=default;
++    CmsisFirF32(const CmsisFirF32&)=delete;
++    CmsisFirF32& operator=(const CmsisFirF32&)=delete;
++    CmsisFirF32(CmsisFirF32&&)=default;
++    CmsisFirF32& operator=(CmsisFirF32&&)=default;
++    void configure(const std::vector<float>& coeffs,std::size_t maximum,unsigned stride=1) {
++        const auto extent=fir32_detail::stateSize(coeffs.size(),maximum,stride);
++        reversed_.assign(coeffs.rbegin(),coeffs.rend());reversed_.resize(coeffs.size()+4,0.f);state_.assign(extent+8,0.f);
++        maximum_=maximum;stride_=stride;
++        if(stride==1)arm_fir_init_f32(&fir_,uint16_t(coeffs.size()),reversed_.data(),state_.data(),uint32_t(maximum));
++        else if(arm_fir_decimate_init_f32(&decimator_,uint16_t(coeffs.size()),uint8_t(stride),reversed_.data(),state_.data(),uint32_t(maximum))!=ARM_MATH_SUCCESS)
++            throw std::invalid_argument("CMSIS decimator rejected dimensions");
++    }
++    void reserve(std::size_t maximum) {
++        if(maximum<=maximum_)return;
++        const auto extent=fir32_detail::stateSize(reversed_.size(),maximum,stride_);
++        state_.resize(extent+8,0.f);maximum_=maximum;
++        if(stride_==1)fir_.pState=state_.data();else decimator_.pState=state_.data();
++    }
++    bool copySignalStateFrom(const CmsisFirF32& other) noexcept {
++        if(maximum_!=other.maximum_ || stride_!=other.stride_ || reversed_.size()!=other.reversed_.size() || std::memcmp(reversed_.data(),other.reversed_.data(),reversed_.size()*sizeof(float))!=0 || state_.size()!=other.state_.size())return false;
++        std::copy(other.state_.begin(),other.state_.end(),state_.begin());return true;
++    }
++    void reset() noexcept {std::fill(state_.begin(),state_.end(),0.);}
++    std::size_t storageBytes() const noexcept {return (reversed_.capacity()+state_.capacity())*sizeof(float);}
++    bool process(const float* input,float* output,std::size_t count) noexcept {
++        if(reversed_.empty() || count>maximum_ || count%stride_)return false;
++        if(!count)return true;
++        if(!input || !output)return false;
++        if(stride_==1)arm_fir_f32(&fir_,input,output,uint32_t(count));
++        else arm_fir_decimate_f32(&decimator_,input,output,uint32_t(count));
++        return true;
++    }
++};
++}} // namespace dsp_lab::runtime
+--- /dev/null
++++ b/src/dsp_lab/include/dsp_lab/runtime_fir_f32.hpp
+@@ -0,0 +1,131 @@
++#pragma once
++#include <algorithm>
++#include <cstddef>
++#include <cstdint>
++#include <cstring>
++#include <limits>
++#include <stdexcept>
++#include <vector>
++
++namespace dsp_lab { namespace runtime {
++namespace fir32_detail {
++inline std::size_t stateSize(std::size_t taps,std::size_t block,unsigned stride) {
++    if(taps==0 || taps>65535 || block==0 || block>UINT32_MAX || stride==0 || stride>255 || block%stride)
++        throw std::invalid_argument("FIR requires 1..65535 taps, 1..UINT32_MAX block, and a dividing stride 1..255");
++    const auto limit=std::numeric_limits<std::size_t>::max()/sizeof(float);
++    if(taps>limit || block>limit-taps+1)throw std::length_error("FIR state too large");
++    return taps+block-1;
++}
++}
++
++// Configure/reserve/reset outside processing. No allocations in process().
++// Coefficients are newest-input first: y[n]=sum_k b[k]*x[n-k]. A stride M
++// produces y[0],y[M],... and consumes the COMPLETE input block, including tails.
++// Four independent output accumulators retain each output's newest-first sum
++// order. Strict FP flags (including ffp-contract=off) are a caller policy.
++class FirF32 {
++    std::vector<float> coeffs_,state_;
++    std::size_t maximum_=0;
++    unsigned stride_=1;
++public:
++    void configure(const std::vector<float>& coeffs,std::size_t maximum,unsigned stride=1) {
++        const auto extent=fir32_detail::stateSize(coeffs.size(),maximum,stride);
++        coeffs_=coeffs;state_.assign(extent,0.);maximum_=maximum;stride_=stride;
++    }
++    void reserve(std::size_t maximum) {
++        if(maximum<=maximum_)return;
++        const auto extent=fir32_detail::stateSize(coeffs_.size(),maximum,stride_);
++        state_.resize(extent,0.);maximum_=maximum;
++    }
++    bool copySignalStateFrom(const FirF32& other) noexcept {
++        if(coeffs_.empty() || maximum_!=other.maximum_ || stride_!=other.stride_ || coeffs_.size()!=other.coeffs_.size() ||
++           state_.size()!=other.state_.size() || std::memcmp(coeffs_.data(),other.coeffs_.data(),coeffs_.size()*sizeof(float))!=0)return false;
++        std::copy(other.state_.begin(),other.state_.end(),state_.begin());return true;
++    }
++    void reset() noexcept {std::fill(state_.begin(),state_.end(),0.);}
++    std::size_t storageBytes() const noexcept {return (coeffs_.capacity()+state_.capacity())*sizeof(float);}
++    bool process(const float* input,float* output,std::size_t count) noexcept {
++        if(coeffs_.empty() || count>maximum_ || count%stride_)return false;
++        if(!count)return true;
++        if(!input || !output)return false;
++        const auto history=coeffs_.size()-1;
++        std::copy_n(input,count,state_.data()+history);
++        const auto outputs=count/stride_;
++        std::size_t n=0;
++        for(;n+3<outputs;n+=4) {
++            const float* p=state_.data()+history+n*stride_;
++            float a=0,b=0,c=0,d=0;
++            for(std::size_t k=0;k<coeffs_.size();++k) {
++                const auto j=static_cast<std::ptrdiff_t>(k);
++                const float coefficient=coeffs_[k];
++                a+=p[-j]*coefficient;
++                b+=p[std::ptrdiff_t(stride_)-j]*coefficient;
++                c+=p[std::ptrdiff_t(2*stride_)-j]*coefficient;
++                d+=p[std::ptrdiff_t(3*stride_)-j]*coefficient;
++            }
++            output[n]=a;output[n+1]=b;output[n+2]=c;output[n+3]=d;
++        }
++        for(;n<outputs;++n) {
++            const float* p=state_.data()+history+n*stride_;
++            float value=0;
++            for(std::size_t k=0;k<coeffs_.size();++k)value+=p[-static_cast<std::ptrdiff_t>(k)]*coeffs_[k];
++            output[n]=value;
++        }
++        std::memmove(state_.data(),state_.data()+count,history*sizeof(float));
++        return true;
++    }
++};
++
++// Each phase receives b[phase],b[phase+factor],... . Coefficient scaling is
++// explicit and belongs to the caller. Kernel follows FirF32's interface.
++// Output is time-interleaved phase0..phaseM-1. Input/output MUST be disjoint.
++template<class Kernel> class PolyphaseFirF32 {
++    std::vector<Kernel> phases_;
++    std::vector<float> scratch_;
++    std::size_t maximum_=0;
++public:
++    void configure(const std::vector<float>& coefficients,unsigned factor,std::size_t maximum) {
++        if(factor==0 || factor>255 || coefficients.size()<factor || maximum==0 || maximum>UINT32_MAX/factor)
++            throw std::invalid_argument("Invalid polyphase factor/taps/block");
++        fir32_detail::stateSize(coefficients.size(),maximum*factor,factor);
++        std::vector<Kernel> next(factor);
++        for(unsigned phase=0;phase<factor;++phase) {
++            std::vector<float> taps;
++            for(std::size_t k=phase;k<coefficients.size();k+=factor)taps.push_back(coefficients[k]);
++            next[phase].configure(taps,maximum);
++        }
++        phases_=std::move(next);scratch_.assign(maximum,0.);maximum_=maximum;
++    }
++    void reserve(std::size_t maximum) {
++        if(maximum<=maximum_)return;
++        if(phases_.empty() || maximum>UINT32_MAX/phases_.size())throw std::invalid_argument("Invalid polyphase capacity");
++        fir32_detail::stateSize(phases_.size(),maximum*phases_.size(),unsigned(phases_.size()));
++        scratch_.resize(maximum);
++        for(auto& phase:phases_)phase.reserve(maximum);
++        maximum_=maximum;
++    }
++    bool copySignalStateFrom(const PolyphaseFirF32& other) noexcept {
++        if(maximum_!=other.maximum_ || phases_.size()!=other.phases_.size())return false;
++        for(std::size_t i=0;i<phases_.size();++i)if(!phases_[i].copySignalStateFrom(other.phases_[i]))return false;
++        return true;
++    }
++    void reset() noexcept {for(auto& phase:phases_)phase.reset();std::fill(scratch_.begin(),scratch_.end(),0.);}
++    std::size_t storageBytes() const noexcept {
++        std::size_t bytes=scratch_.capacity()*sizeof(float);
++        for(const auto& phase:phases_)bytes+=phase.storageBytes();
++        return bytes;
++    }
++    bool process(const float* input,float* output,std::size_t count) noexcept {
++        if(phases_.empty() || count>maximum_)return false;
++        if(!count)return true;
++        if(!input || !output)return false;
++        const auto a=reinterpret_cast<std::uintptr_t>(input),b=reinterpret_cast<std::uintptr_t>(output);
++        if((a<=b && b-a<count*sizeof(float)) || (b<a && a-b<count*phases_.size()*sizeof(float)))return false;
++        for(std::size_t phase=0;phase<phases_.size();++phase) {
++            if(!phases_[phase].process(input,scratch_.data(),count))return false;
++            for(std::size_t n=0;n<count;++n)output[n*phases_.size()+phase]=scratch_[n];
++        }
++        return true;
++    }
++};
++}} // namespace dsp_lab::runtime
+--- /dev/null
++++ b/src/dsp_lab/include/dsp_lab/runtime_softclip_block.hpp
+@@ -0,0 +1,56 @@
++#pragma once
++#include <dsp_lab/runtime_tanh_reduced.hpp>
++#include <dsp_lab/runtime_tanh_lut.hpp>
++#include <cstddef>
++#include <limits>
++#if defined(__aarch64__)
++#include <arm_neon.h>
++#endif
++namespace dsp_lab::runtime {
++// Private experimental constant-knee block; explicit Float FMA policy.
++template<bool UniformRegions=false> inline void softClipReducedBlockPolicy(float* values,std::size_t count,float knee) noexcept {
++ knee=std::isfinite(knee)?std::clamp(knee,0.f,1.f):1.f;
++ const float span=1.f-knee;
++ std::size_t i=0;
++#if defined(__aarch64__)
++ if(span>0.f){
++  const auto one=vdupq_n_f32(1.f),zero=vdupq_n_f32(0.f),k=vdupq_n_f32(knee),s=vdupq_n_f32(span);
++  float saturationInput=0.f,saturationMagnitude=0.f;
++  if constexpr(UniformRegions){saturationInput=std::fma(16.f,span,knee);saturationMagnitude=std::fma(1.f,span,knee);}
++  for(;i+4<=count;i+=4){
++   auto input=vld1q_f32(values+i);
++   input=vbslq_f32(vceqq_f32(input,input),input,zero);
++   auto abs=vabsq_f32(input);
++   input=vbslq_f32(vcgtq_f32(abs,vdupq_n_f32(std::numeric_limits<float>::max())),
++      vreinterpretq_f32_u32(vorrq_u32(vandq_u32(vreinterpretq_u32_f32(input),vdupq_n_u32(0x80000000u)),vdupq_n_u32(0x7f7fffffu))),input);
++   abs=vabsq_f32(input);
++   if constexpr(UniformRegions){
++    if(vmaxvq_f32(abs)<=knee){vst1q_f32(values+i,input);continue;}
++    if(vminvq_f32(abs)>=saturationInput){
++     auto out=vreinterpretq_f32_u32(vorrq_u32(vandq_u32(vreinterpretq_u32_f32(input),vdupq_n_u32(0x80000000u)),vreinterpretq_u32_f32(vdupq_n_f32(saturationMagnitude))));
++     vst1q_f32(values+i,out);continue;
++    }
++   }
++   auto a=vdivq_f32(vsubq_f32(abs,k),s);
++   // Clamp only evaluator work; retain original eligibility and tiny masks.
++   auto q=vmulq_n_f32(vminq_f32(vmaxq_f32(a,zero),vdupq_n_f32(10.f)),.25f),z=vmulq_f32(q,q);
++   auto n=vfmaq_f32(vdupq_n_f32(135135.f),z,vfmaq_f32(vdupq_n_f32(17325.f),z,vaddq_f32(vdupq_n_f32(378.f),z)));
++   auto d=vfmaq_f32(vdupq_n_f32(135135.f),z,vfmaq_f32(vdupq_n_f32(62370.f),z,vfmaq_f32(vdupq_n_f32(3150.f),vdupq_n_f32(28.f),z)));
++   auto t=vdivq_f32(vmulq_f32(q,n),d);
++   t=vdivq_f32(vaddq_f32(t,t),vfmaq_f32(one,t,t));
++   t=vdivq_f32(vaddq_f32(t,t),vfmaq_f32(one,t,t));
++   t=vbslq_f32(vcltq_f32(a,vdupq_n_f32(0x1p-12f)),a,t);
++   t=vbslq_f32(vcgeq_f32(a,vdupq_n_f32(10.f)),one,t);
++   auto mag=vfmaq_f32(k,t,s);
++   auto out=vreinterpretq_f32_u32(vorrq_u32(vandq_u32(vreinterpretq_u32_f32(input),vdupq_n_u32(0x80000000u)),vreinterpretq_u32_f32(mag)));
++   out=vbslq_f32(vcltq_f32(abs,k),input,out);
++   vst1q_f32(values+i,out);
++  }
++ }
++#endif
++ for(;i<count;++i) values[i]=softClipWithTanh(values[i],knee,tanhReducedFloat);
++}
++inline void softClipReducedBlock(float* values,std::size_t count,float knee) noexcept {
++ softClipReducedBlockPolicy<false>(values,count,knee);
++}
++}
+--- /dev/null
++++ b/src/dsp_lab/include/dsp_lab/runtime_tanh_lut.hpp
+@@ -0,0 +1,29 @@
++#pragma once
++#include <array>
++#include <cmath>
++#include <algorithm>
++#include <dsp_lab/runtime_dynamics.hpp>
++namespace dsp_lab::runtime {
++// Hermite interpolation of tanh on [0,10]; odd extension. No allocation.
++// Construct outside processing; nonfinite and outside-domain inputs use std::tanh.
++template<unsigned N=512,bool SaturateFloatPlateau=false> class CubicTanhLut {
++    static_assert(N>0); std::array<float,N+1> value{},slope{};
++public:
++    CubicTanhLut() noexcept { for(unsigned i=0;i<=N;++i){double t=std::tanh(double(i)*10./N);value[i]=float(t);slope[i]=float((1.-t*t)*10./N);} }
++    float operator()(float input) const noexcept {
++        float x=std::abs(input);if constexpr(SaturateFloatPlateau){if(x>=10.f)return std::copysign(1.f,input);}
++        if(!(x<10.f))return std::tanh(input);
++        float pos=x*(float(N)/10.f);unsigned i=std::min(unsigned(pos),N-1);float t=pos-float(i);
++        float a=value[i], b=value[i+1],c=slope[i],d=slope[i+1];
++        float y=((2.f*a-2.f*b+c+d)*t+(-3.f*a+3.f*b-2.f*c-d))*t*t+c*t+a;
++        return std::copysign(y,input);
++    }
++};
++template<class Tanh> inline float softClipWithTanh(float input,float knee,const Tanh& tanh) noexcept {
++    input=finiteSaturate(input);knee=std::isfinite(knee)?std::clamp(knee,0.f,1.f):1.f;
++    if(std::abs(input)<knee)return input;float span=1.f-knee;
++    if(!(span>0.f))return std::clamp(input,-1.f,1.f);
++    float above=(std::abs(input)-knee)/span;
++    return std::copysign(std::fma(tanh(above),span,knee),input);
++}
++}
+--- /dev/null
++++ b/src/dsp_lab/include/dsp_lab/runtime_tanh_reduced.hpp
+@@ -0,0 +1,18 @@
++#pragma once
++#include <cmath>
++namespace dsp_lab::runtime {
++// Dimensionless signed input; caller retains the sound-specific knee mapping.
++inline float tanhReducedFloat(float x) noexcept {
++ if (std::isnan(x)) return x;
++ const float a=std::abs(x);
++ if (a<0x1p-12f) return x; // preserve tiny/subnormal signed words
++ if (a>=10.f) return std::copysign(1.f,x);
++ const float q=a*.25f,z=q*q;
++ const float numerator=std::fma(z,std::fma(z,378.f+z,17325.f),135135.f);
++ const float denominator=std::fma(z,std::fma(z,std::fma(28.f,z,3150.f),62370.f),135135.f);
++ float t=q*numerator/denominator;
++ t=(2.f*t)/std::fma(t,t,1.f);
++ t=(2.f*t)/std::fma(t,t,1.f);
++ return std::copysign(t,x);
++}
++}
+--- /dev/null
++++ b/tests/cpp/block.cpp
+@@ -0,0 +1,10 @@
++#include <dsp_lab/runtime_softclip_block.hpp>
++#include <cassert>
++#include <cstring>
++#include <cstdio>
++#include <vector>
++unsigned bits(float x){unsigned b;std::memcpy(&b,&x,4);return b;}
++int main(){unsigned rng=43,checks=0,neq=0;float maxe=0;for(float knee:{0.f,.7f,.9f,1.f,-1.f,2.f,std::numeric_limits<float>::infinity(),std::numeric_limits<float>::quiet_NaN()})for(int count:{0,1,2,3,4,5,7,16,511,512}){
++std::vector<float>x(count+2,123.f),r(count);for(int i=0;i<count;++i){rng=rng*1664525u+1013904223u;std::memcpy(&x[i+1],&rng,4);r[i]=dsp_lab::runtime::softClipWithTanh(x[i+1],knee,dsp_lab::runtime::tanhReducedFloat);}dsp_lab::runtime::softClipReducedBlock(x.data()+1,count,knee);assert(x[0]==123.f&&x.back()==123.f);for(int i=0;i<count;++i){assert(std::isfinite(x[i+1]));neq+=bits(x[i+1])!=bits(r[i]);maxe=std::max(maxe,std::abs(x[i+1]-r[i]));++checks;}}
++for(float knee:{0.f,.7f,.9f,1.f}){float x[]={0.f,-0.f,0x1p-149f,-0x1p-149f,0x1p-126f,-0x1p-126f,INFINITY,-INFINITY,NAN,1.f,-1.f};float r[11];for(int i=0;i<11;++i)r[i]=dsp_lab::runtime::softClipWithTanh(x[i],knee,dsp_lab::runtime::tanhReducedFloat);dsp_lab::runtime::softClipReducedBlock(x,11,knee);for(int i=0;i<11;++i){assert(bits(x[i])==bits(r[i]));++checks;}}
++printf("%u %u %.12g\n",checks,neq,maxe);assert(maxe==0);}
+--- /dev/null
++++ b/tests/cpp/cmsis_f32.cpp
+@@ -0,0 +1,4 @@
++#include <dsp_lab/runtime_cmsis_fir_f32.hpp>
++#include <cassert>
++#include <cmath>
++int main(){using namespace dsp_lab::runtime;for(unsigned stride:{1,2,4,8})for(int taps:{1,2,3,4,5,33,65,257}){std::vector<float> c(taps);for(int k=0;k<taps;++k)c[k]=float((k%7)-3)*.01f;CmsisFirF32 a;FirF32 b;a.configure(c,512,stride);b.configure(c,512,stride);float x[512],y[512],z[512];for(int block:{int(stride),8,24,64,512,8}){for(int i=0;i<block;++i)x[i]=float((i%13)-6)*.1f;assert(a.process(x,y,block));assert(b.process(x,z,block));for(int i=0;i<block/int(stride);++i)assert(std::abs(y[i]-z[i])<1e-5f);}a.reserve(1024);a.reset();b.reset();for(int i=0;i<512;++i)x[i]=0;assert(a.process(x,y,512));for(int i=0;i<512/int(stride);++i)assert(y[i]==0);assert(!a.process(x,y,1025));} }--- /dev/null
++++ b/tests/cpp/grid.cpp
+@@ -0,0 +1,5 @@
++#include <dsp_lab/runtime_softclip_block.hpp>
++#include <cstdio>
++#include <cassert>
++#include <cstring>
++int main(){float maxe=0;unsigned neq=0,checks=0;float x[1000],r[1000],ideal[1000];for(float k:{0.f,.1f,.7f,.9f,.999f})for(int j=0;j<2000;++j){for(int i=0;i<1000;++i){x[i]=4.f*float(j*1000+i)/1999999.f-2.f;r[i]=dsp_lab::runtime::softClipWithTanh(x[i],k,dsp_lab::runtime::tanhReducedFloat);ideal[i]=dsp_lab::runtime::softClip(x[i],k);}dsp_lab::runtime::softClipReducedBlock(x,1000,k);for(int i=0;i<1000;++i){neq+=std::memcmp(x+i,r+i,4)!=0;maxe=std::max(maxe,std::abs(x[i]-ideal[i]));++checks;}}printf("%u %u %.12g\n",checks,neq,maxe);assert(neq==0);}
+--- /dev/null
++++ b/tests/cpp/scalar_state_copy.cpp
+@@ -0,0 +1,5 @@
++#include <dsp_lab/runtime_fir_f32.hpp>
++#include <cassert>
++#include <cstring>
++#include <cstdio>
++int main(){unsigned n=0;dsp_lab::runtime::FirF32 empty;assert(!empty.copySignalStateFrom(empty));for(unsigned stride:{1u,2u,4u,8u}){dsp_lab::runtime::FirF32 a,b,c;a.configure({.25f,.5f,.25f},64,stride);b.configure({.25f,.5f,.25f},64,stride);c.configure({1.f},64,stride);float x[64],y[64],z[64];for(int i=0;i<64;++i)x[i]=(i%7-3)*.125f;a.process(x,y,64);assert(b.copySignalStateFrom(a));assert(!b.copySignalStateFrom(c));for(int i=0;i<64;++i)x[i]=(i%11-5)*.1f;assert(a.process(x,y,64));assert(b.process(x,z,64));assert(std::memcmp(y,z,64/stride*4)==0);++n;}dsp_lab::runtime::PolyphaseFirF32<dsp_lab::runtime::FirF32>a,b;a.configure({.1f,.2f,.3f,.4f,.5f},2,64);b.configure({.1f,.2f,.3f,.4f,.5f},2,64);float x[64]={},y[128],z[128];a.process(x,y,64);assert(b.copySignalStateFrom(a));x[3]=1;a.process(x,y,64);b.process(x,z,64);assert(std::memcmp(y,z,512)==0);printf("%u scalar plus1polyphase state-copy contracts passed\n",n);}
+--- /dev/null
++++ b/tests/cpp/state_copy.cpp
+@@ -0,0 +1,10 @@
++#include <dsp_lab/runtime_cmsis_fir_f32.hpp>
++#include <cassert>
++#include <cstring>
++#include <cstdlib>
++#include <new>
++#include <cstdio>
++static unsigned allocations=0;void* operator new(std::size_t n){++allocations;if(auto p=std::malloc(n))return p;throw std::bad_alloc();}void operator delete(void*p) noexcept{std::free(p);}void operator delete(void*p,std::size_t) noexcept{std::free(p);}
++int main(){unsigned tests=0;for(unsigned stride:{1u,2u,4u,8u})for(int nt:{1,3,33,65,257}){
++std::vector<float>c(nt);for(int i=0;i<nt;++i)c[i]=float(i+1)/float(nt*nt);dsp_lab::runtime::CmsisFirF32 a,b,d;a.configure(c,512,stride);b.configure(c,512,stride);d.configure(c,512,stride);float x[512],y[512],z[512],w[512];for(int i=0;i<512;++i)x[i]=float(i%31-15)/16;a.process(x,y,512);d.process(x,w,512);unsigned before=allocations;assert(b.copySignalStateFrom(a));assert(allocations==before);for(int i=0;i<512;++i)x[i]=float(i%7-3)/4;b.process(x,z,512);d.process(x,w,512);assert(std::memcmp(z,w,(512/stride)*4)==0);a.reset();b.process(x,z,512);d.process(x,w,512);assert(std::memcmp(z,w,(512/stride)*4)==0);dsp_lab::runtime::CmsisFirF32 wrong;wrong.configure({1.f},16);assert(!b.copySignalStateFrom(wrong));++tests;}
++for(unsigned f:{2u,4u,8u}){std::vector<float>c(32*f+1,.001f);dsp_lab::runtime::PolyphaseFirF32<dsp_lab::runtime::CmsisFirF32>a,b;a.configure(c,f,64);b.configure(c,f,64);float x[64],y[512],z[512];for(int i=0;i<64;++i)x[i]=float(i%5)*.1f;a.process(x,y,64);unsigned before=allocations;assert(b.copySignalStateFrom(a));assert(allocations==before);a.process(x,y,64);b.process(x,z,64);assert(std::memcmp(y,z,64*f*4)==0);++tests;}printf("%u contracts; state copies allocation-free, ownership independent\n",tests);}
+--- /dev/null
++++ b/tests/cpp/tanh_lut.cpp
+@@ -0,0 +1,5 @@
++#include <dsp_lab/runtime_tanh_lut.hpp>
++#include <cstdio>
++#include <cassert>
++#include <limits>
++int main(){dsp_lab::runtime::CubicTanhLut<> t;double primitive=0,clip=0;unsigned long long nonexact=0;for(int i=-1000000;i<=1000000;++i){float x=float(i)*.00002f;primitive=std::max(primitive,double(std::abs(t(x)-std::tanh(x))));for(float k:{0.f,.1f,.9f,.999f,1.f}){float a=dsp_lab::runtime::softClip(x,k),b=dsp_lab::runtime::softClipWithTanh(x,k,t);clip=std::max(clip,double(std::abs(a-b)));if(a!=b)++nonexact;assert(std::isfinite(b));}}for(float x:{0.f,-0.f,std::numeric_limits<float>::infinity(),-std::numeric_limits<float>::infinity(),std::numeric_limits<float>::quiet_NaN()}){float a=dsp_lab::runtime::softClip(x,.9f),b=dsp_lab::runtime::softClipWithTanh(x,.9f,t);assert(a==b);}printf("{\"primitive_max_abs_error\":%.17g,\"softclip_max_abs_error\":%.17g,\"softclip_nonexact\":%llu}\n",primitive,clip,nonexact);}
+--- /dev/null
++++ b/tests/cpp/uniform_softclip.cpp
+@@ -0,0 +1,14 @@
++#include <dsp_lab/runtime_softclip_block.hpp>
++#include <cassert>
++#include <cstring>
++#include <cstdio>
++#include <vector>
++#include <limits>
++float fromBits(unsigned x){float f;std::memcpy(&f,&x,4);return f;}
++int main(){unsigned rng=27001;unsigned long long words=0,records=0,thresholds=0;
++for(float knee:{-.1f,0.f,.1f,.5f,.9f,.95f,.999f,std::nextafter(1.f,0.f),1.f,2.f,std::numeric_limits<float>::infinity(),std::numeric_limits<float>::quiet_NaN()})
++for(unsigned count:{0u,1u,2u,3u,4u,5u,7u,8u,17u,31u,64u,127u,128u,511u,512u})for(int mode=0;mode<7;++mode){std::vector<float>a(count+2,1234.5f),b=a;
++ for(unsigned i=0;i<count;++i){rng=rng*1664525u+1013904223u;float x=fromBits(rng);if(mode==0)x=0;if(mode==1)x=-0.f;if(mode==2)x=(i%2?-1:1)*100.f;if(mode==3)x=(i%2?-1:1)*.001f;if(mode==4)x=(int(rng%6001)-3000)*.001f;if(mode==5)x=(i%2?-1:1)*std::numeric_limits<float>::infinity();a[i+1]=b[i+1]=x;}
++ dsp_lab::runtime::softClipReducedBlock(a.data()+1,count,knee);dsp_lab::runtime::softClipReducedBlockPolicy<true>(b.data()+1,count,knee);assert(std::memcmp(a.data(),b.data(),a.size()*4)==0);words+=a.size();++records;}
++for(unsigned bits=0x3f666666u;bits<=0x3f800000u;++bits){float knee=fromBits(bits),span=1.f-knee,t=std::fma(16.f,span,knee);for(float x:{std::nextafter(t,0.f),t}){float a[4]={x,x,-x,-x},b[4];std::memcpy(b,a,16);dsp_lab::runtime::softClipReducedBlock(a,4,knee);dsp_lab::runtime::softClipReducedBlockPolicy<true>(b,4,knee);assert(std::memcmp(a,b,16)==0);words+=4;++thresholds;}}
++std::printf("{\"records\":%llu,\"threshold_groups\":%llu,\"exact_float_words\":%llu}\n",records,thresholds,words);}

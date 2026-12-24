@@ -1,0 +1,76 @@
+--- /dev/null
++++ b/src/dsp_lab/include/dsp_lab/runtime_sparse_event_decimator.hpp
+@@ -0,0 +1,30 @@
++#pragma once
++#include <vector>
++#include <algorithm>
++#include <cstdint>
++#include <stdexcept>
++namespace dsp_lab { namespace runtime {
++// Event scatter: an exactly zero input performs no coefficient MACs.
++class SparseEventDecimator {
++ std::vector<float> b_,pending_; unsigned f_=1; std::uint64_t t_=0,macs_=0,events_=0;
++public:
++ void configure(const std::vector<float>& b,unsigned factor) {
++  if(b.empty()||!factor)throw std::invalid_argument("empty FIR or zero factor");
++  b_=b;f_=factor;pending_.assign((b.size()+factor-1)/factor+1,0);reset();
++ }
++ bool copySignalStateFrom(const SparseEventDecimator& o){if(b_.empty()||f_!=o.f_||b_!=o.b_||pending_.size()!=o.pending_.size())return false;std::copy(o.pending_.begin(),o.pending_.end(),pending_.begin());t_=o.t_;return true;}
++ void reset(){std::fill(pending_.begin(),pending_.end(),0);t_=macs_=events_=0;}
++ // No allocations. Caller supplies finite, bounded residuals. No implicit threshold.
++ bool push(float residual,float& output){
++  if(residual!=0){++events_;unsigned phase=unsigned((f_-t_%f_)%f_);
++   for(std::size_t k=phase;k<b_.size();k+=f_){
++    pending_[((t_+k)/f_)%pending_.size()]+=residual*b_[k];++macs_;
++   }
++  }
++  bool emits=t_%f_==0;
++  if(emits){auto j=(t_/f_)%pending_.size();output=pending_[j];pending_[j]=0;}
++  ++t_;return emits;
++ }
++ std::uint64_t macs()const{return macs_;} std::uint64_t events()const{return events_;}
++};
++}}
+--- /dev/null
++++ b/src/dsp_lab/include/dsp_lab/runtime_bounded_sparse_composition.hpp
+@@ -0,0 +1,26 @@
++#pragma once
++#include "runtime_sparse_event_decimator.hpp"
++#include <cmath>
++namespace dsp_lab { namespace runtime {
++class BoundedSparseComposition {
++ std::vector<float>d_,g_,base_,history_;SparseEventDecimator events_;unsigned f_=1,uSupport_=1,drain_=0,dHorizon_=0;
++ static void push(std::vector<float>&v,float x){for(size_t j=v.size()-1;j;--j)v[j]=v[j-1];v[0]=x;}
++ static float dot(const std::vector<float>&a,const std::vector<float>&b){float y=0;for(size_t j=0;j<a.size();++j)y+=a[j]*b[j];return y;}
++public:
++ uint64_t baseMAC=0,directMAC=0,fallback=0,frames=0,admittedFallback=0,omitted=0,drainFrames=0;
++ void configure(const std::vector<float>&d,const std::vector<float>&g,unsigned f,unsigned interpolationSupport){if(d.empty()||g.empty()||!f||!interpolationSupport||interpolationSupport>g.size())throw std::invalid_argument("dimensions");d_=d;g_=g;f_=f;uSupport_=interpolationSupport;dHorizon_=unsigned((d.size()+f-1)/f);base_.resize(g.size());history_.resize(d.size());events_.configure(d,f);reset();}
++ bool copySignalStateFrom(const BoundedSparseComposition& o){if(d_.empty()||f_!=o.f_||uSupport_!=o.uSupport_||d_!=o.d_||g_!=o.g_)return false;if(!events_.copySignalStateFrom(o.events_))return false;std::copy(o.base_.begin(),o.base_.end(),base_.begin());std::copy(o.history_.begin(),o.history_.end(),history_.begin());drain_=o.drain_;return true;}
++ void reset(){std::fill(base_.begin(),base_.end(),0);std::fill(history_.begin(),history_.end(),0);events_.reset();baseMAC=directMAC=fallback=frames=admittedFallback=omitted=drainFrames=drain_=0;}
++ float process(float x,const float*up,const float*clipped,float maximum){
++  push(base_,x);bool baseSafe=f_!=2,uSafe=true;for(size_t j=0;j<base_.size();++j){bool ok=std::isfinite(base_[j])&&std::abs(base_[j])<=maximum;baseSafe=baseSafe&&ok;if(j<uSupport_)uSafe=uSafe&&ok;}
++  // The residual queue must never receive nonfinite/unsafe input. Missing events
++  // force direct output until their entire high-rate D support has expired.
++  bool admit=uSafe;for(unsigned p=0;p<f_;++p)admit=admit&&std::isfinite(up[p])&&std::isfinite(clipped[p])&&std::isfinite(clipped[p]-up[p]);
++  if(!admit)drain_=dHorizon_;else if(drain_)--drain_;
++  bool safe=baseSafe&&drain_==0;if(drain_)++drainFrames;
++  float linear=0;if(safe){linear=dot(base_,g_);baseMAC+=g_.size();}else ++fallback;
++  float y=0;for(unsigned p=0;p<f_;++p){push(history_,clipped[p]);float correction=0;float residual=admit?clipped[p]-up[p]:0;if(!admit)++omitted;else if(!safe&&residual!=0)++admittedFallback;bool emit=events_.push(residual,correction);if(emit){if(safe)y=linear+correction;else {y=dot(history_,d_);directMAC+=d_.size();}}}++frames;return y;
++ }
++ uint64_t eventMAC()const{return events_.macs();}uint64_t eventCount()const{return events_.events();}
++};
++}}
+--- /dev/null
++++ b/docs/worker044-sparse-composition.md
+@@ -0,0 +1,11 @@
++# Worker 044 private integration
++
++This is an actual Fatstack Path/SDK integration, not a limiter capture wrapper. It keeps the parent core, clocks, delayed gain/knee interpolation, routing, legacy state and 32-frame routing design. Every nonlinear path performs actual CMSIS interpolation and Hermite clipping. Factor 2 keeps CMSIS direct decimation. Factors 4/8 execute 043's G65 plus sparse residual decimator with bound 8, current/history guard, U33 admission and D33 omission drain. Warm-up uses the parent's last 64 base frames.
++
++The private DSP Lab proposal owns configured vectors. Configure allocates and resets; process and compatible copySignalStateFrom allocate nothing. Copy checks factor and coefficient equality and copies history, phase, pending corrections and drain, excluding counters. Empty/incompatible copies return false. There is no cross-factor transfer, implicit thread safety or floating-point trap equivalence. Arithmetic remains Float32 under the original production flags. The original 043 stage discrepancy of 4.112720489501953e-06 remains nonexact and is not an engineering tolerance endorsement.
++
++Mono sharing copies complete sparse signal state after the left render; divergence resumes the copied right state. Lifetime physicalWork counters include warm renders and survive Path reset: up samples, clip samples, direct-D samples, copied output samples, then sparse G MACs, direct MACs, fallback frames, frames, admitted fallback events, omitted high-rate samples, drain frames, event MACs and events. These are work receipts, not CPU estimates. Fused linear-path FIR work and parent core/detector/control work remain outside these new counters. The SDK receipt exercises quiet inputs, so zero sparse events is expected and does not qualify event accounting under clipping.
++
++The full SDK fixture passes legacy chunk dispatch, 12,288 released words exactly, 770 ceiling checks and mono sharing. Sixteen full original stereo records at 48 kHz / callback128 with automation pass both unchanged parent and own-fixed engineering screens. Eight factor4/8 rows fail exact words; these failures are recorded separately. No fitting, trimming or normalization was applied. Default, fixed and adaptive libraries build. No independent default binary equality, comprehensive live divergence/reset/Output/AG stress, allocation instrumentation, independent quality-over1x, performance, hardware or listening acceptance is claimed.
++
++The first build attempt failed because 043's shared tree contains only proposal headers; the corrected recipe composes the existing vector-Hermite shared tree then overlays 043, into one private include root. No sibling include fallback remains. The initial failure is retained in result.json. The source patch and full generic header patch are retained for review. Run with the campaign Python; all outputs stay in the worker directory and /private/tmp/fatstack-r3-044.

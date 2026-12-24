@@ -1,0 +1,8 @@
+{
+  "worker_id":"007", "status":"frozen_before_design", "mechanism":"65-tap symmetric additive frequency-domain FIR correction replacing only fused linear coefficients; nonlinear up/clip/down unchanged",
+  "target":{"delay_frames":32,"passband_cycles_per_frame":[0,0.4166666666666667],"passband_ripple_db":0.1,"phase_error_radians":0.00001,"transition":"cosine amplitude from unity at 0.4166666666666667 to zero at Nyquist","stopband":"No nonempty base-rate stopband exists beyond Nyquist; this linear-only FIR does not improve nonlinear alias rejection","dc":1,"coefficient_l1_bound":3,"peak_frequency_gain_bound":1.05,"route_mismatch_peak_bound":0.0001},
+  "recipe":"Weighted symmetric cosine least-squares correction of existing factor2/4/8 fused Float32 coefficients; ridge values1e-6,1e-3,0.1; select least passband maximum error satisfying gain/L1 bounds; retain failures. Quantize final taps Float32. No extra latency.",
+  "falsification":"Full finite signed impulses, stereo diagnostic tones and quiet-to-hot transition including startup/tails. Compare candidate adaptive to unchanged matched fixed8 and adaptive; standalone same-input corrected-linear versus unchanged nonlinear low-level route. No fitted delay/gain/trim.",
+  "budget":"One bounded design/build/probe pass, approximately2–5minutes; no CPU clocks or performance claim",
+  "limits":["Fidelity-over1x requires independent nonlinear/whole-chain reference; flat linear response alone is insufficient.","Switch mismatch is a required gate even though reference target intentionally changes."]
+}

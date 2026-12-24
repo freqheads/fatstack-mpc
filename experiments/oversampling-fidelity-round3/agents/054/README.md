@@ -1,0 +1,13 @@
+# Worker 054: combined SDK ceiling and Color automation
+
+The actual BALANCED `AEffect::setParameter` and `processReplacing` paths were exercised, including the real wrapper/common core, stereo output and sample-rate dispatch. This is not a repetition of worker 053's isolated scalar Path test. Production, SDK, shared DSP Lab checkout and dependency pins were unchanged.
+
+The frozen probe has 25 frame-exact cap/Color events, including adjacent increases/decreases, all four cap selections, startup, asymmetric dense bursts or sparse transients, then complete silence/tails. Twenty complete 8192-frame stereo records cover 44.1/48 kHz and partitions 1/37/128/511 plus a varying 511/1/37/128/3/64/17 sequence. Callbacks split exactly at control events. No samples were trimmed, normalized or aligned to fit. Each raw file holds input stereo followed by output stereo.
+
+All route checks and selected-factor work-counter checks passed. These counters do not include every warming/replay path, so this is not complete instrumentation of a factor-work ceiling. Source inspection finds `warm(target)` renders only a nonzero target below 4; hard cap changes first assign the new ceiling and warm that selected target, replacing mode/previous and clearing the fade. Safety upshifts warm the ceiling. This source evidence supplements, but does not upgrade, the runtime counter coverage.
+
+48 kHz: all eight non-scalar comparisons are word-exact against the actual wrapper's one-frame reference. 44.1 kHz: all eight non-scalar comparisons fail the prospective exact-partition gate. Dense bursts first differ at frame 31 and reach absolute residual 2.091169834136963 with 16307 unequal float words. Sparse transients first differ at frame 4 and reach 0.0004757717251777649 with nine unequal words. Every original complete raw record and callback trace is retained locally and hashed in result.json. No tolerance was relaxed.
+
+The common core has existing callback-local floor and internal chunk control/sleep/absorption policies. This experiment does not isolate which mechanism causes the 44.1 kHz failures, and does not claim they are introduced by the adaptive wrapper. Its one-frame reference is a partition-invariance oracle only, not an independent fidelity/alias oracle. The original BALANCED legacy-chunk/17-ID suite is provenance, not a newly repeated test here; the actual wrapper still reports 17 parameters. There are no CPU, hearing, hardware, phase/group-delay or production-readiness claims.
+
+Run with `/private/tmp/fatstack-1.3-release-venv/bin/python experiments/oversampling-fidelity-round3/agents/054/run.py`. This correctness stress took no timing measurements. Disposable records and compiled probe are in `/private/tmp/fatstack-r3-054`.

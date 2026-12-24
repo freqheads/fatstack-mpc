@@ -1,0 +1,1 @@
+Worker010: asymmetric constrained pair design is falsified by retained complete-record quality gates. See PLAN.json for frozen objective, result.json for all36 cases and failures, run.py for reproduction, and dsp-lab.patch for private generic API/contracts. Dense records and coefficient vectors remain in /private/tmp/fatstack-r3-010. No CPU timing or production/device changes.

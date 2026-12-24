@@ -1,0 +1,167 @@
+{
+  "worker_id": "039",
+  "question": "Actual 512-cell postclip bound and explicit bounded-current/history certificate API",
+  "kind": "private DSP Lab proposal and contract tests",
+  "status": "completed",
+  "method": "Actual coefficient L1 with Float Horner enclosure; checked default plus explicit current precondition and internally maintained history certificate. Constant Hermite caller only; dynamic knee remains checked.",
+  "commands": [
+    [
+      "clang++",
+      "-std=c++17",
+      "-O2",
+      "-ffp-contract=off",
+      "-fno-fast-math",
+      "-isystem",
+      "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1",
+      "-I/private/tmp/fatstack-r3-039/dsp-lab/src/dsp_lab/include",
+      "/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/fatstack-mpc/experiments/oversampling-fidelity-round3/agents/039/probe.cpp",
+      "-o",
+      "/private/tmp/fatstack-r3-039/probe"
+    ],
+    [
+      "/private/tmp/fatstack-r3-039/probe"
+    ],
+    [
+      "clang++",
+      "-std=c++17",
+      "-O2",
+      "-ffp-contract=off",
+      "-fno-fast-math",
+      "-isystem",
+      "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1",
+      "-I/private/tmp/fatstack-r3-039/dsp-lab/src/dsp_lab/include",
+      "-fsanitize=address,undefined",
+      "/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/fatstack-mpc/experiments/oversampling-fidelity-round3/agents/039/probe.cpp",
+      "-o",
+      "/private/tmp/fatstack-r3-039/san"
+    ],
+    [
+      "/private/tmp/fatstack-r3-039/san"
+    ],
+    [
+      "clang++",
+      "-I/private/tmp/fatstack-r3-039/dsp-lab/src/dsp_lab/include",
+      "-DFATSTACK_ISLAND_AUTO=1",
+      "-DFATSTACK_LIMITER_ISLAND=1",
+      "-std=c++17",
+      "-O2",
+      "-ffp-contract=off",
+      "-fno-fast-math",
+      "-isystem",
+      "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1",
+      "-I/Users/cnolet/Documents/New project 2/FATSTACK-build/mpc-plugin-builder-sdk/framework",
+      "-DFATSTACK_FIR_BACKEND=2",
+      "-D__GNUC_PYTHON__",
+      "-DDISABLEFLOAT16",
+      "-DARM_MATH_NEON",
+      "-DARM_MATH_LOOPUNROLL",
+      "-I/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/CMSIS-DSP/Include",
+      "-I/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/CMSIS-DSP/PrivateInclude",
+      "-I/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/CMSIS-DSP/ComputeLibrary/Include",
+      "/private/tmp/fatstack-r3-039/src/Fatstack.cpp",
+      "/private/tmp/fatstack-1.3.0/Fatstack/cmsis-objects/native/arm_fir_f64.o",
+      "/private/tmp/fatstack-1.3.0/Fatstack/cmsis-objects/native/arm_fir_init_f64.o",
+      "/private/tmp/fatstack-1.3.0/Fatstack/cmsis-objects/native/arm_fir_decimate_f64.o",
+      "/private/tmp/fatstack-1.3.0/Fatstack/cmsis-objects/native/arm_fir_decimate_init_f64.o",
+      "-shared",
+      "-dynamiclib",
+      "/private/tmp/fatstack-r2-023/objects/arm_fir_f32.o",
+      "/private/tmp/fatstack-r2-023/objects/arm_fir_init_f32.o",
+      "/private/tmp/fatstack-r2-023/objects/arm_fir_decimate_f32.o",
+      "/private/tmp/fatstack-r2-023/objects/arm_fir_decimate_init_f32.o",
+      "-o",
+      "/private/tmp/fatstack-r3-039/adaptive.dylib"
+    ]
+  ],
+  "scalar_metrics": {
+    "native": {
+      "exact_blocks": 100,
+      "sanitization_samples": 96,
+      "table_horner_bound": 1.0000004126007553,
+      "postclip_bound": 1.0000006510194472,
+      "negative_history_contracts": true
+    },
+    "sanitized": {
+      "exact_blocks": 100,
+      "sanitization_samples": 96,
+      "table_horner_bound": 1.0000004126007553,
+      "postclip_bound": 1.0000006510194472,
+      "negative_history_contracts": true
+    },
+    "wrapper": [
+      {
+        "workload": "quiet_bass",
+        "factor": "2x",
+        "frames": 72013,
+        "input_sha256": "dc4e775bebb8ae029c6e14aa12a1defabc12981ebce596acbac1458733ee246b",
+        "unequal_float_words": 0
+      },
+      {
+        "workload": "quiet_bass",
+        "factor": "4x",
+        "frames": 72013,
+        "input_sha256": "dc4e775bebb8ae029c6e14aa12a1defabc12981ebce596acbac1458733ee246b",
+        "unequal_float_words": 0
+      },
+      {
+        "workload": "quiet_bass",
+        "factor": "8x",
+        "frames": 72013,
+        "input_sha256": "dc4e775bebb8ae029c6e14aa12a1defabc12981ebce596acbac1458733ee246b",
+        "unequal_float_words": 0
+      },
+      {
+        "workload": "busy_transients",
+        "factor": "2x",
+        "frames": 72013,
+        "input_sha256": "5a6c97f8bf9c43af2fdba0e43d5470c7177a6bf7313f68f57588e330c6345c7f",
+        "unequal_float_words": 0
+      },
+      {
+        "workload": "busy_transients",
+        "factor": "4x",
+        "frames": 72013,
+        "input_sha256": "5a6c97f8bf9c43af2fdba0e43d5470c7177a6bf7313f68f57588e330c6345c7f",
+        "unequal_float_words": 0
+      },
+      {
+        "workload": "busy_transients",
+        "factor": "8x",
+        "frames": 72013,
+        "input_sha256": "5a6c97f8bf9c43af2fdba0e43d5470c7177a6bf7313f68f57588e330c6345c7f",
+        "unequal_float_words": 0
+      }
+    ]
+  },
+  "full_failures": [],
+  "hashes": {
+    "/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/fatstack-mpc/experiments/oversampling-fidelity-round3/agents/039/run.py": "3bf7fa6eb0888590af79cec667f1ae86580cb908786e6630c06adb6794e085fa",
+    "/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/fatstack-mpc/experiments/oversampling-fidelity-round3/agents/039/candidate.patch": "9e5cab0d579c55344967b0e157b4cbb5ec40545ae876ea85f3bb223296bc34ab",
+    "/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/fatstack-mpc/experiments/oversampling-fidelity-round3/agents/039/runtime_neon_bounded_symmetric_fir.hpp": "36ba65701e8ab4bae41b730709fcef9a1cee504ba74a03720cdbb7761d8abf20",
+    "/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/fatstack-mpc/experiments/oversampling-fidelity-round3/agents/039/probe.cpp": "977f70684088d78c3ec7c8371db546f1db92391394c18fb9d313a4dbc6062869",
+    "/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/fatstack-mpc/experiments/oversampling-fidelity-round3/agents/039/dsp-lab.patch": "28c90448f75f5b2a19d93679f418f2d37421794af99c90d5fa07f28771131c92",
+    "/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/fatstack-mpc/experiments/oversampling-fidelity-round3/agents/039/README.md": "8e51a1904c51701ab91775758f28b7b4763ea135158808687f72c79ec70240e6",
+    "/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/fatstack-mpc/experiments/oversampling-fidelity-round3/agents/039/prepare.py": "d0c027c5f7d3a9511a4be16de49cdda0ab82705fa5dc25fa133d23048ef197be",
+    "/private/tmp/fatstack-r3-039/dsp-lab/src/dsp_lab/include/dsp_lab/runtime_neon_bounded_symmetric_fir.hpp": "36ba65701e8ab4bae41b730709fcef9a1cee504ba74a03720cdbb7761d8abf20",
+    "/private/tmp/fatstack-r3-039/dsp-lab/src/dsp_lab/include/dsp_lab/runtime_hermite_tanh_block.hpp": "d12ceb55094ed265aa19d860b3fba323285fad7c21489e6804c14512398cd4ee",
+    "/private/tmp/fatstack-r3-039/src/LimiterIsland.h": "b3e196adb48756ef1a25f9cd43a3da1a57c0447d3732be5fad0de79ac9b369df",
+    "/private/tmp/fatstack-r3-039/dsp-lab/src/dsp_lab/include/dsp_lab/runtime_fir_f32.hpp": "9d437f12b5acf54dcaf816cea537a572b6b1f428e3b1991e2c5d5a4f084db087",
+    "/private/tmp/fatstack-r3-039/dsp-lab/src/dsp_lab/include/dsp_lab/runtime_tanh_lut.hpp": "c1515d259326c8b6d03d5af561101c98fd5c538adb4cd09cd6c9cf72826ff565",
+    "/private/tmp/fatstack-r3-038/adaptive.dylib": "323b2f9cfa8bce4dc2b3ede6f522c5e589896e8349c175f0d1ddede7dfd2e74f",
+    "/private/tmp/fatstack-r3-039/probe": "25d1711887e1531a1657cd995d544fa50e9935adcf7fbb665ab835c88e3cf76f",
+    "/private/tmp/fatstack-r3-039/san": "e928024634dde8be773759b4ae158f01bec420cdca9405624b1c6e2fc897893f",
+    "/private/tmp/fatstack-r3-039/adaptive.dylib": "3ee3a51a389361b311864789917d60c51972d794438fd2672d6decb47fdc44b1"
+  },
+  "conclusion": "Bound below 2 validated for actual table; API exact under tested preconditions; no timing or quality claim.",
+  "limitations": [
+    "No CPU timing/hardware/listening",
+    "Bound proof assumes IEEE Float operations and unchanged compiler/nonfinite policy; no fenv trap equivalence",
+    "Wrapper screen limited to two workloads at 48 kHz, callback 37 and three factors",
+    "Trusted current input outside precondition is caller error and is not scanned"
+  ],
+  "artifacts": {
+    "runnable": "/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/fatstack-mpc/experiments/oversampling-fidelity-round3/agents/039/run.py",
+    "stage": "/private/tmp/fatstack-r3-039",
+    "patch": "/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/fatstack-mpc/experiments/oversampling-fidelity-round3/agents/039/dsp-lab.patch"
+  }
+}

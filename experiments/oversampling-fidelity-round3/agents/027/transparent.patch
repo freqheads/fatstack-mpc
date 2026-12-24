@@ -1,0 +1,31 @@
+--- a/LimiterIsland.h
++++ b/LimiterIsland.h
+@@ -90,7 +90,7 @@
+     std::array<std::uint64_t,4> selectedFrames{};
+     void warm(int target) {
+ #ifndef FATSTACK_ISLAND_SHADOW
+-        if(target){auto& path=paths[std::size_t(target-1)];path.reset();
++        if(target && target<4){auto& path=paths[std::size_t(target-1)];path.reset();
+             const auto first=std::max(epochStart,cursor>64?cursor-64:std::uint64_t(0));
+             if(cursor>first){path.render(history,first,int(cursor-first));replayFrames+=cursor-first;}
+         }
+@@ -121,7 +121,7 @@
+ #endif
+     float value(int selected,int channel,int n,std::uint64_t start)const {
+         const auto& delayed=history[(start+std::uint64_t(n)-32)&127];
+-        if(selected==0){
++        if(selected==0 || selected>=4){
+             const double clipped=delayed.active?fatstackDynamics::softClip(float(delayed.input[channel]),delayed.knee):delayed.input[channel];
+             const double post=delayed.post?fatstackDynamics::multiply(float(clipped),fatstackMath::decibels(-.1f)):clipped;
+             return float(post*delayed.gain);
+@@ -167,8 +167,8 @@
+ #ifdef FATSTACK_ISLAND_SHADOW
+         for(auto& path:paths)path.render(history,cursor,count);
+ #else
+-        if(mode)paths[std::size_t(mode-1)].render(history,cursor,count);
+-        if(remaining&&previous&&previous!=mode)paths[std::size_t(previous-1)].render(history,cursor,count);
++        if(mode && mode<4)paths[std::size_t(mode-1)].render(history,cursor,count);
++        if(remaining&&previous&&previous<4&&previous!=mode)paths[std::size_t(previous-1)].render(history,cursor,count);
+ #endif
+         for(int n=0;n<count;++n){const double fade=remaining?1-double(remaining)/fadeFrames:1;
+             for(int c=0;c<2;++c){const float y=value(mode,c,n,cursor);

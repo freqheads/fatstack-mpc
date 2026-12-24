@@ -1,0 +1,47 @@
+--- /dev/null
++++ b/src/dsp_lab/linear_route_bound.py
+@@ -0,0 +1,29 @@
++"""Offline real-arithmetic FIR route bounds; not a runtime Float certificate."""
++import numpy as np
++from scipy.signal import upfirdn
++
++def linear_route_bound(x, up, down, factor, knee):
++    """Return complete-record linearity and delayed-bypass error bounds.
++
++    x is mono, includes all relevant past history and future finite record.
++    up/down are actual interpolation/decimation coefficients, including up gain.
++    Equal odd tap lengths must produce integral base-rate combined delay.
++    knee is a strictly positive scalar lower bound on every high-rate knee.
++    Zero extension, decimation phase zero; fresh reset only. Allocates offline.
++    Bounds use absolute convolution in real arithmetic; callers must separately
++    bound floating point arithmetic before safety-critical/runtime use.
++    """
++    x=np.asarray(x,dtype=float);up=np.asarray(up,dtype=float);down=np.asarray(down,dtype=float)
++    if x.ndim!=1 or up.ndim!=1 or down.ndim!=1 or factor<1 or int(factor)!=factor or knee<=0 or not all(np.isfinite(a).all() for a in (x,up,down)) or not np.isfinite(knee):
++        raise ValueError('invalid finite mono FIR geometry or knee')
++    delay_num=len(up)+len(down)-2
++    if delay_num%(2*factor):raise ValueError('nonintegral combined base delay')
++    delay=delay_num//(2*factor)
++    high_bound=upfirdn(abs(up),abs(x),up=factor)
++    g=np.convolve(up,down)[::factor]
++    residual=g.copy();residual[delay]-=1
++    linear_bound=np.convolve(abs(x),abs(residual))
++    nonlinear_bound=upfirdn(abs(down),np.maximum(high_bound-knee,0),down=factor)
++    n=max(len(linear_bound),len(nonlinear_bound))
++    total=np.pad(linear_bound,(0,n-len(linear_bound)))+np.pad(nonlinear_bound,(0,n-len(nonlinear_bound)))
++    return {'high_bound':high_bound,'linear_bound':linear_bound,'nonlinear_bound':nonlinear_bound,'total_bound':total,'linear_proven_real':bool(np.max(high_bound)<=knee),'delay':delay}
+--- /dev/null
++++ b/docs/LINEAR_ROUTE_BOUND_026.md
+@@ -0,0 +1,12 @@
++# Offline FIR route certificate proposal
++Explicit coefficients, reset input history, factor and minimum high-rate knee.
++Absolute interpolation convolution bounds all intersample excursions. The
++shifted tanh clip differs from identity by at most max(abs(x)-knee,0). Absolute
++decimation convolution propagates that residual. The separate abs(g-delta)
++convolution accounts for removing both filters, including startup and tails.
++Triangle inequality gives total bound. No band-limit or quiet-current-block
++assumption is required. Prior history must be included.
++This allocates and performs full convolutions: no economy claim. Float64
++evaluation checks the real-arithmetic argument; rigorous Float/FMA rounding,
++nonfinite runtime policy, dynamic gains/knees, state handover and stable delay
++remain caller obligations. Not a production switching certificate.

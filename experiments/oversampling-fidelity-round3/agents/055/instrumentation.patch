@@ -1,0 +1,80 @@
+--- dsp-lab/src/dsp_lab/include/dsp_lab/runtime_cmsis_fir_f32.hpp
++++ dsp-lab/src/dsp_lab/include/dsp_lab/runtime_cmsis_fir_f32.hpp
+@@ -16,6 +16,7 @@
+     std::size_t maximum_=0;
+     unsigned stride_=1;
+ public:
++    template<class V> void inspectSignalState(V&& v) {for(auto& x:state_)v(x);}
+     CmsisFirF32()=default;
+     CmsisFirF32(const CmsisFirF32&)=delete;
+     CmsisFirF32& operator=(const CmsisFirF32&)=delete;
+--- dsp-lab/src/dsp_lab/include/dsp_lab/runtime_fir_f32.hpp
++++ dsp-lab/src/dsp_lab/include/dsp_lab/runtime_fir_f32.hpp
+@@ -84,6 +84,7 @@
+     std::vector<float> scratch_;
+     std::size_t maximum_=0;
+ public:
++    template<class V> void inspectSignalState(V&& v) {for(auto& p:phases_)p.inspectSignalState(v);for(auto& x:scratch_)v(x);}
+     void configure(const std::vector<float>& coefficients,unsigned factor,std::size_t maximum) {
+         if(factor==0 || factor>255 || coefficients.size()<factor || maximum==0 || maximum>UINT32_MAX/factor)
+             throw std::invalid_argument("Invalid polyphase factor/taps/block");
+--- src/LimiterIsland.h
++++ src/LimiterIsland.h
+@@ -16,6 +16,7 @@
+ #include <cstdint>
+ 
+ class FatstackLimiterIsland {
++public: // private probe access only
+     using Kernel=dsp_lab::runtime::CmsisFirF32;
+     struct Frame {
+         double input[2]{};
+--- dsp-lab/src/dsp_lab/include/dsp_lab/runtime_cmsis_fir_f32.hpp
++++ dsp-lab/src/dsp_lab/include/dsp_lab/runtime_cmsis_fir_f32.hpp
+@@ -16,6 +16,7 @@
+     std::size_t maximum_=0;
+     unsigned stride_=1;
+ public:
++    template<class V> void inspectSignalState(V&& v) {for(auto& x:state_)v(x);}
+     CmsisFirF32()=default;
+     CmsisFirF32(const CmsisFirF32&)=delete;
+     CmsisFirF32& operator=(const CmsisFirF32&)=delete;
+--- dsp-lab/src/dsp_lab/include/dsp_lab/runtime_fir_f32.hpp
++++ dsp-lab/src/dsp_lab/include/dsp_lab/runtime_fir_f32.hpp
+@@ -84,6 +84,7 @@
+     std::vector<float> scratch_;
+     std::size_t maximum_=0;
+ public:
++    template<class V> void inspectSignalState(V&& v) {for(auto& p:phases_)p.inspectSignalState(v);for(auto& x:scratch_)v(x);}
+     void configure(const std::vector<float>& coefficients,unsigned factor,std::size_t maximum) {
+         if(factor==0 || factor>255 || coefficients.size()<factor || maximum==0 || maximum>UINT32_MAX/factor)
+             throw std::invalid_argument("Invalid polyphase factor/taps/block");
+--- dsp-lab/src/dsp_lab/include/dsp_lab/runtime_sparse_event_decimator.hpp
++++ dsp-lab/src/dsp_lab/include/dsp_lab/runtime_sparse_event_decimator.hpp
+@@ -8,6 +8,7 @@
+ class SparseEventDecimator {
+  std::vector<float> b_,pending_; unsigned f_=1; std::uint64_t t_=0,macs_=0,events_=0;
+ public:
++ template<class V> void inspectSignalState(V&&v){for(auto&x:pending_)v(x);}
+  void configure(const std::vector<float>& b,unsigned factor) {
+   if(b.empty()||!factor)throw std::invalid_argument("empty FIR or zero factor");
+   b_=b;f_=factor;pending_.assign((b.size()+factor-1)/factor+1,0);reset();
+--- dsp-lab/src/dsp_lab/include/dsp_lab/runtime_bounded_sparse_composition.hpp
++++ dsp-lab/src/dsp_lab/include/dsp_lab/runtime_bounded_sparse_composition.hpp
+@@ -6,6 +6,7 @@
+ class BoundedSparseComposition {
+  std::vector<float>d_,g_,base_,history_;CmsisFirF32 linear_;size_t baseHead_=0,historyHead_=0;SparseEventDecimator events_;unsigned f_=1,uSupport_=1,drain_=0,dHorizon_=0;
+ public:
++ template<class V> void inspectSignalState(V&&v){for(auto&x:base_)v(x);for(auto&x:history_)v(x);linear_.inspectSignalState(v);events_.inspectSignalState(v);}
+  uint64_t baseMAC=0,directMAC=0,fallback=0,frames=0,admittedFallback=0,omitted=0,drainFrames=0;
+  void configure(const std::vector<float>&d,const std::vector<float>&g,unsigned f,unsigned interpolationSupport){if(d.empty()||g.empty()||!f||!interpolationSupport||interpolationSupport>g.size())throw std::invalid_argument("dimensions");d_=d;g_=g;f_=f;uSupport_=interpolationSupport;dHorizon_=unsigned((d.size()+f-1)/f);base_.resize(g.size());history_.resize(d.size());events_.configure(d,f);linear_.configure(g,64);reset();}
+  bool copySignalStateFrom(const BoundedSparseComposition& o){if(d_.empty()||f_!=o.f_||uSupport_!=o.uSupport_||d_!=o.d_||g_!=o.g_)return false;if(!events_.copySignalStateFrom(o.events_))return false;if(!linear_.copySignalStateFrom(o.linear_))return false;baseHead_=o.baseHead_;historyHead_=o.historyHead_;std::copy(o.base_.begin(),o.base_.end(),base_.begin());std::copy(o.history_.begin(),o.history_.end(),history_.begin());drain_=o.drain_;return true;}
+--- src/LimiterIsland.h
++++ src/LimiterIsland.h
+@@ -16,6 +16,7 @@
+ #include <cstdint>
+ 
+ class FatstackLimiterIsland {
++public: // private probe access only
+     using Kernel=dsp_lab::runtime::CmsisFirF32;
+     struct Frame {
+         double input[2]{};

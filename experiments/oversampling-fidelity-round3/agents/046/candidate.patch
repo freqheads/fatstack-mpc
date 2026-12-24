@@ -1,0 +1,39 @@
+--- a/LimiterIsland.h
++++ b/LimiterIsland.h
+@@ -24,7 +24,7 @@
+         bool active=false,post=false;
+     };
+     struct Path {
+-        int factor=2;bool linearOnly=false;bool equalSinceReset=true;std::uint64_t sharedFrames=0;
++        int factor=2;bool linearOnly=false;bool equalSinceReset=true;std::uint64_t sharedFrames=0;bool rightDeferred=false;
+         double interpolationL1=1;
+         std::array<dsp_lab::runtime::PolyphaseFirF32<Kernel>,2> up;
+         std::array<Kernel,2> down,fused;
+@@ -39,7 +39,7 @@
+             for(int c=0;c<2;++c)fused[c].configure(g,64);
+             for(int c=0;c<2;++c){up[c].configure(up32,unsigned(f),64);down[c].configure(down32,std::size_t(64*f),unsigned(f));}
+         }
+-        void reset(){equalSinceReset=true;sharedFrames=0;for(int c=0;c<2;++c){up[c].reset();down[c].reset();fused[c].reset();}}
++        void reset(){equalSinceReset=true;sharedFrames=0;rightDeferred=false;for(int c=0;c<2;++c){up[c].reset();down[c].reset();fused[c].reset();}}
+         void render(const std::array<Frame,128>& history,std::uint64_t start,int count) {
+             // Both channels use the same knee timeline. Keep the original
+             // double expression for ramps; finite positive constants cast exactly.
+@@ -58,10 +58,16 @@
+             // Float conversion is precisely the FIR input contract; signed zeros differ.
+             if(equalSinceReset)for(int n=0;n<count;++n){float l=float(history[(start+n)&127].input[0]),r=float(history[(start+n)&127].input[1]);
+                 if(std::memcmp(&l,&r,sizeof(float))!=0){equalSinceReset=false;break;}}
++            // Restore owned state before either channel consumes divergent input.
++            if(!equalSinceReset && rightDeferred){
++                bool copied=linearOnly?fused[1].copySignalStateFrom(fused[0]):
++                    (up[1].copySignalStateFrom(up[0])&&down[1].copySignalStateFrom(down[0]));
++                if(!copied)std::abort();
++                rightDeferred=false;
++            }
+             for(int c=0;c<2;++c){
+                 if(c==1 && equalSinceReset){
+-                    bool copied=linearOnly?fused[1].copySignalStateFrom(fused[0]):
+-                        (up[1].copySignalStateFrom(up[0])&&down[1].copySignalStateFrom(down[0]));
++                    bool copied=true;rightDeferred=true;
+                     if(copied){sharedFrames+=count;std::copy(output[0].begin(),output[0].begin()+count,output[1].begin());continue;}
+                     equalSinceReset=false;
+                 }

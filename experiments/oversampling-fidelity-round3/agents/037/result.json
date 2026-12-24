@@ -1,0 +1,98 @@
+{
+  "worker_id": "037",
+  "question": "Bounded symmetric postclip decimator only",
+  "kind": "private implementation and numeric falsification",
+  "status": "native_probe_pass_wrapper_compiles_not_qualified",
+  "method": "Only Path.down uses generic bounded symmetric Float32 MAC; up and fused remain CMSIS. Runtime whole incoming block AND retained history finite/bound gate, bitwise mirrored coefficients, conservative L1 coefficient times bound safety. Unsafe path uses newest-first ordered MAC. Explicit arithmetic regrouping, not exact CMSIS parity. No CPU timing.",
+  "commands": [
+    [
+      "clang++",
+      "-std=c++17",
+      "-O2",
+      "-ffp-contract=off",
+      "-fno-fast-math",
+      "-isystem",
+      "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1",
+      "-I/private/tmp/fatstack-r3-037/dsp-lab/src/dsp_lab/include",
+      "-I/private/tmp/fatstack-r2-096/dsp-lab/src/dsp_lab/include",
+      "/private/tmp/fatstack-r3-037/probe.cpp",
+      "-o",
+      "/private/tmp/fatstack-r3-037/probe"
+    ],
+    [
+      "/private/tmp/fatstack-r3-037/probe"
+    ],
+    [
+      "clang++",
+      "-I/private/tmp/fatstack-r3-037/dsp-lab/src/dsp_lab/include",
+      "-I/private/tmp/fatstack-r3-vector-hermite/dsp-lab/src/dsp_lab/include",
+      "-DFATSTACK_ISLAND_AUTO=1",
+      "-DFATSTACK_LIMITER_ISLAND=1",
+      "-std=c++17",
+      "-O2",
+      "-ffp-contract=off",
+      "-fno-fast-math",
+      "-isystem",
+      "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1",
+      "-I/Users/cnolet/Documents/New project 2/FATSTACK-build/mpc-plugin-builder-sdk/framework",
+      "-DFATSTACK_FIR_BACKEND=2",
+      "-D__GNUC_PYTHON__",
+      "-DDISABLEFLOAT16",
+      "-DARM_MATH_NEON",
+      "-DARM_MATH_LOOPUNROLL",
+      "-I/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/CMSIS-DSP/Include",
+      "-I/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/CMSIS-DSP/PrivateInclude",
+      "-I/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/CMSIS-DSP/ComputeLibrary/Include",
+      "/private/tmp/fatstack-r3-037/src/Fatstack.cpp",
+      "/private/tmp/fatstack-1.3.0/Fatstack/cmsis-objects/native/arm_fir_f64.o",
+      "/private/tmp/fatstack-1.3.0/Fatstack/cmsis-objects/native/arm_fir_init_f64.o",
+      "/private/tmp/fatstack-1.3.0/Fatstack/cmsis-objects/native/arm_fir_decimate_f64.o",
+      "/private/tmp/fatstack-1.3.0/Fatstack/cmsis-objects/native/arm_fir_decimate_init_f64.o",
+      "-shared",
+      "-dynamiclib",
+      "/private/tmp/fatstack-r2-023/objects/arm_fir_f32.o",
+      "/private/tmp/fatstack-r2-023/objects/arm_fir_init_f32.o",
+      "/private/tmp/fatstack-r2-023/objects/arm_fir_decimate_f32.o",
+      "/private/tmp/fatstack-r2-023/objects/arm_fir_decimate_init_f32.o",
+      "-o",
+      "/private/tmp/fatstack-r3-037/adaptive.dylib"
+    ]
+  ],
+  "scalar_metrics": {
+    "blocks": 36,
+    "peak_vs_ordered": 4.76837158203125e-07,
+    "overflow_fallback": true,
+    "history_fallback": true
+  },
+  "full_failures": [],
+  "retained_negative_witness": "Unconditional (FLT_MAX+FLT_MAX)*.25 overflows; ordered .25*FLT_MAX+.25*FLT_MAX finite. New kernel retains finite ordered result, rejects fast path while offending history remains, recovers after eviction.",
+  "hashes": {
+    "/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/fatstack-mpc/experiments/oversampling-fidelity-round3/agents/037/run.py": "674897e06764c5cb35d95f8f1cd7a297fab6851c34976f63d7e4893472084ed2",
+    "/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/fatstack-mpc/experiments/oversampling-fidelity-round3/agents/037/probe.cpp": "41e7d595bb8e77480dc5a6ff55e6ff8ab938e1a9087ef2c9ae5feccff1224a2b",
+    "/private/tmp/fatstack-r3-037/dsp-lab/src/dsp_lab/include/dsp_lab/runtime_bounded_symmetric_fir.hpp": "b92f9f90bf5aaa03c6de6419e9e5fcc3e57211b123ea535ad9b82067d488caf9",
+    "/private/tmp/fatstack-r3-037/probe": "0660190df3f1219935b7a3f4f8712667bab933f61bab0398158d5ec2ceb6078a",
+    "/private/tmp/fatstack-r3-037/src/LimiterIsland.h": "ef67d2992bc3c061c2c26e4dfb961ed2282b92cf973c233312fad3b6373276af",
+    "/private/tmp/fatstack-r3-037/src/GuardbandCoefficients.h": "f5086d763beda288b1d171c80edef31a92bcf1c68f175183ff4f668906db423d",
+    "/private/tmp/fatstack-r2-096/dsp-lab/src/dsp_lab/include/dsp_lab/runtime_fir_f32.hpp": "e2b9c7717eca8ea3754c71a641c0331d2b111b8319f8802aa540681235f6e2ca",
+    "/private/tmp/fatstack-r3-037/adaptive.dylib": "6f816b0e2bc7ec6c04e87ed5f8925f6180ff51e2109676bd53c4035897772d6f",
+    "/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/fatstack-mpc/experiments/oversampling-fidelity-round3/agents/037/dsp-lab.patch": "0d8857df0b6f6e0f465de2769a72abbff1eab13e4d9d9a5729de2e12d2b34c5a",
+    "/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/fatstack-mpc/experiments/oversampling-fidelity-round3/agents/037/README.md": "fa05382bdcd3b4842a2642ce31b6d79352d7bf37f74bddca59a3c3d307edc093",
+    "/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/fatstack-mpc/experiments/oversampling-fidelity-round3/agents/037/candidate.patch": "d8c49e4e85e3aa4fdbabdf1e9bf8fd55d3e6eb440316ae869bc6d44b4f250f6a"
+  },
+  "input_hash": "deterministic source-defined sine/zero and FLT_MAX probes; source hash retained",
+  "conclusion": "Bound/history and symmetry guard repair old preadd overflow witness. Actual 2/4/8 guardband taps enable fast path; observed 4.77e-7 scalar ordered difference means strict exactness is not established. Actual adaptive wrapper compiles. Full wrapper output quality/state matrix remains required before serial speed measurement.",
+  "limitations": [
+    "No complete consumer audio comparison; no universal exactness claim",
+    "Ordered fallback intentionally differs from CMSIS reduction ordering",
+    "Probe uses synthetic numeric inputs, no listening/hardware or timing",
+    "Runtime full history scan and SIMD shuffles may erase MAC saving",
+    "No exception/trap equivalence",
+    "Initial unconfigured default C++ include search failed; explicit SDK libc++ include path fixed compiler invocation"
+  ],
+  "artifacts": {
+    "runnable": "/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/fatstack-mpc/experiments/oversampling-fidelity-round3/agents/037/run.py",
+    "private_shared": "/private/tmp/fatstack-r3-037/dsp-lab/src/dsp_lab/include/dsp_lab/runtime_bounded_symmetric_fir.hpp",
+    "library": "/private/tmp/fatstack-r3-037/adaptive.dylib",
+    "patch": "/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/fatstack-mpc/experiments/oversampling-fidelity-round3/agents/037/dsp-lab.patch"
+  }
+}

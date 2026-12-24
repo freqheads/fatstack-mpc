@@ -1,0 +1,473 @@
+{
+  "worker_id": "058",
+  "question": "Actual SDK chunk/preset restore after observed active fades",
+  "kind": "sdk_state_falsification",
+  "status": "complete_with_retained_failures",
+  "method": {
+    "rate": 48000,
+    "callback": 37,
+    "reset": "explicit FatstackSkin::reset after SDK effSetChunk/effSetProgram; no transient state serialization",
+    "cases": [
+      "fresh adaptive FSAC",
+      "factory preset",
+      "released legacy chunk",
+      "fresh adaptive with callback-parity control"
+    ],
+    "negative": "truncated framing, magic/version, trailing data, invalid mode; reject atomically",
+    "comparison": "complete 5550-frame stereo post-reset records, automation included, no fits/trimming"
+  },
+  "commands": [
+    [
+      "clang++",
+      "-DSOURCE058=\"/private/tmp/fatstack-r3-058/balanced/src/Fatstack.cpp\"",
+      "-I/private/tmp/fatstack-r3-balanced/dsp-lab/src/dsp_lab/include",
+      "-std=c++17",
+      "-O2",
+      "-ffp-contract=off",
+      "-fno-fast-math",
+      "-isystem",
+      "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1",
+      "-I/Users/cnolet/Documents/New project 2/FATSTACK-build/mpc-plugin-builder-sdk/framework",
+      "-DFATSTACK_FIR_BACKEND=2",
+      "-D__GNUC_PYTHON__",
+      "-DDISABLEFLOAT16",
+      "-DARM_MATH_NEON",
+      "-DARM_MATH_LOOPUNROLL",
+      "-I/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/CMSIS-DSP/Include",
+      "-I/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/CMSIS-DSP/PrivateInclude",
+      "-I/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/CMSIS-DSP/ComputeLibrary/Include",
+      "-DFATSTACK_LIMITER_ISLAND=1",
+      "-DFATSTACK_ISLAND_AUTO=1",
+      "/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/fatstack-mpc/experiments/oversampling-fidelity-round3/agents/058/probe.cpp",
+      "/private/tmp/fatstack-1.3.0/Fatstack/cmsis-objects/native/arm_fir_f64.o",
+      "/private/tmp/fatstack-1.3.0/Fatstack/cmsis-objects/native/arm_fir_init_f64.o",
+      "/private/tmp/fatstack-1.3.0/Fatstack/cmsis-objects/native/arm_fir_decimate_f64.o",
+      "/private/tmp/fatstack-1.3.0/Fatstack/cmsis-objects/native/arm_fir_decimate_init_f64.o",
+      "/private/tmp/fatstack-r2-023/objects/arm_fir_f32.o",
+      "/private/tmp/fatstack-r2-023/objects/arm_fir_init_f32.o",
+      "/private/tmp/fatstack-r2-023/objects/arm_fir_decimate_f32.o",
+      "/private/tmp/fatstack-r2-023/objects/arm_fir_decimate_init_f32.o",
+      "-o",
+      "/private/tmp/fatstack-r3-058/balanced/probe"
+    ],
+    [
+      "/private/tmp/fatstack-r3-058/balanced/probe",
+      "/private/tmp/fatstack-r3-058/balanced/records.f32"
+    ],
+    [
+      "clang++",
+      "-DSOURCE058=\"/private/tmp/fatstack-r3-058/sparse050/src/Fatstack.cpp\"",
+      "-I/private/tmp/fatstack-r3-050/dsp-lab/src/dsp_lab/include",
+      "-std=c++17",
+      "-O2",
+      "-ffp-contract=off",
+      "-fno-fast-math",
+      "-isystem",
+      "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1",
+      "-I/Users/cnolet/Documents/New project 2/FATSTACK-build/mpc-plugin-builder-sdk/framework",
+      "-DFATSTACK_FIR_BACKEND=2",
+      "-D__GNUC_PYTHON__",
+      "-DDISABLEFLOAT16",
+      "-DARM_MATH_NEON",
+      "-DARM_MATH_LOOPUNROLL",
+      "-I/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/CMSIS-DSP/Include",
+      "-I/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/CMSIS-DSP/PrivateInclude",
+      "-I/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/CMSIS-DSP/ComputeLibrary/Include",
+      "-DFATSTACK_LIMITER_ISLAND=1",
+      "-DFATSTACK_ISLAND_AUTO=1",
+      "/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/fatstack-mpc/experiments/oversampling-fidelity-round3/agents/058/probe.cpp",
+      "/private/tmp/fatstack-1.3.0/Fatstack/cmsis-objects/native/arm_fir_f64.o",
+      "/private/tmp/fatstack-1.3.0/Fatstack/cmsis-objects/native/arm_fir_init_f64.o",
+      "/private/tmp/fatstack-1.3.0/Fatstack/cmsis-objects/native/arm_fir_decimate_f64.o",
+      "/private/tmp/fatstack-1.3.0/Fatstack/cmsis-objects/native/arm_fir_decimate_init_f64.o",
+      "/private/tmp/fatstack-r2-023/objects/arm_fir_f32.o",
+      "/private/tmp/fatstack-r2-023/objects/arm_fir_init_f32.o",
+      "/private/tmp/fatstack-r2-023/objects/arm_fir_decimate_f32.o",
+      "/private/tmp/fatstack-r2-023/objects/arm_fir_decimate_init_f32.o",
+      "-o",
+      "/private/tmp/fatstack-r3-058/sparse050/probe"
+    ],
+    [
+      "/private/tmp/fatstack-r3-058/sparse050/probe",
+      "/private/tmp/fatstack-r3-058/sparse050/records.f32"
+    ],
+    [
+      "/private/tmp/fatstack-r3-balanced/test"
+    ],
+    [
+      "/private/tmp/fatstack-r3-050/test"
+    ]
+  ],
+  "hashes": {
+    "/private/tmp/fatstack-r3-058/balanced/probe": "dd0fd977ec215e36317f4e96d51a6d8902376a9b6e2680c741d42469bfab5e87",
+    "/private/tmp/fatstack-r3-058/balanced/records.f32": "29920fb0a86dd8f39d7e60ce8a320bc2c3a709a133ed6a99dfa3e26459f0ad55",
+    "/private/tmp/fatstack-r3-058/balanced/stdout.jsonl": "ecdcd1cf67fa24e51abccbef6dd0a2bda3b043e54bb84e006ababe07bc1b9a77",
+    "/private/tmp/fatstack-r3-058/balanced/records.f32.inputs": "056bf4fb149bb0dfe2436c4cc3be62bb392730e6a679c673048d6993dddec19e",
+    "/private/tmp/fatstack-r3-058/balanced/records.f32.fresh": "54738a107f931c14db4bf3b9bcc7135f21dbd88e1eb33292ee7bb16958a062ad",
+    "/private/tmp/fatstack-r3-058/balanced/records.f32.released": "7e66837238e7293e9f5e0cda7116737747e4bacdfd356550e98bc2578d137a73",
+    "/private/tmp/fatstack-r3-058/balanced/src/ColorFilter.h": "f24523f15471e909cd360ff2961a641e2fe792e367a7c6d2f177366501afe723",
+    "/private/tmp/fatstack-r3-058/balanced/src/ControlTargets.h": "ed9beb33203345ebaed335c68f36c12354c22ab9e4afc6e93d0ea46bfec1001b",
+    "/private/tmp/fatstack-r3-058/balanced/src/GuardbandCoefficients.h": "f5086d763beda288b1d171c80edef31a92bcf1c68f175183ff4f668906db423d",
+    "/private/tmp/fatstack-r3-058/balanced/src/DynamicsMath.h": "5ca0d6d057df572a40987dbf359a223ebfece3d969f6c5c31985912872242da3",
+    "/private/tmp/fatstack-r3-058/balanced/src/Fatstack.cpp": "a0c3c9ab02b5b8a16a9018183a3ede72eec39b95ce05e6b9a722c222f62b19e1",
+    "/private/tmp/fatstack-r3-058/balanced/src/FastApproxMath.h": "045045860b5fbb610c57577b8781e4450ddf5c80eace18657dce2f45b2df6ed4",
+    "/private/tmp/fatstack-r3-058/balanced/src/FatstackCore.h": "925b484d977dcbaacc066df04aa8c300fb16a58538b9e94975d5c3290ab243f9",
+    "/private/tmp/fatstack-r3-058/balanced/src/HighpassControl.h": "b708059265f2eee02dd60107d6ec4c4757591a731f328c9b67c7eaa6d970ae8b",
+    "/private/tmp/fatstack-r3-058/balanced/src/ControlSmoothing.h": "82d348de98aab892e3dae2e518367f47a0869267196cdd0a0e0aea4061b1e6b7",
+    "/private/tmp/fatstack-r3-058/balanced/src/FloatGainMapping.h": "04ab6e7f012c8677919fbc17dac1b23def030954ed98313dda9c5cd18d37a54c",
+    "/private/tmp/fatstack-r3-058/balanced/src/ColorRamp.h": "958bddb4b443119c2567d53f03eeb5171cf539897018e53ce0362fa101a34e8a",
+    "/private/tmp/fatstack-r3-058/balanced/src/HighpassTarget.h": "de9ee2282310986a21b555dd97bd23be28ee8c83dea593fbc571c1444b2bb4c9",
+    "/private/tmp/fatstack-r3-058/balanced/src/LimiterIsland.h": "560a3793284214a95915c4a5d17290649f9986f9bf8414b40f5069e4d673dff2",
+    "/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/fatstack-mpc/experiments/oversampling-fidelity-round3/agents/058/probe.cpp": "4dbe611e007e73a2110c4d775d87f0c762e1ada7e9aeae9513df4e5e5982fe65",
+    "/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/fatstack-mpc/experiments/oversampling-fidelity-round3/agents/058/run.py": "1600ebd8b8f22bdd9268ea3eb32f32dc0bf6913e2047571528c37316ca48ce6c",
+    "/private/tmp/fatstack-r3-058/sparse050/probe": "4fc1832842fba52f910f5758fcdf589bfcd79733ca16bfe79127a9b166195541",
+    "/private/tmp/fatstack-r3-058/sparse050/records.f32": "dcf8b633d7fd5201a02bb9f60ebe94b0067364e8703d0cac4aef0dbb63892dde",
+    "/private/tmp/fatstack-r3-058/sparse050/stdout.jsonl": "b5ceca1e7fab0356a57f8c1c3cb8643f018f2ef4259a528f157151b893af85ec",
+    "/private/tmp/fatstack-r3-058/sparse050/records.f32.inputs": "98c4b78c0689b0bb9a98444e754f60dd6db7da7ea798edd1859067d200d56b99",
+    "/private/tmp/fatstack-r3-058/sparse050/records.f32.fresh": "54738a107f931c14db4bf3b9bcc7135f21dbd88e1eb33292ee7bb16958a062ad",
+    "/private/tmp/fatstack-r3-058/sparse050/records.f32.released": "7e66837238e7293e9f5e0cda7116737747e4bacdfd356550e98bc2578d137a73",
+    "/private/tmp/fatstack-r3-058/sparse050/src/ColorFilter.h": "f24523f15471e909cd360ff2961a641e2fe792e367a7c6d2f177366501afe723",
+    "/private/tmp/fatstack-r3-058/sparse050/src/ControlTargets.h": "ed9beb33203345ebaed335c68f36c12354c22ab9e4afc6e93d0ea46bfec1001b",
+    "/private/tmp/fatstack-r3-058/sparse050/src/GuardbandCoefficients.h": "f5086d763beda288b1d171c80edef31a92bcf1c68f175183ff4f668906db423d",
+    "/private/tmp/fatstack-r3-058/sparse050/src/DynamicsMath.h": "5ca0d6d057df572a40987dbf359a223ebfece3d969f6c5c31985912872242da3",
+    "/private/tmp/fatstack-r3-058/sparse050/src/Fatstack.cpp": "3908faad7fbb796f3ecf5fecadd25c43211b1dd8f06804084e26511c82ad0e2a",
+    "/private/tmp/fatstack-r3-058/sparse050/src/FastApproxMath.h": "045045860b5fbb610c57577b8781e4450ddf5c80eace18657dce2f45b2df6ed4",
+    "/private/tmp/fatstack-r3-058/sparse050/src/FatstackCore.h": "925b484d977dcbaacc066df04aa8c300fb16a58538b9e94975d5c3290ab243f9",
+    "/private/tmp/fatstack-r3-058/sparse050/src/HighpassControl.h": "b708059265f2eee02dd60107d6ec4c4757591a731f328c9b67c7eaa6d970ae8b",
+    "/private/tmp/fatstack-r3-058/sparse050/src/ControlSmoothing.h": "82d348de98aab892e3dae2e518367f47a0869267196cdd0a0e0aea4061b1e6b7",
+    "/private/tmp/fatstack-r3-058/sparse050/src/FloatGainMapping.h": "04ab6e7f012c8677919fbc17dac1b23def030954ed98313dda9c5cd18d37a54c",
+    "/private/tmp/fatstack-r3-058/sparse050/src/ColorRamp.h": "958bddb4b443119c2567d53f03eeb5171cf539897018e53ce0362fa101a34e8a",
+    "/private/tmp/fatstack-r3-058/sparse050/src/HighpassTarget.h": "de9ee2282310986a21b555dd97bd23be28ee8c83dea593fbc571c1444b2bb4c9",
+    "/private/tmp/fatstack-r3-058/sparse050/src/LimiterIsland.h": "cffb9549bf69f20ab043fdc43e1078e9a3f0e6c3b62b071395859239a220cf50",
+    "/private/tmp/fatstack-1.3.0/Fatstack/cmsis-objects/native/arm_fir_f64.o": "ef7f3d698af9d23bab1ea458353dc484b27f657f34d87f4109f60a8512b344e7",
+    "/private/tmp/fatstack-1.3.0/Fatstack/cmsis-objects/native/arm_fir_init_f64.o": "bd5f30f155f000be004c7a79a4e901885b3052d434c191957a77926c6d9f8534",
+    "/private/tmp/fatstack-1.3.0/Fatstack/cmsis-objects/native/arm_fir_decimate_f64.o": "356ba4efda7151886f4cf8da8d432ffdb2e17f5f5498ba50fcc7e46cbc3c36a1",
+    "/private/tmp/fatstack-1.3.0/Fatstack/cmsis-objects/native/arm_fir_decimate_init_f64.o": "125ceae5919c41615e9231efddff945e0d7a543a56f8714b0a43039c8eeefd5c",
+    "/private/tmp/fatstack-r2-023/objects/arm_fir_f32.o": "5b4bb292d1af7fd5035f7e27c983ecdd5045544728ea8fb85ee3288f01b8bfe0",
+    "/private/tmp/fatstack-r2-023/objects/arm_fir_init_f32.o": "a2d58783dd1092ac158b6d103bc1e55cc548340f179ab9b47a4abf14cc29851d",
+    "/private/tmp/fatstack-r2-023/objects/arm_fir_decimate_f32.o": "b4881e5e7e2ebb2967b9c773a02668990370d2c88dd176b2718be7df2c047ac7",
+    "/private/tmp/fatstack-r2-023/objects/arm_fir_decimate_init_f32.o": "3b29bd1e8d1867a3aa0246b3d03da2e60775fb075037769ac491604710a784c3",
+    "/private/tmp/fatstack-r3-balanced/dsp-lab/src/dsp_lab/include/dsp_lab/runtime_profile.hpp": "98930cba8b6442f8414cd3d3466c42e280b0ba014966de4dddaef2856ec5f658",
+    "/private/tmp/fatstack-r3-balanced/dsp-lab/src/dsp_lab/include/dsp_lab/runtime_limiter.hpp": "3933995d31e9b3f1060db6bc4a16b49eb1e33f7223dad1a05dd4304784f2f9ae",
+    "/private/tmp/fatstack-r3-balanced/dsp-lab/src/dsp_lab/include/dsp_lab/runtime_cmsis_fir_f32.hpp": "998ed4abe975aa38e55629f6c84e9e7fe6a0d72db250b7d8e07b25dc781b2147",
+    "/private/tmp/fatstack-r3-balanced/dsp-lab/src/dsp_lab/include/dsp_lab/runtime_fft.hpp": "d5057c6d565673268d227895c7befe7b6dc361fcc87cab156c0ba432b86e81b3",
+    "/private/tmp/fatstack-r3-balanced/dsp-lab/src/dsp_lab/include/dsp_lab/runtime_smoothing.hpp": "604a824ec3980adf16dd5854e87f898e5eea53d26c53f58ade0cafb61301ad13",
+    "/private/tmp/fatstack-r3-balanced/dsp-lab/src/dsp_lab/include/dsp_lab/runtime.hpp": "0aefbd2faa405a49e55908dc802343f39b5d7a0227f5d61b4d98d26002e8be7d",
+    "/private/tmp/fatstack-r3-balanced/dsp-lab/src/dsp_lab/include/dsp_lab/runtime_cmsis_fir.hpp": "2a820c5ec25655f8102e450615d0784613e13bf6a8616758f2b652151221c963",
+    "/private/tmp/fatstack-r3-balanced/dsp-lab/src/dsp_lab/include/dsp_lab/runtime_hermite_tanh_block.hpp": "d664ed8aa209219b811b7ca8f3f6316d2c0815c7cb427443bb9e66103bf9c666",
+    "/private/tmp/fatstack-r3-balanced/dsp-lab/src/dsp_lab/include/dsp_lab/ui_spectrum.hpp": "bfc8a40f0672716e2b27c1b7914f7e9f96f11b352d934ecd91ebafbaaa6f2aa4",
+    "/private/tmp/fatstack-r3-balanced/dsp-lab/src/dsp_lab/include/dsp_lab/ui_plotter.hpp": "0f5d91aef37d0de8fdb4b956005f23647d61925b1553520ebfe5408d94f41ddf",
+    "/private/tmp/fatstack-r3-balanced/dsp-lab/src/dsp_lab/include/dsp_lab/runtime_delay.hpp": "9b47dd4c97ddd1450793c0f3ee9efd68cc42d7ceb38e9699efec9f474010f12a",
+    "/private/tmp/fatstack-r3-balanced/dsp-lab/src/dsp_lab/include/dsp_lab/runtime_tanh_reduced.hpp": "e0b384c84fec05d0e3aed768a41af23b2204bb2ef6d868667e4bc886ffc950a8",
+    "/private/tmp/fatstack-r3-balanced/dsp-lab/src/dsp_lab/include/dsp_lab/runtime_pair.hpp": "99797ef7ef311d19a2d92bdc593a3e729c95941444708c64ef1ae507af343394",
+    "/private/tmp/fatstack-r3-balanced/dsp-lab/src/dsp_lab/include/dsp_lab/runtime_vital.hpp": "343367d0afdc595ff68933e0d74556573bbeb655d11b56211d513fdb1aa9e81d",
+    "/private/tmp/fatstack-r3-balanced/dsp-lab/src/dsp_lab/include/dsp_lab/runtime_dynamics.hpp": "4a6236ea2270d8d3efb7a0e2ca9a3331b9d6ebc6808f059201d87b0d88783726",
+    "/private/tmp/fatstack-r3-balanced/dsp-lab/src/dsp_lab/include/dsp_lab/rt_resource.hpp": "0984265b44f13cb159108de3265187c963b202e6daa19ea5d48ecd7500b35663",
+    "/private/tmp/fatstack-r3-balanced/dsp-lab/src/dsp_lab/include/dsp_lab/words.hpp": "ae1f633a277602cb2291b300171c0b476c5efa4f9b4a0ccf5cea8fb3b8663433",
+    "/private/tmp/fatstack-r3-balanced/dsp-lab/src/dsp_lab/include/dsp_lab/benchmark.hpp": "9f558d88c2a3e1f22c59384fc3153ebf6aa7445162032bb25e2660f574441a4b",
+    "/private/tmp/fatstack-r3-balanced/dsp-lab/src/dsp_lab/include/dsp_lab/runtime_filters.hpp": "8b2236875fa898af216e7ef222681804b16ab59a05d8b53aeb1ccb223df8dc26",
+    "/private/tmp/fatstack-r3-balanced/dsp-lab/src/dsp_lab/include/dsp_lab/runtime_monotonic_window.hpp": "8dc6eeedf929a907227ea2cc0dae56e1ddc14f78b379c0fb80c161eebcdbe4b5",
+    "/private/tmp/fatstack-r3-balanced/dsp-lab/src/dsp_lab/include/dsp_lab/runtime_softclip_block.hpp": "be378d34fb370b526b4d5f639d63ab8a97f9d689af2226d27b5525eb95cada7d",
+    "/private/tmp/fatstack-r3-balanced/dsp-lab/src/dsp_lab/include/dsp_lab/runtime_fir_f32.hpp": "9d437f12b5acf54dcaf816cea537a572b6b1f428e3b1991e2c5d5a4f084db087",
+    "/private/tmp/fatstack-r3-balanced/dsp-lab/src/dsp_lab/include/dsp_lab/ui_scalar_widgets.hpp": "ba9d4e97e658241d7fe669980f9e05c418f1203bad40dbe15ba9c49e1a1cf1c2",
+    "/private/tmp/fatstack-r3-balanced/dsp-lab/src/dsp_lab/include/dsp_lab/runtime_fir.hpp": "14821c2e84503493efc91d9a1ab69892a466248d8299017ac0848a0ca549f0dc",
+    "/private/tmp/fatstack-r3-balanced/dsp-lab/src/dsp_lab/include/dsp_lab/runtime_idle.hpp": "b7e38495dfb44093fe918714c305e856c16d9487237f4bd987ff3c79baac43c1",
+    "/private/tmp/fatstack-r3-balanced/dsp-lab/src/dsp_lab/include/dsp_lab/runtime_blocks.hpp": "f66b5151a8d81854f0f4dca42549d4ef22c7d60ce61e8a4c6d1bfdeb3054f274",
+    "/private/tmp/fatstack-r3-balanced/dsp-lab/src/dsp_lab/include/dsp_lab/runtime_tanh_lut.hpp": "c1515d259326c8b6d03d5af561101c98fd5c538adb4cd09cd6c9cf72826ff565",
+    "/private/tmp/fatstack-r3-050/dsp-lab/src/dsp_lab/include/dsp_lab/runtime_profile.hpp": "98930cba8b6442f8414cd3d3466c42e280b0ba014966de4dddaef2856ec5f658",
+    "/private/tmp/fatstack-r3-050/dsp-lab/src/dsp_lab/include/dsp_lab/runtime_sparse_event_decimator.hpp": "91ac3f88b159efbc987c1c3b6d846ccd5d2e7ed6921135342bb19ea9f41e2e16",
+    "/private/tmp/fatstack-r3-050/dsp-lab/src/dsp_lab/include/dsp_lab/runtime_limiter.hpp": "3933995d31e9b3f1060db6bc4a16b49eb1e33f7223dad1a05dd4304784f2f9ae",
+    "/private/tmp/fatstack-r3-050/dsp-lab/src/dsp_lab/include/dsp_lab/runtime_cmsis_fir_f32.hpp": "998ed4abe975aa38e55629f6c84e9e7fe6a0d72db250b7d8e07b25dc781b2147",
+    "/private/tmp/fatstack-r3-050/dsp-lab/src/dsp_lab/include/dsp_lab/runtime_fft.hpp": "d5057c6d565673268d227895c7befe7b6dc361fcc87cab156c0ba432b86e81b3",
+    "/private/tmp/fatstack-r3-050/dsp-lab/src/dsp_lab/include/dsp_lab/runtime_smoothing.hpp": "604a824ec3980adf16dd5854e87f898e5eea53d26c53f58ade0cafb61301ad13",
+    "/private/tmp/fatstack-r3-050/dsp-lab/src/dsp_lab/include/dsp_lab/runtime.hpp": "0aefbd2faa405a49e55908dc802343f39b5d7a0227f5d61b4d98d26002e8be7d",
+    "/private/tmp/fatstack-r3-050/dsp-lab/src/dsp_lab/include/dsp_lab/runtime_cmsis_fir.hpp": "2a820c5ec25655f8102e450615d0784613e13bf6a8616758f2b652151221c963",
+    "/private/tmp/fatstack-r3-050/dsp-lab/src/dsp_lab/include/dsp_lab/runtime_hermite_tanh_block.hpp": "d664ed8aa209219b811b7ca8f3f6316d2c0815c7cb427443bb9e66103bf9c666",
+    "/private/tmp/fatstack-r3-050/dsp-lab/src/dsp_lab/include/dsp_lab/ui_spectrum.hpp": "bfc8a40f0672716e2b27c1b7914f7e9f96f11b352d934ecd91ebafbaaa6f2aa4",
+    "/private/tmp/fatstack-r3-050/dsp-lab/src/dsp_lab/include/dsp_lab/ui_plotter.hpp": "0f5d91aef37d0de8fdb4b956005f23647d61925b1553520ebfe5408d94f41ddf",
+    "/private/tmp/fatstack-r3-050/dsp-lab/src/dsp_lab/include/dsp_lab/runtime_delay.hpp": "9b47dd4c97ddd1450793c0f3ee9efd68cc42d7ceb38e9699efec9f474010f12a",
+    "/private/tmp/fatstack-r3-050/dsp-lab/src/dsp_lab/include/dsp_lab/runtime_bounded_sparse_composition.hpp": "62ca793be2840fbe907ca6b84e5ca5d2c1193c4afde93a50ddd07ddf55d61d89",
+    "/private/tmp/fatstack-r3-050/dsp-lab/src/dsp_lab/include/dsp_lab/runtime_tanh_reduced.hpp": "e0b384c84fec05d0e3aed768a41af23b2204bb2ef6d868667e4bc886ffc950a8",
+    "/private/tmp/fatstack-r3-050/dsp-lab/src/dsp_lab/include/dsp_lab/runtime_pair.hpp": "99797ef7ef311d19a2d92bdc593a3e729c95941444708c64ef1ae507af343394",
+    "/private/tmp/fatstack-r3-050/dsp-lab/src/dsp_lab/include/dsp_lab/runtime_vital.hpp": "343367d0afdc595ff68933e0d74556573bbeb655d11b56211d513fdb1aa9e81d",
+    "/private/tmp/fatstack-r3-050/dsp-lab/src/dsp_lab/include/dsp_lab/runtime_dynamics.hpp": "4a6236ea2270d8d3efb7a0e2ca9a3331b9d6ebc6808f059201d87b0d88783726",
+    "/private/tmp/fatstack-r3-050/dsp-lab/src/dsp_lab/include/dsp_lab/rt_resource.hpp": "0984265b44f13cb159108de3265187c963b202e6daa19ea5d48ecd7500b35663",
+    "/private/tmp/fatstack-r3-050/dsp-lab/src/dsp_lab/include/dsp_lab/words.hpp": "ae1f633a277602cb2291b300171c0b476c5efa4f9b4a0ccf5cea8fb3b8663433",
+    "/private/tmp/fatstack-r3-050/dsp-lab/src/dsp_lab/include/dsp_lab/benchmark.hpp": "9f558d88c2a3e1f22c59384fc3153ebf6aa7445162032bb25e2660f574441a4b",
+    "/private/tmp/fatstack-r3-050/dsp-lab/src/dsp_lab/include/dsp_lab/runtime_filters.hpp": "8b2236875fa898af216e7ef222681804b16ab59a05d8b53aeb1ccb223df8dc26",
+    "/private/tmp/fatstack-r3-050/dsp-lab/src/dsp_lab/include/dsp_lab/runtime_softclip_block.hpp": "be378d34fb370b526b4d5f639d63ab8a97f9d689af2226d27b5525eb95cada7d",
+    "/private/tmp/fatstack-r3-050/dsp-lab/src/dsp_lab/include/dsp_lab/runtime_fir_f32.hpp": "9d437f12b5acf54dcaf816cea537a572b6b1f428e3b1991e2c5d5a4f084db087",
+    "/private/tmp/fatstack-r3-050/dsp-lab/src/dsp_lab/include/dsp_lab/ui_scalar_widgets.hpp": "ba9d4e97e658241d7fe669980f9e05c418f1203bad40dbe15ba9c49e1a1cf1c2",
+    "/private/tmp/fatstack-r3-050/dsp-lab/src/dsp_lab/include/dsp_lab/runtime_fir.hpp": "14821c2e84503493efc91d9a1ab69892a466248d8299017ac0848a0ca549f0dc",
+    "/private/tmp/fatstack-r3-050/dsp-lab/src/dsp_lab/include/dsp_lab/runtime_idle.hpp": "b7e38495dfb44093fe918714c305e856c16d9487237f4bd987ff3c79baac43c1",
+    "/private/tmp/fatstack-r3-050/dsp-lab/src/dsp_lab/include/dsp_lab/runtime_blocks.hpp": "f66b5151a8d81854f0f4dca42549d4ef22c7d60ce61e8a4c6d1bfdeb3054f274",
+    "/private/tmp/fatstack-r3-050/dsp-lab/src/dsp_lab/include/dsp_lab/runtime_tanh_lut.hpp": "c1515d259326c8b6d03d5af561101c98fd5c538adb4cd09cd6c9cf72826ff565",
+    "/private/tmp/fatstack-r3-balanced/test": "b3e62955c7526a82ba19be7480dcb7634ce8defbb7fdfd2d0e2896d14f352313",
+    "/private/tmp/fatstack-r3-050/test": "39982a468295445834f407dd2b73e82045250e21ac29fed940fc928d0a3bb025",
+    "/Users/cnolet/Documents/New project 2/FATSTACK-build/mpc-plugin-builder-sdk/framework/mpc_plugin.h": "d77aaf02e97d1e25ca852e4577c22f1a3edbae06d7c597fcb3c69ea296e27492",
+    "/private/tmp/fatstack-1.3.0/Fatstack/build/native/fatstack.dylib": "fb7e2e86915b2444e9af16d3e766a6b6238e6807fe4b9b7e5640f1ac178a55e2"
+  },
+  "scalar_metrics": [
+    {
+      "variant": "balanced",
+      "exit": 0,
+      "cases": [
+        {
+          "case": 0,
+          "active_fade_observed": 1,
+          "fade_remaining": 492,
+          "reset_chunk_equal": 1,
+          "output_unequal_words": 2,
+          "peak": 6.70326e-18,
+          "final_chunk_equal": 1,
+          "adaptive": 1,
+          "params": 17
+        },
+        {
+          "negative_case": 0,
+          "count": 8,
+          "rejected": 8,
+          "mutated": 0
+        },
+        {
+          "case": 1,
+          "active_fade_observed": 1,
+          "fade_remaining": 492,
+          "reset_chunk_equal": 1,
+          "output_unequal_words": 2,
+          "peak": 6.73772e-18,
+          "final_chunk_equal": 1,
+          "adaptive": 1,
+          "params": 17
+        },
+        {
+          "negative_case": 1,
+          "count": 8,
+          "rejected": 8,
+          "mutated": 0
+        },
+        {
+          "case": 2,
+          "active_fade_observed": 1,
+          "fade_remaining": 492,
+          "reset_chunk_equal": 1,
+          "output_unequal_words": 0,
+          "peak": 0,
+          "final_chunk_equal": 1,
+          "adaptive": 0,
+          "params": 17
+        },
+        {
+          "negative_case": 2,
+          "count": 7,
+          "rejected": 7,
+          "mutated": 0
+        },
+        {
+          "case": 3,
+          "active_fade_observed": 1,
+          "fade_remaining": 492,
+          "reset_chunk_equal": 1,
+          "output_unequal_words": 2,
+          "peak": 4.47029e-18,
+          "final_chunk_equal": 1,
+          "adaptive": 1,
+          "params": 17
+        },
+        {
+          "negative_case": 3,
+          "count": 8,
+          "rejected": 8,
+          "mutated": 0
+        }
+      ],
+      "stderr": ""
+    },
+    {
+      "variant": "sparse050",
+      "exit": 0,
+      "cases": [
+        {
+          "case": 0,
+          "active_fade_observed": 1,
+          "fade_remaining": 475,
+          "reset_chunk_equal": 1,
+          "output_unequal_words": 0,
+          "peak": 0,
+          "final_chunk_equal": 1,
+          "adaptive": 1,
+          "params": 17
+        },
+        {
+          "negative_case": 0,
+          "count": 8,
+          "rejected": 8,
+          "mutated": 0
+        },
+        {
+          "case": 1,
+          "active_fade_observed": 1,
+          "fade_remaining": 475,
+          "reset_chunk_equal": 1,
+          "output_unequal_words": 0,
+          "peak": 0,
+          "final_chunk_equal": 1,
+          "adaptive": 1,
+          "params": 17
+        },
+        {
+          "negative_case": 1,
+          "count": 8,
+          "rejected": 8,
+          "mutated": 0
+        },
+        {
+          "case": 2,
+          "active_fade_observed": 1,
+          "fade_remaining": 475,
+          "reset_chunk_equal": 1,
+          "output_unequal_words": 0,
+          "peak": 0,
+          "final_chunk_equal": 1,
+          "adaptive": 0,
+          "params": 17
+        },
+        {
+          "negative_case": 2,
+          "count": 7,
+          "rejected": 7,
+          "mutated": 0
+        },
+        {
+          "case": 3,
+          "active_fade_observed": 1,
+          "fade_remaining": 475,
+          "reset_chunk_equal": 1,
+          "output_unequal_words": 0,
+          "peak": 0,
+          "final_chunk_equal": 1,
+          "adaptive": 1,
+          "params": 17
+        },
+        {
+          "negative_case": 3,
+          "count": 8,
+          "rejected": 8,
+          "mutated": 0
+        }
+      ],
+      "stderr": ""
+    }
+  ],
+  "id_checks": [
+    {
+      "variant": "balanced",
+      "ids": [
+        "output",
+        "fatness",
+        "color",
+        "gain",
+        "oversampling",
+        "auto_gain",
+        "mix",
+        "meter_in_l",
+        "meter_in_r",
+        "meter_out_l",
+        "meter_out_r",
+        "clip_in_l",
+        "clip_in_r",
+        "clip_out_l",
+        "clip_out_r",
+        "ui_oversampling_menu",
+        "ui_mix_popup"
+      ],
+      "exact_released_id_lineage": true
+    },
+    {
+      "variant": "sparse050",
+      "ids": [
+        "output",
+        "fatness",
+        "color",
+        "gain",
+        "oversampling",
+        "auto_gain",
+        "mix",
+        "meter_in_l",
+        "meter_in_r",
+        "meter_out_l",
+        "meter_out_r",
+        "clip_in_l",
+        "clip_in_r",
+        "clip_out_l",
+        "clip_out_r",
+        "ui_oversampling_menu",
+        "ui_mix_popup"
+      ],
+      "exact_released_id_lineage": true
+    }
+  ],
+  "retained_sdk_regressions": [
+    {
+      "variant": "balanced",
+      "exit": 0,
+      "stdout": "{\"assertions\":21,\"actual_sdk_chunk_dispatch\":true,\"passed\":true}\n",
+      "stderr": "mono_shared_frames=37725\nroute_ceiling_checks=770 counter_guard=true\nreleased_chunk_automation_words=12288 unequal=0\n"
+    },
+    {
+      "variant": "sparse050",
+      "exit": 0,
+      "stdout": "{\"assertions\":21,\"actual_sdk_chunk_dispatch\":true,\"passed\":true}\n",
+      "stderr": "physical_work=350720,350720,50176,88256,3257280,0,0,50112,0,0,0,0,0,\nmono_shared_frames=44160\nroute_ceiling_checks=770 counter_guard=true\nreleased_chunk_automation_words=12288 unequal=0\n"
+    }
+  ],
+  "full_failures": [
+    {
+      "variant": "balanced",
+      "case": 0,
+      "active_fade_observed": 1,
+      "fade_remaining": 492,
+      "reset_chunk_equal": 1,
+      "output_unequal_words": 2,
+      "peak": 6.70326e-18,
+      "final_chunk_equal": 1,
+      "adaptive": 1,
+      "params": 17
+    },
+    {
+      "variant": "balanced",
+      "case": 1,
+      "active_fade_observed": 1,
+      "fade_remaining": 492,
+      "reset_chunk_equal": 1,
+      "output_unequal_words": 2,
+      "peak": 6.73772e-18,
+      "final_chunk_equal": 1,
+      "adaptive": 1,
+      "params": 17
+    },
+    {
+      "variant": "balanced",
+      "case": 3,
+      "active_fade_observed": 1,
+      "fade_remaining": 492,
+      "reset_chunk_equal": 1,
+      "output_unequal_words": 2,
+      "peak": 4.47029e-18,
+      "final_chunk_equal": 1,
+      "adaptive": 1,
+      "params": 17
+    }
+  ],
+  "conclusion": "Sparse050 passes all four post-reset complete-output exact comparisons. BALANCED retains two differing float words in each adaptive restore/preset/control record (peak <= 6.74e-18); legacy restore is exact. Equal parameter chunks do not prove complete DSP state equality. No failure is silently attributed to restore or to the known 44.1k bug.",
+  "limitations": [
+    "48k only; inherited 44.1k core partition startup bug not attributed to restore.",
+    "Explicit documented reset, not seamless resume or continuation equivalence.",
+    "Read-only accessor instrumentation only; no CPU/hearing/hardware or quality claim.",
+    "Exact 17 ID lineage checked against released chunks; automation readback and released lineage also exercised by retained SDK tests. Hidden DSP state is not fully introspected; exact output failures remain."
+  ],
+  "artifacts": {
+    "runnable": "/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/fatstack-mpc/experiments/oversampling-fidelity-round3/agents/058/run.py",
+    "private": "/private/tmp/fatstack-r3-058"
+  }
+}

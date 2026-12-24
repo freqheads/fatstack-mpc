@@ -1,0 +1,25 @@
+{
+  "worker_id": "017",
+  "frozen_before_probe": true,
+  "cases": [
+    "078:48000_two_tone",
+    "014:22007.8Hz_3"
+  ],
+  "factors": [
+    2,
+    4,
+    8
+  ],
+  "domain": "Captured limiter input converted Float32; actual CMSIS Float32 interpolation, Hermite constant-knee clip, CMSIS phase-zero decimation. No upstream replay.",
+  "timing": "Interpolation 16 base frames; postclip FIR another16; final32. Absolute DFT phases and causal convolution; no fitted delay/gain. Zero prehistory. Full original stereo records primary; secondary interval3072:5632 for078 and1664:5760 output domain for014.",
+  "separation": "Measure preclip baseband versus imaging bands using complete-record FFT; after clipping measure above-base-Nyquist energy before/after decimation filter at high rate, prior to folding. Separately transfer desired fundamental and lowband1k and image witnesses. Full records retained. No energy interpreted as exclusive alias power.",
+  "gates": "Stage reconstruction peak <=1e-5 against actual fixed-factor captured output; diagnostic energy measures have no audibility/pass threshold.",
+  "limits": "No full oracle or CPU; images overlap nonlinear products postclip; filtering before nonlinear stage cannot be substituted with output removal.",
+  "secondary_interval_amendment": {
+    "reason": "Initial3072:5632 is not coherent at1k/21k/22k. Correct deterministic bin window to3072:5376 (2304frames=48cycles1k); original primary full records unchanged. No fitted correction. 014 1k is leakage-only, not a desired component for its single-tone case.",
+    "078": [
+      3072,
+      5376
+    ]
+  }
+}

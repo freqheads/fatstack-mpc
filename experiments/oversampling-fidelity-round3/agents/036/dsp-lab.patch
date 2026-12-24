@@ -1,0 +1,44 @@
+--- /dev/null
++++ b/src/dsp_lab/include/dsp_lab/runtime_sparse_event_decimator.hpp
+@@ -0,0 +1,29 @@
++#pragma once
++#include <vector>
++#include <algorithm>
++#include <cstdint>
++#include <stdexcept>
++namespace dsp_lab { namespace runtime {
++// Event scatter: an exactly zero input performs no coefficient MACs.
++class SparseEventDecimator {
++ std::vector<float> b_,pending_; unsigned f_=1; std::uint64_t t_=0,macs_=0,events_=0;
++public:
++ void configure(const std::vector<float>& b,unsigned factor) {
++  if(b.empty()||!factor)throw std::invalid_argument("empty FIR or zero factor");
++  b_=b;f_=factor;pending_.assign((b.size()+factor-1)/factor+1,0);reset();
++ }
++ void reset(){std::fill(pending_.begin(),pending_.end(),0);t_=macs_=events_=0;}
++ // No allocations. Caller supplies finite, bounded residuals. No implicit threshold.
++ bool push(float residual,float& output){
++  if(residual!=0){++events_;unsigned phase=unsigned((f_-t_%f_)%f_);
++   for(std::size_t k=phase;k<b_.size();k+=f_){
++    pending_[((t_+k)/f_)%pending_.size()]+=residual*b_[k];++macs_;
++   }
++  }
++  bool emits=t_%f_==0;
++  if(emits){auto j=(t_/f_)%pending_.size();output=pending_[j];pending_[j]=0;}
++  ++t_;return emits;
++ }
++ std::uint64_t macs()const{return macs_;} std::uint64_t events()const{return events_;}
++};
++}}
+--- /dev/null
++++ b/docs/sparse-event-decimator.md
+@@ -0,0 +1,9 @@
++# Same-factor sparse residual proposal
++
++Private DSP Lab API accepts explicit FIR coefficients and decimation factor; newest-first coefficients, phase-zero output at t=0. configure allocates; reset clears pending events and counters. push allocates nothing. Exact zero skips every event MAC; no epsilon pruning. Chronological event accumulation changes Float summation order. Caller owns finite-input bounds and overflow policy. No thread safety, implicit latency adjustment, thresholds or plugin controls. Event FIR length determines pending history. Reconfiguration resets signal state.
++
++Local probe uses actual 65-tap base convolution g_f, current guardband U_f/D_f and same-factor Hermite clipping. A rolling 65-base-input peak bound <=8 enables decomposition. Unsafe current/history selects ordered direct clipping decimation; clipped high-rate history remains updated and no g/residual cancellation is evaluated. Residual history is allowed to drain; skipped unsafe events expire before the 65-frame guard releases. Full parameter/knee automation and state-copy handovers are unimplemented. The arbitrary bound is a finite numerical experiment range, not an approved fidelity guarantee.
++
++Probe reference separately evaluates full D for correctness; candidate evaluates D only on unsafe frames. MAC counters exclude reference work. Both paths still interpolate every high-rate sample; scatter costs include actual nonzero residual MACs plus 65 MACs per safe base frame. Pending-buffer work, comparisons, shifting and clip work also cost CPU. No speed claim.
++
++18 mono numeric records include 2/4/8, quiet/hot/HF, the old002 22.5kHz/48k amplitude1.5 knee0.7 witness, FLT_MAX impulse and recovery. Complete 4096-frame startup/tails retained without fitting. These are scalar ordered FIR probes, not actual CMSIS stereo wrappers. Exact equality fails even in quiet cases because fused coefficients/order differ. Full-wrapper acceptance, old002 complete stereo controls corpus, dynamic-knee automation, nonfinite inputs, wider amplitudes, factor changes, default builds, independent reference/quality-over1x and hardware remain open.

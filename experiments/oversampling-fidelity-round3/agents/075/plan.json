@@ -1,0 +1,22 @@
+{
+  "question": "Separate Float clipping arithmetic and final rounding from higher-rate convergence and changed FIR response.",
+  "frozen_before_probe": true,
+  "fixtures": "2048 stereo frames,128 startup,active through1535,512 tail; reused069 phase/DC stress plus deterministic two-tone and signed impulse",
+  "rates": [
+    64,
+    128
+  ],
+  "support": 128,
+  "cutoffs": [
+    0.49,
+    0.45
+  ],
+  "modes": {
+    "0": "existing Float clip, final Float output",
+    "1": "existing Float clip, retain double output",
+    "2": "independently expressed shifted/scaled double tanh, retain double output; same Float knee knots"
+  },
+  "declared_delay": 128,
+  "screen": "Existing RMS<=-70dBFS peak<=-45dBFS worst10ms<=-55dBFS SNR>=60 unless reference<=-80. No tolerance changes.",
+  "scope": "Finite clipper only; identical F64 shared FIR across arithmetic modes; no independent FIR oracle or upstream compressor."
+}

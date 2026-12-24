@@ -1,0 +1,87 @@
+--- /dev/null
++++ b/src/dsp_lab/asymmetric_pair.py
+@@ -0,0 +1,41 @@
++"""Private offline FIR-pair proposal; no runtime or product policies."""
++import numpy as np
++from scipy.linalg import lstsq, null_space
++
++def design_pair(up_taps, down_taps, factor, pass_edge, stop_edge, *, iterations=4,
++                pass_points=513, stop_points=1537, individual_weight=4.,
++                product_weight=4., up_image_weight=150., down_alias_weight=100.):
++    """Owned symmetric Float64 pair with per-phase DC1/factor.
++
++    Explicit edges in cycles/base sample; odd taps; factor>=2. Alternating
++    weighted amplitude least squares, not minimax or guaranteed convergence.
++    Product objective uses current opposite response; individual objective
++    prevents hidden gain redistribution. Stop energy is a Lipschitz-image
++    proxy, not a bound on all nonlinear aliases. Caller owns quantization,
++    independent-grid validation and nonlinear acceptance. Allocates offline.
++    """
++    if (any(not isinstance(n,int) or n<3 or n%2!=1 for n in (up_taps,down_taps))
++        or not isinstance(factor,int) or factor<2 or not 0<pass_edge<stop_edge<factor/2
++        or iterations<1 or min(pass_points,stop_points)<2
++        or any(not np.isfinite(v) or v<=0 for v in
++               (individual_weight,product_weight,up_image_weight,down_alias_weight))):
++        raise ValueError('Invalid pair geometry/objective')
++    fp=np.linspace(0,pass_edge,pass_points);fs=np.linspace(stop_edge,factor/2,stop_points)
++    def geometry(n):
++        m=n//2;b=np.zeros((n,m+1))
++        for j in range(m):b[j,j]=b[-1-j,j]=1
++        b[m,m]=1
++        c=np.stack([b[r::factor].sum(0) for r in range(factor)])
++        q=lstsq(c,np.full(factor,1/factor))[0];z=null_space(c)
++        p=np.cos(2*np.pi/factor*fp[:,None]*(np.arange(n)-m))@b
++        s=np.cos(2*np.pi/factor*fs[:,None]*(np.arange(n)-m))@b
++        return b,q,z,p,s
++    gs=[geometry(up_taps),geometry(down_taps)];responses=[np.ones(pass_points),np.ones(pass_points)];out=[None,None]
++    for _ in range(iterations):
++        for j,(b,q,z,p,s) in enumerate(gs):
++            other=responses[1-j];sw=(up_image_weight,down_alias_weight)[j]
++            a=np.vstack((p*individual_weight,p*other[:,None]*product_weight,s*sw))
++            y=np.r_[np.full(pass_points,individual_weight),np.full(pass_points,product_weight),np.zeros(stop_points)]
++            v=q+z@lstsq(a@z,y-a@q)[0]
++            out[j]=b@v;responses[j]=p@v
++    return tuple(out)
+--- /dev/null
++++ b/tests/test_asymmetric_pair_010.py
+@@ -0,0 +1,16 @@
++import unittest
++import numpy as np
++from dsp_lab.asymmetric_pair import design_pair
++class PairContracts(unittest.TestCase):
++ def test_owned_symmetric_phase_normalized(self):
++  u,d=design_pair(65,81,4,.3,.8,iterations=2,pass_points=33,stop_points=65)
++  self.assertEqual((len(u),len(d)),(65,81));self.assertFalse(np.shares_memory(u,d))
++  for h in (u,d):
++   np.testing.assert_array_equal(h,h[::-1]);self.assertLess(max(abs(h[r::4].sum()*4-1) for r in range(4)),1e-12)
++ def test_invalid(self):
++  for args in [(64,81,4,.3,.8),(65,81,1,.3,.8),(65,81,4,.8,.3)]:
++   with self.assertRaises(ValueError):design_pair(*args)
++ def test_finite_and_reproducible(self):
++  args=(33,49,4,.3,.8);kwargs={'iterations':1,'pass_points':17,'stop_points':33}
++  a=design_pair(*args,**kwargs);b=design_pair(*args,**kwargs)
++  for x,y in zip(a,b):self.assertTrue(np.isfinite(x).all());np.testing.assert_array_equal(x,y)
+--- /dev/null
++++ b/docs/ASYMMETRIC_PAIR_010.md
+@@ -0,0 +1,21 @@
++# Private offline asymmetric FIR pair proposal
++
++`dsp_lab.asymmetric_pair.design_pair` accepts odd up/down tap counts, integer
++factor, pass/stop edges in cycles/base sample, grid counts, iteration count and
++four positive finite objective weights. It returns newly owned Float64 symmetric
++coefficient arrays with each residue-class sum equal to 1/factor. Interpolation
++must multiply by factor. Pair group delay in base frames is
++`(up_taps + down_taps - 2)/(2*factor)`.
++
++Alternating least squares minimizes individual passband error, product response
++error and separate interpolation-image/decimation-alias stopband energy. It is
++not minimax, globally convergent, a runtime kernel, or a nonlinear alias guarantee.
++The interpolation image weight is motivated by the 1-Lipschitz fixed-knee clip:
++a high-rate input perturbation cannot grow in L2 through that scalar clip, but
++new nonlinear harmonics require separate downfilter/complete-record checks.
++
++The offline API allocates, has no files/hidden state, and does not choose product
++latency, sample rate, cutoff, factor policy or acceptance thresholds. Float32
++quantization, dense grids, complete stereo records and reference convergence are
++consumer tests. Invalid geometry, edges and nonpositive/nonfinite weights raise
++ValueError. No production integration is proposed by the worker010 result.

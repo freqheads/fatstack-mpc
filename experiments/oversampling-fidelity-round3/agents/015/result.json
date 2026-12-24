@@ -1,0 +1,895 @@
+{
+  "worker_id": "015",
+  "question": "Dense frequency sampling via firwin2 of raised cosine amplitude in tangent-prewarped frequency, not old Blackman cutoff tuning. Three prospectively frozen transition exponents.",
+  "kind": "prewarped_frequency_sampling_falsification",
+  "status": "falsified_complete_record_quality_gate",
+  "method": {
+    "worker_id": "015",
+    "frozen_before_probe": true,
+    "mechanism": "Dense frequency sampling via firwin2 of raised cosine amplitude in tangent-prewarped frequency, not old Blackman cutoff tuning. Three prospectively frozen transition exponents.",
+    "factor": 8,
+    "sample_rate": 48000,
+    "taps_per_side": 257,
+    "exponents": [
+      0.75,
+      1.0,
+      1.5
+    ],
+    "pass_edge_hz": 20000,
+    "stop_edge_hz": 28000,
+    "grid_points": 16385,
+    "window_beta": 8.0,
+    "criteria": {
+      "individual_passband_max_abs_db": 0.05,
+      "product_passband_max_abs_db": 0.1,
+      "individual_stopband_max_db": -75,
+      "quantized_phase_sum_error": 1e-06,
+      "quantized_dc_error": 1e-06,
+      "delay_frames": 32
+    },
+    "retained_old_stop24k_max_db": -75,
+    "nonlinear_gate": "Complete stereo startup/events/tails vs1025tap reference, convergence2049. No greater RMS than1x on every18/20/22/24k amplitude.1/1.3/3 case, plus low-level fullband seeded noise; raw and analytic delay compensation retained. Relative error engineering gate, not hearing threshold.",
+    "reference": "8x Kaiser beta12 cutoff24k1025/2049 per-side; candidate delay32 reference128/256; no fitted gain/delay/normalization/trim",
+    "scope": "Clipper-only knee.95, Float32 coefficients Float64 offline convolution; no upstream compressor or production integration"
+  },
+  "commands": [
+    "OPENBLAS_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 OMP_NUM_THREADS=1 /private/tmp/fatstack-1.3-release-venv/bin/python experiments/oversampling-fidelity-round3/agents/015/run.py",
+    "PYTHONPATH=src /private/tmp/fatstack-1.3-release-venv/bin/python -m unittest discover -s tests -p test_frequency_sampling.py -v",
+    "/private/tmp/fatstack-1.3-release-venv/bin/python -m build --no-isolation",
+    "PYTHONPATH=src /private/tmp/fatstack-1.3-release-venv/bin/python -m unittest discover -s tests"
+  ],
+  "scalar_metrics": [
+    {
+      "allocation": "warp_0.75",
+      "individual_passband_max_abs_db": 0.5710933067829748,
+      "product_passband_max_abs_db": 1.1421866135659495,
+      "individual_stopband_max_db": -34.188782545112225,
+      "quantized_phase_sum_error": 1.1110626445542948e-06,
+      "quantized_dc_error": 1.5377986883891026e-08,
+      "delay_frames": 32.0,
+      "up_stop_db": -34.188782545112225,
+      "down_stop_db": -34.188782545112225,
+      "old_stop24k_max_db": -8.419280467487676,
+      "up_image_mean_square": 8.440524592036994e-07,
+      "down_alias_mean_square": 8.440524592036994e-07
+    },
+    {
+      "allocation": "warp_1.0",
+      "individual_passband_max_abs_db": 0.2689537863572478,
+      "product_passband_max_abs_db": 0.5379075727144956,
+      "individual_stopband_max_db": -29.99261763934626,
+      "quantized_phase_sum_error": 5.936630245173546e-07,
+      "quantized_dc_error": 4.22595580751306e-09,
+      "delay_frames": 32.0,
+      "up_stop_db": -29.99261763934626,
+      "down_stop_db": -29.99261763934626,
+      "old_stop24k_max_db": -5.949534248005595,
+      "up_image_mean_square": 2.2621547701194547e-06,
+      "down_alias_mean_square": 2.2621547701194547e-06
+    },
+    {
+      "allocation": "warp_1.5",
+      "individual_passband_max_abs_db": 0.06755205711206962,
+      "product_passband_max_abs_db": 0.13510411422413923,
+      "individual_stopband_max_db": -24.543649202321816,
+      "quantized_phase_sum_error": 9.411892278876621e-07,
+      "quantized_dc_error": 1.636689717088302e-08,
+      "delay_frames": 32.0,
+      "up_stop_db": -24.543649202321816,
+      "down_stop_db": -24.543649202321816,
+      "old_stop24k_max_db": -3.3202020916833503,
+      "up_image_mean_square": 8.239646292182017e-06,
+      "down_alias_mean_square": 8.239646292182017e-06
+    }
+  ],
+  "nonlinear_cases": [
+    {
+      "allocation": "warp_0.75",
+      "case": "0_0.1",
+      "candidate_reference_rms": 0.0015747074190677675,
+      "base1_reference_rms": 0.00047488612598591413,
+      "improvement_over1x_db": -10.412207839372329,
+      "candidate_reference_peak": 0.00640673979466487,
+      "raw_unpadded_rms": 0.011946074941750989,
+      "reference_convergence_rms": 0.00024882332244903054,
+      "finite": true
+    },
+    {
+      "allocation": "warp_1.0",
+      "case": "0_0.1",
+      "candidate_reference_rms": 0.0009704749138662429,
+      "base1_reference_rms": 0.00047488612598591413,
+      "improvement_over1x_db": -6.207896639762977,
+      "candidate_reference_peak": 0.00389775437745064,
+      "raw_unpadded_rms": 0.012061774536385413,
+      "reference_convergence_rms": 0.00024882332244903054,
+      "finite": true
+    },
+    {
+      "allocation": "warp_1.5",
+      "case": "0_0.1",
+      "candidate_reference_rms": 0.0004101677974347577,
+      "base1_reference_rms": 0.00047488612598591413,
+      "improvement_over1x_db": 1.2725584210847418,
+      "candidate_reference_peak": 0.0013270290265108464,
+      "raw_unpadded_rms": 0.012271788984469675,
+      "reference_convergence_rms": 0.00024882332244903054,
+      "finite": true
+    },
+    {
+      "allocation": "warp_0.75",
+      "case": "0_1.3",
+      "candidate_reference_rms": 0.020471196447880976,
+      "base1_reference_rms": 0.006173519637816886,
+      "improvement_over1x_db": -10.412207839372325,
+      "candidate_reference_peak": 0.08328761733064363,
+      "raw_unpadded_rms": 0.15529897424276284,
+      "reference_convergence_rms": 0.0032347031918373934,
+      "finite": true
+    },
+    {
+      "allocation": "warp_1.0",
+      "case": "0_1.3",
+      "candidate_reference_rms": 0.012616173880261157,
+      "base1_reference_rms": 0.006173519637816886,
+      "improvement_over1x_db": -6.207896639762973,
+      "candidate_reference_peak": 0.05067080690685882,
+      "raw_unpadded_rms": 0.15680306897301033,
+      "reference_convergence_rms": 0.0032347031918373934,
+      "finite": true
+    },
+    {
+      "allocation": "warp_1.5",
+      "case": "0_1.3",
+      "candidate_reference_rms": 0.005332181366651852,
+      "base1_reference_rms": 0.006173519637816886,
+      "improvement_over1x_db": 1.2725584210847418,
+      "candidate_reference_peak": 0.01725137734464103,
+      "raw_unpadded_rms": 0.15953325679810573,
+      "reference_convergence_rms": 0.0032347031918373934,
+      "finite": true
+    },
+    {
+      "allocation": "warp_0.75",
+      "case": "0_3.0",
+      "candidate_reference_rms": 0.047219896830192294,
+      "base1_reference_rms": 0.014292920887123568,
+      "improvement_over1x_db": -10.380080880247885,
+      "candidate_reference_peak": 0.19220208817410112,
+      "raw_unpadded_rms": 0.358235334362596,
+      "reference_convergence_rms": 0.007462430944591311,
+      "finite": true
+    },
+    {
+      "allocation": "warp_1.0",
+      "case": "0_3.0",
+      "candidate_reference_rms": 0.029104245889058047,
+      "base1_reference_rms": 0.014292920887123568,
+      "improvement_over1x_db": -6.176707220984353,
+      "candidate_reference_peak": 0.11693250001461411,
+      "raw_unpadded_rms": 0.36169733263303605,
+      "reference_convergence_rms": 0.007462430944591311,
+      "finite": true
+    },
+    {
+      "allocation": "warp_1.5",
+      "case": "0_3.0",
+      "candidate_reference_rms": 0.012315044693814881,
+      "base1_reference_rms": 0.014292920887123568,
+      "improvement_over1x_db": 1.293699950571666,
+      "candidate_reference_peak": 0.03986933433237838,
+      "raw_unpadded_rms": 0.367975040888286,
+      "reference_convergence_rms": 0.007462430944591311,
+      "finite": true
+    },
+    {
+      "allocation": "warp_0.75",
+      "case": "18000_0.1",
+      "candidate_reference_rms": 0.0005183204499121435,
+      "base1_reference_rms": 0.00012392496914461116,
+      "improvement_over1x_db": -12.428790489375656,
+      "candidate_reference_peak": 0.010968943442259,
+      "raw_unpadded_rms": 0.0606548567516322,
+      "reference_convergence_rms": 5.930517039329319e-05,
+      "finite": true
+    },
+    {
+      "allocation": "warp_1.0",
+      "case": "18000_0.1",
+      "candidate_reference_rms": 0.0002764480407061331,
+      "base1_reference_rms": 0.00012392496914461116,
+      "improvement_over1x_db": -6.969093936571293,
+      "candidate_reference_peak": 0.006189278866379074,
+      "raw_unpadded_rms": 0.060740047093988836,
+      "reference_convergence_rms": 5.930517039329319e-05,
+      "finite": true
+    },
+    {
+      "allocation": "warp_1.5",
+      "case": "18000_0.1",
+      "candidate_reference_rms": 0.00010976919895867476,
+      "base1_reference_rms": 0.00012392496914461116,
+      "improvement_over1x_db": 1.053566489862794,
+      "candidate_reference_peak": 0.0011729837015414053,
+      "raw_unpadded_rms": 0.06077851582998338,
+      "reference_convergence_rms": 5.930517039329319e-05,
+      "finite": true
+    },
+    {
+      "allocation": "warp_0.75",
+      "case": "18000_1.3",
+      "candidate_reference_rms": 0.00526332394519549,
+      "base1_reference_rms": 0.07319040179803032,
+      "improvement_over1x_db": 22.863880613925783,
+      "candidate_reference_peak": 0.12813353966660904,
+      "raw_unpadded_rms": 0.7314641647880622,
+      "reference_convergence_rms": 0.0006749985210402701,
+      "finite": true
+    },
+    {
+      "allocation": "warp_1.0",
+      "case": "18000_1.3",
+      "candidate_reference_rms": 0.002990959813337391,
+      "base1_reference_rms": 0.07319040179803032,
+      "improvement_over1x_db": 27.77287106934881,
+      "candidate_reference_peak": 0.06766970266699934,
+      "raw_unpadded_rms": 0.7321859149826745,
+      "reference_convergence_rms": 0.0006749985210402701,
+      "finite": true
+    },
+    {
+      "allocation": "warp_1.5",
+      "case": "18000_1.3",
+      "candidate_reference_rms": 0.0016693876897712068,
+      "base1_reference_rms": 0.07319040179803032,
+      "improvement_over1x_db": 32.83793849384118,
+      "candidate_reference_peak": 0.022463557977430937,
+      "raw_unpadded_rms": 0.7325121049321516,
+      "reference_convergence_rms": 0.0006749985210402701,
+      "finite": true
+    },
+    {
+      "allocation": "warp_0.75",
+      "case": "18000_3.0",
+      "candidate_reference_rms": 0.007986989820103518,
+      "base1_reference_rms": 0.1926578459675951,
+      "improvement_over1x_db": 27.648071388023435,
+      "candidate_reference_peak": 0.1971625173700879,
+      "raw_unpadded_rms": 0.8309541062523877,
+      "reference_convergence_rms": 0.0014785941871591382,
+      "finite": true
+    },
+    {
+      "allocation": "warp_1.0",
+      "case": "18000_3.0",
+      "candidate_reference_rms": 0.005423177579332998,
+      "base1_reference_rms": 0.1926578459675951,
+      "improvement_over1x_db": 31.010657497363066,
+      "candidate_reference_peak": 0.10670671825213722,
+      "raw_unpadded_rms": 0.8315705392896231,
+      "reference_convergence_rms": 0.0014785941871591382,
+      "finite": true
+    },
+    {
+      "allocation": "warp_1.5",
+      "case": "18000_3.0",
+      "candidate_reference_rms": 0.004104911780662424,
+      "base1_reference_rms": 0.1926578459675951,
+      "improvement_over1x_db": 33.42965744476865,
+      "candidate_reference_peak": 0.06168667754427115,
+      "raw_unpadded_rms": 0.8318575646817343,
+      "reference_convergence_rms": 0.0014785941871591382,
+      "finite": true
+    },
+    {
+      "allocation": "warp_0.75",
+      "case": "20000_0.1",
+      "candidate_reference_rms": 0.006829924885953316,
+      "base1_reference_rms": 0.0001606041260430408,
+      "improvement_over1x_db": -32.57318457972863,
+      "candidate_reference_peak": 0.02094260379793742,
+      "raw_unpadded_rms": 0.05791102783299603,
+      "reference_convergence_rms": 7.727184668653708e-05,
+      "finite": true
+    },
+    {
+      "allocation": "warp_1.0",
+      "case": "20000_0.1",
+      "candidate_reference_rms": 0.0032676118905478075,
+      "base1_reference_rms": 0.0001606041260430408,
+      "improvement_over1x_db": -26.16947538610689,
+      "candidate_reference_peak": 0.011794268456456522,
+      "raw_unpadded_rms": 0.059352282097112304,
+      "reference_convergence_rms": 7.727184668653708e-05,
+      "finite": true
+    },
+    {
+      "allocation": "warp_1.5",
+      "case": "20000_0.1",
+      "candidate_reference_rms": 0.0006682791391490992,
+      "base1_reference_rms": 0.0001606041260430408,
+      "improvement_over1x_db": -12.384024121054528,
+      "candidate_reference_peak": 0.0029529169406564554,
+      "raw_unpadded_rms": 0.060489299749301166,
+      "reference_convergence_rms": 7.727184668653708e-05,
+      "finite": true
+    },
+    {
+      "allocation": "warp_0.75",
+      "case": "20000_1.3",
+      "candidate_reference_rms": 0.056508567005320254,
+      "base1_reference_rms": 0.06100337331430182,
+      "improvement_over1x_db": 0.6647911344594666,
+      "candidate_reference_peak": 0.24351424452020215,
+      "raw_unpadded_rms": 0.7059560824828162,
+      "reference_convergence_rms": 0.0008742579393803404,
+      "finite": true
+    },
+    {
+      "allocation": "warp_1.0",
+      "case": "20000_1.3",
+      "candidate_reference_rms": 0.02733228729860831,
+      "base1_reference_rms": 0.06100337331430182,
+      "improvement_over1x_db": 6.9735574769493,
+      "candidate_reference_peak": 0.13288021013444262,
+      "raw_unpadded_rms": 0.7198525217048362,
+      "reference_convergence_rms": 0.0008742579393803404,
+      "finite": true
+    },
+    {
+      "allocation": "warp_1.5",
+      "case": "20000_1.3",
+      "candidate_reference_rms": 0.014075564898549928,
+      "base1_reference_rms": 0.06100337331430182,
+      "improvement_over1x_db": 12.737760347987216,
+      "candidate_reference_peak": 0.06606554558260425,
+      "raw_unpadded_rms": 0.7296357848747418,
+      "reference_convergence_rms": 0.0008742579393803404,
+      "finite": true
+    },
+    {
+      "allocation": "warp_0.75",
+      "case": "20000_3.0",
+      "candidate_reference_rms": 0.049673740955234684,
+      "base1_reference_rms": 0.2252584270139436,
+      "improvement_over1x_db": 13.131083578542608,
+      "candidate_reference_peak": 0.37612390668799195,
+      "raw_unpadded_rms": 0.8093237031500585,
+      "reference_convergence_rms": 0.0018600823744287598,
+      "finite": true
+    },
+    {
+      "allocation": "warp_1.0",
+      "case": "20000_3.0",
+      "candidate_reference_rms": 0.026268087731209793,
+      "base1_reference_rms": 0.2252584270139436,
+      "improvement_over1x_db": 18.665051780099553,
+      "candidate_reference_peak": 0.2109608970603171,
+      "raw_unpadded_rms": 0.8211484178685428,
+      "reference_convergence_rms": 0.0018600823744287598,
+      "finite": true
+    },
+    {
+      "allocation": "warp_1.5",
+      "case": "20000_3.0",
+      "candidate_reference_rms": 0.02189783690531706,
+      "base1_reference_rms": 0.2252584270139436,
+      "improvement_over1x_db": 20.24559660539549,
+      "candidate_reference_peak": 0.12535171027308545,
+      "raw_unpadded_rms": 0.8297516173387688,
+      "reference_convergence_rms": 0.0018600823744287598,
+      "finite": true
+    },
+    {
+      "allocation": "warp_0.75",
+      "case": "22000_0.1",
+      "candidate_reference_rms": 0.027766000632605536,
+      "base1_reference_rms": 0.00030882778067080607,
+      "improvement_over1x_db": -39.07593937483621,
+      "candidate_reference_peak": 0.0510472649816038,
+      "raw_unpadded_rms": 0.05296931550691841,
+      "reference_convergence_rms": 0.0001528957604652277,
+      "finite": true
+    },
+    {
+      "allocation": "warp_1.0",
+      "case": "22000_0.1",
+      "candidate_reference_rms": 0.01718355628553642,
+      "base1_reference_rms": 0.00030882778067080607,
+      "improvement_over1x_db": -34.90793378637434,
+      "candidate_reference_peak": 0.032733528366770265,
+      "raw_unpadded_rms": 0.054507420409714596,
+      "reference_convergence_rms": 0.0001528957604652277,
+      "finite": true
+    },
+    {
+      "allocation": "warp_1.5",
+      "case": "22000_0.1",
+      "candidate_reference_rms": 0.003140882136397186,
+      "base1_reference_rms": 0.00030882778067080607,
+      "improvement_over1x_db": -20.14670558101614,
+      "candidate_reference_peak": 0.008000788538772202,
+      "raw_unpadded_rms": 0.059307349489917574,
+      "reference_convergence_rms": 0.0001528957604652277,
+      "finite": true
+    },
+    {
+      "allocation": "warp_0.75",
+      "case": "22000_1.3",
+      "candidate_reference_rms": 0.28705533125973826,
+      "base1_reference_rms": 0.06367143550210726,
+      "improvement_over1x_db": -13.080419515071156,
+      "candidate_reference_peak": 0.5175436508152609,
+      "raw_unpadded_rms": 0.6309826214145844,
+      "reference_convergence_rms": 0.0017114059426837623,
+      "finite": true
+    },
+    {
+      "allocation": "warp_1.0",
+      "case": "22000_1.3",
+      "candidate_reference_rms": 0.1740511495476258,
+      "base1_reference_rms": 0.06367143550210726,
+      "improvement_over1x_db": -8.734645092988183,
+      "candidate_reference_peak": 0.3447836869511235,
+      "raw_unpadded_rms": 0.6594693748979165,
+      "reference_convergence_rms": 0.0017114059426837623,
+      "finite": true
+    },
+    {
+      "allocation": "warp_1.5",
+      "case": "22000_1.3",
+      "candidate_reference_rms": 0.07790805981333503,
+      "base1_reference_rms": 0.06367143550210726,
+      "improvement_over1x_db": -1.7527549533490814,
+      "candidate_reference_peak": 0.2192204559070653,
+      "raw_unpadded_rms": 0.7043999832542062,
+      "reference_convergence_rms": 0.0017114059426837623,
+      "finite": true
+    },
+    {
+      "allocation": "warp_0.75",
+      "case": "22000_3.0",
+      "candidate_reference_rms": 0.23460413117529821,
+      "base1_reference_rms": 0.23606139684708777,
+      "improvement_over1x_db": 0.0537863450452819,
+      "candidate_reference_peak": 0.5529592118654839,
+      "raw_unpadded_rms": 0.743417053750935,
+      "reference_convergence_rms": 0.0032325059109420055,
+      "finite": true
+    },
+    {
+      "allocation": "warp_1.0",
+      "case": "22000_3.0",
+      "candidate_reference_rms": 0.15808343038060724,
+      "base1_reference_rms": 0.23606139684708777,
+      "improvement_over1x_db": 3.482772423884054,
+      "candidate_reference_peak": 0.38354059041829813,
+      "raw_unpadded_rms": 0.7750073875135232,
+      "reference_convergence_rms": 0.0032325059109420055,
+      "finite": true
+    },
+    {
+      "allocation": "warp_1.5",
+      "case": "22000_3.0",
+      "candidate_reference_rms": 0.12218041902254238,
+      "base1_reference_rms": 0.23606139684708777,
+      "improvement_over1x_db": 5.7204672483958685,
+      "candidate_reference_peak": 0.25582550966448037,
+      "raw_unpadded_rms": 0.8198568217181075,
+      "reference_convergence_rms": 0.0032325059109420055,
+      "finite": true
+    },
+    {
+      "allocation": "warp_0.75",
+      "case": "24000_0.1",
+      "candidate_reference_rms": 0.009590143920920164,
+      "base1_reference_rms": 0.01821479502274051,
+      "improvement_over1x_db": 5.571983271836034,
+      "candidate_reference_peak": 0.029406953902989193,
+      "raw_unpadded_rms": 0.026471087493881947,
+      "reference_convergence_rms": 0.0033667256402269957,
+      "finite": true
+    },
+    {
+      "allocation": "warp_1.0",
+      "case": "24000_0.1",
+      "candidate_reference_rms": 0.0011603165892157942,
+      "base1_reference_rms": 0.01821479502274051,
+      "improvement_over1x_db": 23.91695573764844,
+      "candidate_reference_peak": 0.015244041765951614,
+      "raw_unpadded_rms": 0.03195161903130544,
+      "reference_convergence_rms": 0.0033667256402269957,
+      "finite": true
+    },
+    {
+      "allocation": "warp_1.5",
+      "case": "24000_0.1",
+      "candidate_reference_rms": 0.015528116165684676,
+      "base1_reference_rms": 0.01821479502274051,
+      "improvement_over1x_db": 1.386110339945488,
+      "candidate_reference_peak": 0.03582823343129948,
+      "raw_unpadded_rms": 0.045243011735457306,
+      "reference_convergence_rms": 0.0033667256402269957,
+      "finite": true
+    },
+    {
+      "allocation": "warp_0.75",
+      "case": "24000_1.3",
+      "candidate_reference_rms": 0.11765893259618568,
+      "base1_reference_rms": 0.2119943064520384,
+      "improvement_over1x_db": 5.113985861229029,
+      "candidate_reference_peak": 0.3748422740150228,
+      "raw_unpadded_rms": 0.33800333971545504,
+      "reference_convergence_rms": 0.04294996075873704,
+      "finite": true
+    },
+    {
+      "allocation": "warp_1.0",
+      "case": "24000_1.3",
+      "candidate_reference_rms": 0.015344982357797987,
+      "base1_reference_rms": 0.2119943064520384,
+      "improvement_over1x_db": 22.807156074925857,
+      "candidate_reference_peak": 0.19090348946591768,
+      "raw_unpadded_rms": 0.4044625519178646,
+      "reference_convergence_rms": 0.04294996075873704,
+      "finite": true
+    },
+    {
+      "allocation": "warp_1.5",
+      "case": "24000_1.3",
+      "candidate_reference_rms": 0.13648216808473992,
+      "base1_reference_rms": 0.2119943064520384,
+      "improvement_over1x_db": 3.8249656869879107,
+      "candidate_reference_peak": 0.2970198410348532,
+      "raw_unpadded_rms": 0.5190444928342274,
+      "reference_convergence_rms": 0.04294996075873704,
+      "finite": true
+    },
+    {
+      "allocation": "warp_0.75",
+      "case": "24000_3.0",
+      "candidate_reference_rms": 0.12807469818140668,
+      "base1_reference_rms": 0.20171958188748268,
+      "improvement_over1x_db": 3.9456943641818967,
+      "candidate_reference_peak": 0.4776198770748876,
+      "raw_unpadded_rms": 0.5231646415287341,
+      "reference_convergence_rms": 0.05490379267229607,
+      "finite": true
+    },
+    {
+      "allocation": "warp_1.0",
+      "case": "24000_3.0",
+      "candidate_reference_rms": 0.02889762446300039,
+      "base1_reference_rms": 0.20171958188748268,
+      "improvement_over1x_db": 16.877718327576673,
+      "candidate_reference_peak": 0.30893677179445256,
+      "raw_unpadded_rms": 0.5831786532904509,
+      "reference_convergence_rms": 0.05490379267229607,
+      "finite": true
+    },
+    {
+      "allocation": "warp_1.5",
+      "case": "24000_3.0",
+      "candidate_reference_rms": 0.11935454121747315,
+      "base1_reference_rms": 0.20171958188748268,
+      "improvement_over1x_db": 4.558182231130029,
+      "candidate_reference_peak": 0.29016415768121007,
+      "raw_unpadded_rms": 0.6822206022059372,
+      "reference_convergence_rms": 0.05490379267229607,
+      "finite": true
+    }
+  ],
+  "full_failures": [
+    {
+      "allocation": "warp_0.75",
+      "gate": "individual_passband_max_abs_db",
+      "value": 0.5710933067829748,
+      "limit": 0.05
+    },
+    {
+      "allocation": "warp_0.75",
+      "gate": "product_passband_max_abs_db",
+      "value": 1.1421866135659495,
+      "limit": 0.1
+    },
+    {
+      "allocation": "warp_0.75",
+      "gate": "individual_stopband_max_db",
+      "value": -34.188782545112225,
+      "limit": -75
+    },
+    {
+      "allocation": "warp_0.75",
+      "gate": "quantized_phase_sum_error",
+      "value": 1.1110626445542948e-06,
+      "limit": 1e-06
+    },
+    {
+      "allocation": "warp_0.75",
+      "gate": "retained_old_stop24k",
+      "value": -8.419280467487676,
+      "limit": -75
+    },
+    {
+      "allocation": "warp_1.0",
+      "gate": "individual_passband_max_abs_db",
+      "value": 0.2689537863572478,
+      "limit": 0.05
+    },
+    {
+      "allocation": "warp_1.0",
+      "gate": "product_passband_max_abs_db",
+      "value": 0.5379075727144956,
+      "limit": 0.1
+    },
+    {
+      "allocation": "warp_1.0",
+      "gate": "individual_stopband_max_db",
+      "value": -29.99261763934626,
+      "limit": -75
+    },
+    {
+      "allocation": "warp_1.0",
+      "gate": "retained_old_stop24k",
+      "value": -5.949534248005595,
+      "limit": -75
+    },
+    {
+      "allocation": "warp_1.5",
+      "gate": "individual_passband_max_abs_db",
+      "value": 0.06755205711206962,
+      "limit": 0.05
+    },
+    {
+      "allocation": "warp_1.5",
+      "gate": "product_passband_max_abs_db",
+      "value": 0.13510411422413923,
+      "limit": 0.1
+    },
+    {
+      "allocation": "warp_1.5",
+      "gate": "individual_stopband_max_db",
+      "value": -24.543649202321816,
+      "limit": -75
+    },
+    {
+      "allocation": "warp_1.5",
+      "gate": "retained_old_stop24k",
+      "value": -3.3202020916833503,
+      "limit": -75
+    },
+    {
+      "allocation": "warp_0.75",
+      "gate": "complete_record_no_worse_than1x",
+      "case": "0_0.1",
+      "candidate_rms": 0.0015747074190677675,
+      "base1_rms": 0.00047488612598591413,
+      "improvement_db": -10.412207839372329
+    },
+    {
+      "allocation": "warp_1.0",
+      "gate": "complete_record_no_worse_than1x",
+      "case": "0_0.1",
+      "candidate_rms": 0.0009704749138662429,
+      "base1_rms": 0.00047488612598591413,
+      "improvement_db": -6.207896639762977
+    },
+    {
+      "allocation": "warp_0.75",
+      "gate": "complete_record_no_worse_than1x",
+      "case": "0_1.3",
+      "candidate_rms": 0.020471196447880976,
+      "base1_rms": 0.006173519637816886,
+      "improvement_db": -10.412207839372325
+    },
+    {
+      "allocation": "warp_1.0",
+      "gate": "complete_record_no_worse_than1x",
+      "case": "0_1.3",
+      "candidate_rms": 0.012616173880261157,
+      "base1_rms": 0.006173519637816886,
+      "improvement_db": -6.207896639762973
+    },
+    {
+      "allocation": "warp_0.75",
+      "gate": "complete_record_no_worse_than1x",
+      "case": "0_3.0",
+      "candidate_rms": 0.047219896830192294,
+      "base1_rms": 0.014292920887123568,
+      "improvement_db": -10.380080880247885
+    },
+    {
+      "allocation": "warp_1.0",
+      "gate": "complete_record_no_worse_than1x",
+      "case": "0_3.0",
+      "candidate_rms": 0.029104245889058047,
+      "base1_rms": 0.014292920887123568,
+      "improvement_db": -6.176707220984353
+    },
+    {
+      "allocation": "warp_0.75",
+      "gate": "complete_record_no_worse_than1x",
+      "case": "18000_0.1",
+      "candidate_rms": 0.0005183204499121435,
+      "base1_rms": 0.00012392496914461116,
+      "improvement_db": -12.428790489375656
+    },
+    {
+      "allocation": "warp_1.0",
+      "gate": "complete_record_no_worse_than1x",
+      "case": "18000_0.1",
+      "candidate_rms": 0.0002764480407061331,
+      "base1_rms": 0.00012392496914461116,
+      "improvement_db": -6.969093936571293
+    },
+    {
+      "allocation": "warp_0.75",
+      "gate": "complete_record_no_worse_than1x",
+      "case": "20000_0.1",
+      "candidate_rms": 0.006829924885953316,
+      "base1_rms": 0.0001606041260430408,
+      "improvement_db": -32.57318457972863
+    },
+    {
+      "allocation": "warp_1.0",
+      "gate": "complete_record_no_worse_than1x",
+      "case": "20000_0.1",
+      "candidate_rms": 0.0032676118905478075,
+      "base1_rms": 0.0001606041260430408,
+      "improvement_db": -26.16947538610689
+    },
+    {
+      "allocation": "warp_1.5",
+      "gate": "complete_record_no_worse_than1x",
+      "case": "20000_0.1",
+      "candidate_rms": 0.0006682791391490992,
+      "base1_rms": 0.0001606041260430408,
+      "improvement_db": -12.384024121054528
+    },
+    {
+      "allocation": "warp_0.75",
+      "gate": "complete_record_no_worse_than1x",
+      "case": "22000_0.1",
+      "candidate_rms": 0.027766000632605536,
+      "base1_rms": 0.00030882778067080607,
+      "improvement_db": -39.07593937483621
+    },
+    {
+      "allocation": "warp_1.0",
+      "gate": "complete_record_no_worse_than1x",
+      "case": "22000_0.1",
+      "candidate_rms": 0.01718355628553642,
+      "base1_rms": 0.00030882778067080607,
+      "improvement_db": -34.90793378637434
+    },
+    {
+      "allocation": "warp_1.5",
+      "gate": "complete_record_no_worse_than1x",
+      "case": "22000_0.1",
+      "candidate_rms": 0.003140882136397186,
+      "base1_rms": 0.00030882778067080607,
+      "improvement_db": -20.14670558101614
+    },
+    {
+      "allocation": "warp_0.75",
+      "gate": "complete_record_no_worse_than1x",
+      "case": "22000_1.3",
+      "candidate_rms": 0.28705533125973826,
+      "base1_rms": 0.06367143550210726,
+      "improvement_db": -13.080419515071156
+    },
+    {
+      "allocation": "warp_1.0",
+      "gate": "complete_record_no_worse_than1x",
+      "case": "22000_1.3",
+      "candidate_rms": 0.1740511495476258,
+      "base1_rms": 0.06367143550210726,
+      "improvement_db": -8.734645092988183
+    },
+    {
+      "allocation": "warp_1.5",
+      "gate": "complete_record_no_worse_than1x",
+      "case": "22000_1.3",
+      "candidate_rms": 0.07790805981333503,
+      "base1_rms": 0.06367143550210726,
+      "improvement_db": -1.7527549533490814
+    }
+  ],
+  "hashes": {
+    "/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/fatstack-mpc/experiments/oversampling-fidelity-round3/agents/015/PLAN.json": "6936322834cbb56bcd4b6605dc41beef6d3102f1f95b11649cf4c6681841e442",
+    "/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/fatstack-mpc/experiments/oversampling-fidelity-round3/agents/015/run.py": "6e5998faff7d25e13f3a23ca7eb5c04cb4029a1b78500290abf58777095dbcf1",
+    "/private/tmp/fatstack-r3-015/dsp-lab/src/dsp_lab/frequency_sampling.py": "754502ac4702a2d56b5907747de1e1e8ca660d3d83877834bfb8023f4594e706",
+    "/private/tmp/fatstack-r3-015/dsp-lab/src/dsp_lab/provenance.py": "204ea53e5f69a214c022d1f48051c58108c34678778e9fb71fadfbd975a9f545",
+    "/private/tmp/fatstack-r3-015/dsp-lab/src/dsp_lab/workspace.py": "236efe82024fd19a08dec5971a9119001dc709357dfb317eb1dc406c6a594718",
+    "/private/tmp/fatstack-r3-015/dsp-lab/src/dsp_lab/metrics.py": "919ba2db7ff4e21f0dd42bb45b04160fa84eb2397b5e0caa3a45d9addd697b68",
+    "/private/tmp/fatstack-r3-015/records.npz": "ae0846a07c7453db9379858ec6ffdbd113b0cd483deb735fd5311fa17000b291",
+    "/private/tmp/fatstack-r3-015/pairs.npz": "766a25190fa06e581a180b6d375637ef3799060af51cbde9880b4419f3ea38c5",
+    "/private/tmp/fatstack-1.3-release-venv/bin/python": "a1f6d9dc20d4787a84dc2fe782094a7bac5946f49a962aa0af48a02f0e8d5bc5",
+    "/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/fatstack-mpc/experiments/oversampling-fidelity-round3/agents/015/dsp-lab.patch": "f53ffb6ad593e31ec5af543e37fe0190ad5e2656d3291fac0a91026499a6552b",
+    "/private/tmp/fatstack-r3-015/suite.log": "31568306d613c7a9d8622d15d4ee1dfe714340c6cfded92d38e589eac7e51d56",
+    "/private/tmp/fatstack-r3-015/package.log": "839ac052234975246412bf71cf9594a79c71b9c985df2afb813a57be65621ba0",
+    "/private/tmp/fatstack-r3-015/dsp-lab/tests/test_frequency_sampling.py": "80c2801fd7cc92e6e23009ebdc557d84ea2e11e08c4b90daa065022aa45609fe",
+    "/private/tmp/fatstack-r3-015/dsp-lab/docs/api/frequency_sampling.md": "e8b76121124ec6396d10946eff11595d027ff3692746449c8e0532b6651065e4",
+    "/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/fatstack-mpc/experiments/oversampling-fidelity-round3/agents/015/suite.log": "31568306d613c7a9d8622d15d4ee1dfe714340c6cfded92d38e589eac7e51d56"
+  },
+  "binary_hashes": {},
+  "binary_scope": "No compiled consumer built; Python executable hash retained",
+  "versions": {
+    "numpy": "2.5.5",
+    "scipy": "1.18.1"
+  },
+  "conclusion": "Rejected: all three prewarped frequency-sampling FIR designs fail prospectively frozen response gates. 17 of45 complete-record comparisons are worse than1x; 24k and fullband witnesses retained. No promotion or CPU claim.",
+  "limitations": [
+    "Float32 coefficients with Float64 offline upfirdn, no Float/FMA runtime proof",
+    "Clipper-only constant knee; no upstream compressor or adaptive processing",
+    "20\u201328k guardband is hypothetical; old24k and adversarial22/24k cases retained",
+    "Reference convergence diagnostic only; reference not universal oracle",
+    "No CPU timing, listening, hardware, device, pin or production edits",
+    "Full staged DSP Lab suite failed18 tests and errored7 of124; full log retained. No baseline run or attribution; package blocked missing setuptools. Focused new API tests pass."
+  ],
+  "artifacts": {
+    "runnable": "/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/fatstack-mpc/experiments/oversampling-fidelity-round3/agents/015/run.py",
+    "private_shared": "/private/tmp/fatstack-r3-015/dsp-lab/src/dsp_lab/frequency_sampling.py",
+    "records": "/private/tmp/fatstack-r3-015/records.npz",
+    "coefficients": "/private/tmp/fatstack-r3-015/pairs.npz",
+    "suite_log": "/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/fatstack-mpc/experiments/oversampling-fidelity-round3/agents/015/suite.log"
+  },
+  "validation": {
+    "contract_tests": "2 passed",
+    "full_suite_log": "/private/tmp/fatstack-r3-015/suite.log",
+    "full_suite_tail": ", 0, compiled.stdout + compiled.stderr)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 1 != 0 : /private/tmp/fatstack-r3-015/dsp-lab/tests/cpp/ui_spectrum_test.cpp:2:10: fatal error: 'array' file not found\n    2 | #include <array>\n      |          ^~~~~~~\n1 error generated.\n\n\n======================================================================\nFAIL: test_default_header_does_not_require_or_enable_vital (test_vital_api.VitalRuntime.test_default_header_does_not_require_or_enable_vital)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/private/tmp/fatstack-r3-015/dsp-lab/tests/test_vital_api.py\", line 46, in test_default_header_does_not_require_or_enable_vital\n    self.assertEqual(result.returncode, 0, result.stdout + result.stderr)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 1 != 0 : In file included from /var/folders/9c/br0hh9tn2wx7drvspng5pv5r0000gp/T/tmpihk54atc/default.cpp:1:\nIn file included from /private/tmp/fatstack-r3-015/dsp-lab/src/dsp_lab/include/dsp_lab/runtime.hpp:3:\n/private/tmp/fatstack-r3-015/dsp-lab/src/dsp_lab/include/dsp_lab/runtime_delay.hpp:3:10: fatal error: 'algorithm' file not found\n    3 | #include <algorithm>\n      |          ^~~~~~~~~~~\n1 error generated.\n\n\n----------------------------------------------------------------------\nRan 124 tests in 9.270s\n\nFAILED (failures=18, errors=7, skipped=6)\n",
+    "package": "attempted; blocked: release Python3.13 venv cannot import setuptools.build_meta; no network/dependency mutation attempted",
+    "initial_probe_attempt": "First run terminated at1s exec timeout before output; rerun completed successfully.",
+    "full_suite": "124 run;18 failures,7 errors,6 skips; many compile failures report missing standard C++ headers. No clean baseline comparison, so remaining failures are not attributed.",
+    "suite_failure_names": [
+      "test_fixed_width_signs_padding_and_read_bounds (test_cpp_api.CppApi.test_fixed_width_signs_padding_and_read_bounds)",
+      "test_alternating_pairs_and_deterministic_outputs (test_cpp_benchmark.CppBenchmark.test_alternating_pairs_and_deterministic_outputs)",
+      "test_distinct_candidate_flags_are_recorded_and_not_ignored (test_cpp_benchmark.CppBenchmark.test_distinct_candidate_flags_are_recorded_and_not_ignored)",
+      "test_comparison_detects_change_and_preserves_sources (test_runtime_api.RuntimeAPI.test_comparison_detects_change_and_preserves_sources)",
+      "test_git_reference_exports_source_without_changing_checkout (test_runtime_api.RuntimeAPI.test_git_reference_exports_source_without_changing_checkout)",
+      "test_variant_compile_flags_are_explicit_and_effective (test_runtime_api.RuntimeAPI.test_variant_compile_flags_are_explicit_and_effective)",
+      "test_vector_and_scalar_arithmetic_and_fixed_points (test_runtime_pair.RuntimePair.test_vector_and_scalar_arithmetic_and_fixed_points)",
+      "test_batch_counts_errors_and_no_measured_allocations (test_benchmark.NativeTimingContract.test_batch_counts_errors_and_no_measured_allocations)",
+      "test_portable_fir_contracts (test_fir_runtime.FirRuntime.test_portable_fir_contracts)",
+      "test_documented_example (test_rt_resource.RTResource.test_documented_example)",
+      "test_ownership_interleavings_and_audio_allocator (test_rt_resource.RTResource.test_ownership_interleavings_and_audio_allocator)",
+      "test_native_contracts (test_runtime_api.RuntimeAPI.test_native_contracts)",
+      "test_cmsis_cannot_silently_change_separate_arithmetic (test_runtime_blocks.RuntimeBlocks.test_cmsis_cannot_silently_change_separate_arithmetic)",
+      "test_cmsis_requires_explicit_backend_linkage (test_runtime_blocks.RuntimeBlocks.test_cmsis_requires_explicit_backend_linkage)",
+      "test_portable_contracts_without_cmsis (test_runtime_blocks.RuntimeBlocks.test_portable_contracts_without_cmsis)",
+      "test_stride_preserves_frozen_combined_fft_bytes (test_runtime_fft.RuntimeFFT.test_stride_preserves_frozen_combined_fft_bytes) (contraction='default')",
+      "test_stride_preserves_frozen_combined_fft_bytes (test_runtime_fft.RuntimeFFT.test_stride_preserves_frozen_combined_fft_bytes) (contraction='off')",
+      "test_clocks_aggregation_lifecycle_and_audio_thread (test_runtime_profile.RuntimeProfile.test_clocks_aggregation_lifecycle_and_audio_thread)",
+      "test_documented_example_coordinates (test_ui_plotter.UIPlotterGeometry.test_documented_example_coordinates)",
+      "test_geometry_bounds_directions_invalid_inputs_and_no_allocations (test_ui_plotter.UIPlotterGeometry.test_geometry_bounds_directions_invalid_inputs_and_no_allocations)",
+      "test_documented_example (test_ui_scalar_widgets.UIScalarWidgets.test_documented_example)",
+      "test_pixel_rounding_bounds_degenerate_inputs_and_no_allocation (test_ui_scalar_widgets.UIScalarWidgets.test_pixel_rounding_bounds_degenerate_inputs_and_no_allocation)",
+      "test_documented_power_example (test_ui_spectrum.UISpectrumNeighbors.test_documented_power_example)",
+      "test_spatial_kernels_boundaries_validation_aliasing_and_allocations (test_ui_spectrum.UISpectrumNeighbors.test_spatial_kernels_boundaries_validation_aliasing_and_allocations)",
+      "test_default_header_does_not_require_or_enable_vital (test_vital_api.VitalRuntime.test_default_header_does_not_require_or_enable_vital)"
+    ]
+  },
+  "heavy_jobs_stopped": true,
+  "input_hashes": {
+    "0_0.1_input": "7d8c452c11d8c5ee2c546b27d6834d23cb654ecc3c5a0da27c83c63f7534e077",
+    "0_1.3_input": "82dd3c9d2dd538c43563c87a52da8e5c04b83865bb0eba812ba94f87a4bd9159",
+    "0_3.0_input": "6584daf938be33fb4e5b9d3572315f658f38a1459aa33170b2c808043885f100",
+    "18000_0.1_input": "8c97e50354deaaf1dd837a9fa5d8cb303c4ecdbe01a38dd30ede4b51f4f3ee46",
+    "18000_1.3_input": "f8c56a81bd63222709851eac0b43a5cce0a3785281695da55f84759a37333ac9",
+    "18000_3.0_input": "b10f935fcb5e325b39b3a25a9221ebdcc0eb1cbdf862f79422e8ab48f516c85f",
+    "20000_0.1_input": "9dc7ebdb58f26a23edcafd52d33f011685dcbdd3c7ea53fba7e46d526bb67750",
+    "20000_1.3_input": "a7fd609866ee26272a70754ebd8d76780ad23ed1f8527109ffcc6c2ef84ef2fc",
+    "20000_3.0_input": "5e2e3a42d30a6b6daf194acdfc81727a999475032a030b2c7b8b8a57617a9a06",
+    "22000_0.1_input": "8695b09fd46f577be26f6fb16c7c5c7c9020a696e635e72a71da5941b72b2f1d",
+    "22000_1.3_input": "246a4fe0efcdbe8f8fc1cb6ceb40c931468d364fe1bea9766274a3d43edd1691",
+    "22000_3.0_input": "712d0d2533ce7475f815c5823ecab60fe7b6d8320b98f677180945e1b7ede3fe",
+    "24000_0.1_input": "a772a20ce2f626bc321fb56ab0ee12f9f9b0f0edeedccfd47442e35c4519f6d8",
+    "24000_1.3_input": "e50fabdffe8a785bd101b2716c79a2c7c8a945ad76d9dc0fc5f6a7a102c574be",
+    "24000_3.0_input": "63645649678371218dad499cb67331cc1ef6e47ca4065329c7af468f8c1e9bc0"
+  },
+  "shared_dependency": {
+    "consumer_pin": "freqheads-dsp-lab @ git+https://github.com/freqheads/dsp-lab.git@a88aeb1fca6d05d12e6ce8818a9e3cb279d9127a\n",
+    "private_source": "copied resource DSP Lab tree, no shared edits; used lazy optional frequency_sampling module plus existing provenance/workspace/metrics APIs",
+    "module_sha256": "754502ac4702a2d56b5907747de1e1e8ca660d3d83877834bfb8023f4594e706"
+  }
+}

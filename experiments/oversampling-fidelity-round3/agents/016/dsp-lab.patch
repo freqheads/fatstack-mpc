@@ -1,0 +1,41 @@
+--- /dev/null
++++ b/src/dsp_lab/causal_inverse.py
+@@ -0,0 +1,28 @@
++"""Offline, explicitly bounded causal finite impulse inverse design."""
++import numpy as np
++
++def fit_causal_inverse(impulse, frequencies, *, delay_frames, taps, ridge, l1_bound):
++    """Return Float64 causal FIR and raw L1; all frequency units cycles/frame.
++
++    Least-squares targets zero additional delay, not minimum-phase factorization.
++    Ridge regularizes toward identity. DC is normalized and the result shrunk
++    toward identity to guarantee sum(abs(q)) <= l1_bound, hence global |Q| bound.
++    Allocates offline; no persistent state, signal mutation or runtime promise.
++    """
++    g=np.asarray(impulse,dtype=float); f=np.asarray(frequencies,dtype=float)
++    if g.ndim!=1 or not len(g) or not np.isfinite(g).all() or f.ndim!=1 or not len(f) or not np.isfinite(f).all() or np.any((f<0)|(f>.5)) or not np.isfinite(delay_frames) or delay_frames<0 or not isinstance(taps,int) or taps<1 or not np.isfinite(ridge) or ridge<=0 or not np.isfinite(l1_bound) or l1_bound<1:
++        raise ValueError('finite nonempty vectors, causal positive taps/ridge and l1_bound>=1 required')
++    G=np.exp(-2j*np.pi*f[:,None]*np.arange(len(g)))@g
++    # Remove explicitly declared source delay only in design target. Comparisons
++    # retain complete causal signals and their original sample indices.
++    delay=float(delay_frames)
++    A=G[:,None]*np.exp(-2j*np.pi*f[:,None]*np.arange(taps))
++    b=np.exp(-2j*np.pi*f*delay)
++    eye=np.eye(taps); identity=eye[0]
++    lhs=np.vstack([A.real,A.imag,np.sqrt(ridge)*eye]); rhs=np.r_[b.real,b.imag,np.sqrt(ridge)*identity]
++    q=np.linalg.lstsq(lhs,rhs,rcond=None)[0]
++    if abs(sum(q))<1e-12: raise ValueError('degenerate DC')
++    q=q/sum(q); raw=float(sum(abs(q)))
++    # Triangle bound: ||identity+a(q-identity)||1 <= 1+a||q-identity||1.
++    delta=q-identity; alpha=min(1.,(l1_bound-1.)/max(float(sum(abs(delta))),1e-300))
++    return identity+alpha*delta,raw
+--- /dev/null
++++ b/docs/CAUSAL_INVERSE.md
+@@ -0,0 +1,7 @@
++# Private causal inverse proposal
++
++`fit_causal_inverse(impulse, frequencies, *, delay_frames, taps, ridge, l1_bound)` accepts a finite source impulse and nonempty frequencies in cycles/frame, positive integer tap count and positive finite ridge, and finite L1 bound >=1. `delay_frames` is an explicit finite nonnegative reference delay in frames. It targets this analytically declared delay and adds no target delay. It returns newly owned Float64 causal coefficients plus the unbounded design L1. Offline NumPy allocation is expected; there is no runtime state/reset, callback allocation or Float32 arithmetic promise.
++
++The sufficient L1 constraint guarantees a global frequency peak bound, not a passband/phase solution. Ridge fits may fail fidelity, and shrinking can prevent flattening. The consuming plugin owns its target, latency, route placement, dry/wet policy and gate. An extra symmetric correction adds latency; causal correction can introduce phase error. Do not infer alias rejection or whole-plugin fidelity from low-level response. Empty/nonfinite/range-invalid values raise ValueError.
++
++Example: `q, raw_l1 = fit_causal_inverse([.1,.8,.1], [0,.1,.2], delay_frames=1, taps=9, ridge=.001, l1_bound=1.1)`. Apply causal full convolution without trimming, with explicit zero initial state. This is a private proposal, not an installed API or production recommendation.

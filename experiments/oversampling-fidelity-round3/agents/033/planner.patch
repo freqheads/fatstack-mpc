@@ -1,0 +1,102 @@
+--- a/LimiterIsland.h
++++ b/LimiterIsland.h
+@@ -98,21 +98,23 @@
+ #endif
+     }
+ #ifdef FATSTACK_ISLAND_AUTO
++    struct Observation {bool linear; int request;};
++    Observation observeFrame(double left,double right,float kneeValue){
++        const double peak=peakWindow.push(std::max(std::abs(left),std::abs(right)));
++        const float knee=std::min(1.f,kneeWindow.push(kneeValue));
++        const bool linear=peak*interpolationBound<double(knee)*.98;
++        safeFrames=linear?safeFrames+1:0;
++        return {linear,linear&&safeFrames>=std::uint64_t(sampleRate*.25)?ceiling+3:ceiling};
++    }
++    void applyObservation(Observation o){
++        requested=o.request;
++        if(!o.linear&&mode>=4){const bool highPathIsLive=remaining&&previous==ceiling;
++            if(!highPathIsLive)warm(ceiling);
++            mode=previous=ceiling;remaining=0;++switches;++safetyUpshifts;}
++    }
+     void automatic(const double* left,const double* right,const float* knees,int count) {
+         if(ceiling==0){requested=0;safeFrames=0;return;}
+-        const double peak=peakWindow.push(std::max(std::abs(left[0]),std::abs(right[0])));
+-        const float knee=std::min(1.f,kneeWindow.push(knees[0]));
+-        const bool linear=peak*interpolationBound<double(knee)*.98;
+-        safeFrames=linear?safeFrames+std::uint64_t(count):0;
+-        requested=linear&&safeFrames>=std::uint64_t(sampleRate*.25)?ceiling+3:ceiling;
+-        if(!linear&&mode>=4){
+-            // The old path was permitted only while provably linear. Resume the selected nonlinear ceiling
+-            // before processing this whole input chunk, rather than fading its
+-            // nonlinear onset through a lower factor for512 frames.
+-            const bool highPathIsLive=remaining&&previous==ceiling;
+-            if(!highPathIsLive)warm(ceiling);
+-            mode=previous=ceiling;remaining=0;++switches;++safetyUpshifts;
+-        }
++        (void)count;applyObservation(observeFrame(left[0],right[0],knees[0]));
+     }
+ #endif
+     float value(int selected,int channel,int n,std::uint64_t start)const {
+@@ -156,27 +158,32 @@
+         if(ceiling==0){renderSpan(left,right,knees,legacyL,legacyR,gains,active,post,count);return;}
+         if(count>1){
+             int done=0;
++#ifdef FATSTACK_ISLAND_AUTO
++            bool pending=false;Observation next{};
++#endif
+             while(done<count){
+                 int span=1;
+ #ifdef FATSTACK_ISLAND_AUTO
+-                auto pw=peakWindow;auto kw=kneeWindow;
+-                auto safe=safeFrames;int firstRequest=-1;
++                std::array<Observation,64> observations;
+                 const int limit=std::min({64,count-done,remaining?remaining:64});
++                int firstRequest=-1;
+                 for(int i=0;i<limit;++i){
+                     const int j=done+i;
+-                    const double peak=pw.push(std::max(std::abs(left[j]),std::abs(right[j])));
+-                    const float knee=std::min(1.f,kw.push(knees[j]));
+-                    const bool linear=peak*interpolationBound<double(knee)*.98;
+-                    safe=linear?safe+1:0;
+-                    const int request=ceiling?(linear&&safe>=std::uint64_t(sampleRate*.25)?ceiling+3:ceiling):0;
+-                    if(i==0)firstRequest=request;
+-                    if(request!=firstRequest)break;
+-                    span=i+1;
++                    Observation o;
++                    if(pending){o=next;pending=false;}
++                    else o=observeFrame(left[j],right[j],knees[j]);
++                    if(i==0)firstRequest=o.request;
++                    if(o.request!=firstRequest){next=o;pending=true;break;}
++                    observations[std::size_t(i)]=o;span=i+1;
+                 }
+ #else
+                 span=std::min(64,count-done);
+ #endif
+-                renderSpan(left+done,right+done,knees+done,legacyL+done,legacyR+done,gains+done,active,post,span);
++                renderSpan(left+done,right+done,knees+done,legacyL+done,legacyR+done,gains+done,active,post,span
++#ifdef FATSTACK_ISLAND_AUTO
++                    ,observations.data()
++#endif
++                );
+                 done+=span;
+             }
+             return;
+@@ -184,12 +191,16 @@
+         renderSpan(left,right,knees,legacyL,legacyR,gains,active,post,count);
+     }
+     void renderSpan(const double* left,const double* right,const float* knees,
+-                 const float* legacyL,const float* legacyR,const double* gains,bool active,bool post,int count){
++                 const float* legacyL,const float* legacyR,const double* gains,bool active,bool post,int count
++#ifdef FATSTACK_ISLAND_AUTO
++                 ,const Observation* observations=nullptr
++#endif
++                 ){
+         // Decide every current/past frame; one unchanged-route span never crosses
+         // hold eligibility, safety request or an existing fade completion.
+ #ifdef FATSTACK_ISLAND_AUTO
+         if(ceiling==0){requested=0;safeFrames=0;}
+-        else for(int n=0;n<count;++n)automatic(left+n,right+n,knees+n,1);
++        else for(int n=0;n<count;++n){if(observations)applyObservation(observations[n]);else automatic(left+n,right+n,knees+n,1);}
+ #endif
+         change();
+         selectedFrames[std::size_t(mode>3?mode-3:mode)]+=std::uint64_t(count);

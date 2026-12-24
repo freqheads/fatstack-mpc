@@ -1,0 +1,18 @@
+--- a/FatstackCore.h
++++ b/FatstackCore.h
+@@ -294,6 +294,7 @@
+                         ?filters[ch][stage].processColorFloat(a[ch][n],hpCurrentBias[n])
+                         :stage==2?(p[n].colorBypass?a[ch][n]:filters[ch][stage].processColorFloat(a[ch][n],p[n].colorBias)):filters[ch][stage].process(a[ch][n]);
+                 }
++                record056stage(stage,b[0],b[1],awake,count);
+                 idleGates[stage].end(a[0],a[1],b[0],b[1],count,sampleRate);
+                 for(int ch=0;ch<2;++ch)std::copy(b[ch],b[ch]+count,a[ch]);
+             }
+@@ -374,6 +375,7 @@
+             if(limiterObserver) {
+                 float knees[64];double gains[64];
+                 for(int n=0;n<count;++n){knees[n]=p[n].knee;gains[n]=p[n].outGain;}
++                record056(islandInputs[0],islandInputs[1],knees,gains,count);
+                 limiterObserver(limiterObserverState,islandInputs[0],islandInputs[1],knees,
+                     context.outputs[0]+offset,context.outputs[context.numOutputs>1?1:0]+offset,
+                     gains,limitAwake,postLimitAwake,count);

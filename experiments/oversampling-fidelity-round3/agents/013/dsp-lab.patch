@@ -1,0 +1,32 @@
+--- /dev/null
++++ b/src/dsp_lab/moment_fir.py
+@@ -0,0 +1,25 @@
++"""Private generic offline symmetric FIR with exact low-frequency moments."""
++import numpy as np
++from scipy.linalg import null_space,lstsq
++
++def moment_lowpass(taps,factor,pass_edge,stop_edge,*,orders=(2,4),pass_points=1025,stop_points=4097,stop_weight=100.):
++    """Owned F64 FIR; symmetric, unit DC, centered even moments zero.
++
++    Explicit edges in cycles/base sample; odd taps, integer factor>=2.
++    Orders must be distinct positive even integers. Offline allocation only;
++    no state, reset, nonfinite runtime policy or implicit precision conversion.
++    Delay=(taps-1)/(2*factor) base samples. Quantization is caller-owned.
++    Uses scaled centered moments for conditioning; no ripple guarantee.
++    """
++    if not isinstance(taps,int) or taps<3 or taps%2!=1 or not isinstance(factor,int) or factor<2 or not 0<pass_edge<stop_edge<factor/2 or min(pass_points,stop_points)<2 or not np.isfinite(stop_weight) or stop_weight<=0 or len(set(orders))!=len(orders) or any(not isinstance(o,int) or o<=0 or o%2 for o in orders):raise ValueError('invalid specification')
++    m=taps//2;b=np.zeros((taps,m+1))
++    for j in range(m):b[j,j]=b[taps-1-j,j]=1
++    b[m,m]=1
++    t=(np.arange(taps)-m)/m
++    c=np.stack([np.ones(taps)@b]+[(t**o)@b for o in orders]);target=np.r_[1.,np.zeros(len(orders))]
++    q=lstsq(c,target)[0];z=null_space(c)
++    f=np.r_[np.linspace(0,pass_edge,pass_points),np.linspace(stop_edge,factor/2,stop_points)]
++    a=np.cos(2*np.pi/factor*f[:,None]*(np.arange(taps)-m))@b
++    y=np.r_[np.ones(pass_points),np.zeros(stop_points)];w=np.r_[np.ones(pass_points),np.full(stop_points,stop_weight)]
++    h=b@(q+z@lstsq((a@z)*w[:,None],(y-a@q)*w)[0])
++    return h,{'equality_max_error':float(abs(c@lstsq(b,h)[0]-target).max()),'orders':list(orders),'nullspace_columns':int(z.shape[1])}
+--- /dev/null
++++ b/docs/MOMENT_FIR_013.md
+@@ -0,0 +1 @@
++Private offline API: dsp_lab.moment_fir.moment_lowpass(taps,factor,pass_edge,stop_edge,orders=(2,4)). Explicit weighted symmetric amplitude least squares with unit DC and zero centered even moments. Derivatives at DC vanish in exact arithmetic; coefficient quantization relaxes those equalities. F64 output is owned. No runtime state or allocation contract is implied; caller chooses quantization, convolution arithmetic, clocks and latency alignment. Odd taps and valid finite edge/grid/weight specifications required. This experiment pairs a 257-tap phase-sum interpolation filter with a 257-tap moment decimator at 8x, combined delay32 base samples. This is an intentional response redesign, not preservation or production qualification.

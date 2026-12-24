@@ -1,0 +1,11 @@
+--- a/src/dsp_lab/include/dsp_lab/runtime_bounded_symmetric_fir.hpp
++++ b/src/dsp_lab/include/dsp_lab/runtime_bounded_symmetric_fir.hpp
+@@ -19,7 +19,7 @@
+  void reserve(std::size_t maximum){if(maximum<=maximum_)return;auto n=fir32_detail::stateSize(b_.size(),maximum,stride_);s_.resize(n,0);maximum_=maximum;}
+  void reset()noexcept{std::fill(s_.begin(),s_.end(),0);fast_=slow_=0;}
+  bool copySignalStateFrom(const BoundedSymmetricFirF32& o)noexcept{
+-  if(maximum_!=o.maximum_||stride_!=o.stride_||bound_!=o.bound_||b_.size()!=o.b_.size()||s_.size()!=o.s_.size()||std::memcmp(b_.data(),o.b_.data(),b_.size()*sizeof(float)))return false;
++  if(b_.empty()||maximum_!=o.maximum_||stride_!=o.stride_||bound_!=o.bound_||b_.size()!=o.b_.size()||s_.size()!=o.s_.size()||std::memcmp(b_.data(),o.b_.data(),b_.size()*sizeof(float)))return false;
+   std::copy(o.s_.begin(),o.s_.end(),s_.begin());return true;
+  }
+  std::size_t storageBytes()const noexcept{return (b_.capacity()+s_.capacity())*sizeof(float);}

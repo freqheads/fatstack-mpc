@@ -1,0 +1,13 @@
+{
+ "worker_id":"018", "frozen_before_probe":true,
+ "question":"Constrained compensated minimax pair with unity DC derivatives and 32-frame delay",
+ "changed_mechanism":"Both interpolator and compensating decimator use linear-program weighted minimax, unit DC and centered moments 2/4 zero. Interpolator additionally has unit DC at every phase. Decimator targets inverse interpolator passband, rather than independently unity. This differs from 013's fixed interpolator/least-squares decimator and 006's unconstrained nonlinear product fit.",
+ "factor":8,"taps_each":257,"delay_frames":32,
+ "variants":[{"name":"guardband","pass_edge":0.4166666666666667,"stop_edge":0.5833333333333334,"stop_weight":100},{"name":"guardband_stop1000","pass_edge":0.4166666666666667,"stop_edge":0.5833333333333334,"stop_weight":1000},{"name":"old_fullband","pass_edge":0.49,"stop_edge":0.51,"stop_weight":100}],
+ "design_grid":{"pass_points":1025,"stop_points":4097},
+ "criteria":{"product_passband_max_abs_db":0.1,"individual_stopband_max_db":-75,"quantized_dc_error":1e-6,"quantized_phase_sum_error":1e-6,"delay_frames":32},
+ "retained_old_gates":{"pass_edge":0.49,"stop_edge":0.5,"product_passband_max_abs_db":0.1,"individual_stopband_max_db":-75},
+ "rate_policy":"Fixed normalized guardband passes only to18.375k at44.1k,20k at48k; explicitly test20k at44.1k and old24k stop. No all-rate20k assertion.",
+ "nonlinear":"Float32 quantized coefficients; complete stereo startup, gated tones/transients, silence/tails; actual shifted/scaled tanh knee .95, amplitudes .1/1.3/3; 80/701/18k/20k/22k/24k at48k and18k/20k at44.1k, phases0/.7/1.7; Float64 upfirdn arithmetic. Independent1025/2049tap Kaiser12 cutoff.5 projection, explicit96/224frame analytical delays. Reference convergence, raw unfitted and declared-delay metrics. Harmonic amplitude/phase diagnostics at701Hz. No approved nonlinear threshold.",
+ "limits":"Clipper projection only; not actual Float32 runtime, full compressor, hardware, hearing or CPU claim. No fitting/trimming/gain normalization. Existing original failures stay intact."
+}

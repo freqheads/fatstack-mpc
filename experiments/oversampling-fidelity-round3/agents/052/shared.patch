@@ -1,0 +1,187 @@
+--- a/src/dsp_lab/include/dsp_lab/runtime_cmsis_fir_f32.hpp
++++ b/src/dsp_lab/include/dsp_lab/runtime_cmsis_fir_f32.hpp
+@@ -4,6 +4,7 @@
+ #include "runtime_fir_f32.hpp"
+ #include <dsp/filtering_functions.h>
+ #include <cstring>
++#include <cmath>
+ 
+ namespace dsp_lab { namespace runtime {
+ // Owns coefficient/state storage. API matches FirF32, including phase-0 stride.
+@@ -15,6 +16,8 @@
+     arm_fir_decimate_instance_f32 decimator_{};
+     std::size_t maximum_=0;
+     unsigned stride_=1;
++    std::size_t zeroSuffix_=0;
++    bool coefficientsFinite_=false;
+ public:
+     CmsisFirF32()=default;
+     CmsisFirF32(const CmsisFirF32&)=delete;
+@@ -24,7 +27,8 @@
+     void configure(const std::vector<float>& coeffs,std::size_t maximum,unsigned stride=1) {
+         const auto extent=fir32_detail::stateSize(coeffs.size(),maximum,stride);
+         reversed_.assign(coeffs.rbegin(),coeffs.rend());reversed_.resize(coeffs.size()+4,0.f);state_.assign(extent+8,0.f);
+-        maximum_=maximum;stride_=stride;
++        maximum_=maximum;stride_=stride;zeroSuffix_=coeffs.size()-1;
++        coefficientsFinite_=std::all_of(coeffs.begin(),coeffs.end(),[](float x){return std::isfinite(x);});
+         if(stride==1)arm_fir_init_f32(&fir_,uint16_t(coeffs.size()),reversed_.data(),state_.data(),uint32_t(maximum));
+         else if(arm_fir_decimate_init_f32(&decimator_,uint16_t(coeffs.size()),uint8_t(stride),reversed_.data(),state_.data(),uint32_t(maximum))!=ARM_MATH_SUCCESS)
+             throw std::invalid_argument("CMSIS decimator rejected dimensions");
+@@ -35,16 +39,50 @@
+         state_.resize(extent+8,0.f);maximum_=maximum;
+         if(stride_==1)fir_.pState=state_.data();else decimator_.pState=state_.data();
+     }
++    bool canCopySignalStateFrom(const CmsisFirF32& other) const noexcept {
++        return !reversed_.empty() && maximum_==other.maximum_ && stride_==other.stride_ &&
++            reversed_.size()==other.reversed_.size() && state_.size()==other.state_.size() &&
++            std::memcmp(reversed_.data(),other.reversed_.data(),reversed_.size()*sizeof(float))==0;
++    }
+     bool copySignalStateFrom(const CmsisFirF32& other) noexcept {
+-        if(maximum_!=other.maximum_ || stride_!=other.stride_ || reversed_.size()!=other.reversed_.size() || std::memcmp(reversed_.data(),other.reversed_.data(),reversed_.size()*sizeof(float))!=0 || state_.size()!=other.state_.size())return false;
+-        std::copy(other.state_.begin(),other.state_.end(),state_.begin());return true;
++        if(!canCopySignalStateFrom(other))return false;
++        std::copy(other.state_.begin(),other.state_.end(),state_.begin());
++        zeroSuffix_=other.zeroSuffix_;return true;
+     }
+-    void reset() noexcept {std::fill(state_.begin(),state_.end(),0.);}
++    static inline unsigned long long physicalInputs=0,physicalOutputs=0,imports=0;
++    std::size_t signalHistorySize() const noexcept {return reversed_.empty()?0:reversed_.size()-5;}
++    bool zeroHistoryKnown() const noexcept {return !reversed_.empty() && zeroSuffix_==signalHistorySize();}
++    bool finiteCoefficients() const noexcept {return coefficientsFinite_;}
++    // Exact-length history: chronological oldest first; no implicit epoch padding.
++    bool projectSignalHistory(const float* chronological,std::size_t count) noexcept {
++        if(reversed_.empty() || count!=signalHistorySize() || (!chronological && count))return false;
++        return primeHistory(chronological,count);
++    }
++    // Bounded suffix import: discard older samples and left-pad missing samples +0.
++    bool primeHistory(const float* chronological,std::size_t count) noexcept {
++        if(reversed_.empty() || (!chronological && count))return false;
++        const auto needed=signalHistorySize(), copied=std::min(needed,count);
++        const float* suffix=copied?chronological+count-copied:nullptr;
++        std::fill(state_.begin(),state_.end(),0.f);
++        if(copied)std::copy_n(suffix,copied,state_.data()+needed-copied);
++        zeroSuffix_=needed;
++        for(std::size_t j=0;j<copied;++j) {
++            if(suffix[j]==0.f)zeroSuffix_=std::min(needed,zeroSuffix_+1);
++            else zeroSuffix_=0;
++        }
++        imports+=copied;return true;
++    }
++    void reset() noexcept {std::fill(state_.begin(),state_.end(),0.f);zeroSuffix_=signalHistorySize();}
+     std::size_t storageBytes() const noexcept {return (reversed_.capacity()+state_.capacity())*sizeof(float);}
+     bool process(const float* input,float* output,std::size_t count) noexcept {
+         if(reversed_.empty() || count>maximum_ || count%stride_)return false;
+         if(!count)return true;
+         if(!input || !output)return false;
++        for(std::size_t j=0;j<count;++j) {
++            if(input[j]==0.f)zeroSuffix_=std::min(signalHistorySize(),zeroSuffix_+1);
++            else zeroSuffix_=0;
++        }
++        physicalInputs+=count;physicalOutputs+=count/stride_;
+         if(stride_==1)arm_fir_f32(&fir_,input,output,uint32_t(count));
+         else arm_fir_decimate_f32(&decimator_,input,output,uint32_t(count));
+         return true;
+--- a/src/dsp_lab/include/dsp_lab/runtime_fir_f32.hpp
++++ b/src/dsp_lab/include/dsp_lab/runtime_fir_f32.hpp
+@@ -36,6 +36,11 @@
+         if(maximum<=maximum_)return;
+         const auto extent=fir32_detail::stateSize(coeffs_.size(),maximum,stride_);
+         state_.resize(extent,0.);maximum_=maximum;
++    }
++    bool canCopySignalStateFrom(const FirF32& other) const noexcept {
++        return !coeffs_.empty() && maximum_==other.maximum_ && stride_==other.stride_ &&
++            coeffs_.size()==other.coeffs_.size() && state_.size()==other.state_.size() &&
++            std::memcmp(coeffs_.data(),other.coeffs_.data(),coeffs_.size()*sizeof(float))==0;
+     }
+     bool copySignalStateFrom(const FirF32& other) noexcept {
+         if(coeffs_.empty() || maximum_!=other.maximum_ || stride_!=other.stride_ || coeffs_.size()!=other.coeffs_.size() ||
+@@ -105,8 +110,23 @@
+         maximum_=maximum;
+     }
+     bool copySignalStateFrom(const PolyphaseFirF32& other) noexcept {
+-        if(maximum_!=other.maximum_ || phases_.size()!=other.phases_.size())return false;
+-        for(std::size_t i=0;i<phases_.size();++i)if(!phases_[i].copySignalStateFrom(other.phases_[i]))return false;
++        if(phases_.empty() || maximum_!=other.maximum_ || phases_.size()!=other.phases_.size())return false;
++        for(std::size_t i=0;i<phases_.size();++i)if(!phases_[i].canCopySignalStateFrom(other.phases_[i]))return false;
++        for(std::size_t i=0;i<phases_.size();++i)phases_[i].copySignalStateFrom(other.phases_[i]);
++        return true;
++    }
++    bool projectSignalHistory(const float* chronological,std::size_t count) noexcept {
++        if(phases_.empty() || (!chronological && count))return false;
++        for(const auto& phase:phases_)if(phase.signalHistorySize()>count)return false;
++        for(auto& phase:phases_) {
++            auto needed=phase.signalHistorySize();
++            phase.projectSignalHistory(needed?chronological+count-needed:nullptr,needed);
++        }
++        return true;
++    }
++    bool primeHistory(const float* chronological,std::size_t count) noexcept {
++        if(phases_.empty() || (!chronological && count))return false;
++        for(auto& phase:phases_)phase.primeHistory(chronological,count);
+         return true;
+     }
+     void reset() noexcept {for(auto& phase:phases_)phase.reset();std::fill(scratch_.begin(),scratch_.end(),0.);}
+--- /dev/null
++++ b/docs/api/fir_history_composition.md
+@@ -0,0 +1,61 @@
++# Combined FIR signal history contract (private proposal)
++
++Objective: preserve native CMSIS signal continuation while making reset, copy,
++exact import, bounded priming and zero-history metadata coherent. This replaces
++sequential application of round-two 056/065 patches. It intentionally defers
++056's forced-positive-zero arithmetic shortcut. No FIR output arithmetic is
++elided; the certificate is information only. Signed-zero bits remain in imported
++history and ordinary CMSIS processing decides output bits and exception behavior.
++
++`CmsisFirF32::projectSignalHistory(const float*, size_t)` requires exactly
++`signalHistorySize()` chronological samples, oldest first, where size is taps-1.
++`primeHistory(const float*, size_t)` takes any caller-owned readable chronological
++span, retains the last taps-1 samples and left pads any missing samples with +0.
++Both clear scratch, allocate nothing, perform no filter calculations, and return
++false before mutation for unconfigured or null-positive-count input. A null
++zero-count prime resets signal history; exact import accepts null only for a
++one-tap configured kernel. Input spans must not alias owned storage. Lifetime is
++limited to the call; no pointer is retained. Count is input samples, including
++when decimating; next processing begins at the ordinary phase-zero boundary.
++Neither API infers nonlinear history or coefficients from another factor.
++
++`zeroHistoryKnown()` is false when unconfigured, true after configure/reset and
++true precisely when all retained taps-1 signal-history samples compare equal to
++zero. Signed zeros count as zero; nonfinite samples count as nonzero until they
++leave the retained support. This is not a claim that output must be positive
++zero or that arbitrary arithmetic can be skipped. `finiteCoefficients()` reports
++coefficient finiteness; it does not authorize elision. Empty history is vacuously
++zero. All valid processing updates the certificate from input before processing;
++rejected calls leave state and metadata unchanged. Reset canonicalizes owned
++storage to +0 without touching coefficient configuration or counters.
++
++`canCopySignalStateFrom(const CmsisFirF32&)` checks both configured kernels,
++coefficient bits, stride, maximum block and state size. Copy transfers signal
++storage and zero-history metadata, retaining destination pointers and ownership.
++Mismatch returns false without mutation; self copy is allowed. No allocations.
++Configure/reserve remain setup operations that may allocate. Physical diagnostic
++counters are global, non-atomic and outside signal state; reset does not reset
++them. No concurrent calls on an object; diagnostics require external serial use.
++
++The polyphase template preflights ALL phases before copying any state, fixing
++partial mutation when a later phase differs. Its kernel contract now includes
++`canCopySignalStateFrom`; both staged scalar and CMSIS kernels supply it.
++Polyphase exact import requires enough common base-history samples for every
++phase, each of which takes its own suffix. Bounded prime permits short input and
++pads each phase. These optional member APIs require history-capable kernels.
++Zero-length empty histories avoid null pointer arithmetic. The scalar kernel
++only gains copy preflight; no new scalar history API is claimed.
++
++All methods preserve coefficients, stride and declared latency. They do not
++validate caller epochs, control histories or arbitrary decimation phase. Actual
++native ARM64 NEON CMSIS kernels were exercised with `-O3 -ffp-contract=off`.
++Other CMSIS state layouts and production contraction policies remain unqualified.
++The retained FATSTACK Path fixture reconstructs destination-factor nonlinear
++history; it is not a full-wrapper transition, scheduling or hardware test.
++
++Example: configure equal kernels a and b, process a prefix through a, then call
++b.primeHistory(prefix, prefixCount). Their common future suffix should match at
++the phase-zero boundary. contracts.cpp exercises this, reset/copy/import order,
++coefficient mismatch, invalid dimensions/null calls, signed zeros, NaN history,
++finite-coefficient flags, zero metadata and allocation-free composed calls.
++run.py rebuilds the contracts and retained actual Path continuation probe.

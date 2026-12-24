@@ -1,0 +1,20 @@
+--- a/uniform/LimiterIsland.h
++++ b/vector-hermite/LimiterIsland.h
+@@ -4,6 +4,8 @@
+ #include <dsp_lab/runtime_tanh_lut.hpp>
+ inline const dsp_lab::runtime::CubicTanhLut<512,true> fatstackIslandTanhTable;
+ #include <dsp_lab/runtime_softclip_block.hpp>
++#include <dsp_lab/runtime_hermite_tanh_block.hpp>
++inline const dsp_lab::runtime::HermiteTanhBlock<512> fatstackHermiteBlock;
+ #include <cstring>
+ #include <array>
+ #include <vector>
+@@ -73,7 +75,7 @@
+                 if(linearOnly){fused[c].process(in.data(),output[c].data(),std::size_t(count));continue;}
+                 up[c].process(in.data(),hi.data(),std::size_t(count));
+                 if(constantKnee){
+-                    dsp_lab::runtime::softClipReducedBlockPolicy<true>(hi.data(),std::size_t(count*factor),firstKnee);
++                    fatstackHermiteBlock.softClip(hi.data(),std::size_t(count*factor),firstKnee);
+                 }else{
+                     for(int p=0;p<count*factor;++p)
+                         hi[p]=dsp_lab::runtime::softClipWithTanh(hi[p],phaseKnees[p],fatstackIslandTanhTable);

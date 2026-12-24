@@ -1,0 +1,43 @@
+--- /dev/null
++++ b/src/dsp_lab/hybrid_fir.py
+@@ -0,0 +1,25 @@
++"""Private generic offline integer interpolation cascade with direct decimation."""
++def hybrid_fir(samples, filters, factors, down_filter, nonlinear):
++    """Finite 2-D Float64 input; odd finite FIRs; explicit integer factors >=2.
++
++    Unit-DC interpolation filters are scaled by their individual up factor.
++    Direct decimation factor equals the product. Zero initial state; all tails
++    retained, caller input unmodified. Callback must preserve shape/finiteness.
++    Allocates offline arrays; no streaming, real-time, precision or FMA promise.
++    """
++    import numpy as np
++    from scipy.signal import upfirdn
++    x=np.asarray(samples,dtype=np.float64)
++    if x.ndim!=2 or not x.size or not np.isfinite(x).all() or not len(filters) or len(filters)!=len(factors):raise ValueError('finite 2-D samples and matching stages required')
++    fs=[]
++    for h in list(filters)+[down_filter]:
++        h=np.asarray(h,dtype=np.float64)
++        if h.ndim!=1 or not h.size or h.size%2!=1 or not np.isfinite(h).all():raise ValueError('finite odd filters required')
++        fs.append(h)
++    y=x.copy();rate=1
++    for h,f in zip(fs[:-1],factors):
++        if not isinstance(f,int) or f<2:raise ValueError('integer factor >=2 required')
++        y=upfirdn(f*h,y,up=f,axis=0);rate*=f
++    z=np.asarray(nonlinear(y),dtype=np.float64)
++    if z.shape!=y.shape or not np.isfinite(z).all():raise ValueError('callback shape/finiteness')
++    return upfirdn(fs[-1],z,down=rate,axis=0)
+--- /dev/null
++++ b/docs/api/hybrid_fir.md
+@@ -0,0 +1,12 @@
++# Private offline hybrid FIR proposal
++
++`hybrid_fir(samples, filters, factors, down_filter, nonlinear)` accepts explicit
++finite frame/channel arrays, independent odd interpolation FIR vectors and
++integer factors, one direct decimation FIR and a shape-preserving callback.
++Coefficients, topology and policies belong to callers. Filters have caller-owned
++unit DC; interpolation gain equals each stage factor. Fresh zero state and full
++convolution tails are returned; input is never mutated. Invalid geometry or
++nonfinite callback output raises ValueError. No persistent or realtime state.
++Delay = sum((length_i-1)/(2*cumulative_factor_i)) +
++(length_down-1)/(2*product_factors), in base frames, for symmetric filters.
++This generic private API does not assert filter quality or plugin acceptance.

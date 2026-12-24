@@ -1,0 +1,71 @@
+--- a/src/dsp_lab/hosts.py
++++ b/src/dsp_lab/hosts.py
+@@ -9,7 +9,14 @@
+     return load(str(path), **kwargs)
+ 
+ 
+-def render_float32(command, source, *, capture_stderr=False):
++class RenderTransportError(RuntimeError):
++    """Opt-in transport failure with JSON-safe diagnostics; no audio is retained."""
++    def __init__(self, receipt):
++        self.receipt = receipt
++        super().__init__(receipt['message'])
++
++
++def render_float32(command, source, *, capture_stderr=False, structured_errors=False):
+     """Run an external renderer using stereo interleaved little-endian float32 I/O.
+ 
+     source is (frames, 2). command already contains the consumer-specific control
+@@ -17,20 +24,39 @@
+     compensate latency, or mix stderr into the binary stdout stream.
+     """
+     import numpy as np
++    if not isinstance(structured_errors, bool):
++        raise TypeError("structured_errors must be bool")
++    def fail(stage, message, *, run=None, exc=None):
++        if not structured_errors:
++            if exc is not None:
++                raise exc
++            raise ValueError(message)
++        stderr = getattr(run if run is not None else exc, 'stderr', None)
++        raise RenderTransportError(dict(status='failed', stage=stage, message=message,
++            command=[str(v) for v in command], returncode=getattr(run if run is not None else exc, 'returncode', None),
++            expected_bytes=int(source.size * 4), actual_bytes=len(run.stdout) if run is not None else None,
++            stderr=stderr.decode(errors='replace') if isinstance(stderr, bytes) else stderr,
++            stderr_unavailable_reason='No child diagnostic exists' if stderr is None else None)) from exc
+     if not isinstance(capture_stderr, bool):
+         raise TypeError("capture_stderr must be bool")
+     source = np.asarray(source)
+     if source.ndim != 2 or source.shape[1] != 2 or not len(source) or not np.isfinite(source).all():
+-        raise ValueError('Expected nonempty finite stereo input')
++        fail('input', 'Expected nonempty finite stereo input')
+     options = dict(input=source.astype('<f4').tobytes(), stdout=subprocess.PIPE, check=True)
+-    if capture_stderr:
++    if capture_stderr or structured_errors:
+         options['stderr'] = subprocess.PIPE
+-    raw = subprocess.run([str(arg) for arg in command], **options).stdout
++    try:
++        run = subprocess.run([str(arg) for arg in command], **options)
++    except subprocess.CalledProcessError as exc:
++        fail('exit', str(exc), exc=exc)
++    except OSError as exc:
++        fail('spawn', str(exc), exc=exc)
++    raw = run.stdout
+     if len(raw) != source.size * 4:
+-        raise ValueError('Invalid candidate output length')
++        fail('length', 'Invalid candidate output length', run=run)
+     audio = np.frombuffer(raw, dtype='<f4').reshape(source.shape)
+     if not np.isfinite(audio).all():
+-        raise ValueError('Invalid candidate output')
++        fail('nonfinite', 'Invalid candidate output', run=run)
+     return audio
+ 
+ 
+--- /dev/null
++++ b/docs/api/structured_renderer_errors.md
+@@ -0,0 +1,5 @@
++# Opt-in structured renderer errors
++
++`render_float32(command, source, *, capture_stderr=False, structured_errors=False)` preserves existing calls, successful ndarray shape/Float32 bytes, inherited stderr and exception types when structured errors are disabled. With `structured_errors=True`, failures raise `RenderTransportError` with JSON-safe `.receipt`: status, stage (input/spawn/exit/length/nonfinite), command, message, child returncode, expected/actual byte counts when available, decoded stderr and an explicit reason when no child diagnostic exists. Invalid option types remain TypeError. Caller owns fresh output paths and receipt persistence via `dsp_lab.provenance.write_json`; this API does not remove or overwrite stale files. Source is nonempty finite stereo, output exact-size finite little-endian Float32. No DSP, alignment, normalization, resampling, timing, latency compensation or persistent allocation guarantees. Successful stderr is discarded. Diagnostics use replacement decoding; raw stderr belongs to separately captured evidence where needed. Generic subprocess invocations have no timeout/cancellation policy added here, matching the existing API.
++
++Private proposal only. Errors and stderr may contain local paths. Output validation must succeed before a caller marks a run complete. Failure receipts do not imply DSP correctness or quality.

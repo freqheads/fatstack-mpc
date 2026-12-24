@@ -1,0 +1,9 @@
+# Stereo detector falsification
+
+Run with `/private/tmp/fatstack-1.3-release-venv/bin/python experiments/oversampling-fidelity-round3/agents/032/run.py` from the repository root. This compiles the actual private mono/planned limiter island with production arithmetic flags and CMSIS objects. Only a private staged class access declaration changes; no DSP algorithm is replaced. Existing DSP Lab FIR, provenance and workspace APIs are used unchanged.
+
+The frozen eight-case, 18,037-frame stereo corpus includes independent hot histories, right-only bursts, antiphase, knee drops, signed-zero divergence, unequal-then-rejoined histories and a near-knee adversary. Each record includes cold startup and 2,037 final silent frames. The actual API has a common knee timeline; it cannot express independent channel knees. Independent 81-frame peak histories are checked separately against that knee history, then combined. Per-channel actual upsampler outputs are checked at every high-rate phase against the exact delayed/interpolated common knee.
+
+The 24 records cover 2×/4×/8× at 48 kHz. No false-safe frames or independently recomputed channel-history certificate disagreements were found. Deliberately unsafe left-only and stereo-midpoint certificates retain 62 and 643 false-safe frames respectively. Their complete frame indices remain in `result.json`.
+
+The adaptive and same-kernel fixed records are complete and unfitted; fixed behavior is obtained by preventing hold eligibility before every one-frame capture. These output differences are descriptive, without a new equivalence threshold. Actual mono-sharing state is exercised, but this does not independently establish state-copy equivalence. No CPU, fidelity-over-1×, hardware, listening, alternate callback grouping or universal safety claim follows. Local inputs, full high-rate safety traces and complete output records remain under `/private/tmp/fatstack-r3-032` with hashes in the result.

@@ -1,0 +1,50 @@
+--- a/LimiterIsland.h
++++ b/LimiterIsland.h
+@@ -7,6 +7,7 @@
+ #include <dsp_lab/runtime_hermite_tanh_block.hpp>
+ inline const dsp_lab::runtime::HermiteTanhBlock<512> fatstackHermiteBlock;
+ #include "GuardbandCoefficients.h"
++#include <dsp_lab/runtime_monotonic_window.hpp>
+ #include <cstring>
+ #include <array>
+ #include <vector>
+@@ -79,6 +80,8 @@
+             }
+         }
+     };
++    dsp_lab::runtime::MonotonicWindow<double,81> peakWindow;
++    dsp_lab::runtime::MonotonicWindow<float,81,std::less_equal<float>> kneeWindow;
+     std::array<Frame,128> history{};
+     std::array<Path,6> paths;
+     std::array<std::vector<float>,2> output;
+@@ -101,11 +104,8 @@
+ #ifdef FATSTACK_ISLAND_AUTO
+     void automatic(const double* left,const double* right,const float* knees,int count) {
+         if(ceiling==0){requested=0;safeFrames=0;return;}
+-        double peak=0;float knee=1;
+-        // Bound every interpolation phase over current and recent limiter inputs.
+-        //64 input frames cover the combined FIR support;80 also cover knee delay.
+-        for(std::uint64_t back=1;back<=std::min<std::uint64_t>(80,cursor);++back){const auto& f=history[(cursor-back)&127];peak=std::max(peak,std::max(std::abs(f.input[0]),std::abs(f.input[1])));knee=std::min(knee,f.knee);}
+-        for(int n=0;n<count;++n){peak=std::max(peak,std::max(std::abs(left[n]),std::abs(right[n])));knee=std::min(knee,knees[n]);}
++        const double peak=peakWindow.push(std::max(std::abs(left[0]),std::abs(right[0])));
++        const float knee=std::min(1.f,kneeWindow.push(knees[0]));
+         const bool linear=peak*interpolationBound<double(knee)*.98;
+         safeFrames=linear?safeFrames+std::uint64_t(count):0;
+         requested=linear&&safeFrames>=std::uint64_t(sampleRate*.25)?ceiling+3:ceiling;
+@@ -138,7 +138,7 @@
+ public:
+     void reserve(int capacity){for(auto& v:output)v.resize(std::size_t(capacity));}
+     void prepare(int capacity,double rate){sampleRate=rate;interpolationBound=1;for(int i=0;i<6;++i){paths[std::size_t(i)].linearOnly=i>=3;paths[std::size_t(i)].configure(2<<(i%3));interpolationBound=std::max(interpolationBound,paths[std::size_t(i)].interpolationL1);}reserve(capacity);reset(0);}
+-    void reset(int initial){history={};cursor=epochStart=0;mode=previous=requested=ceiling=initial;
++    void reset(int initial){peakWindow.reset();kneeWindow.reset();history={};cursor=epochStart=0;mode=previous=requested=ceiling=initial;
+ #ifdef FATSTACK_ISLAND_AUTO
+         if(initial)mode=previous=initial;
+ #endif
+@@ -157,6 +157,7 @@
+     }
+     void capture(const double* left,const double* right,const float* knees,
+                  const float* legacyL,const float* legacyR,const double* gains,bool active,bool post,int count){
++        if(count>1){for(int n=0;n<count;++n)capture(left+n,right+n,knees+n,legacyL+n,legacyR+n,gains+n,active,post,1);return;}
+         // Warm before current writes: all previous80 input/control frames must remain available.
+ #ifdef FATSTACK_ISLAND_AUTO
+         automatic(left,right,knees,count);

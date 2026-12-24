@@ -1,0 +1,20 @@
+--- a/private-reference/Fatstack.cpp
++++ b/private-reference/Fatstack.cpp
+@@ -400,7 +400,7 @@
+             reserveBlock(maxFrames);
+             return;
+         }
+-        sampleRate = std::isfinite(rate) ? std::clamp(rate, 8000.0, 384000.0) : 44100;
++        sampleRate = std::isfinite(rate) ? std::max(rate, 8000.0) : 44100;
+         capacity = std::max(512, maxFrames);
+ #ifdef FATSTACK_LIMITER_ISLAND
+         commonCore.prepare(sampleRate,capacity);
+@@ -537,7 +537,7 @@
+     }
+ private:
+     void updateRateConstants(double rate) {
+-        sampleRate = std::isfinite(rate) ? std::clamp(rate, 8000.0, 384000.0) : 44100;
++        sampleRate = std::isfinite(rate) ? std::max(rate, 8000.0) : 44100;
+         smooth = 1 - std::exp(-1 / (.02 * sampleRate));
+         // Match average programme level without riding individual drum hits.
+         energySmooth = 1 - std::exp(-1 / (1.0 * sampleRate));

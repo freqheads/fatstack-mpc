@@ -1,0 +1,7 @@
+# Worker006: rejected joint FIR candidate
+
+This intentionally changed filter design optimizes a product passband and separate image/alias stopbands at8x with257 taps per side and32 base frames of analytical delay. It is not an unchanged short/window retune. Criteria were written in PLAN.json before probing. Solver reaches the24-evaluation cap; both stopbands fail the original minus75dB gates. Product passband is flat to about0.0493dB through0.45 cycles/base sample, compared with old8 attenuation of7.97dB at that edge.
+
+The full startup/zero-tail stereo clipper projection is worse than1x against the independent longer reference. Interpolation/decimation redistribution and interpolation distortion matter before the nonlinearity, even with a flat product. No whole-plugin result, CPU or hearing claim is made. The1025-versus2049-tap reference diagnostic is retained and does not qualify a universal oracle. The initial remez reference nonconvergence and a corrected probe upsampling bug are recorded as execution failures.
+
+The generic solver proposal, its contract and API are private in /private/tmp/fatstack-r3-006/dsp-lab, with a reconstructable dsp-lab.patch here. Existing DSP Lab provenance/workspace APIs were reused. Dense coefficients and complete records remain in /private/tmp/fatstack-r3-006. Run the exact command in result.json; Float64 design only, no production or SDK changes.

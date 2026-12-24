@@ -1,0 +1,20 @@
+--- a/src/LimiterIsland.h
++++ b/src/LimiterIsland.h
+@@ -1,7 +1,7 @@
+ // Experimental Fatstack-specific routing around shared DSP Lab FIR kernels.
+ #pragma once
+ #include <dsp_lab/runtime_cmsis_fir_f32.hpp>
+-#include <dsp_lab/runtime_bounded_symmetric_fir.hpp>
++#include <dsp_lab/runtime_neon_bounded_symmetric_fir.hpp>
+ #include <dsp_lab/runtime_tanh_lut.hpp>
+ inline const dsp_lab::runtime::CubicTanhLut<512,true> fatstackIslandTanhTable;
+ #include <dsp_lab/runtime_softclip_block.hpp>
+@@ -28,7 +28,7 @@
+         int factor=2;bool linearOnly=false;bool equalSinceReset=true;std::uint64_t sharedFrames=0;
+         double interpolationL1=1;
+         std::array<dsp_lab::runtime::PolyphaseFirF32<Kernel>,2> up;
+-        std::array<dsp_lab::runtime::BoundedSymmetricFirF32,2> down;
++        std::array<dsp_lab::runtime::NeonBoundedSymmetricFirF32,2> down;
+         std::array<Kernel,2> fused;
+         std::array<std::array<float,64>,2> output{};
+         void configure(int f) {

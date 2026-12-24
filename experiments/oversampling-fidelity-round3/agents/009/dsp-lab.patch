@@ -1,0 +1,63 @@
+--- /dev/null
++++ b/src/dsp_lab/cascade_fir.py
+@@ -0,0 +1,30 @@
++"""Offline Float64 explicit-filter multirate composition; optional NumPy/SciPy."""
++def cascade_fir(samples, up_filters, down_filters, nonlinear):
++    """Render full frames/channels through 2x stages, callback, reversed 2x stages.
++
++    Each filter is an odd nonempty 1-D finite Float64 vector at its output
++    interpolation rate. Up coefficients have unit DC (scaled by 2 internally),
++    down coefficients unit DC. Zero initial state, no persistent state; retains
++    complete convolution tails. Inputs must be finite 2-D frames/channels.
++    Callback receives a new high-rate array and must return same shape.
++    Allocates offline arrays, raises ValueError for malformed geometry. Caller
++    owns coefficients and output; no input mutation. Total analytical delay is
++    sum((len(up[i])+len(down[i])-2)/2**(i+2)) base frames.
++    """
++    import numpy as np
++    from scipy.signal import upfirdn
++    x=np.asarray(samples,dtype=np.float64)
++    if x.ndim!=2 or not x.size or not np.isfinite(x).all() or len(up_filters)!=len(down_filters) or not len(up_filters):
++        raise ValueError('finite frames/channels and matching nonempty stages required')
++    us=[];ds=[]
++    for group, dest in ((up_filters,us),(down_filters,ds)):
++        for f in group:
++            f=np.asarray(f,dtype=np.float64)
++            if f.ndim!=1 or not f.size or len(f)%2!=1 or not np.isfinite(f).all():raise ValueError('odd finite filters required')
++            dest.append(f)
++    y=x.copy()
++    for f in us:y=upfirdn(2*f,y,up=2,axis=0)
++    z=np.asarray(nonlinear(y),dtype=np.float64)
++    if z.shape!=y.shape or not np.isfinite(z).all():raise ValueError('callback must preserve shape and finiteness')
++    for f in reversed(ds):z=upfirdn(f,z,down=2,axis=0)
++    return z
+--- /dev/null
++++ b/docs/api/cascade_fir.md
+@@ -0,0 +1,27 @@
++# Offline explicit-filter cascade proposal
++
++`cascade_fir(samples, up_filters, down_filters, nonlinear)` composes caller-owned
++odd finite FIR vectors in Float64 using SciPy `upfirdn`. `samples` has shape
++frames/channels and must be finite. Both filter sequences have equal nonzero
++length. Interpolation scales each caller unit-DC filter by 2; decimation reverses
++the supplied stage order without additional gain. Coefficient design and target
++acceptance belong to the caller. The callback is applied once to all high-rate
++frames and must return the same finite shape.
++
++Each call starts from zero state and retains complete convolution tails. There
++is no streaming/block interface or persistent state. Input data is not changed;
++output and intermediates are newly allocated. Invalid shapes, even/nonfinite
++filters and malformed callback results raise ValueError. Dependency import is
++lazy; NumPy/SciPy are optional analysis requirements. Arithmetic follows SciPy
++Float64; no production Float32/FMA or allocation-free claim is made.
++
++Analytical round-trip delay in input frames is
++`sum((len(up[i])+len(down[i])-2)/2**(i+2))`. No delay is fitted or removed.
++A one-stage single-tap filter `[1]` produces `2*samples`, explicitly preserving
++interpolator scaling rather than assuming a perfect reconstruction filter.
++
++Example: `cascade_fir(x, [h1,h2,h3], [h1,h2,h3], lambda y: y)` renders a linear
++cascade. The consuming FATSTACK round-three worker009 runner exercises scaling,
++input ownership, fresh-state determinism, invalid filters and callback shape,
++then renders complete stereo startup/events/tails. This is a private bounded
++proposal; complete shared-package checks and runtime integration are pending.

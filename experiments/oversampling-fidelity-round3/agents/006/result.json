@@ -1,0 +1,109 @@
+{
+  "worker_id": "006",
+  "question": "Joint nonlinear least squares of product passband and separate image/alias stopbands; unequal interpolation/decimation weights. Independent remez initialization only.",
+  "kind": "bounded_design_and_falsification",
+  "status": "falsified_declared_target",
+  "method": {
+    "worker_id": "006",
+    "frozen_before_probe": true,
+    "factor": 8,
+    "up_taps": 257,
+    "down_taps": 257,
+    "latency_base_frames": 32,
+    "new_mechanism": "Joint nonlinear least squares of product passband and separate image/alias stopbands; unequal interpolation/decimation weights. Independent remez initialization only.",
+    "criteria": {
+      "joint_passband_max_abs_db": 0.1,
+      "passband_cycles_per_base_sample": [
+        0,
+        0.45
+      ],
+      "individual_stopband_max_db": -75,
+      "stopband_cycles_per_base_sample": [
+        0.55,
+        4
+      ],
+      "dc_product_abs_error_max": 1e-05,
+      "symmetric_phase_delay_base_frames": 32
+    },
+    "numerics": "Float64 offline coefficients/design. Dense independent grid falsification; no plugin implementation or CPU inference.",
+    "max_nfev": 24,
+    "nonlinear_probe": "Full stereo input/startup/zero tails; shifted/scaled tanh at fixed knee0.95; independently longer 1025-tap per-side8x reference. No fit/trim; reference padding analytical96frames. Clipper projection only; not compressor qualification."
+  },
+  "solver": {
+    "success": false,
+    "status": 0,
+    "nfev": 24,
+    "cost": 0.017318961619873514,
+    "message": "The maximum number of function evaluations is exceeded."
+  },
+  "scalar_metrics": {
+    "product_passband_max_abs_db": 0.04926754481043793,
+    "up_stopband_max_db": -66.77787819628878,
+    "down_stopband_max_db": -66.70332934233508,
+    "dc_product_abs_error": 9.4569305868486e-06,
+    "analytical_delay_base_frames": 32.0,
+    "up_l1": 2.7671952065995185,
+    "down_l1": 2.1259449644581485,
+    "up_passband_max_abs_db": 4.909235487628004,
+    "down_passband_max_abs_db": 4.948929381205242,
+    "pair_coefficient_max_abs_difference": 0.03477345908132022,
+    "reference_1025_2049_complete_rms": 0.001024952280605815,
+    "old8_product_at_passband_edge_db": -7.967716784192126,
+    "clipper_pair_reference_rms": 0.15930701049808385,
+    "clipper_1x_reference_rms": 0.06329100921552136,
+    "complete_record_samples_stereo": 5376,
+    "candidate_peak": 1.2436947036597905,
+    "complete_records_finite": true,
+    "invalid_geometry_contract_pass": true
+  },
+  "full_failures": [
+    "up_stopband",
+    "down_stopband",
+    "solver_evaluation_budget_exhausted"
+  ],
+  "commands": [
+    "OPENBLAS_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 OMP_NUM_THREADS=1 /private/tmp/fatstack-1.3-release-venv/bin/python experiments/oversampling-fidelity-round3/agents/006/run.py"
+  ],
+  "hashes": {
+    "/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/fatstack-mpc/experiments/oversampling-fidelity-round3/agents/006/run.py": "86a88c034dd0aa59b36f8e6eb459c0d9446ed4ed649044441296b19190b63d0d",
+    "/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/fatstack-mpc/experiments/oversampling-fidelity-round3/agents/006/PLAN.json": "da4ceb7720e8d33de9d56337a251c87b802ef41ea45b7f6fcfc16fcad0cacb0a",
+    "/private/tmp/fatstack-r3-006/dsp-lab/src/dsp_lab/joint_fir.py": "db92206d15eaacf38c097d44ac5882d63da95bb1f7965b4fb3928344327aefce",
+    "/private/tmp/fatstack-r3-006/dsp-lab/src/dsp_lab/provenance.py": "204ea53e5f69a214c022d1f48051c58108c34678778e9fb71fadfbd975a9f545",
+    "/private/tmp/fatstack-r3-006/dsp-lab/src/dsp_lab/workspace.py": "236efe82024fd19a08dec5971a9119001dc709357dfb317eb1dc406c6a594718",
+    "/private/tmp/fatstack-r3-006/pair.npz": "9ae699b720b50c86fc8d1f614012896cd38c91d29ea747b94c5da2b86a753345",
+    "/private/tmp/fatstack-r3-006/records.npz": "c9b03b4a36e4adc6e4f748e646da43dee65b74d4a25efdb956a24a4b012b6bbe",
+    "/private/tmp/fatstack-1.3-release-venv/bin/python": "a1f6d9dc20d4787a84dc2fe782094a7bac5946f49a962aa0af48a02f0e8d5bc5",
+    "/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/dsp-lab/src/dsp_lab/include/dsp_lab/runtime_dynamics.hpp": "4a6236ea2270d8d3efb7a0e2ca9a3331b9d6ebc6808f059201d87b0d88783726",
+    "/private/tmp/fatstack-r2-uniform-clip/src/LimiterIsland.h": "3f6f246376d3e9215f9e313d81919fb4c8732fafc95292c99357f3ed04b69ea1"
+  },
+  "versions": {
+    "numpy": "2.5.5"
+  },
+  "execution_failures": [
+    {
+      "stage": "first_projection_attempt",
+      "error": "Missing up=8 in upfirdn caused padding error; corrected before any result emission"
+    },
+    {
+      "stage": "long_reference_initial_recipe",
+      "error": "scipy remez1025 failed to converge at iteration5",
+      "retained": true,
+      "amendment": "Reference-only fallback to declared Kaiser beta12 cutoff.5 1025/2049 taps; original candidate criteria unchanged"
+    }
+  ],
+  "conclusion": "Rejected under declared stopband gates and solver budget; product passband flattens old bias but nonlinear probe is worse than1x. Product-only passband leaves interpolation/decimation redistribution insufficiently constrained. Isolated result cannot qualify compressor or full plugin.",
+  "limitations": [
+    "No complete plugin integration or product build",
+    "No old8 preservation claim; intentional flat response target",
+    "Reference1025/2049 convergence diagnostic only, no approved error cutoff",
+    "No CPU clocks, hearing or hardware claims",
+    "Float64 offline only; Float32/FMA/runtime not qualified",
+    "Dense arrays retained only in temporary workspace"
+  ],
+  "artifacts": {
+    "pair": "/private/tmp/fatstack-r3-006/pair.npz",
+    "records": "/private/tmp/fatstack-r3-006/records.npz",
+    "private_shared_module": "/private/tmp/fatstack-r3-006/dsp-lab/src/dsp_lab/joint_fir.py",
+    "runnable": "/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/fatstack-mpc/experiments/oversampling-fidelity-round3/agents/006/run.py"
+  }
+}

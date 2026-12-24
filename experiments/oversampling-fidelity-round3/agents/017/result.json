@@ -1,0 +1,1073 @@
+{
+  "worker_id": "017",
+  "question": "Separate interpolation image rejection before tanh from postclip highband rejection on actual limiter captures.",
+  "kind": "actual_stage_analysis",
+  "status": "complete",
+  "method": {
+    "worker_id": "017",
+    "frozen_before_probe": true,
+    "cases": [
+      "078:48000_two_tone",
+      "014:22007.8Hz_3"
+    ],
+    "factors": [
+      2,
+      4,
+      8
+    ],
+    "domain": "Captured limiter input converted Float32; actual CMSIS Float32 interpolation, Hermite constant-knee clip, CMSIS phase-zero decimation. No upstream replay.",
+    "timing": "Interpolation 16 base frames; postclip FIR another16; final32. Absolute DFT phases and causal convolution; no fitted delay/gain. Zero prehistory. Full original stereo records primary; secondary interval3072:5632 for078 and1664:5760 output domain for014.",
+    "separation": "Measure preclip baseband versus imaging bands using complete-record FFT; after clipping measure above-base-Nyquist energy before/after decimation filter at high rate, prior to folding. Separately transfer desired fundamental and lowband1k and image witnesses. Full records retained. No energy interpreted as exclusive alias power.",
+    "gates": "Stage reconstruction peak <=1e-5 against actual fixed-factor captured output; diagnostic energy measures have no audibility/pass threshold.",
+    "limits": "No full oracle or CPU; images overlap nonlinear products postclip; filtering before nonlinear stage cannot be substituted with output removal.",
+    "secondary_interval_amendment": {
+      "reason": "Initial3072:5632 is not coherent at1k/21k/22k. Correct deterministic bin window to3072:5376 (2304frames=48cycles1k); original primary full records unchanged. No fitted correction. 014 1k is leakage-only, not a desired component for its single-tone case.",
+      "078": [
+        3072,
+        5376
+      ]
+    }
+  },
+  "commands": [
+    "clang++ -std=c++17 -O2 -ffp-contract=off -fno-fast-math -DARM_MATH_NEON -isystem /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1 -I/private/tmp/fatstack-r3-vector-hermite/dsp-lab/src/dsp_lab/include -I/private/tmp/fatstack-r2-cmsis/Include -I/private/tmp/fatstack-r3-guardband/src -shared -dynamiclib /Users/cnolet/Documents/New project 2/fatstack-cmsis-study/fatstack-mpc/experiments/oversampling-fidelity-round3/agents/017/stages.cpp /private/tmp/fatstack-r3-guardband/fixed.dylib -o /private/tmp/fatstack-r3-017/stages.dylib",
+    "/private/tmp/fatstack-1.3-release-venv/bin/python /Users/cnolet/Documents/New project 2/fatstack-cmsis-study/fatstack-mpc/experiments/oversampling-fidelity-round3/agents/017/run.py"
+  ],
+  "hashes": {
+    "/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/fatstack-mpc/experiments/oversampling-fidelity-round3/agents/017/PLAN.json": "ff7a28d4902d9360eed9f9233967c296569aa8cb22ff3ac2d21236341c10bf1f",
+    "/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/fatstack-mpc/experiments/oversampling-fidelity-round3/agents/017/stages.cpp": "c0adb3804c16b37c003432087856f2153b474d46e1c4f640fa64d5c8c41bcba1",
+    "/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/fatstack-mpc/experiments/oversampling-fidelity-round3/agents/017/run.py": "08c1f97bdb52550631fa503c843aaaaafebb4a249ceeb0683098aca29748cfe7",
+    "/private/tmp/fatstack-r3-017/stages.dylib": "8ee9f8bac40b28576db6c5e18bc076e350e5f29fb15e7fc9464b1b05ef42a2f9",
+    "/private/tmp/fatstack-r3-guardband/fixed.dylib": "2dbeb0992bf759411a5f85960b5995417222a66f511cfb1e2c8967fddfb52932",
+    "/private/tmp/fatstack-r3-078/records.npz": "c5512097af1ba7e2f8ae9d660b1123fe4383d58bbe947c799cd750529da49f26",
+    "/private/tmp/fatstack-r3-014/records.npz": "9dc6360ce44b785fd12ae7695ed1f5cabceea8b7cab4f41a9dd86e578bafcc90",
+    "/private/tmp/fatstack-r3-017/stages.npz": "2d20fdc9aafe101930d2347c320bc97cb824f299f3af4e14edf3ac896eaa6ea6",
+    "/private/tmp/fatstack-1.3-release-venv/bin/python": "a1f6d9dc20d4787a84dc2fe782094a7bac5946f49a962aa0af48a02f0e8d5bc5",
+    "/private/tmp/fatstack-r3-guardband/src/GuardbandCoefficients.h": "f5086d763beda288b1d171c80edef31a92bcf1c68f175183ff4f668906db423d",
+    "/private/tmp/fatstack-r3-vector-hermite/dsp-lab/src/dsp_lab/include/dsp_lab/runtime_cmsis_fir_f32.hpp": "998ed4abe975aa38e55629f6c84e9e7fe6a0d72db250b7d8e07b25dc781b2147",
+    "/private/tmp/fatstack-r3-vector-hermite/dsp-lab/src/dsp_lab/include/dsp_lab/runtime_fir_f32.hpp": "9d437f12b5acf54dcaf816cea537a572b6b1f428e3b1991e2c5d5a4f084db087",
+    "/private/tmp/fatstack-r3-vector-hermite/dsp-lab/src/dsp_lab/include/dsp_lab/runtime_hermite_tanh_block.hpp": "d664ed8aa209219b811b7ca8f3f6316d2c0815c7cb427443bb9e66103bf9c666"
+  },
+  "scalar_metrics": [
+    {
+      "case": "078:48000_two_tone",
+      "factor": 2,
+      "reconstruction_peak": 0.0,
+      "reconstruction_rms": 0.0,
+      "preclip_baseband_energy": 0.23931179155506532,
+      "preclip_image_energy": 0.00011903786697043284,
+      "preclip_image_to_base_db": -33.032789618480486,
+      "postclip_above_base_nyquist_energy": 0.0008475850517919389,
+      "filtered_before_decimation_above_base_nyquist_energy": 6.586293171359397e-07,
+      "output_filter_above_nyquist_energy_change_db": -31.09542230514998,
+      "components": {
+        "desired_fundamental": {
+          "hz": 21000,
+          "preclip": [
+            {
+              "magnitude": 0.6875564133711446,
+              "phase_rad": -1.573043458762982
+            },
+            {
+              "magnitude": 0.5704474169675265,
+              "phase_rad": -1.2027124852568376
+            }
+          ],
+          "postclip": [
+            {
+              "magnitude": 0.6462626917837018,
+              "phase_rad": -1.5727351358380592
+            },
+            {
+              "magnitude": 0.5658560869636968,
+              "phase_rad": -1.2025020553189198
+            }
+          ],
+          "filtered": [
+            {
+              "magnitude": 0.6241590376575542,
+              "phase_rad": -1.5727336256462332
+            },
+            {
+              "magnitude": 0.5465023851374005,
+              "phase_rad": -1.202500738789707
+            }
+          ]
+        },
+        "desired_lowband_difference": {
+          "hz": 1000,
+          "preclip": [
+            {
+              "magnitude": 3.669602517637753e-05,
+              "phase_rad": -2.0115541227437177
+            },
+            {
+              "magnitude": 3.495728956799614e-05,
+              "phase_rad": 0.3906535687091498
+            }
+          ],
+          "postclip": [
+            {
+              "magnitude": 0.0007432578145658127,
+              "phase_rad": -1.1987379027639211
+            },
+            {
+              "magnitude": 0.000415817938454993,
+              "phase_rad": -1.1015753777959054
+            }
+          ],
+          "filtered": [
+            {
+              "magnitude": 0.0007600357384086292,
+              "phase_rad": -1.1460874118806288
+            },
+            {
+              "magnitude": 0.0003986857216124581,
+              "phase_rad": -1.2107658575800273
+            }
+          ]
+        },
+        "image_Fs_minus_fundamental": {
+          "hz": 27000,
+          "preclip": [
+            {
+              "magnitude": 0.0019843610110787885,
+              "phase_rad": 1.5744131622259174
+            },
+            {
+              "magnitude": 0.0016441947501459155,
+              "phase_rad": 1.2034112243889754
+            }
+          ],
+          "postclip": [
+            {
+              "magnitude": 0.005677068725461919,
+              "phase_rad": -1.559972717982525
+            },
+            {
+              "magnitude": 0.0006865489776162784,
+              "phase_rad": 0.8218794192927873
+            }
+          ],
+          "filtered": [
+            {
+              "magnitude": 1.689519885362168e-05,
+              "phase_rad": -1.64868491546372
+            },
+            {
+              "magnitude": 2.58641017831584e-06,
+              "phase_rad": -0.41558645211958084
+            }
+          ]
+        },
+        "folded_second_harmonic_witness": {
+          "hz": 6000,
+          "preclip": [
+            {
+              "magnitude": 1.0222221030297817e-05,
+              "phase_rad": 1.500606839555808
+            },
+            {
+              "magnitude": 8.514842452393004e-06,
+              "phase_rad": 0.3434164363792869
+            }
+          ],
+          "postclip": [
+            {
+              "magnitude": 0.0008139268922415945,
+              "phase_rad": 1.7526121413306672
+            },
+            {
+              "magnitude": 0.0004322042538783895,
+              "phase_rad": 1.2492945487817373
+            }
+          ],
+          "filtered": [
+            {
+              "magnitude": 0.0008140993404643529,
+              "phase_rad": 1.750917128779875
+            },
+            {
+              "magnitude": 0.00043307113084218,
+              "phase_rad": 1.2486851897299165
+            }
+          ]
+        }
+      },
+      "analytic_coefficient_transfer": {
+        "desired_1k": {
+          "hz": 1000,
+          "single_filter_gain_db": -0.0003360977121306568,
+          "phase_after_declared16_base_delay_rad": 9.402587618663109e-17
+        },
+        "desired_21k": {
+          "hz": 21000,
+          "single_filter_gain_db": -0.3024077304102433,
+          "phase_after_declared16_base_delay_rad": 9.86954090515893e-16
+        },
+        "desired_22k": {
+          "hz": 22007.8125,
+          "single_filter_gain_db": -1.5416382757352132,
+          "phase_after_declared16_base_delay_rad": 5.088883332766592e-16
+        },
+        "image_27k": {
+          "hz": 27000,
+          "single_filter_gain_db": -51.10981191230402,
+          "phase_after_declared16_base_delay_rad": -2.4156463960448645e-13
+        }
+      }
+    },
+    {
+      "case": "078:48000_two_tone",
+      "factor": 4,
+      "reconstruction_peak": 0.0,
+      "reconstruction_rms": 0.0,
+      "preclip_baseband_energy": 0.23931184825174465,
+      "preclip_image_energy": 0.00011903665953202413,
+      "preclip_image_to_base_db": -33.03283469946586,
+      "postclip_above_base_nyquist_energy": 0.0009344335294592734,
+      "filtered_before_decimation_above_base_nyquist_energy": 6.396454406324956e-07,
+      "output_filter_above_nyquist_energy_change_db": -31.64609104856368,
+      "components": {
+        "desired_fundamental": {
+          "hz": 21000,
+          "preclip": [
+            {
+              "magnitude": 0.6875563194110765,
+              "phase_rad": -1.5730421714030351
+            },
+            {
+              "magnitude": 0.5704476188642554,
+              "phase_rad": -1.2027127518876164
+            }
+          ],
+          "postclip": [
+            {
+              "magnitude": 0.6461702928286827,
+              "phase_rad": -1.5727813199071108
+            },
+            {
+              "magnitude": 0.5659685735411766,
+              "phase_rad": -1.2024963761328868
+            }
+          ],
+          "filtered": [
+            {
+              "magnitude": 0.6240702688973714,
+              "phase_rad": -1.5727807896039854
+            },
+            {
+              "magnitude": 0.5466111796651346,
+              "phase_rad": -1.2024961666407998
+            }
+          ]
+        },
+        "desired_lowband_difference": {
+          "hz": 1000,
+          "preclip": [
+            {
+              "magnitude": 3.621448791481578e-05,
+              "phase_rad": -2.031530692367434
+            },
+            {
+              "magnitude": 3.4980874213302776e-05,
+              "phase_rad": 0.38642209141333195
+            }
+          ],
+          "postclip": [
+            {
+              "magnitude": 0.0007718886030864302,
+              "phase_rad": -1.1961838313060273
+            },
+            {
+              "magnitude": 0.0003899122951047299,
+              "phase_rad": -1.1046366576650426
+            }
+          ],
+          "filtered": [
+            {
+              "magnitude": 0.0007897251198700575,
+              "phase_rad": -1.1455985084995162
+            },
+            {
+              "magnitude": 0.00037248214811908215,
+              "phase_rad": -1.2201665086297215
+            }
+          ]
+        },
+        "image_Fs_minus_fundamental": {
+          "hz": 27000,
+          "preclip": [
+            {
+              "magnitude": 0.0019850354363584533,
+              "phase_rad": 1.573959920386909
+            },
+            {
+              "magnitude": 0.0016442833491580996,
+              "phase_rad": 1.203457003556641
+            }
+          ],
+          "postclip": [
+            {
+              "magnitude": 0.001333160045165305,
+              "phase_rad": -1.3981020968550963
+            },
+            {
+              "magnitude": 0.0010315138109541987,
+              "phase_rad": 1.2151749004656405
+            }
+          ],
+          "filtered": [
+            {
+              "magnitude": 4.720323912717344e-06,
+              "phase_rad": -1.7025500514973617
+            },
+            {
+              "magnitude": 1.3783716178860008e-06,
+              "phase_rad": -0.09644766959243437
+            }
+          ]
+        },
+        "folded_second_harmonic_witness": {
+          "hz": 6000,
+          "preclip": [
+            {
+              "magnitude": 1.0399457095245445e-05,
+              "phase_rad": 1.417192315929163
+            },
+            {
+              "magnitude": 8.369459270683623e-06,
+              "phase_rad": 0.34701476449633195
+            }
+          ],
+          "postclip": [
+            {
+              "magnitude": 0.001027204344918578,
+              "phase_rad": 1.578617664076158
+            },
+            {
+              "magnitude": 0.00018254643238867698,
+              "phase_rad": 1.0776753098336236
+            }
+          ],
+          "filtered": [
+            {
+              "magnitude": 0.001027552134011883,
+              "phase_rad": 1.5779466496888286
+            },
+            {
+              "magnitude": 0.0001831203984753506,
+              "phase_rad": 1.0795582722965495
+            }
+          ]
+        }
+      },
+      "analytic_coefficient_transfer": {
+        "desired_1k": {
+          "hz": 1000,
+          "single_filter_gain_db": -0.0003371762040494332,
+          "phase_after_declared16_base_delay_rad": 1.225277428001553e-16
+        },
+        "desired_21k": {
+          "hz": 21000,
+          "single_filter_gain_db": -0.3024050808577298,
+          "phase_after_declared16_base_delay_rad": 9.869532664600618e-16
+        },
+        "desired_22k": {
+          "hz": 22007.8125,
+          "single_filter_gain_db": -1.5416394335356727,
+          "phase_after_declared16_base_delay_rad": 2.668774034500548e-16
+        },
+        "image_27k": {
+          "hz": 27000,
+          "single_filter_gain_db": -51.10860720613802,
+          "phase_after_declared16_base_delay_rad": 2.570666381572528e-13
+        }
+      }
+    },
+    {
+      "case": "078:48000_two_tone",
+      "factor": 8,
+      "reconstruction_peak": 0.0,
+      "reconstruction_rms": 0.0,
+      "preclip_baseband_energy": 0.23931181943615343,
+      "preclip_image_energy": 0.00011903666355326275,
+      "preclip_image_to_base_db": -33.032834029819654,
+      "postclip_above_base_nyquist_energy": 0.0009383937490533912,
+      "filtered_before_decimation_above_base_nyquist_energy": 6.512142777971599e-07,
+      "output_filter_above_nyquist_energy_change_db": -31.586611922985767,
+      "components": {
+        "desired_fundamental": {
+          "hz": 21000,
+          "preclip": [
+            {
+              "magnitude": 0.6875560347494203,
+              "phase_rad": -1.5730415683554615
+            },
+            {
+              "magnitude": 0.5704474248423613,
+              "phase_rad": -1.2027129326219694
+            }
+          ],
+          "postclip": [
+            {
+              "magnitude": 0.6462018380265007,
+              "phase_rad": -1.5726837639939992
+            },
+            {
+              "magnitude": 0.5659729709456319,
+              "phase_rad": -1.2025316195863363
+            }
+          ],
+          "filtered": [
+            {
+              "magnitude": 0.6241005874397828,
+              "phase_rad": -1.5726837494667223
+            },
+            {
+              "magnitude": 0.5466152029454261,
+              "phase_rad": -1.2025318778797254
+            }
+          ]
+        },
+        "desired_lowband_difference": {
+          "hz": 1000,
+          "preclip": [
+            {
+              "magnitude": 3.599047971435757e-05,
+              "phase_rad": -2.041145730712769
+            },
+            {
+              "magnitude": 3.499564557827493e-05,
+              "phase_rad": 0.3835266695542393
+            }
+          ],
+          "postclip": [
+            {
+              "magnitude": 0.000377248425464149,
+              "phase_rad": -0.05052116253836966
+            },
+            {
+              "magnitude": 6.538200402738187e-05,
+              "phase_rad": 2.9343772058515407
+            }
+          ],
+          "filtered": [
+            {
+              "magnitude": 0.00042075024053374397,
+              "phase_rad": -0.048862904553303624
+            },
+            {
+              "magnitude": 0.00011184407554413148,
+              "phase_rad": 3.0311375804314875
+            }
+          ]
+        },
+        "image_Fs_minus_fundamental": {
+          "hz": 27000,
+          "preclip": [
+            {
+              "magnitude": 0.0019849201367012647,
+              "phase_rad": 1.573750926462038
+            },
+            {
+              "magnitude": 0.0016440513129938493,
+              "phase_rad": 1.2035083928608443
+            }
+          ],
+          "postclip": [
+            {
+              "magnitude": 0.0013777789356776743,
+              "phase_rad": -1.3953224850777568
+            },
+            {
+              "magnitude": 0.0010235759086162002,
+              "phase_rad": 1.2123461081580587
+            }
+          ],
+          "filtered": [
+            {
+              "magnitude": 4.809506456806536e-06,
+              "phase_rad": -1.673336518085277
+            },
+            {
+              "magnitude": 1.0492418785868891e-06,
+              "phase_rad": -0.22823090185307535
+            }
+          ]
+        },
+        "folded_second_harmonic_witness": {
+          "hz": 6000,
+          "preclip": [
+            {
+              "magnitude": 1.0488347998998679e-05,
+              "phase_rad": 1.3785830966419217
+            },
+            {
+              "magnitude": 8.27107052954486e-06,
+              "phase_rad": 0.3505887039726017
+            }
+          ],
+          "postclip": [
+            {
+              "magnitude": 4.682522197929348e-05,
+              "phase_rad": -1.2445440683528646
+            },
+            {
+              "magnitude": 2.4534367783323066e-05,
+              "phase_rad": -0.24045442879210852
+            }
+          ],
+          "filtered": [
+            {
+              "magnitude": 4.666268438528426e-05,
+              "phase_rad": -1.2354472026579433
+            },
+            {
+              "magnitude": 2.410284433109133e-05,
+              "phase_rad": -0.21718231121410272
+            }
+          ]
+        }
+      },
+      "analytic_coefficient_transfer": {
+        "desired_1k": {
+          "hz": 1000,
+          "single_filter_gain_db": -0.0003347842473877606,
+          "phase_after_declared16_base_delay_rad": 1.0798000730025708e-16
+        },
+        "desired_21k": {
+          "hz": 21000,
+          "single_filter_gain_db": -0.30240780078753454,
+          "phase_after_declared16_base_delay_rad": 3.171112963170546e-15
+        },
+        "desired_22k": {
+          "hz": 22007.8125,
+          "single_filter_gain_db": -1.5416370262766415,
+          "phase_after_declared16_base_delay_rad": 4.733158219558882e-16
+        },
+        "image_27k": {
+          "hz": 27000,
+          "single_filter_gain_db": -51.109498495905676,
+          "phase_after_declared16_base_delay_rad": -4.2096304003492055e-14
+        }
+      }
+    },
+    {
+      "case": "014:22007.8Hz_3",
+      "factor": 2,
+      "reconstruction_peak": 0.0,
+      "reconstruction_rms": 0.0,
+      "preclip_baseband_energy": 3.1317356044313382,
+      "preclip_image_energy": 0.006438345596805496,
+      "preclip_image_to_base_db": -26.870108048030346,
+      "postclip_above_base_nyquist_energy": 0.030765136892709464,
+      "filtered_before_decimation_above_base_nyquist_energy": 1.8676670484211651e-06,
+      "output_filter_above_nyquist_energy_change_db": -42.16759395348794,
+      "components": {
+        "desired_fundamental": {
+          "hz": 22007.8125,
+          "preclip": [
+            {
+              "magnitude": 2.1507490155410975,
+              "phase_rad": -0.041372836717850886
+            },
+            {
+              "magnitude": 1.5695371319282838,
+              "phase_rad": 0.3288402417294468
+            }
+          ],
+          "postclip": [
+            {
+              "magnitude": 1.2250125483256948,
+              "phase_rad": -0.041424743936777676
+            },
+            {
+              "magnitude": 1.179387078270425,
+              "phase_rad": 0.328853758766084
+            }
+          ],
+          "filtered": [
+            {
+              "magnitude": 1.0258628523145195,
+              "phase_rad": -0.0414272284098539
+            },
+            {
+              "magnitude": 0.9877337596168965,
+              "phase_rad": 0.3288576831077429
+            }
+          ]
+        },
+        "desired_lowband_difference": {
+          "hz": 1000,
+          "preclip": [
+            {
+              "magnitude": 0.00012029851288934916,
+              "phase_rad": 1.8205597178282928
+            },
+            {
+              "magnitude": 0.00012175932531229182,
+              "phase_rad": -1.763274575580229
+            }
+          ],
+          "postclip": [
+            {
+              "magnitude": 6.616502226380861e-05,
+              "phase_rad": -2.205180920711079
+            },
+            {
+              "magnitude": 2.374728405955114e-05,
+              "phase_rad": -1.871818826239888
+            }
+          ],
+          "filtered": [
+            {
+              "magnitude": 0.0003089065564979192,
+              "phase_rad": -2.810876333878251
+            },
+            {
+              "magnitude": 0.0003156515302417046,
+              "phase_rad": -2.5947512504830708
+            }
+          ]
+        },
+        "image_Fs_minus_fundamental": {
+          "hz": 25992.1875,
+          "preclip": [
+            {
+              "magnitude": 0.07280821029863899,
+              "phase_rad": 0.03938389436439862
+            },
+            {
+              "magnitude": 0.05311185973925616,
+              "phase_rad": -0.3280024007426189
+            }
+          ],
+          "postclip": [
+            {
+              "magnitude": 0.0035489741185273788,
+              "phase_rad": -0.14279778585568456
+            },
+            {
+              "magnitude": 0.007099006328949624,
+              "phase_rad": -0.357262545586408
+            }
+          ],
+          "filtered": [
+            {
+              "magnitude": 9.10283440330411e-05,
+              "phase_rad": -0.023813249647585487
+            },
+            {
+              "magnitude": 0.0001854930104730586,
+              "phase_rad": -0.42061053367677637
+            }
+          ]
+        },
+        "folded_second_harmonic_witness": {
+          "hz": 3984.375,
+          "preclip": [
+            {
+              "magnitude": 2.4147740774173245e-05,
+              "phase_rad": -0.945726773344477
+            },
+            {
+              "magnitude": 2.3011557799280646e-05,
+              "phase_rad": 0.8301171432076905
+            }
+          ],
+          "postclip": [
+            {
+              "magnitude": 2.541311860308922e-05,
+              "phase_rad": -1.4344174160667664
+            },
+            {
+              "magnitude": 4.3662443505631075e-05,
+              "phase_rad": -1.6270584401707526
+            }
+          ],
+          "filtered": [
+            {
+              "magnitude": 3.409198377856909e-05,
+              "phase_rad": 0.4953377987406237
+            },
+            {
+              "magnitude": 2.9759151818861354e-05,
+              "phase_rad": 0.7442172015150892
+            }
+          ]
+        }
+      },
+      "analytic_coefficient_transfer": {
+        "desired_1k": {
+          "hz": 1000,
+          "single_filter_gain_db": -0.0003360977121306568,
+          "phase_after_declared16_base_delay_rad": 9.402587618663109e-17
+        },
+        "desired_21k": {
+          "hz": 21000,
+          "single_filter_gain_db": -0.3024077304102433,
+          "phase_after_declared16_base_delay_rad": 9.86954090515893e-16
+        },
+        "desired_22k": {
+          "hz": 22007.8125,
+          "single_filter_gain_db": -1.5416382757352132,
+          "phase_after_declared16_base_delay_rad": 5.088883332766592e-16
+        },
+        "image_27k": {
+          "hz": 27000,
+          "single_filter_gain_db": -51.10981191230402,
+          "phase_after_declared16_base_delay_rad": -2.4156463960448645e-13
+        }
+      }
+    },
+    {
+      "case": "014:22007.8Hz_3",
+      "factor": 4,
+      "reconstruction_peak": 0.0,
+      "reconstruction_rms": 0.0,
+      "preclip_baseband_energy": 3.1317347989242745,
+      "preclip_image_energy": 0.006438294018387581,
+      "preclip_image_to_base_db": -26.87014172302167,
+      "postclip_above_base_nyquist_energy": 0.03413842930373796,
+      "filtered_before_decimation_above_base_nyquist_energy": 1.934873763723673e-06,
+      "output_filter_above_nyquist_energy_change_db": -42.4659089975321,
+      "components": {
+        "desired_fundamental": {
+          "hz": 22007.8125,
+          "preclip": [
+            {
+              "magnitude": 2.1507071895324286,
+              "phase_rad": -0.04136756513724125
+            },
+            {
+              "magnitude": 1.5695168837917401,
+              "phase_rad": 0.3288509815742482
+            }
+          ],
+          "postclip": [
+            {
+              "magnitude": 1.2247864256745222,
+              "phase_rad": -0.04136703542830163
+            },
+            {
+              "magnitude": 1.1793086485018038,
+              "phase_rad": 0.32884014237077086
+            }
+          ],
+          "filtered": [
+            {
+              "magnitude": 1.0256665919574728,
+              "phase_rad": -0.041363784340853034
+            },
+            {
+              "magnitude": 0.9876651541413238,
+              "phase_rad": 0.3288466488918712
+            }
+          ]
+        },
+        "desired_lowband_difference": {
+          "hz": 1000,
+          "preclip": [
+            {
+              "magnitude": 0.00015687123970920954,
+              "phase_rad": -1.8646873263902886
+            },
+            {
+              "magnitude": 0.00028413339799219443,
+              "phase_rad": -1.6880176294308789
+            }
+          ],
+          "postclip": [
+            {
+              "magnitude": 8.376859780636153e-05,
+              "phase_rad": -1.7260621603685082
+            },
+            {
+              "magnitude": 0.00015770020951510707,
+              "phase_rad": -1.5757965257913575
+            }
+          ],
+          "filtered": [
+            {
+              "magnitude": 0.0002740780693776556,
+              "phase_rad": -2.6681670687740433
+            },
+            {
+              "magnitude": 0.0003226941791482274,
+              "phase_rad": -2.6330535252576914
+            }
+          ]
+        },
+        "image_Fs_minus_fundamental": {
+          "hz": 25992.1875,
+          "preclip": [
+            {
+              "magnitude": 0.07278314408324252,
+              "phase_rad": 0.03887146983045592
+            },
+            {
+              "magnitude": 0.053103703775784473,
+              "phase_rad": -0.3284931841556817
+            }
+          ],
+          "postclip": [
+            {
+              "magnitude": 0.02247508493881887,
+              "phase_rad": 0.02304925682322892
+            },
+            {
+              "magnitude": 0.02364835314247856,
+              "phase_rad": -0.335594949366961
+            }
+          ],
+          "filtered": [
+            {
+              "magnitude": 0.0006319900103453011,
+              "phase_rad": 0.03541839427180176
+            },
+            {
+              "magnitude": 0.0006497388035516871,
+              "phase_rad": -0.32805688418292117
+            }
+          ]
+        },
+        "folded_second_harmonic_witness": {
+          "hz": 3984.375,
+          "preclip": [
+            {
+              "magnitude": 3.002401437999851e-05,
+              "phase_rad": 0.6812559491597987
+            },
+            {
+              "magnitude": 4.5557625702353134e-05,
+              "phase_rad": 1.0829235689050047
+            }
+          ],
+          "postclip": [
+            {
+              "magnitude": 2.594274941084805e-05,
+              "phase_rad": -1.1093827973832975
+            },
+            {
+              "magnitude": 2.4630930152336477e-05,
+              "phase_rad": -1.280931704229364
+            }
+          ],
+          "filtered": [
+            {
+              "magnitude": 2.352209960385604e-05,
+              "phase_rad": 0.20223673670314182
+            },
+            {
+              "magnitude": 3.2793330145341806e-05,
+              "phase_rad": 0.4351342570258242
+            }
+          ]
+        }
+      },
+      "analytic_coefficient_transfer": {
+        "desired_1k": {
+          "hz": 1000,
+          "single_filter_gain_db": -0.0003371762040494332,
+          "phase_after_declared16_base_delay_rad": 1.225277428001553e-16
+        },
+        "desired_21k": {
+          "hz": 21000,
+          "single_filter_gain_db": -0.3024050808577298,
+          "phase_after_declared16_base_delay_rad": 9.869532664600618e-16
+        },
+        "desired_22k": {
+          "hz": 22007.8125,
+          "single_filter_gain_db": -1.5416394335356727,
+          "phase_after_declared16_base_delay_rad": 2.668774034500548e-16
+        },
+        "image_27k": {
+          "hz": 27000,
+          "single_filter_gain_db": -51.10860720613802,
+          "phase_after_declared16_base_delay_rad": 2.570666381572528e-13
+        }
+      }
+    },
+    {
+      "case": "014:22007.8Hz_3",
+      "factor": 8,
+      "reconstruction_peak": 0.0,
+      "reconstruction_rms": 0.0,
+      "preclip_baseband_energy": 3.131736413088021,
+      "preclip_image_energy": 0.006438308898833686,
+      "preclip_image_to_base_db": -26.87013392389014,
+      "postclip_above_base_nyquist_energy": 0.03449892539753672,
+      "filtered_before_decimation_above_base_nyquist_energy": 1.7831429594321645e-06,
+      "output_filter_above_nyquist_energy_change_db": -42.866194043588514,
+      "components": {
+        "desired_fundamental": {
+          "hz": 22007.8125,
+          "preclip": [
+            {
+              "magnitude": 2.1506913691639995,
+              "phase_rad": -0.04136406015921287
+            },
+            {
+              "magnitude": 1.5695104654206002,
+              "phase_rad": 0.32885564678001744
+            }
+          ],
+          "postclip": [
+            {
+              "magnitude": 1.2248119303836782,
+              "phase_rad": -0.041363259176130034
+            },
+            {
+              "magnitude": 1.1793120582295038,
+              "phase_rad": 0.3288339090936772
+            }
+          ],
+          "filtered": [
+            {
+              "magnitude": 1.0256943241976353,
+              "phase_rad": -0.041361103110360294
+            },
+            {
+              "magnitude": 0.9876630527935988,
+              "phase_rad": 0.3288357042251018
+            }
+          ]
+        },
+        "desired_lowband_difference": {
+          "hz": 1000,
+          "preclip": [
+            {
+              "magnitude": 0.00027542664751002975,
+              "phase_rad": -1.7659424033707942
+            },
+            {
+              "magnitude": 0.0003513833407198089,
+              "phase_rad": -1.6782914469636883
+            }
+          ],
+          "postclip": [
+            {
+              "magnitude": 0.00011233528348612286,
+              "phase_rad": -1.7116961627113039
+            },
+            {
+              "magnitude": 0.00022479859549828657,
+              "phase_rad": -1.621159022720626
+            }
+          ],
+          "filtered": [
+            {
+              "magnitude": 0.0003100939270435973,
+              "phase_rad": -2.6314364974668627
+            },
+            {
+              "magnitude": 0.00029354351922404815,
+              "phase_rad": -2.6174528825425987
+            }
+          ]
+        },
+        "image_Fs_minus_fundamental": {
+          "hz": 25992.1875,
+          "preclip": [
+            {
+              "magnitude": 0.07277050069240339,
+              "phase_rad": 0.038692875068716465
+            },
+            {
+              "magnitude": 0.05309956538570433,
+              "phase_rad": -0.32866614554643697
+            }
+          ],
+          "postclip": [
+            {
+              "magnitude": 0.02247405493292842,
+              "phase_rad": 0.022999609082094273
+            },
+            {
+              "magnitude": 0.023624875202762838,
+              "phase_rad": -0.33545529175902983
+            }
+          ],
+          "filtered": [
+            {
+              "magnitude": 0.0006313991201181913,
+              "phase_rad": 0.035089143548735734
+            },
+            {
+              "magnitude": 0.0006517281204938677,
+              "phase_rad": -0.32455771164689023
+            }
+          ]
+        },
+        "folded_second_harmonic_witness": {
+          "hz": 3984.375,
+          "preclip": [
+            {
+              "magnitude": 4.562542956004288e-05,
+              "phase_rad": 0.9110618132040041
+            },
+            {
+              "magnitude": 5.521813332839575e-05,
+              "phase_rad": 1.121963615912798
+            }
+          ],
+          "postclip": [
+            {
+              "magnitude": 9.02236576146168e-06,
+              "phase_rad": -0.20370717582380973
+            },
+            {
+              "magnitude": 3.37737173251025e-06,
+              "phase_rad": -2.7372612172979274
+            }
+          ],
+          "filtered": [
+            {
+              "magnitude": 8.849716775873345e-06,
+              "phase_rad": -0.21115537494633124
+            },
+            {
+              "magnitude": 8.926434426997128e-06,
+              "phase_rad": 0.5357073508662173
+            }
+          ]
+        }
+      },
+      "analytic_coefficient_transfer": {
+        "desired_1k": {
+          "hz": 1000,
+          "single_filter_gain_db": -0.0003347842473877606,
+          "phase_after_declared16_base_delay_rad": 1.0798000730025708e-16
+        },
+        "desired_21k": {
+          "hz": 21000,
+          "single_filter_gain_db": -0.30240780078753454,
+          "phase_after_declared16_base_delay_rad": 3.171112963170546e-15
+        },
+        "desired_22k": {
+          "hz": 22007.8125,
+          "single_filter_gain_db": -1.5416370262766415,
+          "phase_after_declared16_base_delay_rad": 4.733158219558882e-16
+        },
+        "image_27k": {
+          "hz": 27000,
+          "single_filter_gain_db": -51.109498495905676,
+          "phase_after_declared16_base_delay_rad": -4.2096304003492055e-14
+        }
+      }
+    }
+  ],
+  "full_failures": [],
+  "conclusion": "Preclip images and postclip out-of-baseband energy are separate quantities. Output rejection cannot reverse image-driven nonlinear lowband products or lost desired HF content. Per-stage desired and witness components retained; no alias-exclusive claim.",
+  "limitations": [
+    "Complete original stereo records used for primary stage energy/reconstruction; finite-window components secondary.",
+    "Postclip highband contains desired out-of-baseband harmonics and images; residual highband energy is a pre-folding risk measure, not exclusively aliases.",
+    "Two retained cases and factors2/4/8 only; no convergence oracle or whole-plugin fidelity certificate.",
+    "Existing shared CMSIS FIR/Hermite APIs reused directly; no generic new API or DSP Lab patch needed.",
+    "No CPU measurements, hardware, listening, production, pins or device changes."
+  ],
+  "artifacts": {
+    "runnable": "/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/fatstack-mpc/experiments/oversampling-fidelity-round3/agents/017/run.py",
+    "raw_stages": "/private/tmp/fatstack-r3-017/stages.npz"
+  }
+}

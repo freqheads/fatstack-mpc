@@ -1,0 +1,791 @@
+{
+  "timing_requested": false,
+  "coordinator": [
+    {
+      "mode": "stale",
+      "repeat": 0,
+      "command": [
+        "/private/tmp/fatstack-1.3-release-venv/bin/python",
+        "/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/fatstack-mpc/experiments/oversampling-fidelity-round3/coordinator/cpu.py",
+        "--quality-only",
+        "--workloads",
+        "quiet_bass",
+        "--blocks",
+        "128",
+        "--ceilings",
+        "1x",
+        "--candidate",
+        "bad=/private/tmp/fatstack-r3-089/invalid.dylib",
+        "--fixed",
+        "bad=/private/tmp/fatstack-stable-island-final/island.dylib",
+        "--output",
+        "/private/tmp/fatstack-r3-089/run-0/stale"
+      ],
+      "returncode": 2,
+      "stdout": "",
+      "stderr": "usage: Fatstack third-round kernel-matched CPU matrix using shared timing and retained ABI recipes.\n       [-h] --candidate CANDIDATE --fixed FIXED --output OUTPUT\n       [--workloads {quiet_bass,busy_transients,quiet_to_hot,silence_wake,mono_hot} [{quiet_bass,busy_transients,quiet_to_hot,silence_wake,mono_hot} ...]]\n       [--blocks BLOCKS [BLOCKS ...]]\n       [--ceilings {1x,2x,4x,8x} [{1x,2x,4x,8x} ...]]\n       [--baselines {released1x,1x,2x,4x,8x} [{released1x,1x,2x,4x,8x} ...]]\n       [--pairs PAIRS] [--phase {interim,final}] [--quality-only]\n       [--quiet-window-confirmed]\nFatstack third-round kernel-matched CPU matrix using shared timing and retained ABI recipes.: error: fresh output required; existing records preserved\n",
+      "files": {
+        "quality.json": {
+          "sha256": "fd0db802c332262f665a722a0b935bb02b19d4ea65677a7e11030f92d3b07e78",
+          "record": {
+            "status": "complete",
+            "sentinel": "preserve"
+          }
+        }
+      },
+      "stale_preserved": true
+    },
+    {
+      "mode": "invalid_library",
+      "repeat": 0,
+      "command": [
+        "/private/tmp/fatstack-1.3-release-venv/bin/python",
+        "/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/fatstack-mpc/experiments/oversampling-fidelity-round3/coordinator/cpu.py",
+        "--quality-only",
+        "--workloads",
+        "quiet_bass",
+        "--blocks",
+        "128",
+        "--ceilings",
+        "1x",
+        "--candidate",
+        "bad=/private/tmp/fatstack-r3-089/invalid.dylib",
+        "--fixed",
+        "bad=/private/tmp/fatstack-stable-island-final/island.dylib",
+        "--output",
+        "/private/tmp/fatstack-r3-089/run-0/invalid_library"
+      ],
+      "returncode": 1,
+      "stdout": "",
+      "stderr": "Traceback (most recent call last):\n  File \"/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/fatstack-mpc/experiments/oversampling-fidelity-round3/coordinator/cpu.py\", line 119, in <module>\n    if __name__=='__main__':main()\n                            ~~~~^^\n  File \"/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/fatstack-mpc/experiments/oversampling-fidelity-round3/coordinator/cpu.py\", line 88, in main\n    y,trace=study.render(SimpleNamespace(output=current,plugin=binary),x,48000,block,controls,ceiling)\n            ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/fatstack-mpc/experiments/adaptive-oversampling/run_study.py\", line 53, in render\n    y=render_float32(command(args,'render',rate,block,controls,policy,events,len(x))+[str(trace)],x)\n  File \"/private/tmp/fatstack-r3-host-errors/dsp-lab/src/dsp_lab/hosts.py\", line 28, in render_float32\n    raw = subprocess.run([str(arg) for arg in command], **options).stdout\n          ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/homebrew/Cellar/python@3.13/3.13.5/Frameworks/Python.framework/Versions/3.13/lib/python3.13/subprocess.py\", line 577, in run\n    raise CalledProcessError(retcode, process.args,\n                             output=stdout, stderr=stderr)\nsubprocess.CalledProcessError: Command '['/private/tmp/fatstack-stable-island-final/host', 'render', '/private/tmp/fatstack-r3-089/invalid.dylib', '48000', '128', '30', '20', '-6', '0', '0', '72013', '1', '/private/var/folders/9c/br0hh9tn2wx7drvspng5pv5r0000gp/T/plugin-audio-test-9et_qni5/selection.json']' returned non-zero exit status 1.\n",
+      "files": {
+        "PLAN.json": {
+          "sha256": "696e094a6f6d57ccdba057a281c2fb67f63749b83caeb7072dc04a9ff7b790f3",
+          "record": {
+            "phase": "final",
+            "source_commit": "9f81d36c9c9291137cb7ff6d6f969348db26d1d2",
+            "platform": "macOS-26.7.3-arm64-arm-64bit-Mach-O",
+            "rate": 48000,
+            "candidate_arithmetic_policy": "Retained study recipes explicitly use -ffp-contract=off and -fno-fast-math. SDK build.py default contraction is distinct; these results do not qualify another arithmetic policy.",
+            "released_anchor_policy": "Actual released1x artifact is measured directly. Its binary identity is retained; identical compiler policy is not assumed from SDK defaults.",
+            "timing_requested": false,
+            "candidate_fixed_mapping": {
+              "bad": "/private/tmp/fatstack-stable-island-final/island.dylib"
+            },
+            "baseline_scope": "Explicit per-candidate optimized fixed1/2/4/8; same kernels/filter/topology with controller disabled. Shared core, histories and copy costs retained. Released1x is actual product. Fixed baselines are NOT released full-core oversampling factors.",
+            "preservation_scope": "Adaptive versus its own same-factor optimized fixed path; full original cold stereo output, no fitting/trimming/normalization. Independent fidelity-over1x remains a separate gate.",
+            "cost_scope": "Whole callback CPU including detector/history/replay/fades/dispatch/output. Setup excluded; no subtraction.",
+            "controls": "Workload recipe,AutoGainoff,Mix100percent,Output0dB",
+            "warmup": "3complete clips+64callbacks, then one complete callback-cycle continuous state",
+            "additional_profile": "mono_hot duplicates original busy_transients left into right; original four asymmetric inputs retained",
+            "recipe_sha256": "8974643adf23ee325714772973efc21bf7213555d57b39a7d01e711010039fbd",
+            "fixture_recipe_sha256": "ec18e1578829245f745a6f4e49d365246c2791732d2a1640cde23992510cfcde",
+            "private_diagnostic_hosts": {
+              "path": "/private/tmp/fatstack-r3-host-errors/dsp-lab/src/dsp_lab/hosts.py",
+              "sha256": "49c3fdce097d52d8924c7c220a61aec558e829f20d2fd8e14aefa6ab224341a9"
+            },
+            "dsp_lab_pin": "freqheads-dsp-lab @ git+https://github.com/freqheads/dsp-lab.git@a88aeb1fca6d05d12e6ce8818a9e3cb279d9127a",
+            "binaries": {
+              "bad": {
+                "path": "/private/tmp/fatstack-r3-089/invalid.dylib",
+                "sha256": "23d2e1d7730a80ac6ea342944cb5aa6a04a63f2e9c17108de8e8ee23d797a127"
+              },
+              "bad:fixed": {
+                "path": "/private/tmp/fatstack-stable-island-final/island.dylib",
+                "sha256": "4bb9b07cdfd85aacacdea7d19c01ee84d7bce826ee1414eabd3327e886e83d2b"
+              },
+              "host": {
+                "path": "/private/tmp/fatstack-stable-island-final/host",
+                "sha256": "96b89d983891b4f42b6ad57ce93356dd270fcea614be4c58cf5fdcb45f19ae3b"
+              },
+              "released": {
+                "path": "/private/tmp/fatstack-1.3.0/Fatstack/build/native/fatstack.dylib",
+                "sha256": "fb7e2e86915b2444e9af16d3e766a6b6238e6807fe4b9b7e5640f1ac178a55e2"
+              }
+            },
+            "limits": [
+              "Native Mac only; no MPC CPU/deadline/listening qualification.",
+              "No numeric CPU or hearing cutoff approved.",
+              "Selected counters are not complete physical-path telemetry.",
+              "Machine-wide exclusivity not established; own campaign held for timing.",
+              "Cold preservation and warm timing schedules are distinct; reference fidelity separately validated."
+            ]
+          }
+        },
+        "quality.json": {
+          "sha256": "b245eaac41556a1ae753d8275d6df350fb252b2474dcb4655f98fe96c38c6d1a",
+          "record": {
+            "phase": "final",
+            "source_commit": "9f81d36c9c9291137cb7ff6d6f969348db26d1d2",
+            "platform": "macOS-26.7.3-arm64-arm-64bit-Mach-O",
+            "rate": 48000,
+            "candidate_arithmetic_policy": "Retained study recipes explicitly use -ffp-contract=off and -fno-fast-math. SDK build.py default contraction is distinct; these results do not qualify another arithmetic policy.",
+            "released_anchor_policy": "Actual released1x artifact is measured directly. Its binary identity is retained; identical compiler policy is not assumed from SDK defaults.",
+            "timing_requested": false,
+            "candidate_fixed_mapping": {
+              "bad": "/private/tmp/fatstack-stable-island-final/island.dylib"
+            },
+            "baseline_scope": "Explicit per-candidate optimized fixed1/2/4/8; same kernels/filter/topology with controller disabled. Shared core, histories and copy costs retained. Released1x is actual product. Fixed baselines are NOT released full-core oversampling factors.",
+            "preservation_scope": "Adaptive versus its own same-factor optimized fixed path; full original cold stereo output, no fitting/trimming/normalization. Independent fidelity-over1x remains a separate gate.",
+            "cost_scope": "Whole callback CPU including detector/history/replay/fades/dispatch/output. Setup excluded; no subtraction.",
+            "controls": "Workload recipe,AutoGainoff,Mix100percent,Output0dB",
+            "warmup": "3complete clips+64callbacks, then one complete callback-cycle continuous state",
+            "additional_profile": "mono_hot duplicates original busy_transients left into right; original four asymmetric inputs retained",
+            "recipe_sha256": "8974643adf23ee325714772973efc21bf7213555d57b39a7d01e711010039fbd",
+            "fixture_recipe_sha256": "ec18e1578829245f745a6f4e49d365246c2791732d2a1640cde23992510cfcde",
+            "private_diagnostic_hosts": {
+              "path": "/private/tmp/fatstack-r3-host-errors/dsp-lab/src/dsp_lab/hosts.py",
+              "sha256": "49c3fdce097d52d8924c7c220a61aec558e829f20d2fd8e14aefa6ab224341a9"
+            },
+            "dsp_lab_pin": "freqheads-dsp-lab @ git+https://github.com/freqheads/dsp-lab.git@a88aeb1fca6d05d12e6ce8818a9e3cb279d9127a",
+            "binaries": {
+              "bad": {
+                "path": "/private/tmp/fatstack-r3-089/invalid.dylib",
+                "sha256": "23d2e1d7730a80ac6ea342944cb5aa6a04a63f2e9c17108de8e8ee23d797a127"
+              },
+              "bad:fixed": {
+                "path": "/private/tmp/fatstack-stable-island-final/island.dylib",
+                "sha256": "4bb9b07cdfd85aacacdea7d19c01ee84d7bce826ee1414eabd3327e886e83d2b"
+              },
+              "host": {
+                "path": "/private/tmp/fatstack-stable-island-final/host",
+                "sha256": "96b89d983891b4f42b6ad57ce93356dd270fcea614be4c58cf5fdcb45f19ae3b"
+              },
+              "released": {
+                "path": "/private/tmp/fatstack-1.3.0/Fatstack/build/native/fatstack.dylib",
+                "sha256": "fb7e2e86915b2444e9af16d3e766a6b6238e6807fe4b9b7e5640f1ac178a55e2"
+              }
+            },
+            "limits": [
+              "Native Mac only; no MPC CPU/deadline/listening qualification.",
+              "No numeric CPU or hearing cutoff approved.",
+              "Selected counters are not complete physical-path telemetry.",
+              "Machine-wide exclusivity not established; own campaign held for timing.",
+              "Cold preservation and warm timing schedules are distinct; reference fidelity separately validated."
+            ],
+            "status": "running",
+            "cases": []
+          }
+        },
+        "FAILURE.json": {
+          "sha256": "57b12a3574587256ae83f1c8fc1299b919a8f4ad2c1d991d1947d7d3c8e49fbd",
+          "record": {
+            "status": "failed",
+            "stage": "quality",
+            "exception_type": "CalledProcessError",
+            "message": "Command '['/private/tmp/fatstack-stable-island-final/host', 'render', '/private/tmp/fatstack-r3-089/invalid.dylib', '48000', '128', '30', '20', '-6', '0', '0', '72013', '1', '/private/var/folders/9c/br0hh9tn2wx7drvspng5pv5r0000gp/T/plugin-audio-test-9et_qni5/selection.json']' returned non-zero exit status 1.",
+            "stderr": "dlopen(/private/tmp/fatstack-r3-089/invalid.dylib, 0x0006): tried: '/private/tmp/fatstack-r3-089/invalid.dylib' (slice is not valid mach-o file), '/System/Volumes/Preboot/Cryptexes/OS/private/tmp/fatstack-r3-089/invalid.dylib' (no such file), '/private/tmp/fatstack-r3-089/invalid.dylib' (slice is not valid mach-o file)\n",
+            "stderr_unavailable_reason": null,
+            "quality_cases_complete": 0,
+            "cpu_comparisons_complete": 0
+          }
+        }
+      },
+      "stale_preserved": true
+    },
+    {
+      "mode": "missing_symbol",
+      "repeat": 0,
+      "command": [
+        "/private/tmp/fatstack-1.3-release-venv/bin/python",
+        "/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/fatstack-mpc/experiments/oversampling-fidelity-round3/coordinator/cpu.py",
+        "--quality-only",
+        "--workloads",
+        "quiet_bass",
+        "--blocks",
+        "128",
+        "--ceilings",
+        "1x",
+        "--candidate",
+        "bad=/private/tmp/fatstack-r3-089/missing-symbol.dylib",
+        "--fixed",
+        "bad=/private/tmp/fatstack-stable-island-final/island.dylib",
+        "--output",
+        "/private/tmp/fatstack-r3-089/run-0/missing_symbol"
+      ],
+      "returncode": 1,
+      "stdout": "",
+      "stderr": "Traceback (most recent call last):\n  File \"/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/fatstack-mpc/experiments/oversampling-fidelity-round3/coordinator/cpu.py\", line 119, in <module>\n    if __name__=='__main__':main()\n                            ~~~~^^\n  File \"/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/fatstack-mpc/experiments/oversampling-fidelity-round3/coordinator/cpu.py\", line 88, in main\n    y,trace=study.render(SimpleNamespace(output=current,plugin=binary),x,48000,block,controls,ceiling)\n            ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/fatstack-mpc/experiments/adaptive-oversampling/run_study.py\", line 53, in render\n    y=render_float32(command(args,'render',rate,block,controls,policy,events,len(x))+[str(trace)],x)\n  File \"/private/tmp/fatstack-r3-host-errors/dsp-lab/src/dsp_lab/hosts.py\", line 28, in render_float32\n    raw = subprocess.run([str(arg) for arg in command], **options).stdout\n          ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/homebrew/Cellar/python@3.13/3.13.5/Frameworks/Python.framework/Versions/3.13/lib/python3.13/subprocess.py\", line 577, in run\n    raise CalledProcessError(retcode, process.args,\n                             output=stdout, stderr=stderr)\nsubprocess.CalledProcessError: Command '['/private/tmp/fatstack-stable-island-final/host', 'render', '/private/tmp/fatstack-r3-089/missing-symbol.dylib', '48000', '128', '30', '20', '-6', '0', '0', '72013', '1', '/private/var/folders/9c/br0hh9tn2wx7drvspng5pv5r0000gp/T/plugin-audio-test-megdq9cg/selection.json']' returned non-zero exit status 1.\n",
+      "files": {
+        "PLAN.json": {
+          "sha256": "09c5b71ea7289c9c4db495444ee093eecbb7f2b547306f98ee2496b87c1df2ef",
+          "record": {
+            "phase": "final",
+            "source_commit": "9f81d36c9c9291137cb7ff6d6f969348db26d1d2",
+            "platform": "macOS-26.7.3-arm64-arm-64bit-Mach-O",
+            "rate": 48000,
+            "candidate_arithmetic_policy": "Retained study recipes explicitly use -ffp-contract=off and -fno-fast-math. SDK build.py default contraction is distinct; these results do not qualify another arithmetic policy.",
+            "released_anchor_policy": "Actual released1x artifact is measured directly. Its binary identity is retained; identical compiler policy is not assumed from SDK defaults.",
+            "timing_requested": false,
+            "candidate_fixed_mapping": {
+              "bad": "/private/tmp/fatstack-stable-island-final/island.dylib"
+            },
+            "baseline_scope": "Explicit per-candidate optimized fixed1/2/4/8; same kernels/filter/topology with controller disabled. Shared core, histories and copy costs retained. Released1x is actual product. Fixed baselines are NOT released full-core oversampling factors.",
+            "preservation_scope": "Adaptive versus its own same-factor optimized fixed path; full original cold stereo output, no fitting/trimming/normalization. Independent fidelity-over1x remains a separate gate.",
+            "cost_scope": "Whole callback CPU including detector/history/replay/fades/dispatch/output. Setup excluded; no subtraction.",
+            "controls": "Workload recipe,AutoGainoff,Mix100percent,Output0dB",
+            "warmup": "3complete clips+64callbacks, then one complete callback-cycle continuous state",
+            "additional_profile": "mono_hot duplicates original busy_transients left into right; original four asymmetric inputs retained",
+            "recipe_sha256": "8974643adf23ee325714772973efc21bf7213555d57b39a7d01e711010039fbd",
+            "fixture_recipe_sha256": "ec18e1578829245f745a6f4e49d365246c2791732d2a1640cde23992510cfcde",
+            "private_diagnostic_hosts": {
+              "path": "/private/tmp/fatstack-r3-host-errors/dsp-lab/src/dsp_lab/hosts.py",
+              "sha256": "49c3fdce097d52d8924c7c220a61aec558e829f20d2fd8e14aefa6ab224341a9"
+            },
+            "dsp_lab_pin": "freqheads-dsp-lab @ git+https://github.com/freqheads/dsp-lab.git@a88aeb1fca6d05d12e6ce8818a9e3cb279d9127a",
+            "binaries": {
+              "bad": {
+                "path": "/private/tmp/fatstack-r3-089/missing-symbol.dylib",
+                "sha256": "af69d7034cf604614ec432324291c43bda06714b1403ac781bbb2971d8f31e1d"
+              },
+              "bad:fixed": {
+                "path": "/private/tmp/fatstack-stable-island-final/island.dylib",
+                "sha256": "4bb9b07cdfd85aacacdea7d19c01ee84d7bce826ee1414eabd3327e886e83d2b"
+              },
+              "host": {
+                "path": "/private/tmp/fatstack-stable-island-final/host",
+                "sha256": "96b89d983891b4f42b6ad57ce93356dd270fcea614be4c58cf5fdcb45f19ae3b"
+              },
+              "released": {
+                "path": "/private/tmp/fatstack-1.3.0/Fatstack/build/native/fatstack.dylib",
+                "sha256": "fb7e2e86915b2444e9af16d3e766a6b6238e6807fe4b9b7e5640f1ac178a55e2"
+              }
+            },
+            "limits": [
+              "Native Mac only; no MPC CPU/deadline/listening qualification.",
+              "No numeric CPU or hearing cutoff approved.",
+              "Selected counters are not complete physical-path telemetry.",
+              "Machine-wide exclusivity not established; own campaign held for timing.",
+              "Cold preservation and warm timing schedules are distinct; reference fidelity separately validated."
+            ]
+          }
+        },
+        "quality.json": {
+          "sha256": "576fe3760a664ed7b7df1d75ce0de0553a8197ebdc38ff1e61ca57ad107547bf",
+          "record": {
+            "phase": "final",
+            "source_commit": "9f81d36c9c9291137cb7ff6d6f969348db26d1d2",
+            "platform": "macOS-26.7.3-arm64-arm-64bit-Mach-O",
+            "rate": 48000,
+            "candidate_arithmetic_policy": "Retained study recipes explicitly use -ffp-contract=off and -fno-fast-math. SDK build.py default contraction is distinct; these results do not qualify another arithmetic policy.",
+            "released_anchor_policy": "Actual released1x artifact is measured directly. Its binary identity is retained; identical compiler policy is not assumed from SDK defaults.",
+            "timing_requested": false,
+            "candidate_fixed_mapping": {
+              "bad": "/private/tmp/fatstack-stable-island-final/island.dylib"
+            },
+            "baseline_scope": "Explicit per-candidate optimized fixed1/2/4/8; same kernels/filter/topology with controller disabled. Shared core, histories and copy costs retained. Released1x is actual product. Fixed baselines are NOT released full-core oversampling factors.",
+            "preservation_scope": "Adaptive versus its own same-factor optimized fixed path; full original cold stereo output, no fitting/trimming/normalization. Independent fidelity-over1x remains a separate gate.",
+            "cost_scope": "Whole callback CPU including detector/history/replay/fades/dispatch/output. Setup excluded; no subtraction.",
+            "controls": "Workload recipe,AutoGainoff,Mix100percent,Output0dB",
+            "warmup": "3complete clips+64callbacks, then one complete callback-cycle continuous state",
+            "additional_profile": "mono_hot duplicates original busy_transients left into right; original four asymmetric inputs retained",
+            "recipe_sha256": "8974643adf23ee325714772973efc21bf7213555d57b39a7d01e711010039fbd",
+            "fixture_recipe_sha256": "ec18e1578829245f745a6f4e49d365246c2791732d2a1640cde23992510cfcde",
+            "private_diagnostic_hosts": {
+              "path": "/private/tmp/fatstack-r3-host-errors/dsp-lab/src/dsp_lab/hosts.py",
+              "sha256": "49c3fdce097d52d8924c7c220a61aec558e829f20d2fd8e14aefa6ab224341a9"
+            },
+            "dsp_lab_pin": "freqheads-dsp-lab @ git+https://github.com/freqheads/dsp-lab.git@a88aeb1fca6d05d12e6ce8818a9e3cb279d9127a",
+            "binaries": {
+              "bad": {
+                "path": "/private/tmp/fatstack-r3-089/missing-symbol.dylib",
+                "sha256": "af69d7034cf604614ec432324291c43bda06714b1403ac781bbb2971d8f31e1d"
+              },
+              "bad:fixed": {
+                "path": "/private/tmp/fatstack-stable-island-final/island.dylib",
+                "sha256": "4bb9b07cdfd85aacacdea7d19c01ee84d7bce826ee1414eabd3327e886e83d2b"
+              },
+              "host": {
+                "path": "/private/tmp/fatstack-stable-island-final/host",
+                "sha256": "96b89d983891b4f42b6ad57ce93356dd270fcea614be4c58cf5fdcb45f19ae3b"
+              },
+              "released": {
+                "path": "/private/tmp/fatstack-1.3.0/Fatstack/build/native/fatstack.dylib",
+                "sha256": "fb7e2e86915b2444e9af16d3e766a6b6238e6807fe4b9b7e5640f1ac178a55e2"
+              }
+            },
+            "limits": [
+              "Native Mac only; no MPC CPU/deadline/listening qualification.",
+              "No numeric CPU or hearing cutoff approved.",
+              "Selected counters are not complete physical-path telemetry.",
+              "Machine-wide exclusivity not established; own campaign held for timing.",
+              "Cold preservation and warm timing schedules are distinct; reference fidelity separately validated."
+            ],
+            "status": "running",
+            "cases": []
+          }
+        },
+        "FAILURE.json": {
+          "sha256": "fdaa28cdca606f99c6b48e34987c590fce4419caff435888b1b9b62a5871ef10",
+          "record": {
+            "status": "failed",
+            "stage": "quality",
+            "exception_type": "CalledProcessError",
+            "message": "Command '['/private/tmp/fatstack-stable-island-final/host', 'render', '/private/tmp/fatstack-r3-089/missing-symbol.dylib', '48000', '128', '30', '20', '-6', '0', '0', '72013', '1', '/private/var/folders/9c/br0hh9tn2wx7drvspng5pv5r0000gp/T/plugin-audio-test-megdq9cg/selection.json']' returned non-zero exit status 1.",
+            "stderr": "Missing entry\n",
+            "stderr_unavailable_reason": null,
+            "quality_cases_complete": 0,
+            "cpu_comparisons_complete": 0
+          }
+        }
+      },
+      "stale_preserved": true
+    },
+    {
+      "mode": "missing_library_preflight",
+      "repeat": 0,
+      "command": [
+        "/private/tmp/fatstack-1.3-release-venv/bin/python",
+        "/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/fatstack-mpc/experiments/oversampling-fidelity-round3/coordinator/cpu.py",
+        "--quality-only",
+        "--workloads",
+        "quiet_bass",
+        "--blocks",
+        "128",
+        "--ceilings",
+        "1x",
+        "--candidate",
+        "bad=/private/tmp/fatstack-r3-089/absent.dylib",
+        "--fixed",
+        "bad=/private/tmp/fatstack-stable-island-final/island.dylib",
+        "--output",
+        "/private/tmp/fatstack-r3-089/run-0/missing_library_preflight"
+      ],
+      "returncode": 1,
+      "stdout": "",
+      "stderr": "Traceback (most recent call last):\n  File \"/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/fatstack-mpc/experiments/oversampling-fidelity-round3/coordinator/cpu.py\", line 119, in <module>\n    if __name__=='__main__':main()\n                            ~~~~^^\n  File \"/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/fatstack-mpc/experiments/oversampling-fidelity-round3/coordinator/cpu.py\", line 61, in main\n    mapping[name]=Path(path).resolve(strict=True)\n                  ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^\n  File \"/opt/homebrew/Cellar/python@3.13/3.13.5/Frameworks/Python.framework/Versions/3.13/lib/python3.13/pathlib/_local.py\", line 670, in resolve\n    return self.with_segments(os.path.realpath(self, strict=strict))\n                              ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^\n  File \"<frozen posixpath>\", line 454, in realpath\nFileNotFoundError: [Errno 2] No such file or directory: '/private/tmp/fatstack-r3-089/absent.dylib'\n",
+      "files": {
+        "FAILURE.json": {
+          "sha256": "11cd6355d0699a77a045aec77c7af6547c153939c0eb6260a4a58f3c6e90c652",
+          "record": {
+            "status": "failed",
+            "stage": "preflight",
+            "exception_type": "FileNotFoundError",
+            "message": "[Errno 2] No such file or directory: '/private/tmp/fatstack-r3-089/absent.dylib'",
+            "stderr": null,
+            "stderr_unavailable_reason": "No captured subprocess stderr on this exception; preflight/OS/output validation can fail before a child diagnostic exists.",
+            "quality_cases_complete": 0,
+            "cpu_comparisons_complete": 0
+          }
+        }
+      },
+      "stale_preserved": true
+    },
+    {
+      "mode": "stale",
+      "repeat": 1,
+      "command": [
+        "/private/tmp/fatstack-1.3-release-venv/bin/python",
+        "/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/fatstack-mpc/experiments/oversampling-fidelity-round3/coordinator/cpu.py",
+        "--quality-only",
+        "--workloads",
+        "quiet_bass",
+        "--blocks",
+        "128",
+        "--ceilings",
+        "1x",
+        "--candidate",
+        "bad=/private/tmp/fatstack-r3-089/invalid.dylib",
+        "--fixed",
+        "bad=/private/tmp/fatstack-stable-island-final/island.dylib",
+        "--output",
+        "/private/tmp/fatstack-r3-089/run-1/stale"
+      ],
+      "returncode": 2,
+      "stdout": "",
+      "stderr": "usage: Fatstack third-round kernel-matched CPU matrix using shared timing and retained ABI recipes.\n       [-h] --candidate CANDIDATE --fixed FIXED --output OUTPUT\n       [--workloads {quiet_bass,busy_transients,quiet_to_hot,silence_wake,mono_hot} [{quiet_bass,busy_transients,quiet_to_hot,silence_wake,mono_hot} ...]]\n       [--blocks BLOCKS [BLOCKS ...]]\n       [--ceilings {1x,2x,4x,8x} [{1x,2x,4x,8x} ...]]\n       [--baselines {released1x,1x,2x,4x,8x} [{released1x,1x,2x,4x,8x} ...]]\n       [--pairs PAIRS] [--phase {interim,final}] [--quality-only]\n       [--quiet-window-confirmed]\nFatstack third-round kernel-matched CPU matrix using shared timing and retained ABI recipes.: error: fresh output required; existing records preserved\n",
+      "files": {
+        "quality.json": {
+          "sha256": "fd0db802c332262f665a722a0b935bb02b19d4ea65677a7e11030f92d3b07e78",
+          "record": {
+            "status": "complete",
+            "sentinel": "preserve"
+          }
+        }
+      },
+      "stale_preserved": true
+    },
+    {
+      "mode": "invalid_library",
+      "repeat": 1,
+      "command": [
+        "/private/tmp/fatstack-1.3-release-venv/bin/python",
+        "/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/fatstack-mpc/experiments/oversampling-fidelity-round3/coordinator/cpu.py",
+        "--quality-only",
+        "--workloads",
+        "quiet_bass",
+        "--blocks",
+        "128",
+        "--ceilings",
+        "1x",
+        "--candidate",
+        "bad=/private/tmp/fatstack-r3-089/invalid.dylib",
+        "--fixed",
+        "bad=/private/tmp/fatstack-stable-island-final/island.dylib",
+        "--output",
+        "/private/tmp/fatstack-r3-089/run-1/invalid_library"
+      ],
+      "returncode": 1,
+      "stdout": "",
+      "stderr": "Traceback (most recent call last):\n  File \"/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/fatstack-mpc/experiments/oversampling-fidelity-round3/coordinator/cpu.py\", line 119, in <module>\n    if __name__=='__main__':main()\n                            ~~~~^^\n  File \"/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/fatstack-mpc/experiments/oversampling-fidelity-round3/coordinator/cpu.py\", line 88, in main\n    y,trace=study.render(SimpleNamespace(output=current,plugin=binary),x,48000,block,controls,ceiling)\n            ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/fatstack-mpc/experiments/adaptive-oversampling/run_study.py\", line 53, in render\n    y=render_float32(command(args,'render',rate,block,controls,policy,events,len(x))+[str(trace)],x)\n  File \"/private/tmp/fatstack-r3-host-errors/dsp-lab/src/dsp_lab/hosts.py\", line 28, in render_float32\n    raw = subprocess.run([str(arg) for arg in command], **options).stdout\n          ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/homebrew/Cellar/python@3.13/3.13.5/Frameworks/Python.framework/Versions/3.13/lib/python3.13/subprocess.py\", line 577, in run\n    raise CalledProcessError(retcode, process.args,\n                             output=stdout, stderr=stderr)\nsubprocess.CalledProcessError: Command '['/private/tmp/fatstack-stable-island-final/host', 'render', '/private/tmp/fatstack-r3-089/invalid.dylib', '48000', '128', '30', '20', '-6', '0', '0', '72013', '1', '/private/var/folders/9c/br0hh9tn2wx7drvspng5pv5r0000gp/T/plugin-audio-test-51tmppcz/selection.json']' returned non-zero exit status 1.\n",
+      "files": {
+        "PLAN.json": {
+          "sha256": "696e094a6f6d57ccdba057a281c2fb67f63749b83caeb7072dc04a9ff7b790f3",
+          "record": {
+            "phase": "final",
+            "source_commit": "9f81d36c9c9291137cb7ff6d6f969348db26d1d2",
+            "platform": "macOS-26.7.3-arm64-arm-64bit-Mach-O",
+            "rate": 48000,
+            "candidate_arithmetic_policy": "Retained study recipes explicitly use -ffp-contract=off and -fno-fast-math. SDK build.py default contraction is distinct; these results do not qualify another arithmetic policy.",
+            "released_anchor_policy": "Actual released1x artifact is measured directly. Its binary identity is retained; identical compiler policy is not assumed from SDK defaults.",
+            "timing_requested": false,
+            "candidate_fixed_mapping": {
+              "bad": "/private/tmp/fatstack-stable-island-final/island.dylib"
+            },
+            "baseline_scope": "Explicit per-candidate optimized fixed1/2/4/8; same kernels/filter/topology with controller disabled. Shared core, histories and copy costs retained. Released1x is actual product. Fixed baselines are NOT released full-core oversampling factors.",
+            "preservation_scope": "Adaptive versus its own same-factor optimized fixed path; full original cold stereo output, no fitting/trimming/normalization. Independent fidelity-over1x remains a separate gate.",
+            "cost_scope": "Whole callback CPU including detector/history/replay/fades/dispatch/output. Setup excluded; no subtraction.",
+            "controls": "Workload recipe,AutoGainoff,Mix100percent,Output0dB",
+            "warmup": "3complete clips+64callbacks, then one complete callback-cycle continuous state",
+            "additional_profile": "mono_hot duplicates original busy_transients left into right; original four asymmetric inputs retained",
+            "recipe_sha256": "8974643adf23ee325714772973efc21bf7213555d57b39a7d01e711010039fbd",
+            "fixture_recipe_sha256": "ec18e1578829245f745a6f4e49d365246c2791732d2a1640cde23992510cfcde",
+            "private_diagnostic_hosts": {
+              "path": "/private/tmp/fatstack-r3-host-errors/dsp-lab/src/dsp_lab/hosts.py",
+              "sha256": "49c3fdce097d52d8924c7c220a61aec558e829f20d2fd8e14aefa6ab224341a9"
+            },
+            "dsp_lab_pin": "freqheads-dsp-lab @ git+https://github.com/freqheads/dsp-lab.git@a88aeb1fca6d05d12e6ce8818a9e3cb279d9127a",
+            "binaries": {
+              "bad": {
+                "path": "/private/tmp/fatstack-r3-089/invalid.dylib",
+                "sha256": "23d2e1d7730a80ac6ea342944cb5aa6a04a63f2e9c17108de8e8ee23d797a127"
+              },
+              "bad:fixed": {
+                "path": "/private/tmp/fatstack-stable-island-final/island.dylib",
+                "sha256": "4bb9b07cdfd85aacacdea7d19c01ee84d7bce826ee1414eabd3327e886e83d2b"
+              },
+              "host": {
+                "path": "/private/tmp/fatstack-stable-island-final/host",
+                "sha256": "96b89d983891b4f42b6ad57ce93356dd270fcea614be4c58cf5fdcb45f19ae3b"
+              },
+              "released": {
+                "path": "/private/tmp/fatstack-1.3.0/Fatstack/build/native/fatstack.dylib",
+                "sha256": "fb7e2e86915b2444e9af16d3e766a6b6238e6807fe4b9b7e5640f1ac178a55e2"
+              }
+            },
+            "limits": [
+              "Native Mac only; no MPC CPU/deadline/listening qualification.",
+              "No numeric CPU or hearing cutoff approved.",
+              "Selected counters are not complete physical-path telemetry.",
+              "Machine-wide exclusivity not established; own campaign held for timing.",
+              "Cold preservation and warm timing schedules are distinct; reference fidelity separately validated."
+            ]
+          }
+        },
+        "quality.json": {
+          "sha256": "b245eaac41556a1ae753d8275d6df350fb252b2474dcb4655f98fe96c38c6d1a",
+          "record": {
+            "phase": "final",
+            "source_commit": "9f81d36c9c9291137cb7ff6d6f969348db26d1d2",
+            "platform": "macOS-26.7.3-arm64-arm-64bit-Mach-O",
+            "rate": 48000,
+            "candidate_arithmetic_policy": "Retained study recipes explicitly use -ffp-contract=off and -fno-fast-math. SDK build.py default contraction is distinct; these results do not qualify another arithmetic policy.",
+            "released_anchor_policy": "Actual released1x artifact is measured directly. Its binary identity is retained; identical compiler policy is not assumed from SDK defaults.",
+            "timing_requested": false,
+            "candidate_fixed_mapping": {
+              "bad": "/private/tmp/fatstack-stable-island-final/island.dylib"
+            },
+            "baseline_scope": "Explicit per-candidate optimized fixed1/2/4/8; same kernels/filter/topology with controller disabled. Shared core, histories and copy costs retained. Released1x is actual product. Fixed baselines are NOT released full-core oversampling factors.",
+            "preservation_scope": "Adaptive versus its own same-factor optimized fixed path; full original cold stereo output, no fitting/trimming/normalization. Independent fidelity-over1x remains a separate gate.",
+            "cost_scope": "Whole callback CPU including detector/history/replay/fades/dispatch/output. Setup excluded; no subtraction.",
+            "controls": "Workload recipe,AutoGainoff,Mix100percent,Output0dB",
+            "warmup": "3complete clips+64callbacks, then one complete callback-cycle continuous state",
+            "additional_profile": "mono_hot duplicates original busy_transients left into right; original four asymmetric inputs retained",
+            "recipe_sha256": "8974643adf23ee325714772973efc21bf7213555d57b39a7d01e711010039fbd",
+            "fixture_recipe_sha256": "ec18e1578829245f745a6f4e49d365246c2791732d2a1640cde23992510cfcde",
+            "private_diagnostic_hosts": {
+              "path": "/private/tmp/fatstack-r3-host-errors/dsp-lab/src/dsp_lab/hosts.py",
+              "sha256": "49c3fdce097d52d8924c7c220a61aec558e829f20d2fd8e14aefa6ab224341a9"
+            },
+            "dsp_lab_pin": "freqheads-dsp-lab @ git+https://github.com/freqheads/dsp-lab.git@a88aeb1fca6d05d12e6ce8818a9e3cb279d9127a",
+            "binaries": {
+              "bad": {
+                "path": "/private/tmp/fatstack-r3-089/invalid.dylib",
+                "sha256": "23d2e1d7730a80ac6ea342944cb5aa6a04a63f2e9c17108de8e8ee23d797a127"
+              },
+              "bad:fixed": {
+                "path": "/private/tmp/fatstack-stable-island-final/island.dylib",
+                "sha256": "4bb9b07cdfd85aacacdea7d19c01ee84d7bce826ee1414eabd3327e886e83d2b"
+              },
+              "host": {
+                "path": "/private/tmp/fatstack-stable-island-final/host",
+                "sha256": "96b89d983891b4f42b6ad57ce93356dd270fcea614be4c58cf5fdcb45f19ae3b"
+              },
+              "released": {
+                "path": "/private/tmp/fatstack-1.3.0/Fatstack/build/native/fatstack.dylib",
+                "sha256": "fb7e2e86915b2444e9af16d3e766a6b6238e6807fe4b9b7e5640f1ac178a55e2"
+              }
+            },
+            "limits": [
+              "Native Mac only; no MPC CPU/deadline/listening qualification.",
+              "No numeric CPU or hearing cutoff approved.",
+              "Selected counters are not complete physical-path telemetry.",
+              "Machine-wide exclusivity not established; own campaign held for timing.",
+              "Cold preservation and warm timing schedules are distinct; reference fidelity separately validated."
+            ],
+            "status": "running",
+            "cases": []
+          }
+        },
+        "FAILURE.json": {
+          "sha256": "32d316928b7f4940b3d114e5b8b7f9d30d5cc361a66abb4f010d92ef4b2b9334",
+          "record": {
+            "status": "failed",
+            "stage": "quality",
+            "exception_type": "CalledProcessError",
+            "message": "Command '['/private/tmp/fatstack-stable-island-final/host', 'render', '/private/tmp/fatstack-r3-089/invalid.dylib', '48000', '128', '30', '20', '-6', '0', '0', '72013', '1', '/private/var/folders/9c/br0hh9tn2wx7drvspng5pv5r0000gp/T/plugin-audio-test-51tmppcz/selection.json']' returned non-zero exit status 1.",
+            "stderr": "dlopen(/private/tmp/fatstack-r3-089/invalid.dylib, 0x0006): tried: '/private/tmp/fatstack-r3-089/invalid.dylib' (slice is not valid mach-o file), '/System/Volumes/Preboot/Cryptexes/OS/private/tmp/fatstack-r3-089/invalid.dylib' (no such file), '/private/tmp/fatstack-r3-089/invalid.dylib' (slice is not valid mach-o file)\n",
+            "stderr_unavailable_reason": null,
+            "quality_cases_complete": 0,
+            "cpu_comparisons_complete": 0
+          }
+        }
+      },
+      "stale_preserved": true
+    },
+    {
+      "mode": "missing_symbol",
+      "repeat": 1,
+      "command": [
+        "/private/tmp/fatstack-1.3-release-venv/bin/python",
+        "/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/fatstack-mpc/experiments/oversampling-fidelity-round3/coordinator/cpu.py",
+        "--quality-only",
+        "--workloads",
+        "quiet_bass",
+        "--blocks",
+        "128",
+        "--ceilings",
+        "1x",
+        "--candidate",
+        "bad=/private/tmp/fatstack-r3-089/missing-symbol.dylib",
+        "--fixed",
+        "bad=/private/tmp/fatstack-stable-island-final/island.dylib",
+        "--output",
+        "/private/tmp/fatstack-r3-089/run-1/missing_symbol"
+      ],
+      "returncode": 1,
+      "stdout": "",
+      "stderr": "Traceback (most recent call last):\n  File \"/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/fatstack-mpc/experiments/oversampling-fidelity-round3/coordinator/cpu.py\", line 119, in <module>\n    if __name__=='__main__':main()\n                            ~~~~^^\n  File \"/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/fatstack-mpc/experiments/oversampling-fidelity-round3/coordinator/cpu.py\", line 88, in main\n    y,trace=study.render(SimpleNamespace(output=current,plugin=binary),x,48000,block,controls,ceiling)\n            ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/fatstack-mpc/experiments/adaptive-oversampling/run_study.py\", line 53, in render\n    y=render_float32(command(args,'render',rate,block,controls,policy,events,len(x))+[str(trace)],x)\n  File \"/private/tmp/fatstack-r3-host-errors/dsp-lab/src/dsp_lab/hosts.py\", line 28, in render_float32\n    raw = subprocess.run([str(arg) for arg in command], **options).stdout\n          ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/homebrew/Cellar/python@3.13/3.13.5/Frameworks/Python.framework/Versions/3.13/lib/python3.13/subprocess.py\", line 577, in run\n    raise CalledProcessError(retcode, process.args,\n                             output=stdout, stderr=stderr)\nsubprocess.CalledProcessError: Command '['/private/tmp/fatstack-stable-island-final/host', 'render', '/private/tmp/fatstack-r3-089/missing-symbol.dylib', '48000', '128', '30', '20', '-6', '0', '0', '72013', '1', '/private/var/folders/9c/br0hh9tn2wx7drvspng5pv5r0000gp/T/plugin-audio-test-blv_2bkw/selection.json']' returned non-zero exit status 1.\n",
+      "files": {
+        "PLAN.json": {
+          "sha256": "09c5b71ea7289c9c4db495444ee093eecbb7f2b547306f98ee2496b87c1df2ef",
+          "record": {
+            "phase": "final",
+            "source_commit": "9f81d36c9c9291137cb7ff6d6f969348db26d1d2",
+            "platform": "macOS-26.7.3-arm64-arm-64bit-Mach-O",
+            "rate": 48000,
+            "candidate_arithmetic_policy": "Retained study recipes explicitly use -ffp-contract=off and -fno-fast-math. SDK build.py default contraction is distinct; these results do not qualify another arithmetic policy.",
+            "released_anchor_policy": "Actual released1x artifact is measured directly. Its binary identity is retained; identical compiler policy is not assumed from SDK defaults.",
+            "timing_requested": false,
+            "candidate_fixed_mapping": {
+              "bad": "/private/tmp/fatstack-stable-island-final/island.dylib"
+            },
+            "baseline_scope": "Explicit per-candidate optimized fixed1/2/4/8; same kernels/filter/topology with controller disabled. Shared core, histories and copy costs retained. Released1x is actual product. Fixed baselines are NOT released full-core oversampling factors.",
+            "preservation_scope": "Adaptive versus its own same-factor optimized fixed path; full original cold stereo output, no fitting/trimming/normalization. Independent fidelity-over1x remains a separate gate.",
+            "cost_scope": "Whole callback CPU including detector/history/replay/fades/dispatch/output. Setup excluded; no subtraction.",
+            "controls": "Workload recipe,AutoGainoff,Mix100percent,Output0dB",
+            "warmup": "3complete clips+64callbacks, then one complete callback-cycle continuous state",
+            "additional_profile": "mono_hot duplicates original busy_transients left into right; original four asymmetric inputs retained",
+            "recipe_sha256": "8974643adf23ee325714772973efc21bf7213555d57b39a7d01e711010039fbd",
+            "fixture_recipe_sha256": "ec18e1578829245f745a6f4e49d365246c2791732d2a1640cde23992510cfcde",
+            "private_diagnostic_hosts": {
+              "path": "/private/tmp/fatstack-r3-host-errors/dsp-lab/src/dsp_lab/hosts.py",
+              "sha256": "49c3fdce097d52d8924c7c220a61aec558e829f20d2fd8e14aefa6ab224341a9"
+            },
+            "dsp_lab_pin": "freqheads-dsp-lab @ git+https://github.com/freqheads/dsp-lab.git@a88aeb1fca6d05d12e6ce8818a9e3cb279d9127a",
+            "binaries": {
+              "bad": {
+                "path": "/private/tmp/fatstack-r3-089/missing-symbol.dylib",
+                "sha256": "af69d7034cf604614ec432324291c43bda06714b1403ac781bbb2971d8f31e1d"
+              },
+              "bad:fixed": {
+                "path": "/private/tmp/fatstack-stable-island-final/island.dylib",
+                "sha256": "4bb9b07cdfd85aacacdea7d19c01ee84d7bce826ee1414eabd3327e886e83d2b"
+              },
+              "host": {
+                "path": "/private/tmp/fatstack-stable-island-final/host",
+                "sha256": "96b89d983891b4f42b6ad57ce93356dd270fcea614be4c58cf5fdcb45f19ae3b"
+              },
+              "released": {
+                "path": "/private/tmp/fatstack-1.3.0/Fatstack/build/native/fatstack.dylib",
+                "sha256": "fb7e2e86915b2444e9af16d3e766a6b6238e6807fe4b9b7e5640f1ac178a55e2"
+              }
+            },
+            "limits": [
+              "Native Mac only; no MPC CPU/deadline/listening qualification.",
+              "No numeric CPU or hearing cutoff approved.",
+              "Selected counters are not complete physical-path telemetry.",
+              "Machine-wide exclusivity not established; own campaign held for timing.",
+              "Cold preservation and warm timing schedules are distinct; reference fidelity separately validated."
+            ]
+          }
+        },
+        "quality.json": {
+          "sha256": "576fe3760a664ed7b7df1d75ce0de0553a8197ebdc38ff1e61ca57ad107547bf",
+          "record": {
+            "phase": "final",
+            "source_commit": "9f81d36c9c9291137cb7ff6d6f969348db26d1d2",
+            "platform": "macOS-26.7.3-arm64-arm-64bit-Mach-O",
+            "rate": 48000,
+            "candidate_arithmetic_policy": "Retained study recipes explicitly use -ffp-contract=off and -fno-fast-math. SDK build.py default contraction is distinct; these results do not qualify another arithmetic policy.",
+            "released_anchor_policy": "Actual released1x artifact is measured directly. Its binary identity is retained; identical compiler policy is not assumed from SDK defaults.",
+            "timing_requested": false,
+            "candidate_fixed_mapping": {
+              "bad": "/private/tmp/fatstack-stable-island-final/island.dylib"
+            },
+            "baseline_scope": "Explicit per-candidate optimized fixed1/2/4/8; same kernels/filter/topology with controller disabled. Shared core, histories and copy costs retained. Released1x is actual product. Fixed baselines are NOT released full-core oversampling factors.",
+            "preservation_scope": "Adaptive versus its own same-factor optimized fixed path; full original cold stereo output, no fitting/trimming/normalization. Independent fidelity-over1x remains a separate gate.",
+            "cost_scope": "Whole callback CPU including detector/history/replay/fades/dispatch/output. Setup excluded; no subtraction.",
+            "controls": "Workload recipe,AutoGainoff,Mix100percent,Output0dB",
+            "warmup": "3complete clips+64callbacks, then one complete callback-cycle continuous state",
+            "additional_profile": "mono_hot duplicates original busy_transients left into right; original four asymmetric inputs retained",
+            "recipe_sha256": "8974643adf23ee325714772973efc21bf7213555d57b39a7d01e711010039fbd",
+            "fixture_recipe_sha256": "ec18e1578829245f745a6f4e49d365246c2791732d2a1640cde23992510cfcde",
+            "private_diagnostic_hosts": {
+              "path": "/private/tmp/fatstack-r3-host-errors/dsp-lab/src/dsp_lab/hosts.py",
+              "sha256": "49c3fdce097d52d8924c7c220a61aec558e829f20d2fd8e14aefa6ab224341a9"
+            },
+            "dsp_lab_pin": "freqheads-dsp-lab @ git+https://github.com/freqheads/dsp-lab.git@a88aeb1fca6d05d12e6ce8818a9e3cb279d9127a",
+            "binaries": {
+              "bad": {
+                "path": "/private/tmp/fatstack-r3-089/missing-symbol.dylib",
+                "sha256": "af69d7034cf604614ec432324291c43bda06714b1403ac781bbb2971d8f31e1d"
+              },
+              "bad:fixed": {
+                "path": "/private/tmp/fatstack-stable-island-final/island.dylib",
+                "sha256": "4bb9b07cdfd85aacacdea7d19c01ee84d7bce826ee1414eabd3327e886e83d2b"
+              },
+              "host": {
+                "path": "/private/tmp/fatstack-stable-island-final/host",
+                "sha256": "96b89d983891b4f42b6ad57ce93356dd270fcea614be4c58cf5fdcb45f19ae3b"
+              },
+              "released": {
+                "path": "/private/tmp/fatstack-1.3.0/Fatstack/build/native/fatstack.dylib",
+                "sha256": "fb7e2e86915b2444e9af16d3e766a6b6238e6807fe4b9b7e5640f1ac178a55e2"
+              }
+            },
+            "limits": [
+              "Native Mac only; no MPC CPU/deadline/listening qualification.",
+              "No numeric CPU or hearing cutoff approved.",
+              "Selected counters are not complete physical-path telemetry.",
+              "Machine-wide exclusivity not established; own campaign held for timing.",
+              "Cold preservation and warm timing schedules are distinct; reference fidelity separately validated."
+            ],
+            "status": "running",
+            "cases": []
+          }
+        },
+        "FAILURE.json": {
+          "sha256": "faa39012ee5a6479dfaa32ec6f939baf87afd216fa8a8be219023cccf1540879",
+          "record": {
+            "status": "failed",
+            "stage": "quality",
+            "exception_type": "CalledProcessError",
+            "message": "Command '['/private/tmp/fatstack-stable-island-final/host', 'render', '/private/tmp/fatstack-r3-089/missing-symbol.dylib', '48000', '128', '30', '20', '-6', '0', '0', '72013', '1', '/private/var/folders/9c/br0hh9tn2wx7drvspng5pv5r0000gp/T/plugin-audio-test-blv_2bkw/selection.json']' returned non-zero exit status 1.",
+            "stderr": "Missing entry\n",
+            "stderr_unavailable_reason": null,
+            "quality_cases_complete": 0,
+            "cpu_comparisons_complete": 0
+          }
+        }
+      },
+      "stale_preserved": true
+    },
+    {
+      "mode": "missing_library_preflight",
+      "repeat": 1,
+      "command": [
+        "/private/tmp/fatstack-1.3-release-venv/bin/python",
+        "/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/fatstack-mpc/experiments/oversampling-fidelity-round3/coordinator/cpu.py",
+        "--quality-only",
+        "--workloads",
+        "quiet_bass",
+        "--blocks",
+        "128",
+        "--ceilings",
+        "1x",
+        "--candidate",
+        "bad=/private/tmp/fatstack-r3-089/absent.dylib",
+        "--fixed",
+        "bad=/private/tmp/fatstack-stable-island-final/island.dylib",
+        "--output",
+        "/private/tmp/fatstack-r3-089/run-1/missing_library_preflight"
+      ],
+      "returncode": 1,
+      "stdout": "",
+      "stderr": "Traceback (most recent call last):\n  File \"/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/fatstack-mpc/experiments/oversampling-fidelity-round3/coordinator/cpu.py\", line 119, in <module>\n    if __name__=='__main__':main()\n                            ~~~~^^\n  File \"/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/fatstack-mpc/experiments/oversampling-fidelity-round3/coordinator/cpu.py\", line 61, in main\n    mapping[name]=Path(path).resolve(strict=True)\n                  ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^\n  File \"/opt/homebrew/Cellar/python@3.13/3.13.5/Frameworks/Python.framework/Versions/3.13/lib/python3.13/pathlib/_local.py\", line 670, in resolve\n    return self.with_segments(os.path.realpath(self, strict=strict))\n                              ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^\n  File \"<frozen posixpath>\", line 454, in realpath\nFileNotFoundError: [Errno 2] No such file or directory: '/private/tmp/fatstack-r3-089/absent.dylib'\n",
+      "files": {
+        "FAILURE.json": {
+          "sha256": "11cd6355d0699a77a045aec77c7af6547c153939c0eb6260a4a58f3c6e90c652",
+          "record": {
+            "status": "failed",
+            "stage": "preflight",
+            "exception_type": "FileNotFoundError",
+            "message": "[Errno 2] No such file or directory: '/private/tmp/fatstack-r3-089/absent.dylib'",
+            "stderr": null,
+            "stderr_unavailable_reason": "No captured subprocess stderr on this exception; preflight/OS/output validation can fail before a child diagnostic exists.",
+            "quality_cases_complete": 0,
+            "cpu_comparisons_complete": 0
+          }
+        }
+      },
+      "stale_preserved": true
+    }
+  ],
+  "transport": [
+    {
+      "mode": "partial_output",
+      "repeat": 0,
+      "receipt": {
+        "status": "failed",
+        "stage": "length",
+        "message": "Invalid candidate output length",
+        "command": [
+          "/private/tmp/fatstack-1.3-release-venv/bin/python",
+          "-c",
+          "import sys; b=sys.stdin.buffer.read(); sys.stdout.buffer.write(b[:8]); sys.stderr.write('intentional partial output\\n')"
+        ],
+        "returncode": 0,
+        "expected_bytes": 8192,
+        "actual_bytes": 8,
+        "stderr": "intentional partial output\n",
+        "stderr_unavailable_reason": null
+      }
+    },
+    {
+      "mode": "partial_output",
+      "repeat": 1,
+      "receipt": {
+        "status": "failed",
+        "stage": "length",
+        "message": "Invalid candidate output length",
+        "command": [
+          "/private/tmp/fatstack-1.3-release-venv/bin/python",
+          "-c",
+          "import sys; b=sys.stdin.buffer.read(); sys.stdout.buffer.write(b[:8]); sys.stderr.write('intentional partial output\\n')"
+        ],
+        "returncode": 0,
+        "expected_bytes": 8192,
+        "actual_bytes": 8,
+        "stderr": "intentional partial output\n",
+        "stderr_unavailable_reason": null
+      }
+    }
+  ],
+  "compatibility": {
+    "legacy_success_exact": true,
+    "captured_success_exact": true,
+    "structured_success_exact": true,
+    "legacy_partial_ValueError": true
+  }
+}

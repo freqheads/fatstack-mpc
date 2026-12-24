@@ -1,0 +1,120 @@
+--- /dev/null
++++ b/src/dsp_lab/root_nyquist.py
+@@ -0,0 +1,63 @@
++"""Offline explicit-input matched root-Nyquist FIR research helpers."""
++import numpy as np
++from scipy.signal import freqz
++
++def root_raised_cosine(factor, span, rolloff, window_beta=0.0):
++    """Return unit-DC float64 symmetric taps, length factor*span+1.
++
++    factor >=2 and positive even span are integers; 0<rolloff<=1.
++    Offline allocation only; no streaming state, implicit scaling or reset.
++    Matched interpolation uses factor*h; decimation uses h[::-1].
++    Finite truncation/windowing means zero ISI is a measured objective.
++    """
++    if isinstance(factor,bool) or int(factor)!=factor or factor<2:raise ValueError('factor')
++    if isinstance(span,bool) or int(span)!=span or span<=0 or span%2:raise ValueError('even span')
++    if not np.isfinite(rolloff) or not 0<rolloff<=1:raise ValueError('rolloff')
++    if not np.isfinite(window_beta) or window_beta<0:raise ValueError('window_beta')
++    t=np.arange(-factor*span//2,factor*span//2+1,dtype=float)/factor;b=rolloff
++    h=np.empty_like(t);zero=abs(t)<1e-14;special=abs(abs(4*b*t)-1)<1e-12;other=~(zero|special)
++    h[zero]=1+b*(4/np.pi-1)
++    h[special]=b/np.sqrt(2)*((1+2/np.pi)*np.sin(np.pi/(4*b))+(1-2/np.pi)*np.cos(np.pi/(4*b)))
++    z=t[other];h[other]=(np.sin(np.pi*z*(1-b))+4*b*z*np.cos(np.pi*z*(1+b)))/(np.pi*z*(1-(4*b*z)**2))
++    h*=np.kaiser(len(h),window_beta);return h/h.sum()
++
++def matched_impulse(h,factor):
++    """Complete decimated linear impulse. Float64 arithmetic; no fitted delay."""
++    h=np.asarray(h,dtype=float)
++    if h.ndim!=1 or not len(h) or not np.isfinite(h).all():raise ValueError('finite 1-D taps')
++    if int(factor)!=factor or factor<2:raise ValueError('factor')
++    return np.convolve(h*factor,h[::-1])[::factor]
++
++def response(h,frequencies,sample_rate):
++    """Complex response at explicit Hz; sample_rate is high-rate Hz."""
++    h=np.asarray(h,dtype=float);f=np.asarray(frequencies,dtype=float)
++    if sample_rate<=0 or not np.isfinite(sample_rate) or np.any(f<0) or np.any(f>sample_rate/2):raise ValueError('frequency range')
++    return freqz(h,worN=2*np.pi*f/sample_rate)[1]
++
++def polish_matched(seed,factor,pass_hz,stop_hz,sample_rate,isi_weight,stop_weight=10,max_nfev=60):
++    """Offline symmetric nonlinear LS, explicit grids/weights and evaluation cap.
++
++    Unit pass response, zero stop response and decimated delta are objectives,
++    not hard constraints. Caller must measure dense independent grids afterward.
++    Returns taps and scalar solver diagnostics. No runtime/quality guarantee.
++    """
++    from scipy.optimize import least_squares
++    h=np.asarray(seed,dtype=float);N=len(h);M=N//2
++    if N%2!=1 or not np.allclose(h,h[::-1]) or not np.isfinite(h).all():raise ValueError('odd symmetric seed')
++    if (N-1)%factor or factor<2 or int(factor)!=factor:raise ValueError('integral delay')
++    if isi_weight<=0 or stop_weight<=0 or max_nfev<1:raise ValueError('weights/budget')
++    def matrix(f):
++        c=2*np.cos(2*np.pi*np.asarray(f)[:,None]*(np.arange(M+1)-M)/sample_rate);c[:,-1]=1;return c
++    A=matrix(pass_hz);B=matrix(stop_hz);indices=np.arange(0,2*N-1,factor);target=np.zeros(len(indices));target[(N-1)//factor]=1
++    j=np.arange(M+1)[None,:];idx=indices[:,None];v1=idx-j;v2=idx-(N-1-j)
++    def expand(a):return np.r_[a,a[-2::-1]]
++    def fun(a):
++        z=expand(a);return np.r_[(A@a-1)/np.sqrt(len(A)),stop_weight*(B@a)/np.sqrt(len(B)),isi_weight*(np.convolve(z*factor,z)[indices]-target)]
++    def jac(a):
++        z=expand(a);D=np.zeros(v1.shape)
++        for v in [v1,v2]:
++            valid=(v>=0)&(v<N);D[valid]+=z[v[valid]]
++        D[:,-1]*=.5
++        return np.vstack((A/np.sqrt(len(A)),stop_weight*B/np.sqrt(len(B)),2*factor*isi_weight*D))
++    sol=least_squares(fun,h[:M+1],jac=jac,max_nfev=max_nfev,ftol=1e-11,xtol=1e-11,gtol=1e-11)
++    return expand(sol.x),{'nfev':int(sol.nfev),'cost':float(sol.cost),'optimality':float(sol.optimality),'status':int(sol.status),'message':sol.message}
+--- /dev/null
++++ b/docs/ROOT_NYQUIST_012.md
+@@ -0,0 +1,33 @@
++# Offline root-Nyquist proposal
++
++`root_raised_cosine(factor, span, rolloff, window_beta=0)` allocates and returns
++finite symmetric Float64 unit-DC FIR coefficients. Factor is an integer >=2;
++span is a positive even base-sample count; rolloff is (0,1], Kaiser beta >=0.
++Invalid arguments raise ValueError. This is offline design, with no mutable
++state, reset, allocation-free or real-time contract. No Float32/FMA equivalence
++is claimed. Interpolation uses factor*h, decimation uses reversed h, so the
++matched combined delay is span base samples. Both filters remain causal.
++
++`matched_impulse(h,factor)` returns the complete decimated linear convolution;
++`response(h, frequencies, sample_rate)` returns complex response at explicit
++Hz in [0,sample_rate/2], where sample_rate is the high rate. Caller owns arrays.
++Truncation, windowing, quantization and renormalization can destroy zero ISI.
++Full impulse error must be checked; this API promises no reconstruction bound.
++Linear PR does not establish nonlinear quality, knee timing or phase behavior.
++Example: `h=root_raised_cosine(8,32,1/6); g=matched_impulse(h,8)`.
++
++`polish_matched(seed, factor, pass_hz, stop_hz, sample_rate, isi_weight,
++stop_weight=10, max_nfev=60)` performs bounded symmetric nonlinear least squares
++with analytic derivatives, returning `(taps, solver_diagnostics)`. Seed must be
++odd, symmetric and finite with an integral combined base delay. Pass and stop
++grids are explicit Hz; caller owns grid choice, weights and all acceptance
++criteria. Grids use signed zero-phase amplitude. Pass target is one, stop zero,
++and combined decimated impulse is a unit delta. Optimizer termination is not a
++certificate or proof of infeasibility. Caller must independently inspect a dense
++grid and quantify Float32 rounding. No hidden change to existing FIR APIs.
++
++This is a standalone private proposal, not installed DSP Lab package integration.
++Apply the retained patch to a private DSP Lab checkout; optional dependencies are
++NumPy and SciPy. Test with `python -m unittest discover -s tests -p
++test_root_nyquist_012.py -v`. Existing provenance.sha256, metrics.rms and
++workspace.audio_workspace are reused unchanged; the design is the only new API.
+--- /dev/null
++++ b/tests/test_root_nyquist_012.py
+@@ -0,0 +1,15 @@
++import unittest
++import numpy as np
++from dsp_lab.root_nyquist import root_raised_cosine,matched_impulse,response
++class Contracts(unittest.TestCase):
++ def test_shape_and_identity(self):
++  h=root_raised_cosine(8,32,1/6);self.assertEqual(len(h),257);self.assertEqual(h.tolist(),h[::-1].tolist());self.assertAlmostEqual(h.sum(),1)
++  impulse=matched_impulse(h,8);self.assertEqual(len(impulse),65);self.assertEqual(np.argmax(impulse),32)
++  delta=np.zeros(17);delta[8]=1/np.sqrt(8);self.assertAlmostEqual(matched_impulse(delta,8)[2],1)
++  self.assertAlmostEqual(abs(response(h,[0],384000)[0]),1)
++ def test_errors(self):
++  for args in [(1,32,.2),(8,31,.2),(8,32,0),(8,32,float('nan')),(8,32,.2,-1)]:
++   with self.assertRaises(ValueError):root_raised_cosine(*args)
++  with self.assertRaises(ValueError):matched_impulse([float('nan')],8)
++  with self.assertRaises(ValueError):response([1],[200],100)
++if __name__=='__main__':unittest.main()

@@ -1,0 +1,42 @@
+--- a/runtime_cmsis_fir_f32.hpp
++++ b/runtime_cmsis_fir_f32.hpp
+@@ -39,12 +39,21 @@
+         if(maximum_!=other.maximum_ || stride_!=other.stride_ || reversed_.size()!=other.reversed_.size() || std::memcmp(reversed_.data(),other.reversed_.data(),reversed_.size()*sizeof(float))!=0 || state_.size()!=other.state_.size())return false;
+         std::copy(other.state_.begin(),other.state_.end(),state_.begin());return true;
+     }
++    static inline unsigned long long physicalInputs=0,physicalOutputs=0,imports=0;
++    std::size_t signalHistorySize() const noexcept {return reversed_.empty()?0:reversed_.size()-5;}
++    bool projectSignalHistory(const float* chronological,std::size_t count) noexcept {
++        const auto needed=signalHistorySize();
++        if(reversed_.empty() || count!=needed || (!chronological && count))return false;
++        std::fill(state_.begin(),state_.end(),0.f);
++        std::copy_n(chronological,count,state_.data());imports+=count;return true;
++    }
+     void reset() noexcept {std::fill(state_.begin(),state_.end(),0.);}
+     std::size_t storageBytes() const noexcept {return (reversed_.capacity()+state_.capacity())*sizeof(float);}
+     bool process(const float* input,float* output,std::size_t count) noexcept {
+         if(reversed_.empty() || count>maximum_ || count%stride_)return false;
+         if(!count)return true;
+         if(!input || !output)return false;
++        physicalInputs+=count;physicalOutputs+=count/stride_;
+         if(stride_==1)arm_fir_f32(&fir_,input,output,uint32_t(count));
+         else arm_fir_decimate_f32(&decimator_,input,output,uint32_t(count));
+         return true;
+--- a/runtime_fir_f32.hpp
++++ b/runtime_fir_f32.hpp
+@@ -109,6 +109,15 @@
+         for(std::size_t i=0;i<phases_.size();++i)if(!phases_[i].copySignalStateFrom(other.phases_[i]))return false;
+         return true;
+     }
++    bool projectSignalHistory(const float* chronological,std::size_t count) noexcept {
++        if(phases_.empty() || (!chronological && count))return false;
++        for(const auto& phase:phases_)if(phase.signalHistorySize()>count)return false;
++        for(auto& phase:phases_) {
++            auto needed=phase.signalHistorySize();
++            if(!phase.projectSignalHistory(chronological+count-needed,needed))return false;
++        }
++        return true;
++    }
+     void reset() noexcept {for(auto& phase:phases_)phase.reset();std::fill(scratch_.begin(),scratch_.end(),0.);}
+     std::size_t storageBytes() const noexcept {
+         std::size_t bytes=scratch_.capacity()*sizeof(float);

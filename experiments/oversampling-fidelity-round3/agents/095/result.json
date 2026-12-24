@@ -1,0 +1,76 @@
+{
+  "worker_id": "095",
+  "question": "Do the final eight actual SDK states preserve released 17 IDs, fixed old chunks, adaptive FSAC ceilings and factory Output lineage, including malformed controls?",
+  "kind": "actual_sdk_executable_lineage_audit",
+  "status": "passed_bounded_contract_with_semantic_restore_gaps",
+  "method": "Recompiled prior060 actual SDK order/truncation harness per adaptive translation unit; added prior059 released-dylib bit-exact audio, exact 17 IDs, all seven factory trims/lineages, four invalid FSAC markers and four independent structurally valid semantic negatives. Post-gain candidates run first.",
+  "commands": "commands.json",
+  "source_binary_input_shared_dependency_hashes": "hashes.json",
+  "input_hashes": {
+    "silence_stereo_f32_128": "5f70bf18a086007016e948b04aed3b82103a36bea41755b6cddfaf10ace3c6ef",
+    "legacy_numeric_input": "prior059 literal .4*sin((block*128+i)*.131), right negated, 48x128 frames; exact formula source hashed",
+    "released_legacy_sine_f32_stereo_interleaved_sha256": "8a556448f0f2fde7bb1cb60b21ed7dedc312059d5f84642e928dde96f4f1a176"
+  },
+  "scalar_metrics": {
+    "candidate_count": 8,
+    "builds_passed": 8,
+    "executions_passed": 8,
+    "orderings": 1536,
+    "truncation_rejections": 2664,
+    "checks": 73816,
+    "semantic_negative_probes": 32,
+    "exact_released_words_per_candidate": 12288,
+    "exact_released_unequal_words": 0,
+    "factory_lineage_trim_checks": 112,
+    "invalid_FSAC_rejections": 32,
+    "accepted_NaN_output_states": 8,
+    "accepted_unknown_ID_states": 8,
+    "accepted_duplicate_ID_states": 8
+  },
+  "full_failures": [],
+  "conclusion": "All eight preserve the bounded 17-ID/chunk/factory-lineage and exact released-audio contracts. Independent semantic negatives expose accepted NaN Output and duplicate/unknown controls. Parameter-only restores cannot infer legacy identity. No product state redesign or promotion is proposed.",
+  "limitations": [
+    "Native macOS 48kHz/128 frame sequential SDK callbacks only; no MPC project reload, concurrent lifecycle, hardware, listening, CPU or fidelity claim.",
+    "FSAC malformed framing rejection does not imply malformed-control semantic rejection; retained negative probes are separate from parent post-gain policy.",
+    "Old versions can lose FSAC metadata; parameter-only fresh restores remain adaptive and cannot infer old-project identity.",
+    "Recompiled adaptive translation units exercise runtime legacy and adaptive state branches; this is not new fixed/default package execution qualification.",
+    "Exact released audio probe uses one deterministic startup/factor-automation input; it does not establish universal equality.",
+    "Existing partition/reference failures elsewhere remain unchanged."
+  ],
+  "artifacts": {
+    "runs": "runs.json",
+    "source": "contract-template.cpp",
+    "local_runnables": "/private/tmp/fatstack-r3-095"
+  },
+  "semantic_findings": [
+    {
+      "case": "NaN plain and normalised Output",
+      "candidates": 8,
+      "accepted": true,
+      "output_nonfinite": true,
+      "processing_after_load_tested": false
+    },
+    {
+      "case": "unknown Output ID",
+      "candidates": 8,
+      "accepted": true
+    },
+    {
+      "case": "duplicate Output ID",
+      "candidates": 8,
+      "accepted": true,
+      "last_value": -5
+    },
+    {
+      "case": "inconsistent normalised Output 9 / plain 0",
+      "candidates": 8,
+      "accepted": true,
+      "restored_output": 0
+    }
+  ],
+  "setup_notes": [
+    "Initial one-second command timeout interrupted setup.",
+    "Initial executable launch found retained -shared flag; final runner removes both -shared and -dynamiclib. Final eight build/run results are retained separately."
+  ],
+  "semantic_negative_entrypoint": "FX.load -> AEffect::dispatcher effSetChunk -> fatstackSkinDispatcher -> stageChunk framing/FSAC validation -> SDK internalLoadState. These accepted semantic negatives use the wrapped public chunk dispatcher. The separate raw partial-mutation negative intentionally invokes internalLoadState directly."
+}

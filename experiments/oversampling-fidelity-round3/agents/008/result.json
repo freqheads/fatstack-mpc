@@ -1,0 +1,373 @@
+{
+  "worker_id": "008",
+  "question": "Independent symmetric constrained least squares each filter, exact phase sums/DC in Float64, quantized Float32 coefficients. Identical per-side targets, no product gain redistribution.",
+  "kind": "bounded_design_and_nonlinear_falsification",
+  "status": "isolated_guardband_filter_pass_only",
+  "method": {
+    "worker_id": "008",
+    "frozen_before_probe": true,
+    "factor": 8,
+    "up_taps": 257,
+    "down_taps": 257,
+    "total_base_delay": 32,
+    "sample_rate": 48000,
+    "passband_hz": [
+      0,
+      20000
+    ],
+    "stopband_hz": [
+      28000,
+      192000
+    ],
+    "hypothesis": "20\u201328k guardband is engineering hypothesis, not approved product or audibility spec",
+    "mechanism": "Independent symmetric constrained least squares each filter, exact phase sums/DC in Float64, quantized Float32 coefficients. Identical per-side targets, no product gain redistribution.",
+    "design_grid": {
+      "pass_points": 1025,
+      "stop_points": 4097,
+      "stop_weight": 100
+    },
+    "criteria": {
+      "individual_passband_max_abs_db": 0.05,
+      "product_passband_max_abs_db": 0.1,
+      "individual_stopband_max_db": -75,
+      "quantized_phase_sum_error": 1e-06,
+      "quantized_dc_error": 1e-06,
+      "delay_frames": 32
+    },
+    "retained_old_gate": {
+      "stop_from_hz": 24000,
+      "max_db": -75
+    },
+    "nonlinear_probe": "Full stereo startup/events/silence/tails, fixed knee.95 actual shifted/scaled tanh, amplitudes .1/1.3/3, tones 18/20/22/24k left plus low tone; right detuned phase-offset. Complete records versus1025-tap Kaiser beta12 cutoff24k reference, convergence2049; analytical padding96/224frames, raw retained. No approved nonlinear tolerance; relative1x error diagnostic only.",
+    "scope": "Float32 coefficients applied through scipy upfirdn Float64 arithmetic; no actual runtime Float32/FMA or plugin integration."
+  },
+  "commands": [
+    "OPENBLAS_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 OMP_NUM_THREADS=1 /private/tmp/fatstack-1.3-release-venv/bin/python experiments/oversampling-fidelity-round3/agents/008/run.py"
+  ],
+  "behavioral_test_command": "PYTHONPATH=/private/tmp/fatstack-r3-008/dsp-lab/src OPENBLAS_NUM_THREADS=1 /private/tmp/fatstack-1.3-release-venv/bin/python -m unittest discover -s /private/tmp/fatstack-r3-008/dsp-lab/tests -p test_constrained_fir_008.py -v",
+  "behavioral_test_result": "2 tests passed",
+  "solver": {
+    "equality_max_error": 4.163336342344337e-17,
+    "nullspace_columns": 124,
+    "solver": "scipy.linalg.lstsq SVD default"
+  },
+  "scalar_metrics": {
+    "individual_passband_max_abs_db": 0.009252794482808727,
+    "product_passband_max_abs_db": 0.018505588965617454,
+    "individual_stopband_max_db": -96.73906930382867,
+    "quantized_phase_sum_error": 2.06109689315781e-08,
+    "quantized_dc_error": 8.978531695902348e-09,
+    "delay_frames": 32,
+    "symmetry_max_error": 0.0,
+    "individual_l1": 1.8771585004674307,
+    "old_24k_stopband_max_db": -9.770488762567147,
+    "raw_20_24k_max_abs_product_db": 19.540977525134295,
+    "individual_18000_hz_db": -0.0002290448859243812,
+    "individual_20000_hz_db": -0.009252794482808727,
+    "individual_22000_hz_db": -1.5263637507501695,
+    "individual_24000_hz_db": -9.770488762567147,
+    "individual_28000_hz_db": -96.73906930382867
+  },
+  "nonlinear_cases": [
+    {
+      "case": "18000_0.1",
+      "frequency_hz": 18000,
+      "amplitude": 0.1,
+      "candidate_reference_rms": 0.00032828434840398874,
+      "base1_reference_rms": 0.00012392496914461116,
+      "improvement_over1x_db": -8.46182715885173,
+      "candidate_reference_peak": 0.006476000980598693,
+      "candidate_reference_raw_rms": 0.060783810872255976,
+      "reference_1025_2049_rms": 5.930517039329319e-05,
+      "record_frames": 5376,
+      "candidate_peak": 0.11402619800238284,
+      "finite": true,
+      "declared_band_case": true
+    },
+    {
+      "case": "18000_1.3",
+      "frequency_hz": 18000,
+      "amplitude": 1.3,
+      "candidate_reference_rms": 0.0036694040128641956,
+      "base1_reference_rms": 0.07319040179803032,
+      "improvement_over1x_db": 25.997171995378217,
+      "candidate_reference_peak": 0.07726024292529735,
+      "candidate_reference_raw_rms": 0.7325554810705917,
+      "reference_1025_2049_rms": 0.0006749985210402701,
+      "record_frames": 5376,
+      "candidate_peak": 1.2223714740302227,
+      "finite": true,
+      "declared_band_case": true
+    },
+    {
+      "case": "18000_3.0",
+      "frequency_hz": 18000,
+      "amplitude": 3.0,
+      "candidate_reference_rms": 0.005924624475580775,
+      "base1_reference_rms": 0.1926578459675951,
+      "improvement_over1x_db": 30.242517438432127,
+      "candidate_reference_peak": 0.1242770539500423,
+      "candidate_reference_raw_rms": 0.8319022286727377,
+      "reference_1025_2049_rms": 0.0014785941871591382,
+      "record_frames": 5376,
+      "candidate_peak": 1.315164256464345,
+      "finite": true,
+      "declared_band_case": true
+    },
+    {
+      "case": "20000_0.1",
+      "frequency_hz": 20000,
+      "amplitude": 0.1,
+      "candidate_reference_rms": 0.000476727342772786,
+      "base1_reference_rms": 0.0001606041260430408,
+      "improvement_over1x_db": -9.450267264534673,
+      "candidate_reference_peak": 0.01102717748838725,
+      "candidate_reference_raw_rms": 0.06076389066717268,
+      "reference_1025_2049_rms": 7.727184668653708e-05,
+      "record_frames": 5376,
+      "candidate_peak": 0.10978667281669682,
+      "finite": true,
+      "declared_band_case": true
+    },
+    {
+      "case": "20000_1.3",
+      "frequency_hz": 20000,
+      "amplitude": 1.3,
+      "candidate_reference_rms": 0.00532339189207229,
+      "base1_reference_rms": 0.06100337331430182,
+      "improvement_over1x_db": 21.18330824264987,
+      "candidate_reference_peak": 0.12979834860676062,
+      "candidate_reference_raw_rms": 0.7324125073927605,
+      "reference_1025_2049_rms": 0.0008742579393803404,
+      "record_frames": 5376,
+      "candidate_peak": 1.1918299486258939,
+      "finite": true,
+      "declared_band_case": true
+    },
+    {
+      "case": "20000_3.0",
+      "frequency_hz": 20000,
+      "amplitude": 3.0,
+      "candidate_reference_rms": 0.008357093114783918,
+      "base1_reference_rms": 0.2252584270139436,
+      "improvement_over1x_db": 28.61251611982119,
+      "candidate_reference_peak": 0.2136095788836836,
+      "candidate_reference_raw_rms": 0.8317683364116949,
+      "reference_1025_2049_rms": 0.0018600823744287598,
+      "record_frames": 5376,
+      "candidate_peak": 1.3133098055218944,
+      "finite": true,
+      "declared_band_case": true
+    },
+    {
+      "case": "22000_0.1",
+      "frequency_hz": 22000,
+      "amplitude": 0.1,
+      "candidate_reference_rms": 0.016326442742799777,
+      "base1_reference_rms": 0.00030882778067080607,
+      "improvement_over1x_db": -34.463504182126144,
+      "candidate_reference_peak": 0.03226450024880653,
+      "candidate_reference_raw_rms": 0.055121013715016605,
+      "reference_1025_2049_rms": 0.0001528957604652277,
+      "record_frames": 5376,
+      "candidate_peak": 0.08486151310992683,
+      "finite": true,
+      "declared_band_case": false
+    },
+    {
+      "case": "22000_1.3",
+      "frequency_hz": 22000,
+      "amplitude": 1.3,
+      "candidate_reference_rms": 0.14765140201420462,
+      "base1_reference_rms": 0.06367143550210726,
+      "improvement_over1x_db": -7.30585867580556,
+      "candidate_reference_peak": 0.34714764686614996,
+      "candidate_reference_raw_rms": 0.6711550062189903,
+      "reference_1025_2049_rms": 0.0017114059426837623,
+      "record_frames": 5376,
+      "candidate_peak": 1.0809060102124326,
+      "finite": true,
+      "declared_band_case": false
+    },
+    {
+      "case": "22000_3.0",
+      "frequency_hz": 22000,
+      "amplitude": 3.0,
+      "candidate_reference_rms": 0.12229609663062956,
+      "base1_reference_rms": 0.23606139684708777,
+      "improvement_over1x_db": 5.712247538541613,
+      "candidate_reference_peak": 0.5149144239318079,
+      "candidate_reference_raw_rms": 0.780365535900529,
+      "reference_1025_2049_rms": 0.0032325059109420055,
+      "record_frames": 5376,
+      "candidate_peak": 1.378578052358953,
+      "finite": true,
+      "declared_band_case": false
+    },
+    {
+      "case": "24000_0.1",
+      "frequency_hz": 24000,
+      "amplitude": 0.1,
+      "candidate_reference_rms": 0.012494462013524532,
+      "base1_reference_rms": 0.01821479502274051,
+      "improvement_over1x_db": 3.2741345465363385,
+      "candidate_reference_peak": 0.030069975999172015,
+      "candidate_reference_raw_rms": 0.02502143493579466,
+      "reference_1025_2049_rms": 0.0033667256402269957,
+      "record_frames": 5376,
+      "candidate_peak": 0.041804994005286186,
+      "finite": true,
+      "declared_band_case": false
+    },
+    {
+      "case": "24000_1.3",
+      "frequency_hz": 24000,
+      "amplitude": 1.3,
+      "candidate_reference_rms": 0.15535405279232148,
+      "base1_reference_rms": 0.2119943064520384,
+      "improvement_over1x_db": 2.7000321965218776,
+      "candidate_reference_peak": 0.385998373199492,
+      "candidate_reference_raw_rms": 0.3189200893701499,
+      "reference_1025_2049_rms": 0.04294996075873704,
+      "record_frames": 5376,
+      "candidate_peak": 0.5246327578983736,
+      "finite": true,
+      "declared_band_case": false
+    },
+    {
+      "case": "24000_3.0",
+      "frequency_hz": 24000,
+      "amplitude": 3.0,
+      "candidate_reference_rms": 0.16989843392599085,
+      "base1_reference_rms": 0.20171958188748268,
+      "improvement_over1x_db": 1.4911736723951168,
+      "candidate_reference_peak": 0.513653999451905,
+      "candidate_reference_raw_rms": 0.5024732143042795,
+      "reference_1025_2049_rms": 0.05490379267229607,
+      "record_frames": 5376,
+      "candidate_peak": 0.6953624471934717,
+      "finite": true,
+      "declared_band_case": false
+    }
+  ],
+  "full_failures": [
+    {
+      "gate": "retained_old_stop24k",
+      "value": -9.770488762567147,
+      "limit": -75
+    }
+  ],
+  "quality_over1x_adverse_diagnostics": [
+    {
+      "case": "18000_0.1",
+      "frequency_hz": 18000,
+      "amplitude": 0.1,
+      "candidate_reference_rms": 0.00032828434840398874,
+      "base1_reference_rms": 0.00012392496914461116,
+      "improvement_over1x_db": -8.46182715885173,
+      "candidate_reference_peak": 0.006476000980598693,
+      "candidate_reference_raw_rms": 0.060783810872255976,
+      "reference_1025_2049_rms": 5.930517039329319e-05,
+      "record_frames": 5376,
+      "candidate_peak": 0.11402619800238284,
+      "finite": true,
+      "declared_band_case": true
+    },
+    {
+      "case": "20000_0.1",
+      "frequency_hz": 20000,
+      "amplitude": 0.1,
+      "candidate_reference_rms": 0.000476727342772786,
+      "base1_reference_rms": 0.0001606041260430408,
+      "improvement_over1x_db": -9.450267264534673,
+      "candidate_reference_peak": 0.01102717748838725,
+      "candidate_reference_raw_rms": 0.06076389066717268,
+      "reference_1025_2049_rms": 7.727184668653708e-05,
+      "record_frames": 5376,
+      "candidate_peak": 0.10978667281669682,
+      "finite": true,
+      "declared_band_case": true
+    },
+    {
+      "case": "22000_0.1",
+      "frequency_hz": 22000,
+      "amplitude": 0.1,
+      "candidate_reference_rms": 0.016326442742799777,
+      "base1_reference_rms": 0.00030882778067080607,
+      "improvement_over1x_db": -34.463504182126144,
+      "candidate_reference_peak": 0.03226450024880653,
+      "candidate_reference_raw_rms": 0.055121013715016605,
+      "reference_1025_2049_rms": 0.0001528957604652277,
+      "record_frames": 5376,
+      "candidate_peak": 0.08486151310992683,
+      "finite": true,
+      "declared_band_case": false
+    },
+    {
+      "case": "22000_1.3",
+      "frequency_hz": 22000,
+      "amplitude": 1.3,
+      "candidate_reference_rms": 0.14765140201420462,
+      "base1_reference_rms": 0.06367143550210726,
+      "improvement_over1x_db": -7.30585867580556,
+      "candidate_reference_peak": 0.34714764686614996,
+      "candidate_reference_raw_rms": 0.6711550062189903,
+      "reference_1025_2049_rms": 0.0017114059426837623,
+      "record_frames": 5376,
+      "candidate_peak": 1.0809060102124326,
+      "finite": true,
+      "declared_band_case": false
+    }
+  ],
+  "retained_old_gate_failures": [
+    {
+      "gate": "retained_old_stop24k",
+      "value": -9.770488762567147,
+      "limit": -75
+    }
+  ],
+  "behavioral_contracts": {
+    "double_phase_sum_error": 4.440892098500626e-16,
+    "double_symmetry": true,
+    "invalid_rejected": true
+  },
+  "hashes": {
+    "/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/fatstack-mpc/experiments/oversampling-fidelity-round3/agents/008/run.py": "c43e5cf31f90f27893b190e2f5bbd7210a167f17c5f7ac79a63a6f28e034a6ce",
+    "/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/fatstack-mpc/experiments/oversampling-fidelity-round3/agents/008/PLAN.json": "6d24ebb0a0312756b8e2a8b895ddb435120a75e1c27b50f15b76e481f35f9931",
+    "/private/tmp/fatstack-r3-008/pair.npz": "94e5396eaddb85ab112a76e9c308287f10f3c16481dc7a4fa5836275be5921a8",
+    "/private/tmp/fatstack-r3-008/records.npz": "2674a587821bfc7548e92c8b42c8dca2285fbb934dca2b3bc45b77d030aab8f8",
+    "/private/tmp/fatstack-r3-008/dsp-lab/src/dsp_lab/constrained_fir.py": "7f0405684db51ed224e5c448482e626989636489b21ff9388adcec8e69730a12",
+    "/private/tmp/fatstack-r3-008/dsp-lab/src/dsp_lab/provenance.py": "204ea53e5f69a214c022d1f48051c58108c34678778e9fb71fadfbd975a9f545",
+    "/private/tmp/fatstack-r3-008/dsp-lab/src/dsp_lab/workspace.py": "236efe82024fd19a08dec5971a9119001dc709357dfb317eb1dc406c6a594718",
+    "/private/tmp/fatstack-r3-008/dsp-lab/src/dsp_lab/metrics.py": "919ba2db7ff4e21f0dd42bb45b04160fa84eb2397b5e0caa3a45d9addd697b68",
+    "/private/tmp/fatstack-r3-008/dsp-lab/tests/test_constrained_fir_008.py": "79f4e514d13ad8ce5b8f52930d1602bb421ca60343e5ba47ceeb30f1f7fd4c79",
+    "/private/tmp/fatstack-r3-008/dsp-lab/docs/CONSTRAINED_FIR_008.md": "552cc5ec7c606f2f4ee5d2962ada96b1792b65a9963951bfcfeb134e5f190db3",
+    "/private/tmp/fatstack-1.3-release-venv/bin/python": "a1f6d9dc20d4787a84dc2fe782094a7bac5946f49a962aa0af48a02f0e8d5bc5",
+    "/private/tmp/fatstack-r3-001/dsp-lab/src/dsp_lab/include/dsp_lab/runtime_fir_f32.hpp": "9d437f12b5acf54dcaf816cea537a572b6b1f428e3b1991e2c5d5a4f084db087",
+    "/private/tmp/fatstack-r3-004/fixed.dylib": "de517ab27bf602d870db61709f190e375b9e565310853868762d3737346a1174",
+    "/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/fatstack-mpc/experiments/oversampling-fidelity-round3/agents/006/result.json": "e809b33073b59bb5ef044670729a127c8f1298f593a6e3c0e7890877cfbaedb2",
+    "/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/fatstack-mpc/experiments/oversampling-fidelity-round3/agents/004/result.json": "678c5d400a1caf07872976d4e4d12ca1a84f4ed0c632d19df3b278b86584362b",
+    "/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/fatstack-mpc/experiments/oversampling-fidelity-round3/agents/001/result.json": "a6717834ca82077253754b43ab0d2c98199dd314944c3e5354f2f48c30bdf2bb",
+    "/private/tmp/fatstack-r2-uniform-clip/src/LimiterIsland.h": "3f6f246376d3e9215f9e313d81919fb4c8732fafc95292c99357f3ed04b69ea1"
+  },
+  "missing_optional_provenance_paths": [],
+  "versions": {
+    "numpy": "2.5.5",
+    "scipy": "1.18.1"
+  },
+  "conclusion": "Frozen isolated guardband filter criteria pass after Float32 coefficient quantization. Old24k stop criterion fails. Quiet18/20k errors worsen8.46/9.45dB versus1x despite hot18/20k improvements21\u201330dB. No consistent better-than1x quality, complete consumer or product qualification.",
+  "limitations": [
+    "Offline Float32 coefficient quantization with Float64 convolution, not Float32 runtime arithmetic",
+    "Clipper-only fixed knee projection; upstream compressor not qualified",
+    "Reference convergence diagnostic only, no approved tolerance",
+    "No matched004 full-plugin implementation or preservation/CPU comparison",
+    "No CPU clocks, listening, hardware, production or pin edits",
+    "20\u201324k adversarial cases and old24k failure retained"
+  ],
+  "artifacts": {
+    "runnable": "/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/fatstack-mpc/experiments/oversampling-fidelity-round3/agents/008/run.py",
+    "private_shared": "/private/tmp/fatstack-r3-008/dsp-lab/src/dsp_lab/constrained_fir.py",
+    "coefficients": "/private/tmp/fatstack-r3-008/pair.npz",
+    "records": "/private/tmp/fatstack-r3-008/records.npz"
+  }
+}
