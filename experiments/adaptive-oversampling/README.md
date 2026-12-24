@@ -5,6 +5,13 @@ replace the released selector.** No production code, UI, presets or device
 installation changed. This study uses the actual released Fatstack 1.3 native
 CMSIS audio library, not a model of its sound.
 
+Correction: the original interpretation of the MPC rate cap was wrong. The
+canonical desktop core caps at384kHz, but `sync_core.py` already raises the
+generated MPC core to3.072MHz. The released1.3 MPC source therefore handles
+96kHz/8x without that cap. All96kHz numerical results remain valid; no audio
+measurement changes. The note in the original diagnostics/capture is superseded
+by [the erratum](results/ERRATA.json). The rate-dependence and reset findings remain.
+
 ## What was tested
 
 The [frozen plan](PLAN.json) compares fixed 1x/2x/4x and three candidate rules
@@ -52,18 +59,18 @@ scenario medians is a 2.4% slowdown; it frequently retains 8x and adds detector
 work. These are native processing-time results, not MPC CPU-meter percentages.
 
 The following fidelity counts combine the screen and alternate-recipe panel
-at 44.1/48 kHz, where the 8x request does not exceed the core rate cap:
+at 44.1/48/96 kHz, all within the generated MPC core’s3.072MHz cap:
 
 | Rule | Passes / cases | Cases actually using 2x or 4x | Passes among those cheaper cases |
 | --- | ---: | ---: | ---: |
-| Color | 16 / 80 | 64 | 0 |
-| Spectral | 44 / 80 | 36 | 0 |
-| Combined | 56 / 80 | 24 | 0 |
+| Color | 24 / 120 | 96 | 0 |
+| Spectral | 66 / 120 | 54 | 0 |
+| Combined | 84 / 120 | 36 | 0 |
 
 All passing automatic cases remained at 8x throughout. Thus no tested policy
 establishes both the declared fidelity screen and meaningful CPU savings.
 This rejects these rules with the current wrapper, not every possible adaptive
-oversampler. Fixed 2x/4x also fail the strict screen in all 64 applicable screen
+oversampler. Fixed 2x/4x also fail the strict screen in all 96 applicable screen
 cases each; 8x itself is only the highest supported factor, not proven ideal sound.
 
 ## Why a smarter detector is insufficient on its own
@@ -80,13 +87,12 @@ cases each; 8x itself is only the highest supported factor, not proven ideal sou
    a 997 Hz sine produce about -1.6/-1.7 dBFS peak residual versus uninterrupted
    8x, with -23.3/-23.2 dBFS RMS in the 0.75–1.0 s diagnostic window. These
    are output differences, not output peak levels or human listening verdicts.
-3. **There is an existing high-rate cap.** `processingRate()` clamps the core
-   to 384 kHz. At host96kHz, 8x requests 768 kHz while the core uses 384 kHz
-   coefficients/clocks. This can move physical filtering and time constants.
-   Consequently the 96 kHz scores are retained in the raw report but cannot
-   validate 8x as a higher-fidelity oracle. No rate-cap fix is included here.
+3. **The compressor has a rate-dependent physical response.** Its measured
+   legacy attack/release decay is fixed per processed sample. Running the
+   entire core at a multiplied rate consequently changes its physical time
+   constants. This is separate from the already-correct generated MPC rate cap.
 
-The next development step should address rate handling, consistency of the
+The next development step should address processing-clock consistency, consistency of the
 core response across factors and state handover. Then an adaptive rule needs
 new prospective tests, authorized representative audio, concealed listening
 trials and actual MPC CPU/deadline measurements before replacing the control.

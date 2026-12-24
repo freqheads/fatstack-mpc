@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "baseline_commit": "f570c63",
+  "correction": "The generated MPC core already allows3.072MHz. The previous study's384kHz MPC-cap diagnosis was wrong; all96kHz results remain valid comparisons to the highest-supported factor, not proof of ideal sound.",
+  "hypothesis": "A common legacy base-rate core with an oversampled memoryless limiter island will keep tonal/control/dynamics state independent of factor. Warming only finite FIR history should avoid nonlinear-state reset transients without continuous shadow processing.",
+  "profiles": ["unchanged default", "opt-in limiter island with64-frame FIR replay", "measurement-only continuously running limiter-island shadows"],
+  "compatibility": "No UI, parameter ID/order, preset, latency or release change. Default builds stay legacy. Opt-in1x must match released1x exactly.",
+  "acceptance": {
+    "legacy_default": "Exact Float words against released native cohort",
+    "optin_1x": "Exact Float words against released1x including startup, controls, silence/wake and callbacks",
+    "handover": "Exact Float words against same-topology continuous-shadow oracle for factor automation; same32-frame delay",
+    "adaptive_vs_fixed8x_island": "Use unchanged prior RMS-70dBFS, peak-45dBFS,10ms RMS-55dBFS,SNR60dB engineering gates; not hearing thresholds",
+    "cpu": "Serial alternating pairs, include observer, shared base core, FFT, FIR replay and transitions; compare against same-topology8x and prior released8x separately"
+  },
+  "rates": [44100,48000,96000,192000],
+  "callbacks": [1,37,128,511],
+  "initial_screen": "Reuse prior declared diagnostics without retuning old policies; fresh holdout uses alternate seeds/frequencies, short and rapid mode switches, real rate/block changes, reset, long silence and wake.",
+  "state_policy": "Only limiter FIRs have rate-specific signal state. Store bounded raw limiter inputs,knee and legacy post-stage metadata. Replay at most64 preceding base frames before a transition; serialize factor changes during512-frame crossfades. No audio-callback allocation.",
+  "limits": "This changes2x/4x/8x topology and is not an output-preserving release upgrade. It does not oversample the compressor. Controlled listening, representative authorized material, ARM execution and MPC deadline acceptance remain separate gates. No deployment authorized."
+}

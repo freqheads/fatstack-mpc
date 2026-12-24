@@ -142,6 +142,15 @@ public:
         addProgram("Warm Vocals", {-2, 20, 35, 0});
         addProgram("Master Glue", {-1, 12, 50, 0});
     }
+#ifdef FATSTACK_LIMITER_ISLAND
+    // Experimental observer only: the legacy base-rate graph is never modified.
+    // The wrapper owns interpolation, latency and rate-specific FIR histories.
+    using LimiterObserver = void(*)(void*,const double*,const double*,const float*,
+        const float*,const float*,const double*,bool,bool,int);
+    void setLimiterObserver(LimiterObserver observer,void* state) {
+        limiterObserver=observer;limiterObserverState=state;
+    }
+#endif
     bool lifecyclePrepared() const { return preparedOnce; }
     void deferSdkPrepare() { sdkPrepareHandled=true; }
     void publicRateNotify(double rate) {
@@ -339,6 +348,10 @@ public:
                 b[ch][n]=preLimitAwake?fatstackDynamics::multiply(static_cast<float>(a[ch][n]),fatstackMath::decibels(.1f)):a[ch][n];
             idleGates[5].end(a[0],a[1],b[0],b[1],count,sampleRate);
             for(int ch=0;ch<2;++ch)std::copy(b[ch],b[ch]+count,a[ch]);
+#ifdef FATSTACK_LIMITER_ISLAND
+            double islandInputs[2][64];
+            if(limiterObserver)for(int ch=0;ch<2;++ch)std::copy(a[ch],a[ch]+count,islandInputs[ch]);
+#endif
             const bool limitAwake=idleGates[6].begin(a[0],a[1],count);
             const float kneeWakeDecay=limitAwake?fatstackControls::elapsedDecay(controlDecay,kneeSleepFrames+1):controlDecay;
             if(limitAwake)kneeSleepFrames=0;else kneeSleepFrames+=static_cast<uint64_t>(count);
@@ -353,10 +366,23 @@ public:
             idleGates[7].end(a[0],a[1],b[0],b[1],count,sampleRate);
             for(int ch=0;ch<std::min(context.numOutputs,2);++ch)for(int n=0;n<count;++n)
                 context.outputs[ch][offset+n]=static_cast<float>(b[ch][n]*p[n].outGain);
+#ifdef FATSTACK_LIMITER_ISLAND
+            if(limiterObserver) {
+                float knees[64];double gains[64];
+                for(int n=0;n<count;++n){knees[n]=p[n].knee;gains[n]=p[n].outGain;}
+                limiterObserver(limiterObserverState,islandInputs[0],islandInputs[1],knees,
+                    context.outputs[0]+offset,context.outputs[context.numOutputs>1?1:0]+offset,
+                    gains,limitAwake,postLimitAwake,count);
+            }
+#endif
         }
     }
 
 private:
+#ifdef FATSTACK_LIMITER_ISLAND
+    LimiterObserver limiterObserver=nullptr;
+    void* limiterObserverState=nullptr;
+#endif
     double value(int index) const {
         const float normalized = getNormalised(index);
         const double result = index == 3 ? fatstackParameters::gainPlain(normalized)

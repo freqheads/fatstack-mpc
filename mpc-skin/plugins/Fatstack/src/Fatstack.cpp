@@ -19,6 +19,10 @@
 #error Unsupported FATSTACK_FIR_BACKEND
 #endif
 
+#ifdef FATSTACK_LIMITER_ISLAND
+#include "LimiterIsland.h"
+#endif
+
 // The oversampling wrapper owns its FIR constant independently of the core.
 namespace { constexpr double pi = 3.14159265358979323846; }
 
@@ -363,12 +367,20 @@ public:
     void publicRateNotify(double rate) {
         if (!lifecyclePrepared()) return;
         updateRateConstants(rate);
+#ifdef FATSTACK_LIMITER_ISLAND
+        commonCore.publicRateNotify(sampleRate);
+#else
         for (auto& engine : engines) engine.publicRateNotify(sampleRate);
+#endif
     }
     void reserveBlock(int maxFrames) {
         const int requested = std::max(512, maxFrames);
         if (requested <= capacity) return;
+#ifdef FATSTACK_LIMITER_ISLAND
+        island.reserve(requested);
+#else
         for (auto& engine : engines) engine.resizeScratch(requested);
+#endif
         for (auto& values : wet) values.resize(static_cast<size_t>(requested));
         for (auto& values : oldWet) values.resize(static_cast<size_t>(requested));
         capacity = requested;
@@ -384,7 +396,13 @@ public:
         }
         sampleRate = std::isfinite(rate) ? std::clamp(rate, 8000.0, 384000.0) : 44100;
         capacity = std::max(512, maxFrames);
+#ifdef FATSTACK_LIMITER_ISLAND
+        commonCore.prepare(sampleRate,capacity);
+        commonCore.setLimiterObserver(&FatstackLimiterIsland::observe,&island);
+        island.prepare(capacity);
+#else
         for (size_t i = 0; i < engines.size(); ++i) engines[i].prepare(sampleRate, capacity, 1 << i);
+#endif
         for (auto& v : wet) v.resize(static_cast<size_t>(capacity));
         for (auto& v : oldWet) v.resize(static_cast<size_t>(capacity));
         updateRateConstants(sampleRate);
@@ -392,9 +410,14 @@ public:
     }
     void reset() override {
         closeUiPopups();
+#ifdef FATSTACK_LIMITER_ISLAND
+        commonCore.set(0,0);commonCore.set(1,safe(1));commonCore.set(2,safe(2));commonCore.setNormalised(3,getNormalised(3));commonCore.reset();
+        island.reset(std::clamp(static_cast<int>(safe(4)),0,3));
+#else
         for (auto& engine : engines) {
             engine.parameters(safe(1), safe(2), getNormalised(3)); engine.reset();
         }
+#endif
         activeMode = previousMode = std::clamp(static_cast<int>(safe(4)), 0, 3);
         transition = 0; dryCursor = 0;
         for (auto& v : dry) v.fill(0);
@@ -412,18 +435,30 @@ public:
         }
         const int desired = std::clamp(static_cast<int>(safe(4)), 0, 3);
         const float fatness = safe(1), color = safe(2), gain = getNormalised(3);
+#ifdef FATSTACK_LIMITER_ISLAND
+        commonCore.set(0,0);commonCore.set(1,fatness);commonCore.set(2,color);commonCore.setNormalised(3,gain);
+#else
         for (auto& engine : engines) engine.parameters(fatness, color, gain);
         if (desired != activeMode) {
             previousMode = activeMode; activeMode = desired;
             engines[static_cast<size_t>(activeMode)].reset(); transition = transitionLength;
         }
+#endif
         const double targetMix = safe(6) * .01, targetAuto = safe(5), targetOutput = db(safe(0));
         float* mainOutput[2] = {wet[0].data(), wet[1].data()};
         float* priorOutput[2] = {oldWet[0].data(), oldWet[1].data()};
         for (int offset = 0; offset < context.numFrames; offset += capacity) {
             const int count = std::min(capacity, context.numFrames - offset);
+#ifdef FATSTACK_LIMITER_ISLAND
+            island.begin(desired);
+            const float* baseInputs[2]={context.inputs[0]+offset,context.inputs[context.numInputs>1?1:0]+offset};
+            mpc::ProcessContext baseContext;baseContext.inputs=baseInputs;baseContext.outputs=mainOutput;
+            baseContext.numInputs=baseContext.numOutputs=2;baseContext.numFrames=count;
+            commonCore.process(baseContext);island.copy(mainOutput,count);
+#else
             engines[static_cast<size_t>(activeMode)].render(context.inputs, context.numInputs, offset, count, mainOutput);
             if (transition > 0) engines[static_cast<size_t>(previousMode)].render(context.inputs, context.numInputs, offset, count, priorOutput);
+#endif
             for (int n = 0; n < count; ++n) {
                 double input[2], delayed[2], effected[2];
                 const double fade = transition > 0 ? 1 - double(transition) / transitionLength : 1;
@@ -507,6 +542,10 @@ private:
         else if (hold > 0) --hold;
     }
     float safe(int index) const { const float v = get(index); return std::isfinite(v) ? v : param(index).def; }
+#ifdef FATSTACK_LIMITER_ISLAND
+    FatstackCore commonCore;
+    FatstackLimiterIsland island;
+#endif
     std::array<Engine, 4> engines;
     std::array<std::vector<float>, 2> wet, oldWet;
     std::array<std::array<float, 64>, 2> dry{};

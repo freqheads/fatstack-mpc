@@ -1,0 +1,13 @@
+--- mpc-skin/plugins/Fatstack/src/LimiterIsland.h
++++ mpc-skin/plugins/Fatstack/src/LimiterIsland.h
+@@ -51,9 +51,7 @@
+                     for(int phase=0;phase<factor;++phase){
+                         const float knee=float(double(a.knee)+(double(b.knee)-a.knee)*double(phase)/factor);
+                         const float x=float(hi[n*factor+phase]);
+-                        // Interpolation can ring before the base-rate activity gate wakes.
+-                        // The memoryless clip must therefore always bound its own input.
+-                        hi[n*factor+phase]=fatstackDynamics::softClip(x,knee);
++                        hi[n*factor+phase]=a.active?fatstackDynamics::softClip(x,knee):x;
+                     }
+                 }
+                 down[c].process(hi.data(),output[c].data(),std::size_t(count*factor));

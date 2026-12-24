@@ -6,9 +6,9 @@ from dsp_lab.provenance import write_json,sha256
 p=argparse.ArgumentParser(__doc__);p.add_argument('capture',type=Path);p.add_argument('--output',type=Path,required=True);a=p.parse_args();a.output.mkdir(exist_ok=True,parents=True)
 q=json.loads((a.capture/'quality.json').read_text());cpu=json.loads((a.capture/'cpu.json').read_text());diag=json.loads((a.capture/'diagnostics.json').read_text())
 assert q['status']==cpu['status']==diag['status']=='complete'
-summary={'decision':'NOT QUALIFIED: do not replace the released selector','metrics_are_engineering_screens_not_hearing_thresholds':True,'comparison_cases':len(q['cases']),'valid_higher_rate_baseline_host_rates':[44100,48000],'baseline_rate_cap_limit':{'host_rate':96000,'requested_8x_rate':768000,'core_processing_rate_cap':384000,'interpretation':'8x is not a valid higher-fidelity oracle at this rate; all original scores retained.'},'quality':{},'cpu':{},'production_changes':False,'device_execution':False,'controlled_listening':False}
+summary={'decision':'NOT QUALIFIED: do not replace the released selector','metrics_are_engineering_screens_not_hearing_thresholds':True,'comparison_cases':len(q['cases']),'valid_higher_rate_baseline_host_rates':[44100,48000,96000],'baseline_rate_cap_limit':{'host_rate':96000,'requested_8x_rate':768000,'generated_mpc_core_processing_rate_cap':3072000,'interpretation':'Within generated MPC core cap; original canonical-core diagnosis was wrong. See ERRATA.json.'},'quality':{},'cpu':{},'production_changes':False,'device_execution':False,'controlled_listening':False}
 for policy in ('color','spectral','combined'):
- rows=[r for r in q['cases'] if r['policy']==policy and r['rate'] in (44100,48000)]
+ rows=[r for r in q['cases'] if r['policy']==policy and r['rate'] in (44100,48000,96000)]
  used_lower=lambda r:sum(r['selection']['mode_frames'][1:3])>0
  summary['quality'][policy]={'cases':len(rows),'passes':sum(r['metrics']['screen_pass'] for r in rows),'cases_using_lower_factor':sum(used_lower(r) for r in rows),'passes_using_lower_factor':sum(r['metrics']['screen_pass'] and used_lower(r) for r in rows),'maximum_actual_switch_count':max(r['selection']['switches'] for r in rows)}
 for policy in ('2x','4x','color','spectral','combined'):
