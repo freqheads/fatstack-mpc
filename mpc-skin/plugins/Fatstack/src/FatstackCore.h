@@ -357,7 +357,11 @@ public:
             if(limitAwake)kneeSleepFrames=0;else kneeSleepFrames+=static_cast<uint64_t>(count);
             for(int n=0;n<count;++n){if(limitAwake)kneeState=smoothFloat(kneeState,targetKnee,n==0 ? kneeWakeDecay : controlDecay);p[n].knee=kneeState;}
             for(int ch=0;ch<2;++ch)for(int n=0;n<count;++n)
-                b[ch][n]=limitAwake?fatstackDynamics::softClip(static_cast<float>(a[ch][n]),p[n].knee):a[ch][n];
+                b[ch][n]=limitAwake?(
+#ifdef FATSTACK_LIMITER_ISLAND
+                    limiterObserver && std::abs(a[ch][n])>IdleGate::threshold*2 ? std::copysign(1.0,a[ch][n]) :
+#endif
+                    fatstackDynamics::softClip(static_cast<float>(a[ch][n]),p[n].knee)):a[ch][n];
             idleGates[6].end(a[0],a[1],b[0],b[1],count,sampleRate);
             for(int ch=0;ch<2;++ch)std::copy(b[ch],b[ch]+count,a[ch]);
             const bool postLimitAwake=idleGates[7].begin(a[0],a[1],count);

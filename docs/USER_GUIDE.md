@@ -16,7 +16,7 @@ Insert Fatstack on a track or bus, start with modest Fatness and Color near zero
 | Output | Final level after dry/wet blending, from -24 to +12 dB; factory preset changes preserve it. |
 | Mix | Dry/wet blend from 0 to 100%; tap the value to open the slider. It closes about 400 ms after edits stop. |
 | Auto Gain | Smoothly compensates the processed level toward the input RMS. It defaults Off and is not a limiter or loudness standard. |
-| Oversampling | New instances and all factory presets use 1x. Tap the value for 1x, 2x, 4x or 8x. Selecting a row closes the popup, including the current choice. |
+| Oversampling | New instances and all factory presets use 1x. Tap the value for 1x, 2x, 4x or 8x. In current source builds, 2x/4x/8x set the adaptive maximum; 1x remains native processing. Selecting a row closes the popup, including the current choice. |
 | Input/output meters | Stereo peaks over -60 to +6 dBFS. Reached upper cells turn red at clipping, with a 750 ms hold. |
 
 ## Mixing ideas
@@ -25,7 +25,19 @@ Use modest Fatness to add body to a lead, increase it for a more assertive bass,
 
 ## Oversampling and CPU
 
-Higher oversampling reduces aliasing while increasing work. All four engines are prepared ahead of time; mode changes crossfade without allocating in the audio callback. The aligned dry/wet paths share the reported 32-frame latency. Mix at zero does not bypass processing; host bypass behavior depends on the MPC. No on-device CPU percentage or Gen1 performance claim has been measured. Use lower factors for less exposed sources or many instances, and render tracks when needed.
+The default remains **1×**. In current source builds, selecting **2×, 4× or
+8×** enables adaptive oversampling of the soft limiter, with the selected factor
+as its maximum. The tonal EQ and compression stay at the host rate. The
+controller uses native processing only when the recent signal and limiter
+settings satisfy its bounds; it returns to the selected ceiling when needed.
+It does not yet choose intermediate oversampling factors automatically.
+
+Oversampling adds CPU work. Earlier standalone MPC XL measurements of this
+candidate measured roughly 1.42–1.73× the released 1× cost with a 4× ceiling,
+and 1.58–2.03× with an 8× ceiling. These are measured workload ranges, not fixed
+CPU percentages or guarantees for every project. Both routes retain the reported
+32-frame latency. Mix at zero still processes audio. The published 1.3.0 package
+predates this adaptive integration and uses fixed oversampling.
 
 ## Installation
 

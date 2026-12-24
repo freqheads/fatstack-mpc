@@ -23,8 +23,12 @@ git -C ../CMSIS-DSP checkout 6c27d38bd524ad829e20b2f95d6e792bea6b9b52
 python scripts/build_mpc.py --sdk ../mpc-plugin-builder-sdk --cmsis ../CMSIS-DSP
 ```
 
-The 1.3 release uses CMSIS f64 on ARM64 and the existing FIR on ARM32.
-Omitting `--cmsis` selects the existing FIR on every target, for comparison.
+The normal build uses adaptive limiter-only oversampling, with CMSIS f32
+FIR kernels on native, ARM32 and ARM64. Pass the pinned `--cmsis` checkout.
+New instances and all factory presets still start at 1×. The selected 2×/4×/8×
+value is a ceiling; the tonal/dynamics core stays at host rate. The previous
+whole-core graph remains available with `--legacy-whole-core-oversampling`;
+that comparison profile can omit `--cmsis` for the legacy FIR backend.
 The CMSIS source must be a Git checkout at the exact revision above. The runner
 uses the SDK Zig compiler and writes `build/fir-backends.json` with the policy
 and C build commands. It does not modify the SDK.
@@ -57,17 +61,24 @@ Build/validator success does not establish Gen1 compatibility or reference
 sample equality on ARM hardware. [Release evidence](../measurements/releases/1.2.0/README.md)
 records exactly which package was tested.
 
-## Experimental automatic oversampling
+## Processing profiles
 
-The [limiter-island study](../experiments/stable-oversampling/README.md) provides
-an opt-in prototype that keeps the legacy tonal/dynamics core at host rate.
-`--experimental-limiter-island` selects its manual variant;
-`--experimental-auto-oversampling` selects the conservative automatic 2×/8×
-variant and implies the island. Both can be combined with `--cmsis` in the
-existing build command and a fresh `--stage`. Omit both for the released graph.
+The standard command above enables the measured adaptive-ceiling implementation.
+There is no additional Adaptive switch. 1× remains native processing; 2×/4×/8×
+permit limiter-only oversampling up to the selected factor. The controller can
+use a native route when its signal/history bounds permit it. It does not yet
+choose intermediate factors between native and the selected ceiling.
 
-The schema and skin are unchanged for this technical study: parameter 4 at zero
-is Off/1×, and any nonzero request enables Auto in the automatic profile. The
-four old labels are not a finished Auto interface. The study records native
-fidelity/CPU checks and remaining listening, ARM execution and hardware limits.
-These flags do not publish, install or restart anything.
+`--experimental-auto-oversampling` remains an alias for the normal build.
+`--experimental-limiter-island` selects a fixed limiter-only comparison graph;
+`--legacy-whole-core-oversampling` selects the previous graph. These options are
+mutually exclusive and are developer comparisons, not new user controls.
+Legacy saved chunks retain their graph; new chunks record the chosen graph.
+All profiles preserve the 17-parameter skin and reported 32-frame latency.
+
+The [adaptive defaults validation](validation/adaptive-defaults.json) records
+this integration's checks. Earlier hardware timings are standalone MPC XL
+measurements, not in-app acceptance of this new build. Listening, high-frequency
+response/startup limitations, ARM32 execution and loaded-project deadlines remain
+separate checks; see [research limits](RESEARCH.md). Building does not install,
+restart, release or mark a new package device-verified.

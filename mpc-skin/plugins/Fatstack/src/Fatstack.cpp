@@ -241,6 +241,8 @@ public:
     }
 #endif
 #ifdef FATSTACK_LIMITER_ISLAND
+    bool routeWithinCeiling()const{return island.routeWithinCeiling();}
+    std::uint64_t monoSharedFrames() const{return island.monoSharedFrames();}
     void copyIslandCounters(std::uint64_t* values)const{island.counters(values);}
 #endif
     ~FatstackSkin() override { stopPopupWorker(); }
@@ -367,26 +369,60 @@ public:
         }
         return 1; // Returning zero tells the host to stop the idle timer.
     }
+#ifdef FATSTACK_LIMITER_ISLAND
+    bool adaptiveGraph=true, pendingAdaptive=true;
+#else
+    bool adaptiveGraph=false, pendingAdaptive=false;
+#endif
+    void saveExtraState(std::vector<uint8_t>& out) override {
+        out={'F','S','A','C',1,uint8_t(pendingAdaptive)};
+    }
+    void loadExtraState(const uint8_t* data,size_t size) override {
+        if(size==6 && std::memcmp(data,"FSAC",4)==0 && data[4]==1 && data[5]<=1)
+            pendingAdaptive=data[5]!=0;
+    }
+    // Validate complete framing before SDK mutates parameters. SDK does not call
+    // loadExtraState for absent/empty extra bytes, so absence is staged here.
+    bool stageChunk(const void* raw,VstIntPtr length) {
+        if(!raw || length<12)return false;
+        const auto* d=static_cast<const uint8_t*>(raw);size_t n=size_t(length),p=4;
+        if(std::memcmp(d,"MPCP",4))return false;
+        auto u32=[&](uint32_t& v){if(n-p<4)return false;v=0;for(int i=0;i<4;++i)v|=uint32_t(d[p++])<<(8*i);return true;};
+        uint32_t v=0,c=0;if(!u32(v)||v<1||v>2||!u32(c))return false;
+        for(uint32_t i=0;i<c;++i){if(p>=n)return false;size_t len=d[p++];size_t bytes=len+(v==2?8:4);if(bytes>n-p)return false;p+=bytes;}
+        uint32_t extra=0;if(!u32(extra)||extra!=n-p)return false;
+        bool next=false;
+        if(extra){if(extra!=6||std::memcmp(d+p,"FSAC",4)||d[p+4]!=1||d[p+5]>1)return false;next=d[p+5]!=0;}
+        pendingAdaptive=next;return true;
+    }
     bool lifecyclePrepared() const { return capacity > 0; }
     void deferSdkPrepare() { sdkPrepareHandled = true; }
     void publicRateNotify(double rate) {
         if (!lifecyclePrepared()) return;
         updateRateConstants(rate);
 #ifdef FATSTACK_LIMITER_ISLAND
+if(adaptiveGraph) {
         commonCore.publicRateNotify(sampleRate);
         island.rateChanged(sampleRate);
-#else
-        for (auto& engine : engines) engine.publicRateNotify(sampleRate);
+}
 #endif
+{
+        for (auto& engine : engines) engine.publicRateNotify(sampleRate);
+}
+
     }
     void reserveBlock(int maxFrames) {
         const int requested = std::max(512, maxFrames);
         if (requested <= capacity) return;
 #ifdef FATSTACK_LIMITER_ISLAND
+if(adaptiveGraph) {
         island.reserve(requested);
-#else
-        for (auto& engine : engines) engine.resizeScratch(requested);
+}
 #endif
+{
+        for (auto& engine : engines) engine.resizeScratch(requested);
+}
+
         for (auto& values : wet) values.resize(static_cast<size_t>(requested));
         for (auto& values : oldWet) values.resize(static_cast<size_t>(requested));
         capacity = requested;
@@ -403,27 +439,40 @@ public:
         sampleRate = std::isfinite(rate) ? std::clamp(rate, 8000.0, 384000.0) : 44100;
         capacity = std::max(512, maxFrames);
 #ifdef FATSTACK_LIMITER_ISLAND
+{
         commonCore.prepare(sampleRate,capacity);
         commonCore.setLimiterObserver(&FatstackLimiterIsland::observe,&island);
         island.prepare(capacity,sampleRate);
-#else
-        for (size_t i = 0; i < engines.size(); ++i) engines[i].prepare(sampleRate, capacity, 1 << i);
+}
 #endif
+{
+        for (size_t i = 0; i < engines.size(); ++i) engines[i].prepare(sampleRate, capacity, 1 << i);
+}
+
         for (auto& v : wet) v.resize(static_cast<size_t>(capacity));
         for (auto& v : oldWet) v.resize(static_cast<size_t>(capacity));
         updateRateConstants(sampleRate);
         reset();
     }
     void reset() override {
+#ifdef FATSTACK_LIMITER_ISLAND
+        adaptiveGraph=pendingAdaptive;
+#else
+        adaptiveGraph=false;
+#endif
         closeUiPopups();
 #ifdef FATSTACK_LIMITER_ISLAND
+if(adaptiveGraph) {
         commonCore.set(0,0);commonCore.set(1,safe(1));commonCore.set(2,safe(2));commonCore.setNormalised(3,getNormalised(3));commonCore.reset();
         island.reset(std::clamp(static_cast<int>(safe(4)),0,3));
-#else
+} else
+#endif
+{
         for (auto& engine : engines) {
             engine.parameters(safe(1), safe(2), getNormalised(3)); engine.reset();
         }
-#endif
+}
+
         activeMode = previousMode = std::clamp(static_cast<int>(safe(4)), 0, 3);
         transition = 0; dryCursor = 0;
         for (auto& v : dry) v.fill(0);
@@ -442,21 +491,26 @@ public:
         const int desired = std::clamp(static_cast<int>(safe(4)), 0, 3);
         const float fatness = safe(1), color = safe(2), gain = getNormalised(3);
 #ifdef FATSTACK_LIMITER_ISLAND
+if(adaptiveGraph) {
         commonCore.set(0,0);commonCore.set(1,fatness);commonCore.set(2,color);commonCore.setNormalised(3,gain);
-#else
+} else
+#endif
+{
         for (auto& engine : engines) engine.parameters(fatness, color, gain);
         if (desired != activeMode) {
             previousMode = activeMode; activeMode = desired;
             engines[static_cast<size_t>(activeMode)].reset(); transition = transitionLength;
         }
-#endif
+}
+
         const double targetMix = safe(6) * .01, targetAuto = safe(5), targetOutput = db(safe(0));
         float* mainOutput[2] = {wet[0].data(), wet[1].data()};
         float* priorOutput[2] = {oldWet[0].data(), oldWet[1].data()};
         for (int offset = 0; offset < context.numFrames; offset += capacity) {
             const int count = std::min(capacity, context.numFrames - offset);
 #ifdef FATSTACK_LIMITER_ISLAND
-            island.begin(desired);
+if(adaptiveGraph) {
+            island.begin(desired);island.bindOffOutput(mainOutput,count);
             // Match the released1x wrapper's finite-input boundary before the
             // core adds its callback-local floor. Reuse prepared scratch only.
             for(int ch=0;ch<2;++ch)for(int n=0;n<count;++n){
@@ -467,10 +521,13 @@ public:
             mpc::ProcessContext baseContext;baseContext.inputs=baseInputs;baseContext.outputs=mainOutput;
             baseContext.numInputs=baseContext.numOutputs=2;baseContext.numFrames=count;
             commonCore.process(baseContext);island.copy(mainOutput,count);
-#else
+} else
+#endif
+{
             engines[static_cast<size_t>(activeMode)].render(context.inputs, context.numInputs, offset, count, mainOutput);
             if (transition > 0) engines[static_cast<size_t>(previousMode)].render(context.inputs, context.numInputs, offset, count, priorOutput);
-#endif
+}
+
             for (int n = 0; n < count; ++n) {
                 double input[2], delayed[2], effected[2];
                 const double fade = transition > 0 ? 1 - double(transition) / transitionLength : 1;
@@ -557,9 +614,8 @@ private:
 #ifdef FATSTACK_LIMITER_ISLAND
     FatstackCore commonCore;
     FatstackLimiterIsland island;
-#else
-    std::array<Engine, 4> engines;
 #endif
+    std::array<Engine, 4> engines;
     std::array<std::vector<float>, 2> wet, oldWet;
     std::array<std::array<float, 64>, 2> dry{};
     std::array<double, 4> meterPeaks{};
@@ -668,6 +724,7 @@ VstIntPtr fatstackSkinDispatcher(AEffect* effect, VstInt32 opcode, VstInt32 inde
             return 0; // Repeated mains-on must not invoke the SDK's full reset.
         }
     }
+    if(skin && opcode==effSetChunk && !skin->stageChunk(data,value))return 0;
     const bool validProgram = plugin && value >= 0 && value < plugin->numPrograms();
     // Prevent background refreshes from exposing partially restored controls.
     const bool restoring = skin && (opcode == effSetChunk || (opcode == effSetProgram && validProgram));

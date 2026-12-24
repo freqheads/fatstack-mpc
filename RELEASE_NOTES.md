@@ -3,6 +3,22 @@
 These notes summarize changes that matter when using or developing Fatstack.
 For comparison evidence, see [sound and validation](docs/RESEARCH.md).
 
+## Unreleased
+
+- Enable the measured adaptive limiter-only oversampling path in normal MPC
+  source builds. Selecting 2×/4×/8× sets the maximum factor; there is no extra
+  Adaptive switch. The default and all seven factory presets remain **1×**.
+- Keep the tonal/dynamics core at host rate, preserve the 32-frame latency and
+  retain the existing graph when loading older saved chunks. Reuse the shared
+  DSP Lab Float FIR, history and variation-guard components.
+- Integrate the eligibility-first controller optimization. Earlier standalone
+  MPC XL studies measured about 1.42–1.73× released-1× CPU at a 4× ceiling and
+  1.58–2.03× at an 8× ceiling; these are workload ranges, not in-app CPU claims.
+
+This source integration is not a new release or device-verification claim.
+In-app listening, passband/startup limits and ARM32 execution remain open; see
+[research status](docs/RESEARCH.md).
+
 ## 1.3.0
 
 - Restore selected-parameter outlines through each control's native focused

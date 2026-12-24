@@ -32,6 +32,10 @@ Gain spans −36 to +36 dB. Legacy plain-value states preserve physical levels
 within Float precision. Old external normalized automation outside the center
 cannot be inferred automatically. Factory preset changes preserve Output trim.
 New instances and factory presets use 1× oversampling; saved choices are restored.
+Normal MPC builds use adaptive limiter-only processing for the selected 2×/4×/8×
+ceiling. Retain the measured guard/filter/tanh configuration; do not substitute
+the older 2×/8× research prototype. Existing chunks without adaptive graph state
+keep the previous graph. See BUILD.md for explicit comparison profiles.
 
 Treat reset, reactivation, block-size notification and sample-rate setup as
 distinct lifecycle events. Keep allocation and scratch growth outside audio

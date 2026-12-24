@@ -70,3 +70,19 @@ compatibility, replay versus continuous-shadow state, actual SDK-native parity
 and sanitizer scope are recorded with the study. The processing path uses
 prepared buffers; finite-history replay is bounded. The optional counter export
 is for synchronous offline diagnostics after processing, not concurrent GUI reads.
+
+
+## Adaptive limiter source builds
+
+Normal `scripts/build_mpc.py` builds use the measured limiter-only candidate,
+while new instances and factory presets remain at 1×. The shared pin in
+requirements-dsp-lab.txt supplies the Float FIR, exact-plan history copy,
+variation bounds, lived extrema, approximate clip evaluator and output view.
+Their API contracts are in DSP Lab's docs/ADAPTIVE_RUNTIME.md. Filter coefficients,
+threshold budgets, topology, timing and ceiling policy stay in Fatstack.
+
+The build manifest records f32 limiter/f64 legacy-state objects for each target.
+`mpc-skin/tests/adaptive_defaults.py` builds the ordinary profile, tests actual
+state/preset/popups and adaptive lifecycle/mixing/meters, and compares complete
+renders with an explicitly supplied qualified native candidate. It owns and
+cleans scratch via DSP Lab. Historical source recipes and hashes stay frozen.

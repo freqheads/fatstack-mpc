@@ -14,7 +14,7 @@ Use it when a sound feels thin, soft or too polite: build body and punch with Fa
 - **Color** shapes the tone, brightness, and bite.
 - **Gain** controls how hard the signal drives the effect.
 
-On MPC, **Mix** blends the effect with your original signal, **Auto Gain** helps balance the level, and **Output** sets the final volume. **Oversampling** helps reduce unwanted high-frequency artifacts when you push the effect harder. It starts at 1×; 2×, 4×, and 8× are optional.
+On MPC, **Mix** blends the effect with your original signal, **Auto Gain** helps balance the level, and **Output** sets the final volume. **Oversampling** helps reduce unwanted high-frequency artifacts when you push the effect harder. It starts at 1×; current source builds use optional adaptive ceilings of 2×, 4×, and 8×.
 
 Version 1.3.0 is user-verified on MPC XL (Gen2), MPC OS 3.11.0.12, after installing the exact published package and restarting the app. This is a user-reported normal-use smoke test. Earlier releases retain their more detailed checklists; Gen1 hardware remains unverified. [Device verification](measurements/releases/1.3.0/DEVICE-VERIFICATION.json).
 
@@ -52,8 +52,10 @@ flowchart LR
 ```
 
 Fatness controls compression and makeup; Color shapes the EQ and limiter knee.
-The MPC wrapper adds optional oversampling around the core, Auto Gain on the wet
-signal, and an aligned dry/wet Mix. On MPC, Output trim follows Mix; the dry and
+Current MPC source builds add optional adaptive oversampling around the soft
+limiter, Auto Gain on the wet signal, and an aligned dry/wet Mix. The tonal EQ
+and compression stay at host rate; 1× remains the default. The published 1.3.0
+package uses the earlier fixed whole-core oversampling path. On MPC, Output trim follows Mix; the dry and
 wet paths share the declared 32-frame latency. The desktop wrapper exposes the
 four core controls.
 

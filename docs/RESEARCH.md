@@ -118,3 +118,17 @@ material, 26–29% on quiet bass and about 6% on silence/wake. This gives 4× a 
 performance benefit. No boolean UI is implemented: automatic selection between
 intermediate factors needs separate validation. The user explicitly waives old
 oversampling-setting compatibility for this specific redesign.
+
+
+## Current source integration
+
+Normal MPC builds now select the measured support-hold/eligibility-first adaptive
+candidate. New instances and every factory preset still start at 1×. Selecting
+2×/4×/8× enables adaptation with that ceiling, preserving the 17 controls and
+32-frame latency. The published 1.3.0 artifact and installed plugin are unchanged.
+The earlier studies above retain their acquisition-time production status.
+
+See [the integration checks](validation/adaptive-defaults.json). Enabling this
+source-build profile does not resolve the documented 44.1 kHz passband/startup,
+failure recovery, ARM32 runtime or in-app listening/loaded-project qualification
+limits. Do not describe it as universally inaudible or device-verified.

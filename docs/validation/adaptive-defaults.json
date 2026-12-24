@@ -1,0 +1,2214 @@
+{
+  "status": "PASS",
+  "baseline_sha256": "6c3aa91fcd819578d70b0b323fc4e9b82a111e3249a3a0692cc7a250af5ee28c",
+  "checks": [
+    {
+      "command": [
+        "/private/tmp/fatstack-1.3-release-venv/bin/python",
+        "/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/fatstack-mpc/scripts/build_mpc.py",
+        "--sdk",
+        "/Users/cnolet/Documents/New project 2/FATSTACK-build/mpc-plugin-builder-sdk",
+        "--sdk-python",
+        "/Users/cnolet/Documents/New project 2/FATSTACK-build/mpc-plugin-builder-sdk/.sdk-tools/zigenv/bin/python",
+        "--cmsis",
+        "/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/CMSIS-DSP",
+        "--stage",
+        "/private/var/folders/9c/br0hh9tn2wx7drvspng5pv5r0000gp/T/plugin-audio-test-llj7vprd/Fatstack"
+      ],
+      "returncode": 0,
+      "diagnostics": "ile-20.png present\nOK     TUI.json: image knob-ring-tile-21.png present\nOK     TUI.json: image knob-ring-tile-22.png present\nOK     TUI.json: image knob-ring-tile-23.png present\nOK     TUI.json: image knob-ring-tile-24.png present\nOK     TUI.json: image knob-ring-tile-25.png present\nOK     TUI.json: image knob-ring-tile-26.png present\nOK     TUI.json: image meter-column-clip.png present\nOK     TUI.json: image meter-column.png present\nOK     TUI.json: image meter-scale.png present\nOK     TUI.json: image mix-popup-panel.png present\nOK     TUI.json: image mix-track.png present\nOK     TUI.json: image output-track.png present\nOK     TUI.json: image oversampling-open.png present\nOK     TUI.json: image pixel-ff080908-24x226.png present\nOK     TUI.json: image popup-1x-off.png present\nOK     TUI.json: image popup-1x-on.png present\nOK     TUI.json: image popup-2x-off.png present\nOK     TUI.json: image popup-2x-on.png present\nOK     TUI.json: image popup-4x-off.png present\nOK     TUI.json: image popup-4x-on.png present\nOK     TUI.json: image popup-8x-off.png present\nOK     TUI.json: image popup-8x-on.png present\nOK     TUI.json: image popup-panel.png present\nOK     TUI.json: image touch-transparent.png present\nOK     TUI.json: 1 tab\nOK     Q-Links.json: 1 tab map, all values in range\nOK     version.xml uiversion 0.1.0.0\nOK     Content/: 5 files, 0.0 MB (loaded by the plugin at run time, see framework/mpc_resources.h)\n0 errors, 0 warnings\nhost_sim: testing /private/var/folders/9c/br0hh9tn2wx7drvspng5pv5r0000gp/T/plugin-audio-test-llj7vprd/Fatstack/build/native/fatstack.dylib\n          3.00 s at 44100 Hz, process block 128 frames, notes 60, transport stopped\n\n== Load (MPC sequence) ==\nPASS  load: library opened and VSTPluginMain found\nPASS  AEffect: magic 'VstP', resvd2 == 0, object != NULL\nINFO  uid 'CnFs' (1131300467)  version 1300  flags 0x30  effect  2 in / 2 out  17 params  7 programs  chunks\nPASS  MPC load sequence: \"Fatstack\" by \"FreqHeads\", effect, 7 program(s), first program \"Init\"\n\n== Prepare ==\nPASS  prepare: speaker arrangement, sample rate 44100, block size 128, resume, parameter-0 toggle quirk, start\nINFO  latency: 32 samples\n\n== Render ==\nINFO  main pass: 1034 blocks, peak -3.08 dBFS, rms -13.94 dBFS\nPASS  effect produced output from the test signal\nPASS  main pass: no NaN/Inf in the output\n\n== Check 1: block sizes 32 and 512 (re-prepare like the MPC) ==\nPASS  block size 32 (told 128): 690 blocks ok, peak -3.98 dBFS\nPASS  block size 512 (told 512): 44 blocks ok, peak -3.74 dBFS\n\n== Check 2: random parameter sweep (200 setParameter calls between blocks) ==\nPASS  parameter sweep: 200 random setParameter calls round-trip through getParameter\nINFO  10 parameter(s) hold a quantised value after the sweep\nPASS  parameter sweep: audio stayed finite while parameters changed\n\n== Check 3: state round-trip (effGetChunk -> randomise -> effSetChunk) ==\nINFO  state chunk is 333 bytes\nPASS  state round-trip: all 7 persistent controls restored from the chunk\nINFO  re-saved chunk contains updated live meters/transient menu; persistent controls verified separately\nPASS  effSetChunk tolerated invalid data without crashing (returned 0)\n\n== Check: in-place processing (input and output share memory) ==\nINFO  in-place output level differs from out-of-place by -5.9 dB (fine if your plugin has randomness or carries state)\n\n== Check 4: all-notes-off and 0.5 s of silence ==\nPASS  effect passes silence (peak -360.0 dBFS in the last 100 ms)\n\n== Check 5: output sanity (all passes) ==\nPASS  no NaN/Inf anywhere in the main pass\nPASS  no clipping in the main pass (peak -3.08 dBFS)\nPASS  no denormals in the main pass\n\n== Check 6: timing ==\nINFO  block of 128 frames = 2.90 ms; processReplacing took on average 0.70% of that, worst block 1.22% (desktop CPU, for orientation only)\nPASS  timing: average 0.70% CPU per block\n\n== Host callbacks seen ==\nINFO  audioMasterGetTime 2168, Automate 1299, UpdateDisplay 5, IOChanged 0, ProcessEvents 0 calls (0 MIDI events out)\nINFO  1 call(s) to host opcodes the MPC does not implement (answered 0): audioMasterNeedIdle(deprecated)\n\n== Teardown ==\nPASS  effStopProcess, effMainsChanged(0), effClose\nINFO  wrote /private/var/folders/9c/br0hh9tn2wx7drvspng5pv5r0000gp/T/plugin-audio-test-onsn61jb/host.wav (3.00 s, 16-bit stereo, main pass only)\n\nResult: PASS  (18 passed, 0 warnings, 0 failures)\n{\n  \"status\": \"PASS\",\n  \"sample_rate\": 44100,\n  \"frames\": 132300,\n  \"channels\": 2,\n  \"sample_width_bytes\": 2,\n  \"wav_sha256\": \"50f8e5fa20120de0f125a500049b3169224f23ffe48b42e9cb8924257deb16da\",\n  \"generated_audio_removed\": true\n}\nProcessing profile: adaptive limiter island (1x default; 2x/4x/8x ceilings)\nFIR backends: {\"native\": \"CMSIS f32 limiter; f64 legacy-state graph\", \"arm32\": \"CMSIS f32 limiter; f64 legacy-state graph\", \"arm64\": \"CMSIS f32 limiter; f64 legacy-state graph\"}\nBuild output: /private/var/folders/9c/br0hh9tn2wx7drvspng5pv5r0000gp/T/plugin-audio-test-llj7vprd/Fatstack/build\nNo device installation performed.\n"
+    },
+    {
+      "command": [
+        "clang++",
+        "-std=c++17",
+        "-O2",
+        "-ffp-contract=off",
+        "-fno-fast-math",
+        "-I/private/var/folders/9c/br0hh9tn2wx7drvspng5pv5r0000gp/T/plugin-audio-test-pr2luo2v/site/dsp_lab/include",
+        "-I/Users/cnolet/Documents/New project 2/FATSTACK-build/mpc-plugin-builder-sdk/framework",
+        "-isystem",
+        "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1",
+        "/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/fatstack-mpc/mpc-skin/tests/adaptive_defaults_host.cpp",
+        "-o",
+        "/private/var/folders/9c/br0hh9tn2wx7drvspng5pv5r0000gp/T/plugin-audio-test-llj7vprd/counter-host"
+      ],
+      "returncode": 0,
+      "diagnostics": "In file included from /Users/cnolet/Documents/New project 2/fatstack-cmsis-study/fatstack-mpc/mpc-skin/tests/adaptive_defaults_host.cpp:3:\n/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/fatstack-mpc/mpc-skin/tests/../../experiments/adaptive-oversampling/host.cpp:97:70: warning: non-void function does not return a value in all control paths [-Wreturn-type]\n   97 |  }catch(const std::exception& e){std::cerr<<e.what()<<'\\n';return 1;}}\n      |                                                                      ^\n1 warning generated.\n"
+    },
+    {
+      "command": [
+        "clang++",
+        "-std=c++17",
+        "-O2",
+        "-ffp-contract=off",
+        "-fno-fast-math",
+        "-I/private/var/folders/9c/br0hh9tn2wx7drvspng5pv5r0000gp/T/plugin-audio-test-pr2luo2v/site/dsp_lab/include",
+        "-I/Users/cnolet/Documents/New project 2/FATSTACK-build/mpc-plugin-builder-sdk/framework",
+        "-isystem",
+        "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1",
+        "/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/fatstack-mpc/mpc-skin/tests/preset_host.cpp",
+        "-o",
+        "/private/var/folders/9c/br0hh9tn2wx7drvspng5pv5r0000gp/T/plugin-audio-test-llj7vprd/preset_host"
+      ],
+      "returncode": 0,
+      "diagnostics": ""
+    },
+    {
+      "command": [
+        "/private/var/folders/9c/br0hh9tn2wx7drvspng5pv5r0000gp/T/plugin-audio-test-llj7vprd/preset_host",
+        "/private/var/folders/9c/br0hh9tn2wx7drvspng5pv5r0000gp/T/plugin-audio-test-llj7vprd/Fatstack/build/native/fatstack.dylib"
+      ],
+      "returncode": 0,
+      "diagnostics": "PASS preset 0 Init: cached controls refreshed; relative audio difference=0\nPASS preset 1 House Bass: cached controls refreshed; relative audio difference=10.3854\nPASS preset 2 Drum Bus: cached controls refreshed; relative audio difference=4.55717\nPASS preset 3 Supersaw: cached controls refreshed; relative audio difference=9.08071\nPASS preset 4 Festival Drop: cached controls refreshed; relative audio difference=12.9028\nPASS preset 5 Warm Vocals: cached controls refreshed; relative audio difference=1.53774\nPASS preset 6 Master Glue: cached controls refreshed; relative audio difference=0.933526\nPASS 84 factory/reselection changes preserve Output at six levels (-24..+12 dB)\nPASS saved projects preserve all four explicit oversampling modes\nPASS seven factory program states/audio; same-program reset; UI chunk refresh; invalid loads ignored\n"
+    },
+    {
+      "command": [
+        "clang++",
+        "-std=c++17",
+        "-O2",
+        "-ffp-contract=off",
+        "-fno-fast-math",
+        "-I/private/var/folders/9c/br0hh9tn2wx7drvspng5pv5r0000gp/T/plugin-audio-test-pr2luo2v/site/dsp_lab/include",
+        "-I/Users/cnolet/Documents/New project 2/FATSTACK-build/mpc-plugin-builder-sdk/framework",
+        "-isystem",
+        "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1",
+        "/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/fatstack-mpc/mpc-skin/tests/oversampling_menu_host.cpp",
+        "-o",
+        "/private/var/folders/9c/br0hh9tn2wx7drvspng5pv5r0000gp/T/plugin-audio-test-llj7vprd/oversampling_menu_host"
+      ],
+      "returncode": 0,
+      "diagnostics": ""
+    },
+    {
+      "command": [
+        "/private/var/folders/9c/br0hh9tn2wx7drvspng5pv5r0000gp/T/plugin-audio-test-llj7vprd/oversampling_menu_host",
+        "/private/var/folders/9c/br0hh9tn2wx7drvspng5pv5r0000gp/T/plugin-audio-test-llj7vprd/Fatstack/build/native/fatstack.dylib"
+      ],
+      "returncode": 0,
+      "diagnostics": "PASS no-idle Automate-cache: 8 choices/reselections, 6 Mix values, continuous edits, reopen, state/presets, multiple instances, joined teardown\nPASS no-idle display-refresh-only: 8 choices/reselections, 6 Mix values, continuous edits, reopen, state/presets, multiple instances, joined teardown\nPASS Fatstack/FreqHeads metadata with unchanged CnFs identity and 17 parameters\n"
+    },
+    {
+      "command": [
+        "clang++",
+        "-std=c++17",
+        "-O2",
+        "-ffp-contract=off",
+        "-fno-fast-math",
+        "-I/private/var/folders/9c/br0hh9tn2wx7drvspng5pv5r0000gp/T/plugin-audio-test-pr2luo2v/site/dsp_lab/include",
+        "-I/Users/cnolet/Documents/New project 2/FATSTACK-build/mpc-plugin-builder-sdk/framework",
+        "-isystem",
+        "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1",
+        "-DFATSTACK_LIMITER_ISLAND=1",
+        "-DFATSTACK_ISLAND_AUTO=1",
+        "-DFATSTACK_FIR_BACKEND=2",
+        "-D__GNUC_PYTHON__",
+        "-DDISABLEFLOAT16",
+        "-DARM_MATH_NEON",
+        "-DARM_MATH_LOOPUNROLL",
+        "-I/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/CMSIS-DSP/Include",
+        "-I/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/CMSIS-DSP/PrivateInclude",
+        "-I/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/CMSIS-DSP/ComputeLibrary/Include",
+        "/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/fatstack-mpc/mpc-skin/tests/lifecycle.cpp",
+        "/private/var/folders/9c/br0hh9tn2wx7drvspng5pv5r0000gp/T/plugin-audio-test-llj7vprd/Fatstack/cmsis-objects/native/arm_fir_f64.o",
+        "/private/var/folders/9c/br0hh9tn2wx7drvspng5pv5r0000gp/T/plugin-audio-test-llj7vprd/Fatstack/cmsis-objects/native/arm_fir_init_f64.o",
+        "/private/var/folders/9c/br0hh9tn2wx7drvspng5pv5r0000gp/T/plugin-audio-test-llj7vprd/Fatstack/cmsis-objects/native/arm_fir_decimate_f64.o",
+        "/private/var/folders/9c/br0hh9tn2wx7drvspng5pv5r0000gp/T/plugin-audio-test-llj7vprd/Fatstack/cmsis-objects/native/arm_fir_decimate_init_f64.o",
+        "/private/var/folders/9c/br0hh9tn2wx7drvspng5pv5r0000gp/T/plugin-audio-test-llj7vprd/Fatstack/cmsis-objects/native/f32/arm_fir_f32.o",
+        "/private/var/folders/9c/br0hh9tn2wx7drvspng5pv5r0000gp/T/plugin-audio-test-llj7vprd/Fatstack/cmsis-objects/native/f32/arm_fir_init_f32.o",
+        "/private/var/folders/9c/br0hh9tn2wx7drvspng5pv5r0000gp/T/plugin-audio-test-llj7vprd/Fatstack/cmsis-objects/native/f32/arm_fir_decimate_f32.o",
+        "/private/var/folders/9c/br0hh9tn2wx7drvspng5pv5r0000gp/T/plugin-audio-test-llj7vprd/Fatstack/cmsis-objects/native/f32/arm_fir_decimate_init_f32.o",
+        "-o",
+        "/private/var/folders/9c/br0hh9tn2wx7drvspng5pv5r0000gp/T/plugin-audio-test-llj7vprd/lifecycle"
+      ],
+      "returncode": 0,
+      "diagnostics": "ld: warning: object file (/private/var/folders/9c/br0hh9tn2wx7drvspng5pv5r0000gp/T/plugin-audio-test-llj7vprd/Fatstack/cmsis-objects/native/arm_fir_f64.o) was built for newer 'macOS' version (26.7.3) than being linked (26.0)\nld: warning: object file (/private/var/folders/9c/br0hh9tn2wx7drvspng5pv5r0000gp/T/plugin-audio-test-llj7vprd/Fatstack/cmsis-objects/native/arm_fir_init_f64.o) was built for newer 'macOS' version (26.7.3) than being linked (26.0)\nld: warning: object file (/private/var/folders/9c/br0hh9tn2wx7drvspng5pv5r0000gp/T/plugin-audio-test-llj7vprd/Fatstack/cmsis-objects/native/arm_fir_decimate_f64.o) was built for newer 'macOS' version (26.7.3) than being linked (26.0)\nld: warning: object file (/private/var/folders/9c/br0hh9tn2wx7drvspng5pv5r0000gp/T/plugin-audio-test-llj7vprd/Fatstack/cmsis-objects/native/arm_fir_decimate_init_f64.o) was built for newer 'macOS' version (26.7.3) than being linked (26.0)\nld: warning: object file (/private/var/folders/9c/br0hh9tn2wx7drvspng5pv5r0000gp/T/plugin-audio-test-llj7vprd/Fatstack/cmsis-objects/native/f32/arm_fir_f32.o) was built for newer 'macOS' version (26.7.3) than being linked (26.0)\nld: warning: object file (/private/var/folders/9c/br0hh9tn2wx7drvspng5pv5r0000gp/T/plugin-audio-test-llj7vprd/Fatstack/cmsis-objects/native/f32/arm_fir_init_f32.o) was built for newer 'macOS' version (26.7.3) than being linked (26.0)\nld: warning: object file (/private/var/folders/9c/br0hh9tn2wx7drvspng5pv5r0000gp/T/plugin-audio-test-llj7vprd/Fatstack/cmsis-objects/native/f32/arm_fir_decimate_f32.o) was built for newer 'macOS' version (26.7.3) than being linked (26.0)\nld: warning: object file (/private/var/folders/9c/br0hh9tn2wx7drvspng5pv5r0000gp/T/plugin-audio-test-llj7vprd/Fatstack/cmsis-objects/native/f32/arm_fir_decimate_init_f32.o) was built for newer 'macOS' version (26.7.3) than being linked (26.0)\n"
+    },
+    {
+      "command": [
+        "/private/var/folders/9c/br0hh9tn2wx7drvspng5pv5r0000gp/T/plugin-audio-test-llj7vprd/lifecycle"
+      ],
+      "returncode": 0,
+      "diagnostics": "PASS lifecycle: 521920 complete-record raw/core Float words with explicit32-frame FIFO; 526336 exact oversampling/AGC/Mix continuity words; 17 IDs/defaults; zero audio-callback allocations; repeated mains still arms one idle refresh\n"
+    },
+    {
+      "command": [
+        "clang++",
+        "-std=c++17",
+        "-O2",
+        "-ffp-contract=off",
+        "-fno-fast-math",
+        "-I/private/var/folders/9c/br0hh9tn2wx7drvspng5pv5r0000gp/T/plugin-audio-test-pr2luo2v/site/dsp_lab/include",
+        "-I/Users/cnolet/Documents/New project 2/FATSTACK-build/mpc-plugin-builder-sdk/framework",
+        "-isystem",
+        "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1",
+        "-DFATSTACK_LIMITER_ISLAND=1",
+        "-DFATSTACK_ISLAND_AUTO=1",
+        "-DFATSTACK_FIR_BACKEND=2",
+        "-D__GNUC_PYTHON__",
+        "-DDISABLEFLOAT16",
+        "-DARM_MATH_NEON",
+        "-DARM_MATH_LOOPUNROLL",
+        "-I/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/CMSIS-DSP/Include",
+        "-I/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/CMSIS-DSP/PrivateInclude",
+        "-I/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/CMSIS-DSP/ComputeLibrary/Include",
+        "/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/fatstack-mpc/mpc-skin/tests/features.cpp",
+        "/private/var/folders/9c/br0hh9tn2wx7drvspng5pv5r0000gp/T/plugin-audio-test-llj7vprd/Fatstack/cmsis-objects/native/arm_fir_f64.o",
+        "/private/var/folders/9c/br0hh9tn2wx7drvspng5pv5r0000gp/T/plugin-audio-test-llj7vprd/Fatstack/cmsis-objects/native/arm_fir_init_f64.o",
+        "/private/var/folders/9c/br0hh9tn2wx7drvspng5pv5r0000gp/T/plugin-audio-test-llj7vprd/Fatstack/cmsis-objects/native/arm_fir_decimate_f64.o",
+        "/private/var/folders/9c/br0hh9tn2wx7drvspng5pv5r0000gp/T/plugin-audio-test-llj7vprd/Fatstack/cmsis-objects/native/arm_fir_decimate_init_f64.o",
+        "/private/var/folders/9c/br0hh9tn2wx7drvspng5pv5r0000gp/T/plugin-audio-test-llj7vprd/Fatstack/cmsis-objects/native/f32/arm_fir_f32.o",
+        "/private/var/folders/9c/br0hh9tn2wx7drvspng5pv5r0000gp/T/plugin-audio-test-llj7vprd/Fatstack/cmsis-objects/native/f32/arm_fir_init_f32.o",
+        "/private/var/folders/9c/br0hh9tn2wx7drvspng5pv5r0000gp/T/plugin-audio-test-llj7vprd/Fatstack/cmsis-objects/native/f32/arm_fir_decimate_f32.o",
+        "/private/var/folders/9c/br0hh9tn2wx7drvspng5pv5r0000gp/T/plugin-audio-test-llj7vprd/Fatstack/cmsis-objects/native/f32/arm_fir_decimate_init_f32.o",
+        "-o",
+        "/private/var/folders/9c/br0hh9tn2wx7drvspng5pv5r0000gp/T/plugin-audio-test-llj7vprd/features"
+      ],
+      "returncode": 0,
+      "diagnostics": "ld: warning: object file (/private/var/folders/9c/br0hh9tn2wx7drvspng5pv5r0000gp/T/plugin-audio-test-llj7vprd/Fatstack/cmsis-objects/native/arm_fir_f64.o) was built for newer 'macOS' version (26.7.3) than being linked (26.0)\nld: warning: object file (/private/var/folders/9c/br0hh9tn2wx7drvspng5pv5r0000gp/T/plugin-audio-test-llj7vprd/Fatstack/cmsis-objects/native/arm_fir_init_f64.o) was built for newer 'macOS' version (26.7.3) than being linked (26.0)\nld: warning: object file (/private/var/folders/9c/br0hh9tn2wx7drvspng5pv5r0000gp/T/plugin-audio-test-llj7vprd/Fatstack/cmsis-objects/native/arm_fir_decimate_f64.o) was built for newer 'macOS' version (26.7.3) than being linked (26.0)\nld: warning: object file (/private/var/folders/9c/br0hh9tn2wx7drvspng5pv5r0000gp/T/plugin-audio-test-llj7vprd/Fatstack/cmsis-objects/native/arm_fir_decimate_init_f64.o) was built for newer 'macOS' version (26.7.3) than being linked (26.0)\nld: warning: object file (/private/var/folders/9c/br0hh9tn2wx7drvspng5pv5r0000gp/T/plugin-audio-test-llj7vprd/Fatstack/cmsis-objects/native/f32/arm_fir_f32.o) was built for newer 'macOS' version (26.7.3) than being linked (26.0)\nld: warning: object file (/private/var/folders/9c/br0hh9tn2wx7drvspng5pv5r0000gp/T/plugin-audio-test-llj7vprd/Fatstack/cmsis-objects/native/f32/arm_fir_init_f32.o) was built for newer 'macOS' version (26.7.3) than being linked (26.0)\nld: warning: object file (/private/var/folders/9c/br0hh9tn2wx7drvspng5pv5r0000gp/T/plugin-audio-test-llj7vprd/Fatstack/cmsis-objects/native/f32/arm_fir_decimate_f32.o) was built for newer 'macOS' version (26.7.3) than being linked (26.0)\nld: warning: object file (/private/var/folders/9c/br0hh9tn2wx7drvspng5pv5r0000gp/T/plugin-audio-test-llj7vprd/Fatstack/cmsis-objects/native/f32/arm_fir_decimate_init_f32.o) was built for newer 'macOS' version (26.7.3) than being linked (26.0)\n"
+    },
+    {
+      "command": [
+        "/private/var/folders/9c/br0hh9tn2wx7drvspng5pv5r0000gp/T/plugin-audio-test-llj7vprd/features"
+      ],
+      "returncode": 0,
+      "diagnostics": "PASS 144 Float-max Output+12dB cases: Mix0/37/100, four modes, AGC Off/On, two rates, three blocks; finite signed saturation and32-frame dry latency\nPASS 84 stereo Output trim cases (-24..+12 dB), all modes/Mix positions with Auto Gain; smooth live fader changes\nPASS 36 dry-path/rate/block/oversampling cases; exact 32-sample alignment\nPASS Auto Gain steady RMS error 15.8091 -> 0.00441192 dB\nPASS four live meter outputs and stereo channel isolation in all modes\nPASS 4x oversampling reduces tested third-harmonic alias by 52.2472 dB\nPASS all seven persistent controls restore; meters are non-automatable; latency reported\nPASS live oversampling/Auto Gain/Mix changes and in-place processing\n"
+    },
+    {
+      "command": [
+        "clang++",
+        "-std=c++17",
+        "-O2",
+        "-ffp-contract=off",
+        "-fno-fast-math",
+        "-I/private/var/folders/9c/br0hh9tn2wx7drvspng5pv5r0000gp/T/plugin-audio-test-pr2luo2v/site/dsp_lab/include",
+        "-I/Users/cnolet/Documents/New project 2/FATSTACK-build/mpc-plugin-builder-sdk/framework",
+        "-isystem",
+        "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1",
+        "-DFATSTACK_LIMITER_ISLAND=1",
+        "-DFATSTACK_ISLAND_AUTO=1",
+        "-DFATSTACK_FIR_BACKEND=2",
+        "-D__GNUC_PYTHON__",
+        "-DDISABLEFLOAT16",
+        "-DARM_MATH_NEON",
+        "-DARM_MATH_LOOPUNROLL",
+        "-I/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/CMSIS-DSP/Include",
+        "-I/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/CMSIS-DSP/PrivateInclude",
+        "-I/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/CMSIS-DSP/ComputeLibrary/Include",
+        "/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/fatstack-mpc/mpc-skin/tests/autogain.cpp",
+        "/private/var/folders/9c/br0hh9tn2wx7drvspng5pv5r0000gp/T/plugin-audio-test-llj7vprd/Fatstack/cmsis-objects/native/arm_fir_f64.o",
+        "/private/var/folders/9c/br0hh9tn2wx7drvspng5pv5r0000gp/T/plugin-audio-test-llj7vprd/Fatstack/cmsis-objects/native/arm_fir_init_f64.o",
+        "/private/var/folders/9c/br0hh9tn2wx7drvspng5pv5r0000gp/T/plugin-audio-test-llj7vprd/Fatstack/cmsis-objects/native/arm_fir_decimate_f64.o",
+        "/private/var/folders/9c/br0hh9tn2wx7drvspng5pv5r0000gp/T/plugin-audio-test-llj7vprd/Fatstack/cmsis-objects/native/arm_fir_decimate_init_f64.o",
+        "/private/var/folders/9c/br0hh9tn2wx7drvspng5pv5r0000gp/T/plugin-audio-test-llj7vprd/Fatstack/cmsis-objects/native/f32/arm_fir_f32.o",
+        "/private/var/folders/9c/br0hh9tn2wx7drvspng5pv5r0000gp/T/plugin-audio-test-llj7vprd/Fatstack/cmsis-objects/native/f32/arm_fir_init_f32.o",
+        "/private/var/folders/9c/br0hh9tn2wx7drvspng5pv5r0000gp/T/plugin-audio-test-llj7vprd/Fatstack/cmsis-objects/native/f32/arm_fir_decimate_f32.o",
+        "/private/var/folders/9c/br0hh9tn2wx7drvspng5pv5r0000gp/T/plugin-audio-test-llj7vprd/Fatstack/cmsis-objects/native/f32/arm_fir_decimate_init_f32.o",
+        "-o",
+        "/private/var/folders/9c/br0hh9tn2wx7drvspng5pv5r0000gp/T/plugin-audio-test-llj7vprd/autogain"
+      ],
+      "returncode": 0,
+      "diagnostics": "ld: warning: object file (/private/var/folders/9c/br0hh9tn2wx7drvspng5pv5r0000gp/T/plugin-audio-test-llj7vprd/Fatstack/cmsis-objects/native/arm_fir_f64.o) was built for newer 'macOS' version (26.7.3) than being linked (26.0)\nld: warning: object file (/private/var/folders/9c/br0hh9tn2wx7drvspng5pv5r0000gp/T/plugin-audio-test-llj7vprd/Fatstack/cmsis-objects/native/arm_fir_init_f64.o) was built for newer 'macOS' version (26.7.3) than being linked (26.0)\nld: warning: object file (/private/var/folders/9c/br0hh9tn2wx7drvspng5pv5r0000gp/T/plugin-audio-test-llj7vprd/Fatstack/cmsis-objects/native/arm_fir_decimate_f64.o) was built for newer 'macOS' version (26.7.3) than being linked (26.0)\nld: warning: object file (/private/var/folders/9c/br0hh9tn2wx7drvspng5pv5r0000gp/T/plugin-audio-test-llj7vprd/Fatstack/cmsis-objects/native/arm_fir_decimate_init_f64.o) was built for newer 'macOS' version (26.7.3) than being linked (26.0)\nld: warning: object file (/private/var/folders/9c/br0hh9tn2wx7drvspng5pv5r0000gp/T/plugin-audio-test-llj7vprd/Fatstack/cmsis-objects/native/f32/arm_fir_f32.o) was built for newer 'macOS' version (26.7.3) than being linked (26.0)\nld: warning: object file (/private/var/folders/9c/br0hh9tn2wx7drvspng5pv5r0000gp/T/plugin-audio-test-llj7vprd/Fatstack/cmsis-objects/native/f32/arm_fir_init_f32.o) was built for newer 'macOS' version (26.7.3) than being linked (26.0)\nld: warning: object file (/private/var/folders/9c/br0hh9tn2wx7drvspng5pv5r0000gp/T/plugin-audio-test-llj7vprd/Fatstack/cmsis-objects/native/f32/arm_fir_decimate_f32.o) was built for newer 'macOS' version (26.7.3) than being linked (26.0)\nld: warning: object file (/private/var/folders/9c/br0hh9tn2wx7drvspng5pv5r0000gp/T/plugin-audio-test-llj7vprd/Fatstack/cmsis-objects/native/f32/arm_fir_decimate_init_f32.o) was built for newer 'macOS' version (26.7.3) than being linked (26.0)\n"
+    },
+    {
+      "command": [
+        "/private/var/folders/9c/br0hh9tn2wx7drvspng5pv5r0000gp/T/plugin-audio-test-llj7vprd/autogain"
+      ],
+      "returncode": 0,
+      "diagnostics": "noise rate=44100 mode=1 bypass_error=-0.0432647 dB off_boost=18.9065 dB\ndrums rate=44100 mode=1 bypass_error=0.392357 dB off_boost=14.4978 dB\nnoise rate=44100 mode=2 bypass_error=-0.0442412 dB off_boost=18.8407 dB\ndrums rate=44100 mode=2 bypass_error=0.391995 dB off_boost=14.4986 dB\nnoise rate=44100 mode=4 bypass_error=-0.0442584 dB off_boost=18.8405 dB\ndrums rate=44100 mode=4 bypass_error=0.392007 dB off_boost=14.4986 dB\nnoise rate=44100 mode=8 bypass_error=-0.0442592 dB off_boost=18.8404 dB\ndrums rate=44100 mode=8 bypass_error=0.392001 dB off_boost=14.4986 dB\nnoise rate=48000 mode=1 bypass_error=0.0252979 dB off_boost=18.9899 dB\ndrums rate=48000 mode=1 bypass_error=0.369592 dB off_boost=14.6564 dB\nnoise rate=48000 mode=2 bypass_error=0.0240202 dB off_boost=18.9252 dB\ndrums rate=48000 mode=2 bypass_error=0.369674 dB off_boost=14.6561 dB\nnoise rate=48000 mode=4 bypass_error=0.0238955 dB off_boost=18.9246 dB\ndrums rate=48000 mode=4 bypass_error=0.369663 dB off_boost=14.6561 dB\nnoise rate=48000 mode=8 bypass_error=0.0238921 dB off_boost=18.9246 dB\ndrums rate=48000 mode=8 bypass_error=0.369663 dB off_boost=14.6561 dB\nnoise rate=96000 mode=1 bypass_error=-0.00395314 dB off_boost=19.0212 dB\ndrums rate=96000 mode=1 bypass_error=0.433312 dB off_boost=15.2132 dB\nnoise rate=96000 mode=2 bypass_error=-0.0031201 dB off_boost=18.967 dB\ndrums rate=96000 mode=2 bypass_error=0.433322 dB off_boost=15.2132 dB\nnoise rate=96000 mode=4 bypass_error=-0.00297379 dB off_boost=18.9669 dB\ndrums rate=96000 mode=4 bypass_error=0.433328 dB off_boost=15.2132 dB\nnoise rate=96000 mode=8 bypass_error=-0.00297344 dB off_boost=18.9669 dB\ndrums rate=96000 mode=8 bypass_error=0.433328 dB off_boost=15.2132 dB\nPASS 54 Auto Gain bypass comparisons; worst tone/noise/drum RMS error=0.0171646/0.0442592/0.433328 dB\n"
+    },
+    {
+      "command": [
+        "clang++",
+        "-std=c++17",
+        "-O2",
+        "-ffp-contract=off",
+        "-fno-fast-math",
+        "-I/private/var/folders/9c/br0hh9tn2wx7drvspng5pv5r0000gp/T/plugin-audio-test-pr2luo2v/site/dsp_lab/include",
+        "-I/Users/cnolet/Documents/New project 2/FATSTACK-build/mpc-plugin-builder-sdk/framework",
+        "-isystem",
+        "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1",
+        "-DFATSTACK_LIMITER_ISLAND=1",
+        "-DFATSTACK_ISLAND_AUTO=1",
+        "-DFATSTACK_FIR_BACKEND=2",
+        "-D__GNUC_PYTHON__",
+        "-DDISABLEFLOAT16",
+        "-DARM_MATH_NEON",
+        "-DARM_MATH_LOOPUNROLL",
+        "-I/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/CMSIS-DSP/Include",
+        "-I/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/CMSIS-DSP/PrivateInclude",
+        "-I/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/CMSIS-DSP/ComputeLibrary/Include",
+        "/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/fatstack-mpc/mpc-skin/tests/meter_clipping.cpp",
+        "/private/var/folders/9c/br0hh9tn2wx7drvspng5pv5r0000gp/T/plugin-audio-test-llj7vprd/Fatstack/cmsis-objects/native/arm_fir_f64.o",
+        "/private/var/folders/9c/br0hh9tn2wx7drvspng5pv5r0000gp/T/plugin-audio-test-llj7vprd/Fatstack/cmsis-objects/native/arm_fir_init_f64.o",
+        "/private/var/folders/9c/br0hh9tn2wx7drvspng5pv5r0000gp/T/plugin-audio-test-llj7vprd/Fatstack/cmsis-objects/native/arm_fir_decimate_f64.o",
+        "/private/var/folders/9c/br0hh9tn2wx7drvspng5pv5r0000gp/T/plugin-audio-test-llj7vprd/Fatstack/cmsis-objects/native/arm_fir_decimate_init_f64.o",
+        "/private/var/folders/9c/br0hh9tn2wx7drvspng5pv5r0000gp/T/plugin-audio-test-llj7vprd/Fatstack/cmsis-objects/native/f32/arm_fir_f32.o",
+        "/private/var/folders/9c/br0hh9tn2wx7drvspng5pv5r0000gp/T/plugin-audio-test-llj7vprd/Fatstack/cmsis-objects/native/f32/arm_fir_init_f32.o",
+        "/private/var/folders/9c/br0hh9tn2wx7drvspng5pv5r0000gp/T/plugin-audio-test-llj7vprd/Fatstack/cmsis-objects/native/f32/arm_fir_decimate_f32.o",
+        "/private/var/folders/9c/br0hh9tn2wx7drvspng5pv5r0000gp/T/plugin-audio-test-llj7vprd/Fatstack/cmsis-objects/native/f32/arm_fir_decimate_init_f32.o",
+        "-o",
+        "/private/var/folders/9c/br0hh9tn2wx7drvspng5pv5r0000gp/T/plugin-audio-test-llj7vprd/meter_clipping"
+      ],
+      "returncode": 0,
+      "diagnostics": "ld: warning: object file (/private/var/folders/9c/br0hh9tn2wx7drvspng5pv5r0000gp/T/plugin-audio-test-llj7vprd/Fatstack/cmsis-objects/native/arm_fir_f64.o) was built for newer 'macOS' version (26.7.3) than being linked (26.0)\nld: warning: object file (/private/var/folders/9c/br0hh9tn2wx7drvspng5pv5r0000gp/T/plugin-audio-test-llj7vprd/Fatstack/cmsis-objects/native/arm_fir_init_f64.o) was built for newer 'macOS' version (26.7.3) than being linked (26.0)\nld: warning: object file (/private/var/folders/9c/br0hh9tn2wx7drvspng5pv5r0000gp/T/plugin-audio-test-llj7vprd/Fatstack/cmsis-objects/native/arm_fir_decimate_f64.o) was built for newer 'macOS' version (26.7.3) than being linked (26.0)\nld: warning: object file (/private/var/folders/9c/br0hh9tn2wx7drvspng5pv5r0000gp/T/plugin-audio-test-llj7vprd/Fatstack/cmsis-objects/native/arm_fir_decimate_init_f64.o) was built for newer 'macOS' version (26.7.3) than being linked (26.0)\nld: warning: object file (/private/var/folders/9c/br0hh9tn2wx7drvspng5pv5r0000gp/T/plugin-audio-test-llj7vprd/Fatstack/cmsis-objects/native/f32/arm_fir_f32.o) was built for newer 'macOS' version (26.7.3) than being linked (26.0)\nld: warning: object file (/private/var/folders/9c/br0hh9tn2wx7drvspng5pv5r0000gp/T/plugin-audio-test-llj7vprd/Fatstack/cmsis-objects/native/f32/arm_fir_init_f32.o) was built for newer 'macOS' version (26.7.3) than being linked (26.0)\nld: warning: object file (/private/var/folders/9c/br0hh9tn2wx7drvspng5pv5r0000gp/T/plugin-audio-test-llj7vprd/Fatstack/cmsis-objects/native/f32/arm_fir_decimate_f32.o) was built for newer 'macOS' version (26.7.3) than being linked (26.0)\nld: warning: object file (/private/var/folders/9c/br0hh9tn2wx7drvspng5pv5r0000gp/T/plugin-audio-test-llj7vprd/Fatstack/cmsis-objects/native/f32/arm_fir_decimate_init_f32.o) was built for newer 'macOS' version (26.7.3) than being linked (26.0)\n"
+    },
+    {
+      "command": [
+        "/private/var/folders/9c/br0hh9tn2wx7drvspng5pv5r0000gp/T/plugin-audio-test-llj7vprd/meter_clipping"
+      ],
+      "returncode": 0,
+      "diagnostics": "PASS 42 signed/adjacent-float/stereo/rate threshold cases; 750 ms clip-only hold/expiry/reset; live-bar release; post-fader Output clipping\n"
+    }
+  ],
+  "source_sha256": {
+    "mpc-skin/plugins/Fatstack/src/ColorFilter.h": "f24523f15471e909cd360ff2961a641e2fe792e367a7c6d2f177366501afe723",
+    "mpc-skin/plugins/Fatstack/src/ControlTargets.h": "ed9beb33203345ebaed335c68f36c12354c22ab9e4afc6e93d0ea46bfec1001b",
+    "mpc-skin/plugins/Fatstack/src/GuardbandCoefficients.h": "f5086d763beda288b1d171c80edef31a92bcf1c68f175183ff4f668906db423d",
+    "mpc-skin/plugins/Fatstack/src/DynamicsMath.h": "5ca0d6d057df572a40987dbf359a223ebfece3d969f6c5c31985912872242da3",
+    "mpc-skin/plugins/Fatstack/src/Fatstack.cpp": "0db7516fc527d9e2d51ba1ca55870d254e39958f01b4f4628875d9c71287ad58",
+    "mpc-skin/plugins/Fatstack/src/FastApproxMath.h": "045045860b5fbb610c57577b8781e4450ddf5c80eace18657dce2f45b2df6ed4",
+    "mpc-skin/plugins/Fatstack/src/FatstackCore.h": "925b484d977dcbaacc066df04aa8c300fb16a58538b9e94975d5c3290ab243f9",
+    "mpc-skin/plugins/Fatstack/src/HighpassControl.h": "b708059265f2eee02dd60107d6ec4c4757591a731f328c9b67c7eaa6d970ae8b",
+    "mpc-skin/plugins/Fatstack/src/ControlSmoothing.h": "82d348de98aab892e3dae2e518367f47a0869267196cdd0a0e0aea4061b1e6b7",
+    "mpc-skin/plugins/Fatstack/src/FloatGainMapping.h": "04ab6e7f012c8677919fbc17dac1b23def030954ed98313dda9c5cd18d37a54c",
+    "mpc-skin/plugins/Fatstack/src/ColorRamp.h": "958bddb4b443119c2567d53f03eeb5171cf539897018e53ce0362fa101a34e8a",
+    "mpc-skin/plugins/Fatstack/src/HighpassTarget.h": "de9ee2282310986a21b555dd97bd23be28ee8c83dea593fbc571c1444b2bb4c9",
+    "mpc-skin/plugins/Fatstack/src/LimiterIsland.h": "1a38b8384108863d566c29ac282d8fd8a80e7a5c23bea8b450a6654adb476b21"
+  },
+  "scratch": "/private/var/folders/9c/br0hh9tn2wx7drvspng5pv5r0000gp/T/plugin-audio-test-llj7vprd",
+  "processing_profile": "adaptive limiter island (1x default; 2x/4x/8x ceilings)",
+  "backends": {
+    "native": "CMSIS f32 limiter; f64 legacy-state graph",
+    "arm32": "CMSIS f32 limiter; f64 legacy-state graph",
+    "arm64": "CMSIS f32 limiter; f64 legacy-state graph"
+  },
+  "artifacts": {
+    "build/native/fatstack.dylib": "b7dc93bdec5326d1338cd5888fbdd2077306ab3c526199d13a2ab7f7e907b7ce",
+    "build/FreqHeads - VST - Fatstack/VST/fatstack-arm64.so": "1f45f996f4d17cb61bfe9cdaa55f3a2ae4c9ceaeb52ed85e73f48c353dfb0f65",
+    "build/FreqHeads - VST - Fatstack/VST/fatstack-arm32.so": "74cf1d092df1c6038db099f6160b52f0a3aad11fdbee93af74dcf83edae24330"
+  },
+  "comparisons": [
+    {
+      "profile": "sparse",
+      "rate": 8000,
+      "block": 1,
+      "ceiling": 1,
+      "unequal_words": 0,
+      "finite": true,
+      "trace_exact": true,
+      "output_sha256": "bb3bf622052d4a5e176a482ea9db894dd9d1c77b7e6d2392a20ec9ce35292c86"
+    },
+    {
+      "profile": "sparse",
+      "rate": 8000,
+      "block": 1,
+      "ceiling": 2,
+      "unequal_words": 0,
+      "finite": true,
+      "trace_exact": true,
+      "output_sha256": "22c9f431f2fd133985732c7c14037605110b6c7a804affa9abdcecf033c05de1"
+    },
+    {
+      "profile": "sparse",
+      "rate": 8000,
+      "block": 1,
+      "ceiling": 4,
+      "unequal_words": 0,
+      "finite": true,
+      "trace_exact": true,
+      "output_sha256": "26c2adee7786dda5d65c1d09d113f628af95eae0f789dc3644fec5d9afb09af2"
+    },
+    {
+      "profile": "sparse",
+      "rate": 8000,
+      "block": 1,
+      "ceiling": 8,
+      "unequal_words": 0,
+      "finite": true,
+      "trace_exact": true,
+      "output_sha256": "486a5a4564e470def79d0f3cbce59059480a26c2d78ef2d4483fda19e068a259"
+    },
+    {
+      "profile": "sparse",
+      "rate": 8000,
+      "block": 37,
+      "ceiling": 1,
+      "unequal_words": 0,
+      "finite": true,
+      "trace_exact": true,
+      "output_sha256": "42fe246de7fab5ac3ad6e7019352b48cb3bdf93843475eae2cb5f9e36ced9ee1"
+    },
+    {
+      "profile": "sparse",
+      "rate": 8000,
+      "block": 37,
+      "ceiling": 2,
+      "unequal_words": 0,
+      "finite": true,
+      "trace_exact": true,
+      "output_sha256": "532bff343a0b969c89da7581351ec422c82e912704f1d213fcaca455ed96590f"
+    },
+    {
+      "profile": "sparse",
+      "rate": 8000,
+      "block": 37,
+      "ceiling": 4,
+      "unequal_words": 0,
+      "finite": true,
+      "trace_exact": true,
+      "output_sha256": "21815e5af6db8780f4c09acde44b5dd954b1a0911d8256c7666d0f5b99542fbc"
+    },
+    {
+      "profile": "sparse",
+      "rate": 8000,
+      "block": 37,
+      "ceiling": 8,
+      "unequal_words": 0,
+      "finite": true,
+      "trace_exact": true,
+      "output_sha256": "82a9c01a190dcdc3756b3092b09ab8028840497e63b9d4d0da19656bd90dc3d0"
+    },
+    {
+      "profile": "sparse",
+      "rate": 8000,
+      "block": 128,
+      "ceiling": 1,
+      "unequal_words": 0,
+      "finite": true,
+      "trace_exact": true,
+      "output_sha256": "95ea76d562882817ae90c672eb769d11a56453a7f4d378664c4adf29f4cf8ba4"
+    },
+    {
+      "profile": "sparse",
+      "rate": 8000,
+      "block": 128,
+      "ceiling": 2,
+      "unequal_words": 0,
+      "finite": true,
+      "trace_exact": true,
+      "output_sha256": "9c27f57bec7c12e585abb2a9741259d0720b1c23ff7a68822482cbc07ae1f0ca"
+    },
+    {
+      "profile": "sparse",
+      "rate": 8000,
+      "block": 128,
+      "ceiling": 4,
+      "unequal_words": 0,
+      "finite": true,
+      "trace_exact": true,
+      "output_sha256": "774d7019a5039e45a3e7ffe0a95b3336682cf87bbae80898506f49172aee8fdb"
+    },
+    {
+      "profile": "sparse",
+      "rate": 8000,
+      "block": 128,
+      "ceiling": 8,
+      "unequal_words": 0,
+      "finite": true,
+      "trace_exact": true,
+      "output_sha256": "e279c8d55dc20f87e43a2e30d4a3318dd2ace0303f567de92914a380444fde92"
+    },
+    {
+      "profile": "sparse",
+      "rate": 8000,
+      "block": 511,
+      "ceiling": 1,
+      "unequal_words": 0,
+      "finite": true,
+      "trace_exact": true,
+      "output_sha256": "1da09b6688af9090fbd64bce483d29163e8f41d6331211dec89d9166fcaa18d9"
+    },
+    {
+      "profile": "sparse",
+      "rate": 8000,
+      "block": 511,
+      "ceiling": 2,
+      "unequal_words": 0,
+      "finite": true,
+      "trace_exact": true,
+      "output_sha256": "5f1dd55f71e697e72ad9baa1588b868599483e4a8ef90db25ded4b8a1bbdfe28"
+    },
+    {
+      "profile": "sparse",
+      "rate": 8000,
+      "block": 511,
+      "ceiling": 4,
+      "unequal_words": 0,
+      "finite": true,
+      "trace_exact": true,
+      "output_sha256": "075bb8e12607830eb5531ec319ff02a284022e04f9cfa9ca45b7b772229eb48e"
+    },
+    {
+      "profile": "sparse",
+      "rate": 8000,
+      "block": 511,
+      "ceiling": 8,
+      "unequal_words": 0,
+      "finite": true,
+      "trace_exact": true,
+      "output_sha256": "4cf2af403bb8b6a6812bc2c3a3d218910680e4bb8cd61edb0130633087b36b03"
+    },
+    {
+      "profile": "sparse",
+      "rate": 44100,
+      "block": 1,
+      "ceiling": 1,
+      "unequal_words": 0,
+      "finite": true,
+      "trace_exact": true,
+      "output_sha256": "b42e8372febf3c6e9a490e92033ad263849766c7411e6a04f13becb8622d3d0b"
+    },
+    {
+      "profile": "sparse",
+      "rate": 44100,
+      "block": 1,
+      "ceiling": 2,
+      "unequal_words": 0,
+      "finite": true,
+      "trace_exact": true,
+      "output_sha256": "4e0059793f7f14b320ebf1b8fc1f8b8e07b209aad1148f19d64e82bd130c839f"
+    },
+    {
+      "profile": "sparse",
+      "rate": 44100,
+      "block": 1,
+      "ceiling": 4,
+      "unequal_words": 0,
+      "finite": true,
+      "trace_exact": true,
+      "output_sha256": "6f43f790144027abd91e346627296db05f1d1729b92f9b2658506581a7695639"
+    },
+    {
+      "profile": "sparse",
+      "rate": 44100,
+      "block": 1,
+      "ceiling": 8,
+      "unequal_words": 0,
+      "finite": true,
+      "trace_exact": true,
+      "output_sha256": "51340ded7b1b8769a46e32542ed98efe03948353c4127ca6059f39202291fe27"
+    },
+    {
+      "profile": "sparse",
+      "rate": 44100,
+      "block": 37,
+      "ceiling": 1,
+      "unequal_words": 0,
+      "finite": true,
+      "trace_exact": true,
+      "output_sha256": "44cbd8fb494593bf355228fe01530ce5c5e48836a1aefa36c4c734f599ac552f"
+    },
+    {
+      "profile": "sparse",
+      "rate": 44100,
+      "block": 37,
+      "ceiling": 2,
+      "unequal_words": 0,
+      "finite": true,
+      "trace_exact": true,
+      "output_sha256": "3dbc7542948810de2611e3c3f9ee179ea5510662a941758799a54871e2753989"
+    },
+    {
+      "profile": "sparse",
+      "rate": 44100,
+      "block": 37,
+      "ceiling": 4,
+      "unequal_words": 0,
+      "finite": true,
+      "trace_exact": true,
+      "output_sha256": "9f067a08116db3cb0f36a92f69903e2b053bebd6bd06d5b1dc02b3ae4843a50f"
+    },
+    {
+      "profile": "sparse",
+      "rate": 44100,
+      "block": 37,
+      "ceiling": 8,
+      "unequal_words": 0,
+      "finite": true,
+      "trace_exact": true,
+      "output_sha256": "a10cad5a7aff468b2042c8a069fdd9225c7e42a5dcbe00bc3bfe1e70c138749c"
+    },
+    {
+      "profile": "sparse",
+      "rate": 44100,
+      "block": 128,
+      "ceiling": 1,
+      "unequal_words": 0,
+      "finite": true,
+      "trace_exact": true,
+      "output_sha256": "3a71f7aaf7611eb0aea5535dfa22fc94e397f11f2b96360e08059b864d30f39c"
+    },
+    {
+      "profile": "sparse",
+      "rate": 44100,
+      "block": 128,
+      "ceiling": 2,
+      "unequal_words": 0,
+      "finite": true,
+      "trace_exact": true,
+      "output_sha256": "527caaacdba05a6fc05b61bfe30941fe265f65d54fbef970574e9c348e28f41f"
+    },
+    {
+      "profile": "sparse",
+      "rate": 44100,
+      "block": 128,
+      "ceiling": 4,
+      "unequal_words": 0,
+      "finite": true,
+      "trace_exact": true,
+      "output_sha256": "b630890968145e94a67a41b5ad93b781c9ced92491a25b2df353a9e038ca4c2b"
+    },
+    {
+      "profile": "sparse",
+      "rate": 44100,
+      "block": 128,
+      "ceiling": 8,
+      "unequal_words": 0,
+      "finite": true,
+      "trace_exact": true,
+      "output_sha256": "9fbad3798b5eb87f05bb5a8cc0c30e2ddfa9663d03cfe6fcc38560b49bb66abf"
+    },
+    {
+      "profile": "sparse",
+      "rate": 44100,
+      "block": 511,
+      "ceiling": 1,
+      "unequal_words": 0,
+      "finite": true,
+      "trace_exact": true,
+      "output_sha256": "248df0c335ca915267def6b0b859dd0cc17e56f3bb48974a855dd0264a2659a6"
+    },
+    {
+      "profile": "sparse",
+      "rate": 44100,
+      "block": 511,
+      "ceiling": 2,
+      "unequal_words": 0,
+      "finite": true,
+      "trace_exact": true,
+      "output_sha256": "ae3092286e6c85f9324d02743fed629baeba32c2155dfc9309acd5496111865d"
+    },
+    {
+      "profile": "sparse",
+      "rate": 44100,
+      "block": 511,
+      "ceiling": 4,
+      "unequal_words": 0,
+      "finite": true,
+      "trace_exact": true,
+      "output_sha256": "2d2c99a03428212a5cfa50aa677e179b94a083054cd29bcd8acdfa0f7e178684"
+    },
+    {
+      "profile": "sparse",
+      "rate": 44100,
+      "block": 511,
+      "ceiling": 8,
+      "unequal_words": 0,
+      "finite": true,
+      "trace_exact": true,
+      "output_sha256": "6c6a53bfedc19fcdc8173fee7033e3d5729ca6ff8d0b5a5877ed72bd9d185f27"
+    },
+    {
+      "profile": "sparse",
+      "rate": 48000,
+      "block": 1,
+      "ceiling": 1,
+      "unequal_words": 0,
+      "finite": true,
+      "trace_exact": true,
+      "output_sha256": "3bc1efd0929b6edba44ca399093e54bfd5e1c864e7cdf9f6917b784b6f499b97"
+    },
+    {
+      "profile": "sparse",
+      "rate": 48000,
+      "block": 1,
+      "ceiling": 2,
+      "unequal_words": 0,
+      "finite": true,
+      "trace_exact": true,
+      "output_sha256": "b6521d119ff75568f5319aa8c3638ad9681baf77029e2ac8bb24d093aae9565f"
+    },
+    {
+      "profile": "sparse",
+      "rate": 48000,
+      "block": 1,
+      "ceiling": 4,
+      "unequal_words": 0,
+      "finite": true,
+      "trace_exact": true,
+      "output_sha256": "a033c26c2fc3cc07ea1a1f2fc6ba2060b4e2eb4d7c1dc7b9d18102c94a547ed0"
+    },
+    {
+      "profile": "sparse",
+      "rate": 48000,
+      "block": 1,
+      "ceiling": 8,
+      "unequal_words": 0,
+      "finite": true,
+      "trace_exact": true,
+      "output_sha256": "2c7c7caf33958741147640bf45cb317ef30fdcffb0d87b3cee21ec914d996821"
+    },
+    {
+      "profile": "sparse",
+      "rate": 48000,
+      "block": 37,
+      "ceiling": 1,
+      "unequal_words": 0,
+      "finite": true,
+      "trace_exact": true,
+      "output_sha256": "2b3514eeadfca7d7257593e8bf9996d6aba314a03827b99f2e2f7ebb481f4738"
+    },
+    {
+      "profile": "sparse",
+      "rate": 48000,
+      "block": 37,
+      "ceiling": 2,
+      "unequal_words": 0,
+      "finite": true,
+      "trace_exact": true,
+      "output_sha256": "e6d5dbd55bf287d4473a93366ca92c197744172aaee86476188e846bfbc74d5f"
+    },
+    {
+      "profile": "sparse",
+      "rate": 48000,
+      "block": 37,
+      "ceiling": 4,
+      "unequal_words": 0,
+      "finite": true,
+      "trace_exact": true,
+      "output_sha256": "128636cb68736fe425772ddc86c1702e070bd0f6ed61dca76ae1fab7539e61b9"
+    },
+    {
+      "profile": "sparse",
+      "rate": 48000,
+      "block": 37,
+      "ceiling": 8,
+      "unequal_words": 0,
+      "finite": true,
+      "trace_exact": true,
+      "output_sha256": "824948561d7d372b56447f0fc632b51b84f324e4cb34136ba2d27012e60170f7"
+    },
+    {
+      "profile": "sparse",
+      "rate": 48000,
+      "block": 128,
+      "ceiling": 1,
+      "unequal_words": 0,
+      "finite": true,
+      "trace_exact": true,
+      "output_sha256": "660470e9b5fb6107195f5b137e2440c64632497d7e09c01c122e73af72b70d91"
+    },
+    {
+      "profile": "sparse",
+      "rate": 48000,
+      "block": 128,
+      "ceiling": 2,
+      "unequal_words": 0,
+      "finite": true,
+      "trace_exact": true,
+      "output_sha256": "5e60872297eb498c21db665da9322cefe2caac9b793d5de2aa76879dc8faa80d"
+    },
+    {
+      "profile": "sparse",
+      "rate": 48000,
+      "block": 128,
+      "ceiling": 4,
+      "unequal_words": 0,
+      "finite": true,
+      "trace_exact": true,
+      "output_sha256": "d5f3fa4a3552a4f489633133ba7af471cf31575febc83a88e26633ddd690ef8b"
+    },
+    {
+      "profile": "sparse",
+      "rate": 48000,
+      "block": 128,
+      "ceiling": 8,
+      "unequal_words": 0,
+      "finite": true,
+      "trace_exact": true,
+      "output_sha256": "6e46e961248945a3099ba6779e07cb0f4d3568381755b099241bd3de4dc45754"
+    },
+    {
+      "profile": "sparse",
+      "rate": 48000,
+      "block": 511,
+      "ceiling": 1,
+      "unequal_words": 0,
+      "finite": true,
+      "trace_exact": true,
+      "output_sha256": "9b01337e94e9c62125fd7996096f1790972de41a2ed8895790584ab36774959b"
+    },
+    {
+      "profile": "sparse",
+      "rate": 48000,
+      "block": 511,
+      "ceiling": 2,
+      "unequal_words": 0,
+      "finite": true,
+      "trace_exact": true,
+      "output_sha256": "3a4246aa543b027f9d68e8ddad6c2a0aec5675fdb006ec68f9750a60dbd28ba2"
+    },
+    {
+      "profile": "sparse",
+      "rate": 48000,
+      "block": 511,
+      "ceiling": 4,
+      "unequal_words": 0,
+      "finite": true,
+      "trace_exact": true,
+      "output_sha256": "825ab68eadb9838441103f9c346f79ddc49e5a817954cefee1a0de88f7e7742b"
+    },
+    {
+      "profile": "sparse",
+      "rate": 48000,
+      "block": 511,
+      "ceiling": 8,
+      "unequal_words": 0,
+      "finite": true,
+      "trace_exact": true,
+      "output_sha256": "95186c45706582228c63a8eb84ec473307cea72b49cb7a8426cbaf4ac8462f5b"
+    },
+    {
+      "profile": "sparse",
+      "rate": 96000,
+      "block": 1,
+      "ceiling": 1,
+      "unequal_words": 0,
+      "finite": true,
+      "trace_exact": true,
+      "output_sha256": "b8a5b44375bb56280882a55f758af2ba17c4056529f994f3eed5c0114227d3ac"
+    },
+    {
+      "profile": "sparse",
+      "rate": 96000,
+      "block": 1,
+      "ceiling": 2,
+      "unequal_words": 0,
+      "finite": true,
+      "trace_exact": true,
+      "output_sha256": "110329d768b6a8a741a339375a576d0fb142aac3dfeb4cc272ce635e5e415461"
+    },
+    {
+      "profile": "sparse",
+      "rate": 96000,
+      "block": 1,
+      "ceiling": 4,
+      "unequal_words": 0,
+      "finite": true,
+      "trace_exact": true,
+      "output_sha256": "42c217c4fcf03b83f77699c00fd5eccb5303dd1a90c989eebaadc621f8ff524e"
+    },
+    {
+      "profile": "sparse",
+      "rate": 96000,
+      "block": 1,
+      "ceiling": 8,
+      "unequal_words": 0,
+      "finite": true,
+      "trace_exact": true,
+      "output_sha256": "ece47197d1fe21b5c11e5789c123265199f183e036ad783d863fefbcfbef4548"
+    },
+    {
+      "profile": "sparse",
+      "rate": 96000,
+      "block": 37,
+      "ceiling": 1,
+      "unequal_words": 0,
+      "finite": true,
+      "trace_exact": true,
+      "output_sha256": "75585ef3095b5b147fd8af5bc4eed576987f799df5d60bbd3d0074e26cf6eeb4"
+    },
+    {
+      "profile": "sparse",
+      "rate": 96000,
+      "block": 37,
+      "ceiling": 2,
+      "unequal_words": 0,
+      "finite": true,
+      "trace_exact": true,
+      "output_sha256": "554a4505b647016892ace6a878c52ff443f2c970cc7b60d015004332034e8eb2"
+    },
+    {
+      "profile": "sparse",
+      "rate": 96000,
+      "block": 37,
+      "ceiling": 4,
+      "unequal_words": 0,
+      "finite": true,
+      "trace_exact": true,
+      "output_sha256": "cb48deb6e6eaf1767c14d7ade72b4604b69bf20bd18bdfd131ea029e196f6297"
+    },
+    {
+      "profile": "sparse",
+      "rate": 96000,
+      "block": 37,
+      "ceiling": 8,
+      "unequal_words": 0,
+      "finite": true,
+      "trace_exact": true,
+      "output_sha256": "f6acf829c52e052c77936654342e414af370d52a3e7733fb89d8c4ed6c31c3c0"
+    },
+    {
+      "profile": "sparse",
+      "rate": 96000,
+      "block": 128,
+      "ceiling": 1,
+      "unequal_words": 0,
+      "finite": true,
+      "trace_exact": true,
+      "output_sha256": "205c2191fe68aee8d5430febf5df7af707d78c63c89df8b6a6f050b35eb5a50e"
+    },
+    {
+      "profile": "sparse",
+      "rate": 96000,
+      "block": 128,
+      "ceiling": 2,
+      "unequal_words": 0,
+      "finite": true,
+      "trace_exact": true,
+      "output_sha256": "18a8c7db3e06fb718f1e184de8f1ed3318f2194d51e696cf1259d000c01359e1"
+    },
+    {
+      "profile": "sparse",
+      "rate": 96000,
+      "block": 128,
+      "ceiling": 4,
+      "unequal_words": 0,
+      "finite": true,
+      "trace_exact": true,
+      "output_sha256": "7fd394edbac74403d4a43c7e9b39854ea50de8c4246a80fea34fd0079a831b51"
+    },
+    {
+      "profile": "sparse",
+      "rate": 96000,
+      "block": 128,
+      "ceiling": 8,
+      "unequal_words": 0,
+      "finite": true,
+      "trace_exact": true,
+      "output_sha256": "848007a5b22a7e10f94bba4dc4eccb45c50f5d5d4fb86d90b1274305f3e12c10"
+    },
+    {
+      "profile": "sparse",
+      "rate": 96000,
+      "block": 511,
+      "ceiling": 1,
+      "unequal_words": 0,
+      "finite": true,
+      "trace_exact": true,
+      "output_sha256": "6ab1dc9c8a848c9e17d2bcff64617e87d6a1beb8e47e61a52ee63b42665fa269"
+    },
+    {
+      "profile": "sparse",
+      "rate": 96000,
+      "block": 511,
+      "ceiling": 2,
+      "unequal_words": 0,
+      "finite": true,
+      "trace_exact": true,
+      "output_sha256": "f46f1dc80a3edc297cf69e28f98f27fa197e18a90a3ecc52a1538512e8a6d37d"
+    },
+    {
+      "profile": "sparse",
+      "rate": 96000,
+      "block": 511,
+      "ceiling": 4,
+      "unequal_words": 0,
+      "finite": true,
+      "trace_exact": true,
+      "output_sha256": "c47064b49cccd5a7054c4e37aa8f1013db45aadc50f2315b3ed8eff00e87e3e1"
+    },
+    {
+      "profile": "sparse",
+      "rate": 96000,
+      "block": 511,
+      "ceiling": 8,
+      "unequal_words": 0,
+      "finite": true,
+      "trace_exact": true,
+      "output_sha256": "c72d3421b14bc8c8df2601efa73c697a42c508406652e155c3b9219b7c53e62e"
+    },
+    {
+      "profile": "biased",
+      "rate": 8000,
+      "block": 1,
+      "ceiling": 1,
+      "unequal_words": 0,
+      "finite": true,
+      "trace_exact": true,
+      "output_sha256": "30f3f521fe2b2cde8c84fbbd329d2e11f6b428c5deffec581b1e8190ecbc06d4"
+    },
+    {
+      "profile": "biased",
+      "rate": 8000,
+      "block": 1,
+      "ceiling": 2,
+      "unequal_words": 0,
+      "finite": true,
+      "trace_exact": true,
+      "output_sha256": "b93e99255b347330a67b7fab4a462964dfe30e583af2e54b0d09e65f3efe4bec"
+    },
+    {
+      "profile": "biased",
+      "rate": 8000,
+      "block": 1,
+      "ceiling": 4,
+      "unequal_words": 0,
+      "finite": true,
+      "trace_exact": true,
+      "output_sha256": "ab9607d3207d4f0e61c03a6a66948b2136df8756012b726019f640c0d0da45b5"
+    },
+    {
+      "profile": "biased",
+      "rate": 8000,
+      "block": 1,
+      "ceiling": 8,
+      "unequal_words": 0,
+      "finite": true,
+      "trace_exact": true,
+      "output_sha256": "b68f1a836272bcf0cd2eff97ab8976ac05d488caaa85258a64a7d2e2c8100097"
+    },
+    {
+      "profile": "biased",
+      "rate": 8000,
+      "block": 37,
+      "ceiling": 1,
+      "unequal_words": 0,
+      "finite": true,
+      "trace_exact": true,
+      "output_sha256": "ad46eab760dca1b999476be944d69d010a0bb94c17f3038505547e4db8ec5221"
+    },
+    {
+      "profile": "biased",
+      "rate": 8000,
+      "block": 37,
+      "ceiling": 2,
+      "unequal_words": 0,
+      "finite": true,
+      "trace_exact": true,
+      "output_sha256": "e56004adf9f5bd1aa2754ded449ad437ffdb88960a8e51ef104365581650c872"
+    },
+    {
+      "profile": "biased",
+      "rate": 8000,
+      "block": 37,
+      "ceiling": 4,
+      "unequal_words": 0,
+      "finite": true,
+      "trace_exact": true,
+      "output_sha256": "86448cbc565ec27be444ed8f9bc9105567473af1b5b9386057d1ed8f13774192"
+    },
+    {
+      "profile": "biased",
+      "rate": 8000,
+      "block": 37,
+      "ceiling": 8,
+      "unequal_words": 0,
+      "finite": true,
+      "trace_exact": true,
+      "output_sha256": "4b4b057e626b5e2b1931a28a449cdfec0135bf29d9e4c5099ae30bf58af21a64"
+    },
+    {
+      "profile": "biased",
+      "rate": 8000,
+      "block": 128,
+      "ceiling": 1,
+      "unequal_words": 0,
+      "finite": true,
+      "trace_exact": true,
+      "output_sha256": "7278afc1b137cb5e2eb43971a9d9af108558386563345b5a6d6c41b710422d9b"
+    },
+    {
+      "profile": "biased",
+      "rate": 8000,
+      "block": 128,
+      "ceiling": 2,
+      "unequal_words": 0,
+      "finite": true,
+      "trace_exact": true,
+      "output_sha256": "ba66307519d9f71484d9171402a1af73a420d3ddf5572ff3ab7d402ea47f0dfe"
+    },
+    {
+      "profile": "biased",
+      "rate": 8000,
+      "block": 128,
+      "ceiling": 4,
+      "unequal_words": 0,
+      "finite": true,
+      "trace_exact": true,
+      "output_sha256": "70d29a3c0097358edc1558eba90a220645618896090ad619f3347b5bc582100a"
+    },
+    {
+      "profile": "biased",
+      "rate": 8000,
+      "block": 128,
+      "ceiling": 8,
+      "unequal_words": 0,
+      "finite": true,
+      "trace_exact": true,
+      "output_sha256": "9a485104da0bd1b6f04d3e16156f87ce25e8c506ec9a5763a2a8590559fdffaf"
+    },
+    {
+      "profile": "biased",
+      "rate": 8000,
+      "block": 511,
+      "ceiling": 1,
+      "unequal_words": 0,
+      "finite": true,
+      "trace_exact": true,
+      "output_sha256": "6c48acf46edba4e4a4622d1612e198463cbe8b230c06f38876796afee6aa10c3"
+    },
+    {
+      "profile": "biased",
+      "rate": 8000,
+      "block": 511,
+      "ceiling": 2,
+      "unequal_words": 0,
+      "finite": true,
+      "trace_exact": true,
+      "output_sha256": "6c8661d8eafeb63c95e5cba8712abc485c076472ba84e614059a9e26a1392ce9"
+    },
+    {
+      "profile": "biased",
+      "rate": 8000,
+      "block": 511,
+      "ceiling": 4,
+      "unequal_words": 0,
+      "finite": true,
+      "trace_exact": true,
+      "output_sha256": "0d6287606575d46be3434a3a5cc34365a2837efa5b9c990f15d4ab6f21118e12"
+    },
+    {
+      "profile": "biased",
+      "rate": 8000,
+      "block": 511,
+      "ceiling": 8,
+      "unequal_words": 0,
+      "finite": true,
+      "trace_exact": true,
+      "output_sha256": "f27bfbb110e595747264f381d89df9fbb4d5a09344b94a0bb37a0fd91e5f7359"
+    },
+    {
+      "profile": "biased",
+      "rate": 44100,
+      "block": 1,
+      "ceiling": 1,
+      "unequal_words": 0,
+      "finite": true,
+      "trace_exact": true,
+      "output_sha256": "309ccc83fa524b2443259c36d37e9febcf5f33bb740817ab935a1641dc65d625"
+    },
+    {
+      "profile": "biased",
+      "rate": 44100,
+      "block": 1,
+      "ceiling": 2,
+      "unequal_words": 0,
+      "finite": true,
+      "trace_exact": true,
+      "output_sha256": "37755446c39354cf26edeb7d2ba366cda73cdc4287b3367e692e3b4cf59b053b"
+    },
+    {
+      "profile": "biased",
+      "rate": 44100,
+      "block": 1,
+      "ceiling": 4,
+      "unequal_words": 0,
+      "finite": true,
+      "trace_exact": true,
+      "output_sha256": "97fe053d1fae859c56bd3c3e04d6b5f2191481e2e6c723a82f6eeda963b9c603"
+    },
+    {
+      "profile": "biased",
+      "rate": 44100,
+      "block": 1,
+      "ceiling": 8,
+      "unequal_words": 0,
+      "finite": true,
+      "trace_exact": true,
+      "output_sha256": "d9afeb165afbbc815f807c0ca6858eb7ceb0ca1b97ff67840f9afa6f4467df5c"
+    },
+    {
+      "profile": "biased",
+      "rate": 44100,
+      "block": 37,
+      "ceiling": 1,
+      "unequal_words": 0,
+      "finite": true,
+      "trace_exact": true,
+      "output_sha256": "e97cbdff10d2c4dea7d0a3b3d2af1efc1a6c6f447270ee18b4dbfe8c3d875ea5"
+    },
+    {
+      "profile": "biased",
+      "rate": 44100,
+      "block": 37,
+      "ceiling": 2,
+      "unequal_words": 0,
+      "finite": true,
+      "trace_exact": true,
+      "output_sha256": "f1ef1c9f4bba036b316dc59dbfcee306fa52bba9919eb975a1923dd664ea191f"
+    },
+    {
+      "profile": "biased",
+      "rate": 44100,
+      "block": 37,
+      "ceiling": 4,
+      "unequal_words": 0,
+      "finite": true,
+      "trace_exact": true,
+      "output_sha256": "1574e950fbca98282a62c19aae62418087d61a7c798a8f9ff7bbd9ef556b729c"
+    },
+    {
+      "profile": "biased",
+      "rate": 44100,
+      "block": 37,
+      "ceiling": 8,
+      "unequal_words": 0,
+      "finite": true,
+      "trace_exact": true,
+      "output_sha256": "606e1c96109319b160603e717f28fb1b9ff3ac3a9e690317f77cb336b189f68e"
+    },
+    {
+      "profile": "biased",
+      "rate": 44100,
+      "block": 128,
+      "ceiling": 1,
+      "unequal_words": 0,
+      "finite": true,
+      "trace_exact": true,
+      "output_sha256": "639f445285028f82ac73bd5bb7d477d3105d5212719fd0d7f3249ca809d8b5a2"
+    },
+    {
+      "profile": "biased",
+      "rate": 44100,
+      "block": 128,
+      "ceiling": 2,
+      "unequal_words": 0,
+      "finite": true,
+      "trace_exact": true,
+      "output_sha256": "0cef62da240c4678cb03d93c47626dda879c9f0dd093764aa0843438ea5bb2bf"
+    },
+    {
+      "profile": "biased",
+      "rate": 44100,
+      "block": 128,
+      "ceiling": 4,
+      "unequal_words": 0,
+      "finite": true,
+      "trace_exact": true,
+      "output_sha256": "79b89a41cb8570f2a76a4edb47ae8e115a116e467a95b6d0d2cd12decf743098"
+    },
+    {
+      "profile": "biased",
+      "rate": 44100,
+      "block": 128,
+      "ceiling": 8,
+      "unequal_words": 0,
+      "finite": true,
+      "trace_exact": true,
+      "output_sha256": "bf4794dbba9c1d7c364c41fe2f20e25c6afc7bc52730ca44a429db2a0dab9efe"
+    },
+    {
+      "profile": "biased",
+      "rate": 44100,
+      "block": 511,
+      "ceiling": 1,
+      "unequal_words": 0,
+      "finite": true,
+      "trace_exact": true,
+      "output_sha256": "7e51d0f45aec860a1e209c67641b41dd915ce11ff0020121e0454f98d9d40281"
+    },
+    {
+      "profile": "biased",
+      "rate": 44100,
+      "block": 511,
+      "ceiling": 2,
+      "unequal_words": 0,
+      "finite": true,
+      "trace_exact": true,
+      "output_sha256": "3281dec25c84e83be0b82f0221040695e67f367ef77496f795ea645ad48e423d"
+    },
+    {
+      "profile": "biased",
+      "rate": 44100,
+      "block": 511,
+      "ceiling": 4,
+      "unequal_words": 0,
+      "finite": true,
+      "trace_exact": true,
+      "output_sha256": "5acb64a1cfd2a677e3cafdb6aac5fefe0df3f046df56c021a8f0993058e3b1ae"
+    },
+    {
+      "profile": "biased",
+      "rate": 44100,
+      "block": 511,
+      "ceiling": 8,
+      "unequal_words": 0,
+      "finite": true,
+      "trace_exact": true,
+      "output_sha256": "15d4da880711ebacb7f1138bd25369d7264acd735c3f91402f6e16c113a94197"
+    },
+    {
+      "profile": "biased",
+      "rate": 48000,
+      "block": 1,
+      "ceiling": 1,
+      "unequal_words": 0,
+      "finite": true,
+      "trace_exact": true,
+      "output_sha256": "627240f1b55f7448924e3963cc3b3c87c3d0fcfd18d9917e8ad1ecc21d75d247"
+    },
+    {
+      "profile": "biased",
+      "rate": 48000,
+      "block": 1,
+      "ceiling": 2,
+      "unequal_words": 0,
+      "finite": true,
+      "trace_exact": true,
+      "output_sha256": "9290e43e642af72700fe800926e222118f0eeda9c34a273365c971eed9844412"
+    },
+    {
+      "profile": "biased",
+      "rate": 48000,
+      "block": 1,
+      "ceiling": 4,
+      "unequal_words": 0,
+      "finite": true,
+      "trace_exact": true,
+      "output_sha256": "8942c8e1c6a2e48ef2f283edb6f23d471d125fbe45aa08d5ac407e7d279743ce"
+    },
+    {
+      "profile": "biased",
+      "rate": 48000,
+      "block": 1,
+      "ceiling": 8,
+      "unequal_words": 0,
+      "finite": true,
+      "trace_exact": true,
+      "output_sha256": "f5fe9ca32483e158194199bc8ce878ae9ba86a4bd9a9d98a9440c38625e51c9d"
+    },
+    {
+      "profile": "biased",
+      "rate": 48000,
+      "block": 37,
+      "ceiling": 1,
+      "unequal_words": 0,
+      "finite": true,
+      "trace_exact": true,
+      "output_sha256": "8bd2da5d0f7a1007fe4efc2ca49e898ad475f39433588963eb198e6072b3354a"
+    },
+    {
+      "profile": "biased",
+      "rate": 48000,
+      "block": 37,
+      "ceiling": 2,
+      "unequal_words": 0,
+      "finite": true,
+      "trace_exact": true,
+      "output_sha256": "2532e9ed0d018ecbed2307b9251174a698ff5702183423af617e6f91fc797f5b"
+    },
+    {
+      "profile": "biased",
+      "rate": 48000,
+      "block": 37,
+      "ceiling": 4,
+      "unequal_words": 0,
+      "finite": true,
+      "trace_exact": true,
+      "output_sha256": "06590292c59447fab526f7e12fc97464298cbfad732b814d2e3b544c51f33671"
+    },
+    {
+      "profile": "biased",
+      "rate": 48000,
+      "block": 37,
+      "ceiling": 8,
+      "unequal_words": 0,
+      "finite": true,
+      "trace_exact": true,
+      "output_sha256": "e903d6ed4c4ee18e8517956e9052ba9e9c01891f98ed5d3eabc6b7d6105048c4"
+    },
+    {
+      "profile": "biased",
+      "rate": 48000,
+      "block": 128,
+      "ceiling": 1,
+      "unequal_words": 0,
+      "finite": true,
+      "trace_exact": true,
+      "output_sha256": "799eff0222182881e0bf0c2521920f1b990dd6d401f559cccf735baf133c146f"
+    },
+    {
+      "profile": "biased",
+      "rate": 48000,
+      "block": 128,
+      "ceiling": 2,
+      "unequal_words": 0,
+      "finite": true,
+      "trace_exact": true,
+      "output_sha256": "df973008f6870b820482efeda1f3a805b18e783d4855ad364960e71990a0f752"
+    },
+    {
+      "profile": "biased",
+      "rate": 48000,
+      "block": 128,
+      "ceiling": 4,
+      "unequal_words": 0,
+      "finite": true,
+      "trace_exact": true,
+      "output_sha256": "866220e166ab1ba08cb55e505b93c5f770e830f52a064dc7c121689824bf4f54"
+    },
+    {
+      "profile": "biased",
+      "rate": 48000,
+      "block": 128,
+      "ceiling": 8,
+      "unequal_words": 0,
+      "finite": true,
+      "trace_exact": true,
+      "output_sha256": "a0d2d513abf5f29b87a180aa4ef091206d5bf4dabc9228d4ae61b321b9aa39fa"
+    },
+    {
+      "profile": "biased",
+      "rate": 48000,
+      "block": 511,
+      "ceiling": 1,
+      "unequal_words": 0,
+      "finite": true,
+      "trace_exact": true,
+      "output_sha256": "a597d98b7a8a7514dd4c32b404481743ff88ffd2e8922315367665a3ad9db85d"
+    },
+    {
+      "profile": "biased",
+      "rate": 48000,
+      "block": 511,
+      "ceiling": 2,
+      "unequal_words": 0,
+      "finite": true,
+      "trace_exact": true,
+      "output_sha256": "5c4db71a4e375dcf994aa160078891e5fade8a5029d014efb5ebfea3af47df31"
+    },
+    {
+      "profile": "biased",
+      "rate": 48000,
+      "block": 511,
+      "ceiling": 4,
+      "unequal_words": 0,
+      "finite": true,
+      "trace_exact": true,
+      "output_sha256": "96302b288693338711b2e533e4c5fe70d65f8893776563c84c6c83ad930186e7"
+    },
+    {
+      "profile": "biased",
+      "rate": 48000,
+      "block": 511,
+      "ceiling": 8,
+      "unequal_words": 0,
+      "finite": true,
+      "trace_exact": true,
+      "output_sha256": "76f8f83e22381c67ea17dfe9220f9d303b985a53d1dbe6664bd3568ea21aab99"
+    },
+    {
+      "profile": "biased",
+      "rate": 96000,
+      "block": 1,
+      "ceiling": 1,
+      "unequal_words": 0,
+      "finite": true,
+      "trace_exact": true,
+      "output_sha256": "ab4bc8da0eac79dd572328a93cac26af00a1268992e8718042eb46b64bbd9aaa"
+    },
+    {
+      "profile": "biased",
+      "rate": 96000,
+      "block": 1,
+      "ceiling": 2,
+      "unequal_words": 0,
+      "finite": true,
+      "trace_exact": true,
+      "output_sha256": "7a0a73de438724b9b0f7253e4435eab98e45b7cfa4aab10f5ae3ab0e500a79da"
+    },
+    {
+      "profile": "biased",
+      "rate": 96000,
+      "block": 1,
+      "ceiling": 4,
+      "unequal_words": 0,
+      "finite": true,
+      "trace_exact": true,
+      "output_sha256": "c8f727164834a5a484381dfd62532b5d7d1c3224b592c8806f170babb4857e89"
+    },
+    {
+      "profile": "biased",
+      "rate": 96000,
+      "block": 1,
+      "ceiling": 8,
+      "unequal_words": 0,
+      "finite": true,
+      "trace_exact": true,
+      "output_sha256": "357e7585c2f5f910d19d7f0c907247cf6b708d81a768a8be2a040cde7b61346b"
+    },
+    {
+      "profile": "biased",
+      "rate": 96000,
+      "block": 37,
+      "ceiling": 1,
+      "unequal_words": 0,
+      "finite": true,
+      "trace_exact": true,
+      "output_sha256": "c603094a6e5a50d976c6ecffa882594a40a22e72dd6d4a9cdf3beb146dcc9877"
+    },
+    {
+      "profile": "biased",
+      "rate": 96000,
+      "block": 37,
+      "ceiling": 2,
+      "unequal_words": 0,
+      "finite": true,
+      "trace_exact": true,
+      "output_sha256": "3dfe9aee2c08257f98c5ac899b846e59cf26da1e38af4aac0c24554c6e3b9547"
+    },
+    {
+      "profile": "biased",
+      "rate": 96000,
+      "block": 37,
+      "ceiling": 4,
+      "unequal_words": 0,
+      "finite": true,
+      "trace_exact": true,
+      "output_sha256": "72d966920898d91642aae43d094df1e4b0e15e4b041d5b9bb7d489459a206011"
+    },
+    {
+      "profile": "biased",
+      "rate": 96000,
+      "block": 37,
+      "ceiling": 8,
+      "unequal_words": 0,
+      "finite": true,
+      "trace_exact": true,
+      "output_sha256": "525b52a91b0da4fb3b719716314c8aec1584b1f294d4e30acd88e55677ad9596"
+    },
+    {
+      "profile": "biased",
+      "rate": 96000,
+      "block": 128,
+      "ceiling": 1,
+      "unequal_words": 0,
+      "finite": true,
+      "trace_exact": true,
+      "output_sha256": "49f19fbaa5ad742942a1ffd9aa2c96d4de4089d4fb8543923fbcc34577783305"
+    },
+    {
+      "profile": "biased",
+      "rate": 96000,
+      "block": 128,
+      "ceiling": 2,
+      "unequal_words": 0,
+      "finite": true,
+      "trace_exact": true,
+      "output_sha256": "9ebd93bc19aff29bc44b00c96afc6c36eafc6a972db4c3968da8dcc3990a31f4"
+    },
+    {
+      "profile": "biased",
+      "rate": 96000,
+      "block": 128,
+      "ceiling": 4,
+      "unequal_words": 0,
+      "finite": true,
+      "trace_exact": true,
+      "output_sha256": "7672cee8b26bc034b4242d8a857d4df57d591d396ebfe6b3a2d40947bf9bb3c8"
+    },
+    {
+      "profile": "biased",
+      "rate": 96000,
+      "block": 128,
+      "ceiling": 8,
+      "unequal_words": 0,
+      "finite": true,
+      "trace_exact": true,
+      "output_sha256": "4fa773fa3aea501b6524731fa4d40d32c290a8975baf7cc93bf5276f33f490b4"
+    },
+    {
+      "profile": "biased",
+      "rate": 96000,
+      "block": 511,
+      "ceiling": 1,
+      "unequal_words": 0,
+      "finite": true,
+      "trace_exact": true,
+      "output_sha256": "0c786e2e5e74f5e5d2391131e168614c83d472e733648b5a330484bf71f7d604"
+    },
+    {
+      "profile": "biased",
+      "rate": 96000,
+      "block": 511,
+      "ceiling": 2,
+      "unequal_words": 0,
+      "finite": true,
+      "trace_exact": true,
+      "output_sha256": "09a6b89aa922d83945c23709dfc8cdcb6a028c9a15341cd4c1b9f351fce8a36d"
+    },
+    {
+      "profile": "biased",
+      "rate": 96000,
+      "block": 511,
+      "ceiling": 4,
+      "unequal_words": 0,
+      "finite": true,
+      "trace_exact": true,
+      "output_sha256": "f07a40abc9d366655d63402a1eef392e16051864e5361a228157a5d5ad188e82"
+    },
+    {
+      "profile": "biased",
+      "rate": 96000,
+      "block": 511,
+      "ceiling": 8,
+      "unequal_words": 0,
+      "finite": true,
+      "trace_exact": true,
+      "output_sha256": "89e84d81be13e900fcf9a7c855c48edd3fb3b869550de7976b57a3eeedd6c75c"
+    },
+    {
+      "profile": "automation",
+      "rate": 8000,
+      "block": 1,
+      "ceiling": 1,
+      "unequal_words": 0,
+      "finite": true,
+      "trace_exact": true,
+      "output_sha256": "d0701f342e15103b60f466dc092e63b215ead5407abf5b4f85775b106ecb7bce"
+    },
+    {
+      "profile": "automation",
+      "rate": 8000,
+      "block": 1,
+      "ceiling": 2,
+      "unequal_words": 0,
+      "finite": true,
+      "trace_exact": true,
+      "output_sha256": "843321b9ac78e36a43fb8492168575422aa76c28df89d7f2e8e02308ac415392"
+    },
+    {
+      "profile": "automation",
+      "rate": 8000,
+      "block": 1,
+      "ceiling": 4,
+      "unequal_words": 0,
+      "finite": true,
+      "trace_exact": true,
+      "output_sha256": "22fdcea3582c05af393575f013b3d76066eba20c33b4bb9e116a1fb45d996fef"
+    },
+    {
+      "profile": "automation",
+      "rate": 8000,
+      "block": 1,
+      "ceiling": 8,
+      "unequal_words": 0,
+      "finite": true,
+      "trace_exact": true,
+      "output_sha256": "dfe212c2fd35eed21718fc9a84be7967a5ce608e59d80ddc1df39b20ad19265c"
+    },
+    {
+      "profile": "automation",
+      "rate": 8000,
+      "block": 37,
+      "ceiling": 1,
+      "unequal_words": 0,
+      "finite": true,
+      "trace_exact": true,
+      "output_sha256": "0086e752c5ba837d785c5d66ea3121b62900b48c364a826d37e5aeaaebe75c59"
+    },
+    {
+      "profile": "automation",
+      "rate": 8000,
+      "block": 37,
+      "ceiling": 2,
+      "unequal_words": 0,
+      "finite": true,
+      "trace_exact": true,
+      "output_sha256": "f146f8d7bb6bc8aaa2d49b629d83cf82b4c727103242368cc3e957795a02a9a3"
+    },
+    {
+      "profile": "automation",
+      "rate": 8000,
+      "block": 37,
+      "ceiling": 4,
+      "unequal_words": 0,
+      "finite": true,
+      "trace_exact": true,
+      "output_sha256": "73de49e90bfa1e085337378716acd71d8a33103d1ad70941b1c608763b2aad4f"
+    },
+    {
+      "profile": "automation",
+      "rate": 8000,
+      "block": 37,
+      "ceiling": 8,
+      "unequal_words": 0,
+      "finite": true,
+      "trace_exact": true,
+      "output_sha256": "1e56dbc4566f03e8c6d891688467ada83af67c0255b1d642a2d2ed8d2fe80d23"
+    },
+    {
+      "profile": "automation",
+      "rate": 8000,
+      "block": 128,
+      "ceiling": 1,
+      "unequal_words": 0,
+      "finite": true,
+      "trace_exact": true,
+      "output_sha256": "1f830dfb743dfe5617023f0eeb6019dd1a7fbb9d27f1dd7ec58d49afa256a5c9"
+    },
+    {
+      "profile": "automation",
+      "rate": 8000,
+      "block": 128,
+      "ceiling": 2,
+      "unequal_words": 0,
+      "finite": true,
+      "trace_exact": true,
+      "output_sha256": "ec1085adcb7627a57a262131e27710778bd97a9121cfd578036aa2b855d61910"
+    },
+    {
+      "profile": "automation",
+      "rate": 8000,
+      "block": 128,
+      "ceiling": 4,
+      "unequal_words": 0,
+      "finite": true,
+      "trace_exact": true,
+      "output_sha256": "a8d7b586f709ed86a9c2fe4e6baa4b34fc7c5a24d655a2d579b2fa1d7ff7185d"
+    },
+    {
+      "profile": "automation",
+      "rate": 8000,
+      "block": 128,
+      "ceiling": 8,
+      "unequal_words": 0,
+      "finite": true,
+      "trace_exact": true,
+      "output_sha256": "3ee0a34a74ec16af830b1c8a63a4f2efbbcadda7c9c3378058df335b54e64569"
+    },
+    {
+      "profile": "automation",
+      "rate": 8000,
+      "block": 511,
+      "ceiling": 1,
+      "unequal_words": 0,
+      "finite": true,
+      "trace_exact": true,
+      "output_sha256": "db73da1056e47e0a67457d50abae907879e22a648a09b6f5333713100af54ecf"
+    },
+    {
+      "profile": "automation",
+      "rate": 8000,
+      "block": 511,
+      "ceiling": 2,
+      "unequal_words": 0,
+      "finite": true,
+      "trace_exact": true,
+      "output_sha256": "d0f6b251db54446254488a23d68ce67bfe57116883bbf0aed9944b4a5215e6d7"
+    },
+    {
+      "profile": "automation",
+      "rate": 8000,
+      "block": 511,
+      "ceiling": 4,
+      "unequal_words": 0,
+      "finite": true,
+      "trace_exact": true,
+      "output_sha256": "389186f71c29defc16860509053eee4ea01bac1e8a4649cb6dfaf8230284e11d"
+    },
+    {
+      "profile": "automation",
+      "rate": 8000,
+      "block": 511,
+      "ceiling": 8,
+      "unequal_words": 0,
+      "finite": true,
+      "trace_exact": true,
+      "output_sha256": "6910322866d4900f23eaaaefc60748ea9541caf5c9216b49eb1ace221e62e70c"
+    },
+    {
+      "profile": "automation",
+      "rate": 44100,
+      "block": 1,
+      "ceiling": 1,
+      "unequal_words": 0,
+      "finite": true,
+      "trace_exact": true,
+      "output_sha256": "1be9ffb954e22a3a278c0476c6c80554eb65e96131799da4a2ca172ec3082963"
+    },
+    {
+      "profile": "automation",
+      "rate": 44100,
+      "block": 1,
+      "ceiling": 2,
+      "unequal_words": 0,
+      "finite": true,
+      "trace_exact": true,
+      "output_sha256": "39996226f9b62707505af3b573838f8465252e895d588e0302f7848caf33e7ab"
+    },
+    {
+      "profile": "automation",
+      "rate": 44100,
+      "block": 1,
+      "ceiling": 4,
+      "unequal_words": 0,
+      "finite": true,
+      "trace_exact": true,
+      "output_sha256": "b72bf88b118e9959b71a5990f6eb7e8d4b38d0dfdda9a882f3b9490a365b176f"
+    },
+    {
+      "profile": "automation",
+      "rate": 44100,
+      "block": 1,
+      "ceiling": 8,
+      "unequal_words": 0,
+      "finite": true,
+      "trace_exact": true,
+      "output_sha256": "51a5f120f04bd9b45ecebae78d06b7946901c3c1554131b53efe018500a70e0b"
+    },
+    {
+      "profile": "automation",
+      "rate": 44100,
+      "block": 37,
+      "ceiling": 1,
+      "unequal_words": 0,
+      "finite": true,
+      "trace_exact": true,
+      "output_sha256": "a2a8c4e680bd54a5b9398c58dac17bd5512b4e9e801432f912b2bc70e0e30d21"
+    },
+    {
+      "profile": "automation",
+      "rate": 44100,
+      "block": 37,
+      "ceiling": 2,
+      "unequal_words": 0,
+      "finite": true,
+      "trace_exact": true,
+      "output_sha256": "bffdcdbc3347806297e1d1f6a52172e65b666304f8d2b2ad441078e0bcf23743"
+    },
+    {
+      "profile": "automation",
+      "rate": 44100,
+      "block": 37,
+      "ceiling": 4,
+      "unequal_words": 0,
+      "finite": true,
+      "trace_exact": true,
+      "output_sha256": "5bf43c9f4fc7e8027f5e18ce88ae31733126ba43ba990ba1ac537ef31d56d9a9"
+    },
+    {
+      "profile": "automation",
+      "rate": 44100,
+      "block": 37,
+      "ceiling": 8,
+      "unequal_words": 0,
+      "finite": true,
+      "trace_exact": true,
+      "output_sha256": "fea82f07bace8324cefc7efed9090fbe3cd58a2943f8aaf8249365ab722ade70"
+    },
+    {
+      "profile": "automation",
+      "rate": 44100,
+      "block": 128,
+      "ceiling": 1,
+      "unequal_words": 0,
+      "finite": true,
+      "trace_exact": true,
+      "output_sha256": "fcc050d144a481befd8be877c2e0b24eba5bdac3584da953454e391af8485fc4"
+    },
+    {
+      "profile": "automation",
+      "rate": 44100,
+      "block": 128,
+      "ceiling": 2,
+      "unequal_words": 0,
+      "finite": true,
+      "trace_exact": true,
+      "output_sha256": "7a1d709125ef67be9c2eefb12bb9e18c0ad6fcb9dea5cddda5a624eca2916934"
+    },
+    {
+      "profile": "automation",
+      "rate": 44100,
+      "block": 128,
+      "ceiling": 4,
+      "unequal_words": 0,
+      "finite": true,
+      "trace_exact": true,
+      "output_sha256": "11689687376330e3153e01196155f3d9ec0453c85c9a701d05c56db806bd552d"
+    },
+    {
+      "profile": "automation",
+      "rate": 44100,
+      "block": 128,
+      "ceiling": 8,
+      "unequal_words": 0,
+      "finite": true,
+      "trace_exact": true,
+      "output_sha256": "dede0e3d82cfe616bb5cd52e1eb77354eea13510665a5f80921c6605df410638"
+    },
+    {
+      "profile": "automation",
+      "rate": 44100,
+      "block": 511,
+      "ceiling": 1,
+      "unequal_words": 0,
+      "finite": true,
+      "trace_exact": true,
+      "output_sha256": "2f701e68893c58e3fb50bdb9475c79838f1ebb01c155e95dbb59b0545b71d9e5"
+    },
+    {
+      "profile": "automation",
+      "rate": 44100,
+      "block": 511,
+      "ceiling": 2,
+      "unequal_words": 0,
+      "finite": true,
+      "trace_exact": true,
+      "output_sha256": "50de27d785a9fcac5618925ea1a94c14e4e4e5e3af18f5ff0b5755b6f219a664"
+    },
+    {
+      "profile": "automation",
+      "rate": 44100,
+      "block": 511,
+      "ceiling": 4,
+      "unequal_words": 0,
+      "finite": true,
+      "trace_exact": true,
+      "output_sha256": "c2a1b2b3350f3d763fdc42906858ca9d2b6732cf58e7a396d7ec8f972cd443fb"
+    },
+    {
+      "profile": "automation",
+      "rate": 44100,
+      "block": 511,
+      "ceiling": 8,
+      "unequal_words": 0,
+      "finite": true,
+      "trace_exact": true,
+      "output_sha256": "c1ece15d6525688509595cf5b254920139b4daa1c97b5f0f501c7630ef904fe2"
+    },
+    {
+      "profile": "automation",
+      "rate": 48000,
+      "block": 1,
+      "ceiling": 1,
+      "unequal_words": 0,
+      "finite": true,
+      "trace_exact": true,
+      "output_sha256": "4c497c3124b6b94d810c29441b601210350a3e643e9bdbd10fb1b601d0745cce"
+    },
+    {
+      "profile": "automation",
+      "rate": 48000,
+      "block": 1,
+      "ceiling": 2,
+      "unequal_words": 0,
+      "finite": true,
+      "trace_exact": true,
+      "output_sha256": "ad203dbf28146f506503c817575e48c6e4250e7684b3f344cb09c6fd6a4ac6bf"
+    },
+    {
+      "profile": "automation",
+      "rate": 48000,
+      "block": 1,
+      "ceiling": 4,
+      "unequal_words": 0,
+      "finite": true,
+      "trace_exact": true,
+      "output_sha256": "e3cfe887aef3fcd9d81f5c2a768a1a88005c0c950b169a1e7fd4626038d0e540"
+    },
+    {
+      "profile": "automation",
+      "rate": 48000,
+      "block": 1,
+      "ceiling": 8,
+      "unequal_words": 0,
+      "finite": true,
+      "trace_exact": true,
+      "output_sha256": "b97924fab783527dc984ee74cf654c71b0718e3f680a7c4a9f87b408b588f6c8"
+    },
+    {
+      "profile": "automation",
+      "rate": 48000,
+      "block": 37,
+      "ceiling": 1,
+      "unequal_words": 0,
+      "finite": true,
+      "trace_exact": true,
+      "output_sha256": "cbb6569767468bf59cd44f3630a079f2f11c9611581307f16b063bc374163ffa"
+    },
+    {
+      "profile": "automation",
+      "rate": 48000,
+      "block": 37,
+      "ceiling": 2,
+      "unequal_words": 0,
+      "finite": true,
+      "trace_exact": true,
+      "output_sha256": "2847f121aef1c9b2eb113a7882fca8ae70bdc34a93684f4abe9f7c4586c29e30"
+    },
+    {
+      "profile": "automation",
+      "rate": 48000,
+      "block": 37,
+      "ceiling": 4,
+      "unequal_words": 0,
+      "finite": true,
+      "trace_exact": true,
+      "output_sha256": "7572d9bdebc677347b17fcd6bdd65d4f74d3d2af69c9bb99f0cb47a175a3e4e7"
+    },
+    {
+      "profile": "automation",
+      "rate": 48000,
+      "block": 37,
+      "ceiling": 8,
+      "unequal_words": 0,
+      "finite": true,
+      "trace_exact": true,
+      "output_sha256": "89751d0412504fb71158a27d4f185371eaf73c101501d20311d7f20c0146c056"
+    },
+    {
+      "profile": "automation",
+      "rate": 48000,
+      "block": 128,
+      "ceiling": 1,
+      "unequal_words": 0,
+      "finite": true,
+      "trace_exact": true,
+      "output_sha256": "d0c6da4567087e21e13828302e3acb966b089c0548ff741f21d5a5681d34b6db"
+    },
+    {
+      "profile": "automation",
+      "rate": 48000,
+      "block": 128,
+      "ceiling": 2,
+      "unequal_words": 0,
+      "finite": true,
+      "trace_exact": true,
+      "output_sha256": "694a5b270a6da76fe9abcf2af904c1f1ae8cd0b39a7a76b09247c02e4504db0b"
+    },
+    {
+      "profile": "automation",
+      "rate": 48000,
+      "block": 128,
+      "ceiling": 4,
+      "unequal_words": 0,
+      "finite": true,
+      "trace_exact": true,
+      "output_sha256": "bae3b6b1b4c53c1d5aedb742bc73c768bbd2b5a371d03bd86906593071d9a43b"
+    },
+    {
+      "profile": "automation",
+      "rate": 48000,
+      "block": 128,
+      "ceiling": 8,
+      "unequal_words": 0,
+      "finite": true,
+      "trace_exact": true,
+      "output_sha256": "ec6e8bd9d35fe659162d58e3bc7041e85b3a1b5764dbc18486baa14878d4ae94"
+    },
+    {
+      "profile": "automation",
+      "rate": 48000,
+      "block": 511,
+      "ceiling": 1,
+      "unequal_words": 0,
+      "finite": true,
+      "trace_exact": true,
+      "output_sha256": "52402fd9a3dfc349a5c724a5eb7caad62f3b7a066a1312823fbd5ab8013f4e56"
+    },
+    {
+      "profile": "automation",
+      "rate": 48000,
+      "block": 511,
+      "ceiling": 2,
+      "unequal_words": 0,
+      "finite": true,
+      "trace_exact": true,
+      "output_sha256": "b08a8e2252d36c8f07e90936c3bbca50b83b5a288a0f9cf440533f23e958b43e"
+    },
+    {
+      "profile": "automation",
+      "rate": 48000,
+      "block": 511,
+      "ceiling": 4,
+      "unequal_words": 0,
+      "finite": true,
+      "trace_exact": true,
+      "output_sha256": "d9ca40eaf6ab5e127b2f2883364c4e7bc8387ffbea1cfdf3531a302cf4f91f02"
+    },
+    {
+      "profile": "automation",
+      "rate": 48000,
+      "block": 511,
+      "ceiling": 8,
+      "unequal_words": 0,
+      "finite": true,
+      "trace_exact": true,
+      "output_sha256": "ca5cb11d483b5e4ccb749f00216fcece5a77f3c09d6f36801d76ba93c48c852a"
+    },
+    {
+      "profile": "automation",
+      "rate": 96000,
+      "block": 1,
+      "ceiling": 1,
+      "unequal_words": 0,
+      "finite": true,
+      "trace_exact": true,
+      "output_sha256": "69272d8f290e1654461af711e2496f9bb1aa0eab4e74aaf4ecbcbd6ed6f22527"
+    },
+    {
+      "profile": "automation",
+      "rate": 96000,
+      "block": 1,
+      "ceiling": 2,
+      "unequal_words": 0,
+      "finite": true,
+      "trace_exact": true,
+      "output_sha256": "d4fe885f6828ef83d34d85b742b2964b5513b5fac7daae192343f77dbdf2cd49"
+    },
+    {
+      "profile": "automation",
+      "rate": 96000,
+      "block": 1,
+      "ceiling": 4,
+      "unequal_words": 0,
+      "finite": true,
+      "trace_exact": true,
+      "output_sha256": "5d57b5879db00540e6194869170b99f7bab9da88bf9e9144e27a99a60ca9497a"
+    },
+    {
+      "profile": "automation",
+      "rate": 96000,
+      "block": 1,
+      "ceiling": 8,
+      "unequal_words": 0,
+      "finite": true,
+      "trace_exact": true,
+      "output_sha256": "2d03c738ce80f387d658cd17ac9ac2c83a14e600b8a5c7f4dcd84e061ff9c2c1"
+    },
+    {
+      "profile": "automation",
+      "rate": 96000,
+      "block": 37,
+      "ceiling": 1,
+      "unequal_words": 0,
+      "finite": true,
+      "trace_exact": true,
+      "output_sha256": "7c0e0f8e1d706f2ac0dae656c1c89299c15254cc792617cdd985a48f0f7324cc"
+    },
+    {
+      "profile": "automation",
+      "rate": 96000,
+      "block": 37,
+      "ceiling": 2,
+      "unequal_words": 0,
+      "finite": true,
+      "trace_exact": true,
+      "output_sha256": "31028920b4046f2d82623ac1491b05375552010d1240aca60137aaea611ff95a"
+    },
+    {
+      "profile": "automation",
+      "rate": 96000,
+      "block": 37,
+      "ceiling": 4,
+      "unequal_words": 0,
+      "finite": true,
+      "trace_exact": true,
+      "output_sha256": "47d03a44332172c8ffed22014c069bb01494df1a995127111d68dc4801b6370e"
+    },
+    {
+      "profile": "automation",
+      "rate": 96000,
+      "block": 37,
+      "ceiling": 8,
+      "unequal_words": 0,
+      "finite": true,
+      "trace_exact": true,
+      "output_sha256": "6b94b420ea190a009d60175915e1bcef7a8e0ed6d74b0d7e093e53e583a5c5be"
+    },
+    {
+      "profile": "automation",
+      "rate": 96000,
+      "block": 128,
+      "ceiling": 1,
+      "unequal_words": 0,
+      "finite": true,
+      "trace_exact": true,
+      "output_sha256": "7298547e8e05caf967c0573195428b2a90fb62b9b92dee492b0501d5a514820d"
+    },
+    {
+      "profile": "automation",
+      "rate": 96000,
+      "block": 128,
+      "ceiling": 2,
+      "unequal_words": 0,
+      "finite": true,
+      "trace_exact": true,
+      "output_sha256": "c740a4ebaf8245097c6aa1dd7b70ad76b84b69e9a6c3780bed7d82014acbf27f"
+    },
+    {
+      "profile": "automation",
+      "rate": 96000,
+      "block": 128,
+      "ceiling": 4,
+      "unequal_words": 0,
+      "finite": true,
+      "trace_exact": true,
+      "output_sha256": "ed65cf766a7b734519c71003e63a22c4aa181b33b04b1cbb0f3e2e009d8fc60f"
+    },
+    {
+      "profile": "automation",
+      "rate": 96000,
+      "block": 128,
+      "ceiling": 8,
+      "unequal_words": 0,
+      "finite": true,
+      "trace_exact": true,
+      "output_sha256": "9d02afe734e287e039f8f24a6403c82b7118d9f8d904977e5d59ecaa75f49517"
+    },
+    {
+      "profile": "automation",
+      "rate": 96000,
+      "block": 511,
+      "ceiling": 1,
+      "unequal_words": 0,
+      "finite": true,
+      "trace_exact": true,
+      "output_sha256": "d676b6812077134f8b5eff2f1008e4502f320e7357ce2daca164b65db6b4b1f2"
+    },
+    {
+      "profile": "automation",
+      "rate": 96000,
+      "block": 511,
+      "ceiling": 2,
+      "unequal_words": 0,
+      "finite": true,
+      "trace_exact": true,
+      "output_sha256": "00935873ae08f2c7d4e809d521b37870ec91643be4cdaf34bb384a7ef7e4fd9d"
+    },
+    {
+      "profile": "automation",
+      "rate": 96000,
+      "block": 511,
+      "ceiling": 4,
+      "unequal_words": 0,
+      "finite": true,
+      "trace_exact": true,
+      "output_sha256": "3ac7ec893b3141b4171e888b2a8282e0b9fbcc825b2e02b06c8a4e094484a736"
+    },
+    {
+      "profile": "automation",
+      "rate": 96000,
+      "block": 511,
+      "ceiling": 8,
+      "unequal_words": 0,
+      "finite": true,
+      "trace_exact": true,
+      "output_sha256": "92a51098d3f653e32d321ae4b0aa0aff197ea4cc3407b9d74e62884f67a5fd13"
+    }
+  ],
+  "scratch_removed": true
+}

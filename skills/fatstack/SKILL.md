@@ -93,8 +93,9 @@ to install Python or DSP Lab.
 - Gain spans −36…+36 dB. Legacy plain-value states preserve levels within Float
   precision; historical external normalized automation outside the center
   cannot be inferred automatically. Presets preserve Output trim.
-- New MPC instances and factory presets use 1× oversampling. Saved explicit
-  choices remain. Raw desktop latency is zero; MPC wrapper latency is 32 frames.
+- New MPC instances and factory presets use 1× oversampling. Normal source
+  builds use adaptive limiter-only processing for selected 2×/4×/8× ceilings;
+  published 1.3.0 predates this integration. Legacy chunks retain their graph. Raw desktop latency is zero; MPC wrapper latency is 32 frames.
 - Keep builds, functional tests, reference-sample comparisons and real-device
   validation distinct. A successful build does not establish a sound match or
   authorize installing on a device. Follow the user's actual installation scope.
