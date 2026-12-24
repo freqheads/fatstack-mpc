@@ -28,14 +28,10 @@ Read [the current sound summary](../docs/RESEARCH.md) first. This table is chron
 | [color-correction](../measurements/color-correction-2026-12-18/README.md) | Qualified intermediate correction | 102 weak active regions exact, with full startup/tails retained and broader remaining errors; superseded by final full-record matching. |
 | [binary-refinement](../measurements/binary-refinement-2026-12-18/README.md) | Qualified intermediate correction | 102 Color and 42 Gain full native timelines exact; 113/141 broad exact. Follow-up resolves the finite-panel remainder. |
 | [final-matching](../measurements/binary100-refinement-2026-12-18/README.md) | Final matching qualification | 285/285 native and 81/81 actual Mac VST3 exact; additional holdout panel 26/27, retaining the nonfinite 384 kHz reference case. |
+| [cmsis-oversampling](../experiments/cmsis-oversampling/REPORT.md) | Measured FIR optimization; later adopted on ARM64 in 1.3 | Exact frozen-wrapper output in the native/MPC cohort; 21.8–24.4% lower standalone MPC processing time at 2x–8x. Historical experiment status remains frozen. |
+| [adaptive-oversampling](../experiments/adaptive-oversampling/README.md) | Not qualified; selector unchanged | Lower factors save native CPU, but no automatic case using them passes the declared fidelity screen. State-reset transitions and the 384kHz core rate cap need attention before adaptive selection. |
 
 ## Release records and evidence availability
-
-The later [optional FIR/CMSIS study](../experiments/cmsis-oversampling/REPORT.md)
-preserves exact output against frozen Fatstack in its native/MPC cohort and
-measures 21.8–24.4% less processing time at 2×–8× on an MPC XL. It is opt-in
-research, with additional buffer memory and app-host qualification still open;
-it is not a new Sausage Fattener comparison or a change to the released backend.
 
 [1.1 validation](releases/1.1.0/README.md) · [1.0 validation](releases/1.0.0/README.md) · [OpenMPC history](releases/openmpc/README.md) · [Documentation provenance](documentation-history/README.md) · [Local-only lifecycle-round recovery note](session-history/2026-12-17-lifecycle.md)
 
