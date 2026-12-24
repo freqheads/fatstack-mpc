@@ -79,3 +79,27 @@ captures and build products were deleted during requested cleanup; a stored
 hash identifies old bytes but cannot recreate them. The archive distinguishes
 retained evidence from the [earlier local-only lifecycle round](../measurements/session-history/2026-12-17-lifecycle.md),
 whose original report and registry are absent from this checkout.
+
+## Adaptive oversampling qualification follow-up
+
+The [promotion checks](../experiments/oversampling-promotion-checks/README.md)
+have a converged conditional limiter reference, independently reproduced with
+SciPy. The current adaptive 8×-ceiling candidate reduces whole-record error versus
+released 1× on the tested original and rate/Color-event inputs. This demonstrates
+a limiter-path improvement, not full-chain ideal quality or inaudibility.
+
+An actual MPC exit crash was traced to missing ELF shared-library finalization
+and repaired in shared DSP Lab build support without changing the audio objects.
+The complete standalone rerun passes 160 renders and 72 functional checks. Across
+64 CPU comparisons, adaptive 8× costs 1.58–2.03× released 1× on the MPC XL, close
+to the user's accepted first-pass budget. The measured upper endpoint of
+2.03× is explicitly accepted by the user; CPU cost no longer blocks promotion. Closer to 1× remains the
+goal: controller overhead makes it 18–23% slower than the current fixed 8× graph
+on active inputs, although it saves 5–8% on silence/wake.
+
+Production and the installed plugin remain unchanged. Wanted response/startup
+behavior, state/failure recovery, shared dependency publication and in-app
+functional/listening acceptance remain open. The
+[recovery and benchmark report](../experiments/oversampling-promotion-checks/arm64-recovery/README.md)
+retains the original failure, actual fix controls, paired timings and verified
+temporary-file cleanup. No app restart or release was performed.

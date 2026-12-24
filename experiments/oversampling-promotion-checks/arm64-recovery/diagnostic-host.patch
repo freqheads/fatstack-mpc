@@ -1,0 +1,30 @@
+--- a/host_base.cpp
++++ b/host_base.cpp
+@@ -38,7 +38,7 @@
+   for(auto& a:audio)a.resize(block);
+   for(int n=0;n<256;++n)window[n]=float(.5-.5*std::cos(6.283185307179586*n/255));
+  }
+- ~FatstackRun(){if(e){e->dispatcher(e,effMainsChanged,0,0,nullptr,0);e->dispatcher(e,effClose,0,0,nullptr,0);}if(lib)dlclose(lib);}
++ ~FatstackRun(){std::cerr<<"DIAG before_mains_off\n";if(e){e->dispatcher(e,effMainsChanged,0,0,nullptr,0);std::cerr<<"DIAG before_effClose\n";e->dispatcher(e,effClose,0,0,nullptr,0);std::cerr<<"DIAG after_effClose\n";}if(lib){std::cerr<<"DIAG before_dlclose\n";dlclose(lib);std::cerr<<"DIAG after_dlclose\n";}std::cerr<<"DIAG destructor_done\n";}
+  void controls(){e->setParameter(e,1,fat/100);e->setParameter(e,2,color/100);e->setParameter(e,3,(gain+36)/72);}
+  void select(int desired){if(desired!=mode){mode=desired;++switches;e->setParameter(e,4,float(mode)/3);}}
+  void inspect(int n){
+--- a/host.cpp
++++ b/host.cpp
+@@ -1,6 +1,6 @@
+ // Extend the existing Fatstack ABI adapter with actual island-mode diagnostics.
+ #define main unusedAdaptiveHostEntry
+-#include "../adaptive-oversampling/host.cpp"
++#include "host_base.cpp"
+ #undef main
+ #include <fstream>
+ static void actual(FatstackRun& run,std::ostream& s){
+@@ -17,7 +17,7 @@
+  FatstackRun run(argv[2],rate,block,std::stof(argv[5]),std::stof(argv[6]),std::stof(argv[7]),policy,events);
+  if(task=="render"){
+   for(int cursor=0;cursor<frames;){int n=std::min(block,frames-cursor);if(events&&cursor<rate*3/4)n=std::min(n,rate*3/4-cursor);run.process(input,cursor,n,output.data()+2*cursor);cursor+=n;}
+-  for(float v:output)require(std::isfinite(v),"Nonfinite output");std::cout.write(reinterpret_cast<char*>(output.data()),std::streamsize(output.size()*sizeof(float)));
++  for(float v:output)require(std::isfinite(v),"Nonfinite output");std::cerr<<"DIAG all_callbacks_finite\n";std::cout.write(reinterpret_cast<char*>(output.data()),std::streamsize(output.size()*sizeof(float)));std::cout.flush();std::cerr<<"DIAG output_flushed\n";
+   if(argc==13){std::ofstream trace(argv[12]);trace<<std::setprecision(17)<<'{';run.info(trace);trace<<',';actual(run,trace);trace<<"}\n";}
+  }else{
+   require(task=="benchmark"&&!events&&iterations>0,"Invalid CPU workload");std::size_t cursor=0;

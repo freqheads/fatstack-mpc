@@ -1,0 +1,18 @@
+{
+  "utc": "2026-12-24T20:04:57.314953+00:00",
+  "hypothesis": "Zig shared link lacks FINI_ARRAY/__cxa_finalize at unload; cached-plan vector destructor registered by__cxa_atexit remains scheduled after dlclose and branches into unmapped code at process exit.",
+  "policy": "Shared optional ELF finalizer supplies weak hidden DSO handle and fini-array finalize call. Relink exact unchanged candidate/vendor objects; no audio code/arithmetic/default/cache change.",
+  "sources": {
+    "src/dsp_lab/native/elf_dso_finalize.c": "2457f311feb4dc0162dd7341b208ffcb012048198215812c4d32bdb91dfe0af4",
+    "src/dsp_lab/cpp.py": "52790b05a56abe6427f6130df2e72ba78a30c73d273759ba3fa9680307d0307f",
+    "pyproject.toml": "2cd82ac220da28689d90961c579ed0e7a3c40712ecaff8b6146ecece58bbec36",
+    "tests/test_elf_dso_finalize.py": "e6d1653151f6401357eebdbb311adc8aa8ecb6f242e2b141983a3e5c19501e79",
+    "docs/USAGE.md": "996d0b1e33c745aff659aa389dd767e832d9a46084462b44e0a825a7733b3a8d",
+    "examples/elf_dso_finalization/library.cpp": "0dcf6d2f3a8f604420753393694ccd9f51662f4564976bf1f7014f4fb585de9d",
+    "examples/elf_dso_finalization/host.c": "8bc9c055d52271c491ab3370e7d4cd34c0c9f2e5d167fef9200617a8af32dccb"
+  },
+  "patch": "20ad1c71654402f6703edf28d114cc4fa67c60c0a22802b8c257321c5549dd23",
+  "original_target_plan": "7f8d11e8a2b456c237337e5c66488c9e2d523a7df17c7799f972f5edfea0e184",
+  "runner": "cc4c7f898a85e05b3b058632bc8346b627a4bed211499a01cbcce7ef8c294a6d",
+  "acceptance": "Normal CRT Linux test, actual minimal broken-versus-fixed target callback counter, actual candidate normal close/unload/process exit and unchanged output. No skipped dlclose/_Exit workaround in repaired plugin/host."
+}

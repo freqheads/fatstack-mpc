@@ -1,0 +1,100 @@
+--- a/src/dsp_lab/native/exec_deadline.c
++++ b/src/dsp_lab/native/exec_deadline.c
+@@ -0,0 +1,23 @@
++// SPDX-License-Identifier: MIT
++// Explicit POSIX process deadline, including exec/load/startup. No shell or PATH search.
++#define _POSIX_C_SOURCE 200809L
++#include <ctype.h>
++#include <errno.h>
++#include <limits.h>
++#include <stdio.h>
++#include <signal.h>
++#include <stdlib.h>
++#include <unistd.h>
++int main(int argc,char**argv) {
++    if(argc<3) {fprintf(stderr,"usage: exec-deadline seconds executable [args...]\n");return 64;}
++    if(!argv[1][0])return 64;
++    for(const unsigned char* p=(const unsigned char*)argv[1];*p;++p)if(!isdigit(*p))return 64;
++    errno=0;char* end=NULL;unsigned long seconds=strtoul(argv[1],&end,10);
++    if(errno||*end||seconds<1||seconds>3600||seconds>UINT_MAX)return 64;
++    struct sigaction action={0};action.sa_handler=SIG_DFL;sigemptyset(&action.sa_mask);
++    sigset_t unblocked;sigemptyset(&unblocked);sigaddset(&unblocked,SIGALRM);
++    if(sigaction(SIGALRM,&action,NULL)||sigprocmask(SIG_UNBLOCK,&unblocked,NULL))return 70;
++    alarm((unsigned)seconds);
++    execv(argv[2],argv+2);
++    perror("exec-deadline execv");return 127;
++}
+--- a/src/dsp_lab/cpp.py
++++ b/src/dsp_lab/cpp.py
+@@ -384,3 +384,18 @@
+             'stdout_equal': records[0]['stdout_sha256'] == records[1]['stdout_sha256'],
+             'speedup': records[0]['median_wall_seconds'] / records[1]['median_wall_seconds'],
+             'variants': records, 'runs': runs}
++
++
++def exec_deadline_source() -> Path:
++    """Return packaged optional POSIX C launcher source; no build/run/network.
++
++    Build with a native or explicit cross C compiler. CLI arguments are positive
++    integer seconds1..3600 and an explicit executable path followed by its argv.
++    It sets alarm(seconds) then execv: stdin/stdout/stderr and ordinary exit codes
++    pass through, loader/startup count toward the deadline. Bad syntax exits64;
++    failed exec exits127. Timeout sends default SIGALRM to that process.
++    Intended for trusted single-process tools that do not mask/rearm SIGALRM;
++    descendants are not supervised. Windows unsupported. Does not set affinity,
++    priority, process limits or any device/system configuration.
++    """
++    return Path(__file__).with_name('native') / 'exec_deadline.c'
+--- a/pyproject.toml
++++ b/pyproject.toml
+@@ -30,4 +30,4 @@
+ where = ["src"]
+ 
+ [tool.setuptools.package-data]
+-dsp_lab = ["browser_runtime/*.mjs", "include/dsp_lab/*.hpp", "cmake/*.cmake", "cmake/*.json", "firmware/backends/*.cpp"]
++dsp_lab = ["browser_runtime/*.mjs", "include/dsp_lab/*.hpp", "cmake/*.cmake", "cmake/*.json", "firmware/backends/*.cpp", "native/exec_deadline.c"]
+--- a/tests/test_exec_deadline.py
++++ b/tests/test_exec_deadline.py
+@@ -0,0 +1,23 @@
++import os, pathlib, shutil, signal, subprocess, sys, tempfile, unittest
++from dsp_lab.cpp import exec_deadline_source
++@unittest.skipUnless(os.name=="posix" and shutil.which("cc"),"POSIX C compiler required")
++class DeadlineTests(unittest.TestCase):
++ @classmethod
++ def setUpClass(cls):
++  cls.work=tempfile.TemporaryDirectory();cls.binary=pathlib.Path(cls.work.name)/"deadline"
++  subprocess.run(["cc","-std=c11","-O2",str(exec_deadline_source()),"-o",str(cls.binary)],check=True,capture_output=True)
++ @classmethod
++ def tearDownClass(cls):cls.work.cleanup()
++ def run_tool(self,*args,**kwargs):return subprocess.run([str(self.binary),*args],capture_output=True,timeout=8,**kwargs)
++ def test_argv_and_io(self):
++  p=self.run_tool("4",sys.executable,"-c","import sys;sys.stdout.buffer.write(sys.stdin.buffer.read()+sys.argv[1].encode())"," a;$() ",input=b"payload")
++  self.assertEqual((p.returncode,p.stdout),(0,b"payload a;$() "))
++ def test_exit_propagation(self):self.assertEqual(self.run_tool("4",sys.executable,"-c","raise SystemExit(7)").returncode,7)
++ def test_deadline_terminates_exec(self):self.assertEqual(self.run_tool("1",sys.executable,"-c","import time;time.sleep(6)").returncode,-signal.SIGALRM)
++ def test_invalid_duration(self):
++  for token in ["","0","-1","+1","1.5","3601","9"*90]:self.assertEqual(self.run_tool(token,"/no/such/tool").returncode,64)
++ def test_failed_exec(self):self.assertEqual(self.run_tool("1","/no/such/tool").returncode,127)
++
++ def test_inherited_signal_mask_and_ignore_are_cleared(self):
++  child=lambda:(signal.signal(signal.SIGALRM,signal.SIG_IGN),signal.pthread_sigmask(signal.SIG_BLOCK,{signal.SIGALRM}))
++  self.assertEqual(self.run_tool("1",sys.executable,"-c","import time;time.sleep(6)",preexec_fn=child).returncode,-signal.SIGALRM)
+--- a/docs/USAGE.md
++++ b/docs/USAGE.md
+@@ -188,3 +188,16 @@
+ See [diagnostic runtime profiling](RUNTIME_PROFILE.md) for callback/worker CPU,
+ bounded JSON reports and read-only exported-ZIP collection. Diagnostic clocks
+ include overhead and require separate target-device qualification.
++
++## Optional POSIX deadline launcher
++
++`dsp_lab.cpp.exec_deadline_source()` returns packaged C source for systems without
++a timeout utility. Compile with an explicit target C compiler and run
++`exec-deadline SECONDS /explicit/executable args...`. The positive integer
++duration is1..3600 seconds, measured by POSIX alarm across exec/startup. Stdio,
++argv and ordinary exit codes pass through. Invalid arguments exit64; failed
++exec exits127; expiry terminates the process with SIGALRM. No shell or PATH
++search, priority/affinity or system configuration changes occur. This supervises
++a trusted single process, not descendants or a process that masks/rearms
++SIGALRM. The caller owns compiler, target/artifact verification, authorization,
++transport and cleanup. The helper is optional and unsupported on Windows.

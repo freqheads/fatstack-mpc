@@ -1,0 +1,75 @@
+{
+  "status": "failed",
+  "plan_sha256": "35464c0fff4d981150ae3faeec1956809d31dc6b31a7a321b51faf2de1293df4",
+  "commands": [
+    {
+      "command": [
+        "/private/tmp/fatstack-promotion-deadline-build-venv/bin/python",
+        "-m",
+        "build",
+        "--no-isolation",
+        "/private/tmp/fatstack-promotion-deadline-dsp-lab"
+      ],
+      "returncode": 0,
+      "stdout_tail": "s.hpp'\nadding 'dsp_lab/include/dsp_lab/runtime_fft.hpp'\nadding 'dsp_lab/include/dsp_lab/runtime_filters.hpp'\nadding 'dsp_lab/include/dsp_lab/runtime_fir.hpp'\nadding 'dsp_lab/include/dsp_lab/runtime_fir_f32.hpp'\nadding 'dsp_lab/include/dsp_lab/runtime_hermite_tanh_block.hpp'\nadding 'dsp_lab/include/dsp_lab/runtime_idle.hpp'\nadding 'dsp_lab/include/dsp_lab/runtime_limiter.hpp'\nadding 'dsp_lab/include/dsp_lab/runtime_lived_unsafe_extrema.hpp'\nadding 'dsp_lab/include/dsp_lab/runtime_lti_variation_guard.hpp'\nadding 'dsp_lab/include/dsp_lab/runtime_monotonic_window.hpp'\nadding 'dsp_lab/include/dsp_lab/runtime_pair.hpp'\nadding 'dsp_lab/include/dsp_lab/runtime_planar_output_view.hpp'\nadding 'dsp_lab/include/dsp_lab/runtime_profile.hpp'\nadding 'dsp_lab/include/dsp_lab/runtime_smoothing.hpp'\nadding 'dsp_lab/include/dsp_lab/runtime_softclip_block.hpp'\nadding 'dsp_lab/include/dsp_lab/runtime_tanh_lut.hpp'\nadding 'dsp_lab/include/dsp_lab/runtime_tanh_reduced.hpp'\nadding 'dsp_lab/include/dsp_lab/runtime_vital.hpp'\nadding 'dsp_lab/include/dsp_lab/ui_plotter.hpp'\nadding 'dsp_lab/include/dsp_lab/ui_scalar_widgets.hpp'\nadding 'dsp_lab/include/dsp_lab/ui_spectrum.hpp'\nadding 'dsp_lab/include/dsp_lab/words.hpp'\nadding 'dsp_lab/native/cmsis_blocks.cpp'\nadding 'dsp_lab/native/exec_deadline.c'\nadding 'freqheads_dsp_lab-1.2.0.dev6.dist-info/licenses/LICENSE'\nadding 'freqheads_dsp_lab-1.2.0.dev6.dist-info/METADATA'\nadding 'freqheads_dsp_lab-1.2.0.dev6.dist-info/WHEEL'\nadding 'freqheads_dsp_lab-1.2.0.dev6.dist-info/entry_points.txt'\nadding 'freqheads_dsp_lab-1.2.0.dev6.dist-info/top_level.txt'\nadding 'freqheads_dsp_lab-1.2.0.dev6.dist-info/RECORD'\nremoving build/bdist.macosx-15.0-arm64/wheel\nSuccessfully built freqheads_dsp_lab-1.2.0.dev6.tar.gz and freqheads_dsp_lab-1.2.0.dev6-py3-none-any.whl\n",
+      "stderr_tail": ""
+    },
+    {
+      "command": [
+        "/private/tmp/fatstack-promotion-deadline-build-venv/bin/python",
+        "-m",
+        "pip",
+        "install",
+        "--no-index",
+        "--no-deps",
+        "/private/tmp/fatstack-promotion-deadline-dsp-lab/dist/freqheads_dsp_lab-1.2.0.dev6-py3-none-any.whl"
+      ],
+      "returncode": 0,
+      "stdout_tail": "Processing /private/tmp/fatstack-promotion-deadline-dsp-lab/dist/freqheads_dsp_lab-1.2.0.dev6-py3-none-any.whl\nInstalling collected packages: freqheads-dsp-lab\nSuccessfully installed freqheads-dsp-lab-1.2.0.dev6\n",
+      "stderr_tail": "WARNING: The directory '/Users/cnolet/Library/Caches/pip' or its parent directory is not owned or is not writable by the current user. The cache has been disabled. Check the permissions and owner of that directory. If executing pip with sudo, you should use sudo's -H flag.\n"
+    },
+    {
+      "command": [
+        "/private/tmp/fatstack-promotion-deadline-build-venv/bin/python",
+        "-c",
+        "from dsp_lab.cpp import exec_deadline_source;print(exec_deadline_source())"
+      ],
+      "returncode": 0,
+      "stdout_tail": "/private/tmp/fatstack-promotion-deadline-build-venv/lib/python3.13/site-packages/dsp_lab/native/exec_deadline.c\n",
+      "stderr_tail": ""
+    },
+    {
+      "command": [
+        "/Users/cnolet/Documents/New project 2/FATSTACK-build/mpc-plugin-builder-sdk/.sdk-tools/zigenv/lib/python3.13/site-packages/ziglang/zig",
+        "cc",
+        "-target",
+        "aarch64-linux-gnu.2.31",
+        "-mcpu=cortex_a55",
+        "-std=c11",
+        "-O2",
+        "-s",
+        "/private/tmp/fatstack-promotion-deadline-build-venv/lib/python3.13/site-packages/dsp_lab/native/exec_deadline.c",
+        "-o",
+        "/private/tmp/fatstack-promotion-device-benchmark/payload-with-deadline/deadline"
+      ],
+      "returncode": 0,
+      "stdout_tail": "",
+      "stderr_tail": ""
+    },
+    {
+      "command": [
+        "/private/tmp/fatstack-1.3-release-venv/bin/python",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests",
+        "-v"
+      ],
+      "returncode": 1,
+      "stdout_tail": "\u2714 RPC IDs match out-of-order responses (12.98875ms)\n\u2714 Protocol errors, command deadlines and disconnects reject pending calls (11.681458ms)\n\u2714 False checks fail and preserve their names (0.316708ms)\n\u2714 Page evaluation propagates browser exceptions (0.184084ms)\n\u2714 A failed drag still releases the pointer (0.214041ms)\n\u2714 Screenshot traversal and remote DevTools endpoints are rejected (0.159709ms)\n\u2139 tests 6\n\u2139 suites 0\n\u2139 pass 6\n\u2139 fail 0\n\u2139 cancelled 0\n\u2139 skipped 0\n\u2139 todo 0\n\u2139 duration_ms 105.324667\n",
+      "stderr_tail": "undaries_validation_aliasing_and_allocations (test_ui_spectrum.UISpectrumNeighbors.test_spatial_kernels_boundaries_validation_aliasing_and_allocations)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/private/tmp/fatstack-promotion-deadline-dsp-lab/tests/test_ui_spectrum.py\", line 30, in test_spatial_kernels_boundaries_validation_aliasing_and_allocations\n    result = self.compile_and_run(ROOT / 'tests/cpp/ui_spectrum_test.cpp')\n  File \"/private/tmp/fatstack-promotion-deadline-dsp-lab/tests/test_ui_spectrum.py\", line 26, in compile_and_run\n    self.assertEqual(compiled.returncode, 0, compiled.stdout + compiled.stderr)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 1 != 0 : /private/tmp/fatstack-promotion-deadline-dsp-lab/tests/cpp/ui_spectrum_test.cpp:2:10: fatal error: 'array' file not found\n    2 | #include <array>\n      |          ^~~~~~~\n1 error generated.\n\n\n======================================================================\nFAIL: test_default_header_does_not_require_or_enable_vital (test_vital_api.VitalRuntime.test_default_header_does_not_require_or_enable_vital)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/private/tmp/fatstack-promotion-deadline-dsp-lab/tests/test_vital_api.py\", line 46, in test_default_header_does_not_require_or_enable_vital\n    self.assertEqual(result.returncode, 0, result.stdout + result.stderr)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 1 != 0 : In file included from /var/folders/9c/br0hh9tn2wx7drvspng5pv5r0000gp/T/tmp2i5rg4od/default.cpp:1:\nIn file included from /private/tmp/fatstack-promotion-deadline-dsp-lab/src/dsp_lab/include/dsp_lab/runtime.hpp:3:\n/private/tmp/fatstack-promotion-deadline-dsp-lab/src/dsp_lab/include/dsp_lab/runtime_delay.hpp:3:10: fatal error: 'algorithm' file not found\n    3 | #include <algorithm>\n      |          ^~~~~~~~~~~\n1 error generated.\n\n\n----------------------------------------------------------------------\nRan 128 tests in 10.399s\n\nFAILED (failures=18, errors=7, skipped=6)\n"
+    }
+  ],
+  "error": "AssertionError({'command': ['/private/tmp/fatstack-1.3-release-venv/bin/python', '-m', 'unittest', 'discover', '-s', 'tests', '-v'], 'returncode': 1, 'stdout_tail': '\u2714 RPC IDs match out-of-order responses (12.98875ms)\\n\u2714 Protocol errors, command deadlines and disconnects reject pending calls (11.681458ms)\\n\u2714 False checks fail and preserve their names (0.316708ms)\\n\u2714 Page evaluation propagates browser exceptions (0.184084ms)\\n\u2714 A failed drag still releases the pointer (0.214041ms)\\n\u2714 Screenshot traversal and remote DevTools endpoints are rejected (0.159709ms)\\n\u2139 tests 6\\n\u2139 suites 0\\n\u2139 pass 6\\n\u2139 fail 0\\n\u2139 cancelled 0\\n\u2139 skipped 0\\n\u2139 todo 0\\n\u2139 duration_ms 105.324667\\n', 'stderr_tail': 'undaries_validation_aliasing_and_allocations (test_ui_spectrum.UISpectrumNeighbors.test_spatial_kernels_boundaries_validation_aliasing_and_allocations)\\n----------------------------------------------------------------------\\nTraceback (most recent call last):\\n  File \"/private/tmp/fatstack-promotion-deadline-dsp-lab/tests/test_ui_spectrum.py\", line 30, in test_spatial_kernels_boundaries_validation_aliasing_and_allocations\\n    result = self.compile_and_run(ROOT / \\'tests/cpp/ui_spectrum_test.cpp\\')\\n  File \"/private/tmp/fatstack-promotion-deadline-dsp-lab/tests/test_ui_spectrum.py\", line 26, in compile_and_run\\n    self.assertEqual(compiled.returncode, 0, compiled.stdout + compiled.stderr)\\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\\nAssertionError: 1 != 0 : /private/tmp/fatstack-promotion-deadline-dsp-lab/tests/cpp/ui_spectrum_test.cpp:2:10: fatal error: \\'array\\' file not found\\n    2 | #include <array>\\n      |          ^~~~~~~\\n1 error generated.\\n\\n\\n======================================================================\\nFAIL: test_default_header_does_not_require_or_enable_vital (test_vital_api.VitalRuntime.test_default_header_does_not_require_or_enable_vital)\\n----------------------------------------------------------------------\\nTraceback (most recent call last):\\n  File \"/private/tmp/fatstack-promotion-deadline-dsp-lab/tests/test_vital_api.py\", line 46, in test_default_header_does_not_require_or_enable_vital\\n    self.assertEqual(result.returncode, 0, result.stdout + result.stderr)\\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\\nAssertionError: 1 != 0 : In file included from /var/folders/9c/br0hh9tn2wx7drvspng5pv5r0000gp/T/tmp2i5rg4od/default.cpp:1:\\nIn file included from /private/tmp/fatstack-promotion-deadline-dsp-lab/src/dsp_lab/include/dsp_lab/runtime.hpp:3:\\n/private/tmp/fatstack-promotion-deadline-dsp-lab/src/dsp_lab/include/dsp_lab/runtime_delay.hpp:3:10: fatal error: \\'algorithm\\' file not found\\n    3 | #include <algorithm>\\n      |          ^~~~~~~~~~~\\n1 error generated.\\n\\n\\n----------------------------------------------------------------------\\nRan 128 tests in 10.399s\\n\\nFAILED (failures=18, errors=7, skipped=6)\\n'})"
+}

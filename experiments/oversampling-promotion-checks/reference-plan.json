@@ -1,0 +1,59 @@
+{
+  "utc": "2026-12-24T19:11:32.891086+00:00",
+  "objective": "Diagnose whether long-FIR reference failures arise only from end padding, then test a defined captured-stream-plus-silence extension.",
+  "cpu_policy": "User accepts roughly 2x released1x total CPU as first-pass budget; closer to1x remains the goal. This run measures no CPU.",
+  "cases": [
+    "quiet_bass",
+    "busy_transients",
+    "quiet_to_hot",
+    "silence_wake",
+    "automated"
+  ],
+  "factor": 8,
+  "supports": [
+    128,
+    256,
+    512
+  ],
+  "rate": 48000,
+  "pairs": [
+    [
+      128,
+      256
+    ],
+    [
+      256,
+      512
+    ],
+    [
+      128,
+      512
+    ]
+  ],
+  "primary": "Reproduce old original-length raw and analytically padded whole-record scores exactly before interpreting diagnostics.",
+  "diagnostic": "Separately score original padded comparisons before and after the original record endpoint. These windows are localization, not acceptance.",
+  "extension": "Append 1024 exactly zero preclip frames, retain the final captured knee, render actual FIR drain for all supports. This is an explicit conditional continuation, not a reconstructed upstream tail.",
+  "extended_comparison": "Add declared support difference as leading zeros to the shorter path and actually render enough continuation for equal complete lengths. No final output padding, fitted gain/delay, normalization or trimming of original input.",
+  "gates": "Unchanged study.score RMS -70/peak -45/worst10ms -55/SNR60 engineering screens. Support convergence alone cannot prove higher quality over1x.",
+  "failure_policy": "Retain every failure. Any remaining convergence failure leaves this reference unqualified; do not tune filters or gates in this run.",
+  "locks": {
+    "runner": "4596ed3eb8ee79ed37aee823d718893fa427cd67d1e349f4f487a11c6ebbd843",
+    "source": "8082f9e7a45bd073a21249997bfb5b1a07e1328e98e3205a44295ba9341c7fe3",
+    "binary": "a0a76a6cf396f7ac8dfd6bc40b5a9f0f63e1ea6605548e9a8084b5764c1a8b8b",
+    "capture_library": "70c09c1d973f127f612343a2de8144142ef7eeec9b4bd7f39f5ea15defa5718e",
+    "score": "3d48d3e2fb093bc915a34b84779fd501b7c3e09e2a5c74b1e848c03243842d22",
+    "old_result": "dbecefcee3ffbd336c6fd038a15ddd31a70470ba46a2d7c4bc5bba0226d19a7e",
+    "inputs": {
+      "quiet_bass": "34dd17dc2a8c3714d4fedb112281dae87b02d9751b64cab17b3c07d8f58351bc",
+      "busy_transients": "f87454dbed9c7415c4f23b67c8c268e085240595df7286e6ce43c28353f5006a",
+      "quiet_to_hot": "b4bebff5ac0d88bb8a85d9a4d57694806af296882bfc1c16da1fcb63fcf40b4c",
+      "silence_wake": "9a9eacd546097522f5874de45f9e440802ea1eeb39d137d64deea448620430a9",
+      "automated": "af7513f0bcfe5d50a32847665bc1cb4de10b4765da10835d13f630ac169e2e60"
+    }
+  },
+  "limits": [
+    "Same Float clip law/shared FIR recipe, conditional captured stage only.",
+    "No full-chain, MPC, ARM, listening or promotion qualification.",
+    "Retained screening inputs, not fresh holdouts."
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "utc": "2026-12-24T19:22:50.198820+00:00",
+  "objective": "Cross-check the conditional Gaussian/sinc limiter reference using independent SciPy upfirdn and vectorized Double knee law, then test64to128 convergence.",
+  "cases": [
+    "quiet_bass",
+    "busy_transients",
+    "quiet_to_hot",
+    "silence_wake",
+    "automated"
+  ],
+  "factors": [
+    64,
+    128
+  ],
+  "support": 512,
+  "cutoff": 0.49,
+  "sigma_base": 32,
+  "continuation": "1536 zero preclip frames, held final captured Float knee. Original records complete.",
+  "comparison": "Unfitted complete outputs; exact source-derived512 frame latency on both implementations; no offset/gain/normalization/trim. Existing study.score engineering gates unchanged.",
+  "independence": "SciPy FIR traversal and numpy tanh equation versus shared C++ FIR and softClip<double>; same declared kernel design and captured upstream graph. This validates implementation, not independent filter-design preference.",
+  "memory": "One channel at a time, high-rate knee law in262144-sample blocks; no generated audio/dense arrays persisted.",
+  "locks": {
+    "runner": "8e3158453178a45d5f576b5ea9a8adf8e7ad2185fa02a4a987a940890cc3bd2e",
+    "original_plan": "e461b4f6eedd37e0f00d0d443ac87f83cc0e73b917ff0691b897655d1ba332a8",
+    "original_result": "4bf740cb83db91d330fc6d2335f0a5794f6252feb335f039c2257a2a8c156c0f",
+    "binary": "226a7f8dbdc3b6fc5f67e6210e89650863cd628d4124e77a06ef589f159c2377",
+    "inputs": {
+      "quiet_bass": "34dd17dc2a8c3714d4fedb112281dae87b02d9751b64cab17b3c07d8f58351bc",
+      "busy_transients": "f87454dbed9c7415c4f23b67c8c268e085240595df7286e6ce43c28353f5006a",
+      "quiet_to_hot": "b4bebff5ac0d88bb8a85d9a4d57694806af296882bfc1c16da1fcb63fcf40b4c",
+      "silence_wake": "9a9eacd546097522f5874de45f9e440802ea1eeb39d137d64deea448620430a9",
+      "automated": "af7513f0bcfe5d50a32847665bc1cb4de10b4765da10835d13f630ac169e2e60"
+    },
+    "score": "3d48d3e2fb093bc915a34b84779fd501b7c3e09e2a5c74b1e848c03243842d22"
+  },
+  "limits": [
+    "Retained observer corpus; not fresh holdout, whole-chain high-rate truth, audibility or MPC qualification.",
+    "Equation differences due Double fma/tanh rounding need not be word-exact; retain words, hashes and unchanged engineering screen."
+  ]
+}

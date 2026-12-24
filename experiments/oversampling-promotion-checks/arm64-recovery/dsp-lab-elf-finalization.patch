@@ -1,0 +1,98 @@
+--- a/src/dsp_lab/native/elf_dso_finalize.c
++++ b/src/dsp_lab/native/elf_dso_finalize.c
+@@ -0,0 +1,16 @@
++// SPDX-License-Identifier: MIT
++// Optional ELF finalization support for shared links missing crtbegin/crtend.
++#if defined(__ELF__) && defined(__linux__)
++#ifdef __cplusplus
++extern "C" {
++#endif
++extern void __cxa_finalize(void*);
++// A normal CRT strong definition wins. Hidden keeps ownership within this DSO.
++__attribute__((weak,visibility("hidden"))) void* __dso_handle=&__dso_handle;
++__attribute__((destructor)) static void dsp_lab_finalize_dso(void) {
++    __cxa_finalize(&__dso_handle);
++}
++#ifdef __cplusplus
++}
++#endif
++#endif
+--- a/src/dsp_lab/cpp.py
++++ b/src/dsp_lab/cpp.py
+@@ -399,3 +399,17 @@
+     priority, process limits or any device/system configuration.
+     """
+     return Path(__file__).with_name('native') / 'exec_deadline.c'
++
++
++def elf_dso_finalize_source() -> Path:
++    """Return optional C source for ELF/Linux shared-library finalization.
++
++    Compile with the same target ABI and link the object into the affected DSO,
++    not its host. Provides a weak hidden DSO handle and fini-array call to
++    __cxa_finalize for that handle. A normal strong CRT handle wins; repeated
++    finalization is idempotent under the platform ABI. Source emits nothing on
++    non-ELF/non-Linux targets. No DSP, callbacks, allocation or hot-path change.
++    Qualify actual repeated dlopen/dlclose behavior with the intended linker;
++    this is not a replacement for general CRT startup/thread-local cleanup.
++    """
++    return Path(__file__).with_name('native') / 'elf_dso_finalize.c'
+--- a/pyproject.toml
++++ b/pyproject.toml
+@@ -30,4 +30,4 @@
+ where = ["src"]
+ 
+ [tool.setuptools.package-data]
+-dsp_lab = ["browser_runtime/*.mjs", "include/dsp_lab/*.hpp", "cmake/*.cmake", "cmake/*.json", "firmware/backends/*.cpp", "native/exec_deadline.c"]
++dsp_lab = ["browser_runtime/*.mjs", "include/dsp_lab/*.hpp", "cmake/*.cmake", "cmake/*.json", "firmware/backends/*.cpp", "native/exec_deadline.c", "native/elf_dso_finalize.c"]
+--- a/tests/test_elf_dso_finalize.py
++++ b/tests/test_elf_dso_finalize.py
+@@ -0,0 +1,11 @@
++import os,pathlib,shutil,subprocess,sys,tempfile,unittest
++from dsp_lab.cpp import elf_dso_finalize_source
++@unittest.skipUnless(sys.platform.startswith("linux") and shutil.which("cc") and shutil.which("c++"),"Linux C/C++ compilers required")
++class ElfDsoFinalization(unittest.TestCase):
++ def test_finalizer_runs_on_repeated_unload(self):
++  with tempfile.TemporaryDirectory()as w:
++   d=pathlib.Path(w);src=d/"lib.cpp";src.write_text('#include <vector>\nstruct Box {int*p=nullptr;std::vector<int>v{1};~Box(){if(p)*p+=int(v.size());}};extern "C" void bind(int*p){static Box b;b.p=p;}\n')
++   subprocess.run(["c++","-std=c++17","-fPIC","-shared",str(src),str(elf_dso_finalize_source()),"-o",str(d/"probe.so")],check=True,capture_output=True)
++   host=d/"host.c";host.write_text('#include <dlfcn.h>\nint main(int c,char**v){int n=0;for(int i=0;i<8;++i){void*h=dlopen(v[1],RTLD_NOW|RTLD_LOCAL);if(!h)return 2;void(*f)(int*)=(void(*)(int*))dlsym(h,"bind");if(!f)return 3;f(&n);if(dlclose(h)||n!=i+1)return 4;}return 0;}\n')
++   subprocess.run(["cc",str(host),"-ldl","-o",str(d/"host")],check=True,capture_output=True)
++   p=subprocess.run([str(d/"host"),str(d/"probe.so")],capture_output=True,timeout=10);self.assertEqual(p.returncode,0,p.stderr)
+--- a/docs/USAGE.md
++++ b/docs/USAGE.md
+@@ -201,3 +201,14 @@
+ a trusted single process, not descendants or a process that masks/rearms
+ SIGALRM. The caller owns compiler, target/artifact verification, authorization,
+ transport and cleanup. The helper is optional and unsupported on Windows.
++
++## Optional ELF DSO finalization support
++
++`dsp_lab.cpp.elf_dso_finalize_source()` supplies optional C source for a Linux
++shared link that lacks CRT finalization. Compile for the same target ABI and
++link into the affected DSO. A weak hidden DSO handle and fini-array callback
++finalize that module's registered destructors before unload. Strong normal CRT
++definitions win; repeated __cxa_finalize is ABI-idempotent. Other targets emit
++no helper. Verify repeated load/close and actual process exit on the intended
++linker/platform, including a normal-CRT control. This helper is no general CRT
++or thread-local cleanup replacement. It changes no DSP arithmetic or defaults.
+--- a/examples/elf_dso_finalization/library.cpp
++++ b/examples/elf_dso_finalization/library.cpp
+@@ -0,0 +1,3 @@
++#include <vector>
++struct Probe {int* counter=nullptr;std::vector<int> values{1};~Probe(){if(counter)*counter+=int(values.size());}};
++extern "C" void bind_counter(int* p){static Probe probe;probe.counter=p;}
+--- a/examples/elf_dso_finalization/host.c
++++ b/examples/elf_dso_finalization/host.c
+@@ -0,0 +1,11 @@
++#include <dlfcn.h>
++#include <stdio.h>
++#include <stdlib.h>
++int main(int argc,char**argv){if(argc!=2)return 64;int count=0;
++ for(int i=0;i<4;++i){void*h=dlopen(argv[1],RTLD_NOW|RTLD_LOCAL);if(!h){fprintf(stderr,"%s\n",dlerror());return 2;}
++  void(*bind)(int*)=(void(*)(int*))dlsym(h,"bind_counter");if(!bind)return 3;bind(&count);
++  if(dlclose(h))return 4;fprintf(stderr,"counter_after_close=%d\n",count);
++  // Negative control exits before invoking a stale process-wide callback.
++  // This path is test-only; the repaired DSO must complete ordinary exit.
++  if(count!=i+1)_Exit(23);
++ }return 0;}
