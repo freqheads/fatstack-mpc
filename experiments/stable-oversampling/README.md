@@ -175,3 +175,12 @@ The earlier pre-boundary CPU pilot is retained separately under
 `results/pilot-before-finite-input-boundary`; primary performance conclusions
 use the final `results/cpu.json` and `results/cpu-off.json`. No timing pair was
 silently selected from the pilot to improve the final headline.
+
+## Next design: an adaptive ceiling
+
+The [maintained follow-up design](DESIGN.md) records the user's proposal to keep
+the factor selector as a maximum with an optional Adaptive toggle. Existing
+projects must retain fixed behavior. This is not implemented by the current
+nonzero-request study convention. The design also records missing direct CPU
+comparisons against current-topology fixed 2× and fixed 4×, and the unresolved
+legacy-versus-island fixed-reference compatibility decision.
