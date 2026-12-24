@@ -16,11 +16,13 @@ rows=[]
 for cohort,reference,candidate,modes,dynamic in [
  ('default_vs_release',a.released,a.capture/'legacy.dylib',range(4),1),
  ('off_vs_release',a.released,a.capture/'island.dylib',[0],0),
- ('replay_vs_shadow',a.capture/'shadow.dylib',a.capture/'island.dylib',range(4),1)]:
+ ('replay_vs_shadow',a.capture/'shadow.dylib',a.capture/'island.dylib',range(4),1),
+ ('auto_replay_vs_shadow',a.capture/'auto-shadow.dylib',a.capture/'auto.dylib',range(4),1)]:
  for rate in (44100,48000,96000,192000):
   t=signals.time_axis(rate,16384)
   raw=signals.tone(t,1319.37,.35)+signals.normal_noise(.11,len(t),seed=rate)
   raw[3000:4200]=0;x=signals.stereo(raw,-raw*.53)
+  x[3199,0]=np.nan;x[5907,1]=np.inf;x[8400,0]=-np.inf
   for block in (1,37,128,511):
    for mode in modes:
     command=[str(a.capture/'contracts'),str(reference),str(candidate),str(rate),str(block),str(mode),str(dynamic),str(len(x))]

@@ -29,7 +29,8 @@ Read [the current sound summary](../docs/RESEARCH.md) first. This table is chron
 | [binary-refinement](../measurements/binary-refinement-2026-12-18/README.md) | Qualified intermediate correction | 102 Color and 42 Gain full native timelines exact; 113/141 broad exact. Follow-up resolves the finite-panel remainder. |
 | [final-matching](../measurements/binary100-refinement-2026-12-18/README.md) | Final matching qualification | 285/285 native and 81/81 actual Mac VST3 exact; additional holdout panel 26/27, retaining the nonfinite 384 kHz reference case. |
 | [cmsis-oversampling](../experiments/cmsis-oversampling/REPORT.md) | Measured FIR optimization; later adopted on ARM64 in 1.3 | Exact frozen-wrapper output in the native/MPC cohort; 21.8–24.4% lower standalone MPC processing time at 2x–8x. Historical experiment status remains frozen. |
-| [adaptive-oversampling](../experiments/adaptive-oversampling/README.md) | Not qualified; selector unchanged | Lower factors save native CPU, but no automatic case using them passes the declared fidelity screen. State-reset transitions and the 384kHz core rate cap need attention before adaptive selection. |
+| [adaptive-oversampling](../experiments/adaptive-oversampling/README.md) | Not qualified; selector unchanged | Lower factors save native CPU, but no original automatic case using them passes the declared fidelity screen. Whole-core clocks and state-reset transitions need attention; the mistaken MPC rate-cap diagnosis is corrected in ERRATA. |
+| [stable-oversampling](../experiments/stable-oversampling/README.md) | Opt-in native technical gates pass; not promoted | Shared base-rate core and bounded limiter FIR replay preserve tested1x/state contracts. Conservative Auto passes186/186 comparisons,85 using2x; native CPU improves in lower-risk cases. Listening and MPC execution remain open. |
 
 ## Release records and evidence availability
 

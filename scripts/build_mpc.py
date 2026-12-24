@@ -16,6 +16,8 @@ def main():
     parser.add_argument('--stage', type=Path, default=ROOT / 'build-mpc/Fatstack')
     parser.add_argument('--cmsis', type=Path, help='Pinned CMSIS-DSP source: enables the tested f64 FIR on native/ARM64; ARM32 retains the legacy FIR')
     parser.add_argument('--sdk-python', type=Path, help='SDK Python containing ziglang (defaults to the SDK tool environment)')
+    parser.add_argument('--experimental-limiter-island', action='store_true', help='Opt-in study profile: base-rate legacy core and oversampled limiter only')
+    parser.add_argument('--experimental-auto-oversampling', action='store_true', help='Implies limiter island; nonzero Oversampling requests use the conservative automatic2x/8x policy (UI remains experimental)')
     args = parser.parse_args()
     sdk, stage = args.sdk.resolve(), args.stage.resolve()
     if not (sdk / 'tools/build.py').is_file():
@@ -30,6 +32,14 @@ def main():
     sdk_python = args.sdk_python or sdk / '.sdk-tools/zigenv/bin/python'
     if not sdk_python.is_file():
         parser.error('Pass --sdk-python pointing to the Python environment containing ziglang')
+    profile_flags = []
+    profile = 'released whole-core oversampling'
+    if args.experimental_limiter_island or args.experimental_auto_oversampling:
+        profile_flags.append('-DFATSTACK_LIMITER_ISLAND=1')
+        profile = 'experimental limiter island'
+    if args.experimental_auto_oversampling:
+        profile_flags.append('-DFATSTACK_ISLAND_AUTO=1')
+        profile = 'experimental conservative auto limiter island'
     target_flags = {}
     backends = {'native': 'legacy', 'arm32': 'legacy', 'arm64': 'legacy'}
     if args.cmsis:
@@ -48,17 +58,18 @@ def main():
             backends[target] = 'CMSIS f64'
             builds[target] = built
         (stage / 'build').mkdir(exist_ok=True)
-        (stage / 'build/fir-backends.json').write_text(json.dumps({'backends': backends, 'cmsis_revision': pin,
+        (stage / 'build/fir-backends.json').write_text(json.dumps({'backends': backends, 'processing_profile': profile, 'cmsis_revision': pin,
             'kernels': builds}, indent=2) + '\n')
         shutil.copy2(args.cmsis / 'LICENSE', stage / 'Content/CMSIS-DSP-LICENSE.txt')
     result = run_mpc_build(sdk, [str(stage), '--zig', str(sdk_python)],
-        extra_flags=('-ffp-contract=off', '-fno-fast-math', '-fno-omit-frame-pointer'), target_flags=target_flags)
+        extra_flags=('-ffp-contract=off', '-fno-fast-math', '-fno-omit-frame-pointer', *profile_flags), target_flags=target_flags)
     if result:
         raise SystemExit(result)
     run(sys.executable, sdk / 'tools/validate.py', stage)
     extension = '.dylib' if sys.platform == 'darwin' else '.dll' if sys.platform == 'win32' else '.so'
     run(sys.executable, ROOT / 'mpc-skin/tests/meter_aware_host.py', '--sdk', sdk,
         '--python', sdk_python, '--plugin', stage / ('build/native/fatstack' + extension))
+    print('Processing profile:', profile)
     print('FIR backends:', json.dumps(backends))
     print('Build output:', stage / 'build')
     print('No device installation performed.')

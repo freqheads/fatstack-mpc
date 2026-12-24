@@ -232,11 +232,16 @@ public:
 #ifdef FATSTACK_FIR_BENCHMARK
     std::size_t benchmarkFirScratchBytes() const {
         std::size_t bytes=0;
-#if FATSTACK_FIR_BACKEND != 0
+#ifdef FATSTACK_LIMITER_ISLAND
+        return island.storageBytes();
+#elif FATSTACK_FIR_BACKEND != 0
         for(const auto& engine:engines)bytes+=engine.firScratchBytes();
 #endif
         return bytes;
     }
+#endif
+#ifdef FATSTACK_LIMITER_ISLAND
+    void copyIslandCounters(std::uint64_t* values)const{island.counters(values);}
 #endif
     ~FatstackSkin() override { stopPopupWorker(); }
     void startPopupWorker() {
@@ -369,6 +374,7 @@ public:
         updateRateConstants(rate);
 #ifdef FATSTACK_LIMITER_ISLAND
         commonCore.publicRateNotify(sampleRate);
+        island.rateChanged(sampleRate);
 #else
         for (auto& engine : engines) engine.publicRateNotify(sampleRate);
 #endif
@@ -399,7 +405,7 @@ public:
 #ifdef FATSTACK_LIMITER_ISLAND
         commonCore.prepare(sampleRate,capacity);
         commonCore.setLimiterObserver(&FatstackLimiterIsland::observe,&island);
-        island.prepare(capacity);
+        island.prepare(capacity,sampleRate);
 #else
         for (size_t i = 0; i < engines.size(); ++i) engines[i].prepare(sampleRate, capacity, 1 << i);
 #endif
@@ -451,7 +457,13 @@ public:
             const int count = std::min(capacity, context.numFrames - offset);
 #ifdef FATSTACK_LIMITER_ISLAND
             island.begin(desired);
-            const float* baseInputs[2]={context.inputs[0]+offset,context.inputs[context.numInputs>1?1:0]+offset};
+            // Match the released1x wrapper's finite-input boundary before the
+            // core adds its callback-local floor. Reuse prepared scratch only.
+            for(int ch=0;ch<2;++ch)for(int n=0;n<count;++n){
+                const float sample=context.inputs[ch<context.numInputs?ch:0][offset+n];
+                oldWet[std::size_t(ch)][std::size_t(n)]=std::isfinite(sample)?sample:0.f;
+            }
+            const float* baseInputs[2]={oldWet[0].data(),oldWet[1].data()};
             mpc::ProcessContext baseContext;baseContext.inputs=baseInputs;baseContext.outputs=mainOutput;
             baseContext.numInputs=baseContext.numOutputs=2;baseContext.numFrames=count;
             commonCore.process(baseContext);island.copy(mainOutput,count);
@@ -545,8 +557,9 @@ private:
 #ifdef FATSTACK_LIMITER_ISLAND
     FatstackCore commonCore;
     FatstackLimiterIsland island;
-#endif
+#else
     std::array<Engine, 4> engines;
+#endif
     std::array<std::vector<float>, 2> wet, oldWet;
     std::array<std::array<float, 64>, 2> dry{};
     std::array<double, 4> meterPeaks{};
@@ -707,5 +720,12 @@ MPC_PLUGIN_ENTRY(FatstackSkin)
 extern "C" __attribute__((visibility("default"))) std::size_t FatstackFIRStorageBytes(AEffect* effect) {
     auto* plugin=static_cast<FatstackSkin*>(mpc::detail::self(effect));
     return plugin?plugin->benchmarkFirScratchBytes():0;
+}
+#endif
+
+#ifdef FATSTACK_LIMITER_ISLAND
+extern "C" __attribute__((visibility("default"))) void FatstackIslandCounters(AEffect* effect,std::uint64_t* values) {
+    auto* plugin=static_cast<FatstackSkin*>(mpc::detail::self(effect));
+    if(plugin&&values)plugin->copyIslandCounters(values);
 }
 #endif

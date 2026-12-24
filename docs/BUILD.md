@@ -56,3 +56,18 @@ The 1.2 release has user-reported UI verification on MPC XL (Gen2), OS 3.11.0.12
 Build/validator success does not establish Gen1 compatibility or reference
 sample equality on ARM hardware. [Release evidence](../measurements/releases/1.2.0/README.md)
 records exactly which package was tested.
+
+## Experimental automatic oversampling
+
+The [limiter-island study](../experiments/stable-oversampling/README.md) provides
+an opt-in prototype that keeps the legacy tonal/dynamics core at host rate.
+`--experimental-limiter-island` selects its manual variant;
+`--experimental-auto-oversampling` selects the conservative automatic 2×/8×
+variant and implies the island. Both can be combined with `--cmsis` in the
+existing build command and a fresh `--stage`. Omit both for the released graph.
+
+The schema and skin are unchanged for this technical study: parameter 4 at zero
+is Off/1×, and any nonzero request enables Auto in the automatic profile. The
+four old labels are not a finished Auto interface. The study records native
+fidelity/CPU checks and remaining listening, ARM execution and hardware limits.
+These flags do not publish, install or restart anything.

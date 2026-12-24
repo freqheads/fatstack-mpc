@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "campaigns": 26,
+  "campaigns": 27,
   "studies": [
     {
       "id": "tuning",
@@ -515,17 +515,37 @@
       "path": "experiments/adaptive-oversampling",
       "report": "experiments/adaptive-oversampling/README.md",
       "status": "Not qualified; selector unchanged",
-      "finding": "Lower factors save native CPU, but no automatic case using them passes the declared fidelity screen. State-reset transitions and the 384kHz core rate cap need attention before adaptive selection.",
-      "successor": null,
-      "report_sha256": "fe95ce08fa7c6a70fcb83ae31cf0944397a4003df6c1198fef659f96202c0903",
-      "retained_file_count": 14,
-      "retained_bytes": 1650911,
+      "finding": "Lower factors save native CPU, but no original automatic case using them passes the declared fidelity screen. Whole-core clocks and state-reset transitions need attention; the mistaken MPC rate-cap diagnosis is corrected in ERRATA.",
+      "successor": "stable-oversampling",
+      "report_sha256": "3a7ea09c2661b83ca6d650574f203f2049abe2288409aeb126885e7ed8501f56",
+      "retained_file_count": 15,
+      "retained_bytes": 1652109,
       "file_types": {
         ".cpp": 2,
-        ".json": 7,
+        ".json": 8,
         ".md": 1,
         ".py": 3,
         ".pyc": 1
+      },
+      "evidence_scope": "Retained report/files only; local capture availability and numerical correctness are not revalidated by this index."
+    },
+    {
+      "id": "stable-oversampling",
+      "path": "experiments/stable-oversampling",
+      "report": "experiments/stable-oversampling/README.md",
+      "status": "Opt-in native technical gates pass; not promoted",
+      "finding": "Shared base-rate core and bounded limiter FIR replay preserve tested1x/state contracts. Conservative Auto passes186/186 comparisons,85 using2x; native CPU improves in lower-risk cases. Listening and MPC execution remain open.",
+      "successor": null,
+      "report_sha256": "4d097a0a0538ed9e4bf80ea1a495b9eef7a66b69436f51b18cc7ea4da771ca75",
+      "retained_file_count": 38,
+      "retained_bytes": 2481655,
+      "file_types": {
+        ".cpp": 2,
+        ".json": 20,
+        ".md": 3,
+        ".patch": 2,
+        ".py": 6,
+        ".pyc": 5
       },
       "evidence_scope": "Retained report/files only; local capture availability and numerical correctness are not revalidated by this index."
     }

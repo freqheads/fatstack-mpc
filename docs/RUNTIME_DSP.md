@@ -54,3 +54,19 @@ The [CMSIS/FIR study](../experiments/cmsis-oversampling/README.md) and its
 experimental pin, exact-output cohorts, actual MPC XL standalone timing and
 memory costs. The [1.3 release record](../measurements/releases/1.3.0/README.md)
 distinguishes those experiments from checks of the actual release artifacts.
+
+## Experimental limiter-only oversampling
+
+The [stability study](../experiments/stable-oversampling/README.md) reuses
+`PolyphaseFirF64` with the installed `CmsisFirF64` or `FirF64` backend. Fatstack
+owns its normalized coefficient design, actual-limiter-input safety bound,
+knee/post-stage timing and 64-frame history handover. The history contains
+Fatstack-specific control metadata; no new shared kernel or copied runtime was
+introduced. Default builds and the immutable DSP Lab dependency pin are unchanged.
+
+A compile-only observer leaves the legacy base-rate core's output and state
+untouched. The wrapper retains a 32-frame path delay. Off/1× and default-build
+compatibility, replay versus continuous-shadow state, actual SDK-native parity
+and sanitizer scope are recorded with the study. The processing path uses
+prepared buffers; finite-history replay is bounded. The optional counter export
+is for synchronous offline diagnostics after processing, not concurrent GUI reads.

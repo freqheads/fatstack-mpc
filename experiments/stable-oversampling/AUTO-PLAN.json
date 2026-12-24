@@ -1,0 +1,10 @@
+{
+  "introduced_after": "63734e9 limiter-island screen; not a retuning of the earlier frozen input-spectrum policies",
+  "hypothesis": "Permit2x only when the actual limiter input and recent history certify a linear soft-clip region for every interpolation phase. Otherwise use8x. This conservative prototype does not yet select4x automatically.",
+  "detector": "Exact setup-computed worst polyphase interpolation tap L1 sum across2x/4x/8x. Per64-frame core chunk, maximum stereo input magnitude over previous80 frames and current chunk times this bound must be below98% of minimum knee over the same history. Hold certificate250ms before downshift.",
+  "transition": "A new nonlinear risk promotes to8x before current chunk processing, without a512-frame unsafe lower-factor fade. Previous2x was certified linear. Restore current live8x path if still fading, else replay at most64 preceding input/control frames. Ordinary downshifts retain512-frame crossfade.",
+  "off": "Parameter4=0 remains1x. Nonzero enables the experimental internal policy; no production UI changes or altered parameter schema.",
+  "same_fidelity_gates": {"rms_dbfs":-70,"peak_dbfs":-45,"worst10ms_rms_dbfs":-55,"snr_db":60},
+  "tests": "Repeat the full declared panel plus fresh low-level and near-Nyquist source/control automation at44.1/48/96/192kHz, callbacks1/37/128/511. Include sudden quiet-to-hot signals and rapid on/off switches. Compare to fixed8x of the same limiter-island topology, not released full-core8x.",
+  "cpu": "Measure detector plus common core plus FIR warmups/transitions. Report comparisons both to same-topology8x and released8x. No hardware or hearing proof from this native screen."
+}

@@ -17,6 +17,7 @@ int main(int argc,char** argv){try{
   if(edge<boundaries.size()&&cursor==boundaries[edge]){
    for(auto* r:runs){auto* e=r->e;
     if(dynamic){const int sequence[]{3,1,2,0,3,2,1,3,0,2,3,1};e->setParameter(e,4,float(sequence[edge%12])/3);}
+    e->setParameter(e,0,edge%2?.5f:.9f);
     e->setParameter(e,1,float((edge*17+23)%101)/100);e->setParameter(e,2,float((edge*29+11)%101)/100);e->setParameter(e,3,edge%2?.67f:.41f);
     if(cursor==2023){e->setParameter(e,6,.37f);e->setParameter(e,5,1);}
     if(cursor==4096){e->dispatcher(e,effSetSampleRate,0,0,nullptr,float(rate));}
