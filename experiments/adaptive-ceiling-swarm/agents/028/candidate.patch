@@ -1,0 +1,23 @@
+--- 003/LimiterIsland.h
++++ 028/LimiterIsland.h
+@@ -92,14 +92,15 @@
+         for(int n=0;n<count;++n){peak=std::max(peak,std::max(std::abs(left[n]),std::abs(right[n])));knee=std::min(knee,knees[n]);}
+         const bool linear=peak*interpolationBound<double(knee)*.98;
+         safeFrames=linear?safeFrames+std::uint64_t(count):0;
+-        requested=linear&&safeFrames>=std::uint64_t(sampleRate*.25)?1:ceiling;
+-        if(!linear&&mode<ceiling){
++        const int nonlinearTarget=(ceiling==3 && peak<=double(knee)*1.1)?2:ceiling;
++        requested=linear&&safeFrames>=std::uint64_t(sampleRate*.25)?1:nonlinearTarget;
++        if(!linear&&mode<requested){
+             // The old path was permitted only while provably linear. Resume8x
+             // before processing this whole input chunk, rather than fading its
+             // nonlinear onset through a lower factor for512 frames.
+-            const bool highPathIsLive=remaining&&previous==ceiling;
+-            if(!highPathIsLive)warm(ceiling);
+-            mode=previous=ceiling;remaining=0;++switches;++safetyUpshifts;
++            const bool highPathIsLive=remaining&&previous==requested;
++            if(!highPathIsLive)warm(requested);
++            mode=previous=requested;remaining=0;++switches;++safetyUpshifts;
+         }
+     }
+ #endif

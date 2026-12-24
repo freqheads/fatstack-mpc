@@ -1,0 +1,20 @@
+--- a/LimiterIsland.h
++++ b/LimiterIsland.h
+@@ -45,7 +45,7 @@
+         void reset(){for(int c=0;c<2;++c){up[c].reset();down[c].reset();}}
+         void render(const std::array<Frame,128>& history,std::uint64_t start,int count) {
+             for(int c=0;c<2;++c){
+-                std::array<double,64> in{};std::array<double,512> hi{};
++                std::array<double,64> in{};std::array<double,8192> hi{};
+                 for(int n=0;n<count;++n)in[n]=history[(start+n)&127].input[c];
+                 up[c].process(in.data(),hi.data(),std::size_t(count));
+                 for(int n=0;n<count;++n){const auto t=start+std::uint64_t(n);
+@@ -117,7 +117,7 @@
+     }
+ public:
+     void reserve(int capacity){for(auto& v:output)v.resize(std::size_t(capacity));}
+-    void prepare(int capacity,double rate){sampleRate=rate;interpolationBound=1;for(int i=0;i<3;++i){paths[std::size_t(i)].configure(2<<i);interpolationBound=std::max(interpolationBound,paths[std::size_t(i)].interpolationL1);}reserve(capacity);reset(0);}
++    void prepare(int capacity,double rate){sampleRate=rate;interpolationBound=1;for(int i=0;i<3;++i){paths[std::size_t(i)].configure(i==2?64:(2<<i));interpolationBound=std::max(interpolationBound,paths[std::size_t(i)].interpolationL1);}reserve(capacity);reset(0);}
+     void reset(int initial){history={};cursor=epochStart=0;mode=previous=requested=initial;
+ #ifdef FATSTACK_ISLAND_AUTO
+         if(initial)mode=previous=3;

@@ -1,0 +1,111 @@
+{
+  "worker_id": "040",
+  "question": "128-ring wrap and longrun stale metadata/history hazards",
+  "kind": "replication",
+  "status": "measured",
+  "passed": true,
+  "method": "003 scalar ceiling candidate replay versus continuous shadows, 16384 captures per seed with1/37/64 internal chunks, absolute-frame-varying knee/gain, post/activity flags, long quiet/silence and boundary impulses. Whole-record unfitted Float-word comparisons.",
+  "commands": [
+    [
+      "clang++",
+      "-std=c++17",
+      "-O2",
+      "-ffp-contract=off",
+      "-fno-fast-math",
+      "-isystem",
+      "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1",
+      "-I/private/tmp/fatstack-1.3-release-venv/lib/python3.13/site-packages/dsp_lab/include",
+      "/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/fatstack-mpc/experiments/adaptive-ceiling-swarm/agents/040/scalar.cpp",
+      "-o",
+      "/private/tmp/fatstack-swarm-040/replay"
+    ],
+    [
+      "clang++",
+      "-std=c++17",
+      "-O2",
+      "-ffp-contract=off",
+      "-fno-fast-math",
+      "-isystem",
+      "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1",
+      "-I/private/tmp/fatstack-1.3-release-venv/lib/python3.13/site-packages/dsp_lab/include",
+      "-DFATSTACK_ISLAND_SHADOW=1",
+      "/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/fatstack-mpc/experiments/adaptive-ceiling-swarm/agents/040/scalar.cpp",
+      "-o",
+      "/private/tmp/fatstack-swarm-040/shadow"
+    ],
+    [
+      "/private/tmp/fatstack-1.3-release-venv/bin/python",
+      "/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/fatstack-mpc/experiments/adaptive-ceiling-swarm/agents/040/run.py"
+    ]
+  ],
+  "hashes": {
+    "/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/fatstack-mpc/experiments/adaptive-ceiling-swarm/agents/040/scalar.cpp": "1f1441033918530a0f8efd26470508abcf23f748f16ebf7d91367317f8b5c560",
+    "/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/fatstack-mpc/experiments/adaptive-ceiling-swarm/agents/040/run.py": "f159d7b2d009273bd1beb505ee7bf8bb8ff0ecf43b8e9ac50a985fcdaca968d0",
+    "/private/tmp/fatstack-swarm-003/LimiterIsland.h": "81faa37f66266461ef7cf7ccc04ab0d2da85b10917000e68c4b2ada187e7aae7",
+    "/private/tmp/fatstack-swarm-003/DynamicsMath.h": "5ca0d6d057df572a40987dbf359a223ebfece3d969f6c5c31985912872242da3",
+    "/private/tmp/fatstack-swarm-040/replay": "8be396b9b3f3092c89bb04785ec1ec98d2da3de481d553669a6304ec526cc407",
+    "/private/tmp/fatstack-swarm-040/shadow": "1a1d6188934e40d39e8ed5d83df9f0b2e22e1cc1371eed3ec86bad09b17d572b"
+  },
+  "cases": [
+    {
+      "seed": 40001,
+      "frames": 557023,
+      "ring_wraps": 4351,
+      "callback_start_ring_phases": 128,
+      "words": 1114046,
+      "unequal": 0,
+      "max_abs_error": 0.0,
+      "finite": true,
+      "switches_replay_frames_upshifts": [
+        "438 21248 148",
+        "438 0 148"
+      ],
+      "input_sha256": "3ce3716aa628c914597d08779bf924601543c4a58ed8f63f26902b7a284015b9"
+    },
+    {
+      "seed": 40002,
+      "frames": 557023,
+      "ring_wraps": 4351,
+      "callback_start_ring_phases": 128,
+      "words": 1114046,
+      "unequal": 0,
+      "max_abs_error": 0.0,
+      "finite": true,
+      "switches_replay_frames_upshifts": [
+        "438 21248 148",
+        "438 0 148"
+      ],
+      "input_sha256": "88155b02970f56564a672635098dadab4a7ee0a63969924d56f913d6fa5865f8"
+    },
+    {
+      "seed": 40003,
+      "frames": 557023,
+      "ring_wraps": 4351,
+      "callback_start_ring_phases": 128,
+      "words": 1114046,
+      "unequal": 0,
+      "max_abs_error": 0.0,
+      "finite": true,
+      "switches_replay_frames_upshifts": [
+        "438 21248 148",
+        "438 0 148"
+      ],
+      "input_sha256": "3086dd3c1e939500895598f877f1f5251e746b04c4e649b034b9fbfc8caa81f0"
+    }
+  ],
+  "summary": {
+    "cases": 3,
+    "words": 3342138,
+    "unequal": 0,
+    "ring_wraps": 13053
+  },
+  "conclusions": [
+    "No stale-history/metadata mismatch in tested ring wraps"
+  ],
+  "limits": [
+    "Finite synthetic scalar replay replication; not full-engine fidelity, CPU, listening or hardware acceptance",
+    "48kHz and scalar FIR backend only; no uint64 cursor overflow or concurrent access tested",
+    "003 prerequisite headers must remain available for reproduction",
+    "No state/rate/capacity changes in this bounded cohort; previous038 current-wrapper tests cover separate events"
+  ]
+}

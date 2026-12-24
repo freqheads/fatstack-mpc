@@ -1,0 +1,54 @@
+{
+  "worker_id": "026",
+  "question": "Actual A2 ceiling never exceeds2 under cold/wake/unsafe including fade branches and replay",
+  "kind": "experiment",
+  "status": "implemented_and_tested",
+  "method": "Copy actual SDK worker050 candidate privately; instrument every Path::render invocation including warm replay and concurrent fade previous branch. Four rates, four callbacks, cold and inherited8x state; 250ms silence, alternating hot synthetic input and hot reset. Audit begins immediately after selecting A2. No CPU timings.",
+  "commands": [
+    "/private/tmp/fatstack-1.3-release-venv/bin/python experiments/adaptive-ceiling-swarm/agents/026/run.py",
+    [
+      "clang++",
+      "-std=c++17",
+      "-O2",
+      "-ffp-contract=off",
+      "-fno-fast-math",
+      "-isystem",
+      "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1",
+      "-I/private/tmp/fatstack-1.3-release-venv/lib/python3.13/site-packages/dsp_lab/include",
+      "-I/Users/cnolet/Documents/New project 2/FATSTACK-build/mpc-plugin-builder-sdk/framework",
+      "-DFATSTACK_LIMITER_ISLAND=1",
+      "-DFATSTACK_ISLAND_AUTO=1",
+      "/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/fatstack-mpc/experiments/adaptive-ceiling-swarm/agents/026/test.cpp",
+      "-o",
+      "/private/tmp/fatstack-swarm-026/test"
+    ]
+  ],
+  "hashes": {
+    "input_LimiterIsland.h": "81faa37f66266461ef7cf7ccc04ab0d2da85b10917000e68c4b2ada187e7aae7",
+    "instrumented_LimiterIsland.h": "e5c932a050acff994321a2943f54f9104b015d2cba396fb5b8675111332ed65d",
+    "Fatstack.cpp": "23e33b28853d553144b478b6d5d3bdedc2316fd47ed95ab442bcf14b1842a67d",
+    "test.cpp": "3a1bc1ce33ab070a1c906b49abb5f5a4319ff1fe23c9601a255a1722f79da2c0",
+    "binary": "3577546e0117990e51ea5562d3a3aeb9f21bd69ac16db515d2efcf417ccd1f96"
+  },
+  "scalar_results": {
+    "cases": 32,
+    "audited_host_frames": 864976,
+    "render_base_frames_by_factor": [
+      0,
+      865776,
+      0,
+      0
+    ],
+    "above_2x_render_calls": 0,
+    "passed": true
+  },
+  "conclusions": [
+    "Actual limiter FIR render and replay work stayed at2x under selected2x ceiling across tested cold, prior8x, silence/wake, hot input and reset cases."
+  ],
+  "limits": [
+    "Private experimental SDK candidate, not shipped behavior.",
+    "Path render counts cover limiter island including fade and replay, not core arithmetic or setup coefficient construction.",
+    "Finite host cohort only; no CPU, hardware, perceptual or waveform fidelity claim.",
+    "Requires existing worker050 staged source; no shared source changed."
+  ]
+}

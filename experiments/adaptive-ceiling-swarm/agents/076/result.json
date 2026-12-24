@@ -1,0 +1,109 @@
+{
+  "worker_id": "076",
+  "question": "Validate no above-ceiling computation, including replay and fading branches",
+  "kind": "replication",
+  "status": "implemented_and_tested",
+  "method": "Actual050 SDK staged source;041/074 Path::render instrumentation expanded to label replay and previous-fade branch.20 rate/block cases begin inside confirmed8->2 fade. Independent72-callback sawtooth2/8/4/1/8/2/4/8/1/4/2/1 schedule alternates synthetic silence and nonmusical sine. Cap set before setter to include setter warm/replay. Negative control disables ceiling guard. No timing.",
+  "commands": [
+    "/private/tmp/fatstack-1.3-release-venv/bin/python /Users/cnolet/Documents/New project 2/fatstack-cmsis-study/fatstack-mpc/experiments/adaptive-ceiling-swarm/agents/076/run.py",
+    [
+      "clang++",
+      "-std=c++17",
+      "-O2",
+      "-ffp-contract=off",
+      "-fno-fast-math",
+      "-isystem",
+      "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1",
+      "-I/private/tmp/fatstack-1.3-release-venv/lib/python3.13/site-packages/dsp_lab/include",
+      "-I/Users/cnolet/Documents/New project 2/FATSTACK-build/mpc-plugin-builder-sdk/framework",
+      "-DFATSTACK_LIMITER_ISLAND=1",
+      "-DFATSTACK_ISLAND_AUTO=1",
+      "/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/fatstack-mpc/experiments/adaptive-ceiling-swarm/agents/076/test.cpp",
+      "-o",
+      "/private/tmp/fatstack-swarm-076/test"
+    ]
+  ],
+  "hashes": {
+    "source_header": "81faa37f66266461ef7cf7ccc04ab0d2da85b10917000e68c4b2ada187e7aae7",
+    "Fatstack.cpp": "23e33b28853d553144b478b6d5d3bdedc2316fd47ed95ab442bcf14b1842a67d",
+    "test.cpp": "f6cebf60f94d99eb29340ef0aa246de3dd6699029499bc9d7e9c0f207c7b5e16",
+    "run.py": "d85f090a5867e0ddc8308ac34fb7725608ea156b91ba046fe4672fa89a1d3a28",
+    "candidate": {
+      "header": "bac7528bee47a2eba72f1d6d05937cd7d949faecc2a0ff427eaee3fb8d8b8521",
+      "binary": "d788ed140e083008f8a828efee88a7b7c37b53d180740dbc1d140434cadf01ac"
+    },
+    "guard_disabled": {
+      "header": "6023cdcd9fb9ceb7cb8385a1eaf1a3e01d3c92576aab84bf61e7382801b03660",
+      "binary": "d3f247693ed4af1c1e32151a44ca023127af7db35b2ecdee4237d77323d1a4e5"
+    }
+  },
+  "scalar_results": {
+    "rates": [
+      8000,
+      44100,
+      48000,
+      96000,
+      192000
+    ],
+    "blocks": [
+      1,
+      37,
+      128,
+      511
+    ],
+    "schedule_factors": [
+      2,
+      8,
+      4,
+      1,
+      8,
+      2,
+      4,
+      8,
+      1,
+      4,
+      2,
+      1
+    ],
+    "repeats": 6,
+    "candidate": {
+      "cases": 20,
+      "confirmed_initial_fades": 20,
+      "host_frames": 243720,
+      "render_base_frames_by_factor": [
+        0,
+        107336,
+        94050,
+        77965
+      ],
+      "replay_base_frames": 66496,
+      "old_fade_base_frames": 30065,
+      "above_ceiling_render_calls": 0,
+      "nonfinite_samples": 0
+    },
+    "guard_disabled": {
+      "cases": 20,
+      "confirmed_initial_fades": 20,
+      "host_frames": 243720,
+      "render_base_frames_by_factor": [
+        0,
+        118879,
+        123894,
+        144347
+      ],
+      "replay_base_frames": 41792,
+      "old_fade_base_frames": 151185,
+      "above_ceiling_render_calls": 2848,
+      "nonfinite_samples": 0
+    }
+  },
+  "conclusions": [
+    "Actual path computations obey ceiling in this bounded independently scheduled replication; negative control establishes old fade work is detected."
+  ],
+  "limits": [
+    "Host macOS actual SDK only; no ARM/device/timing/perceptual/quality claim.",
+    "Counts Path base frames, not FLOPs;1x core and setup excluded. Replay/fade counts overlap render total.",
+    "Synthetic narrow cohort is not universal proof or click qualification.",
+    "Depends on050 staged source; production unchanged."
+  ]
+}

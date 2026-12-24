@@ -1,0 +1,52 @@
+{
+  "worker_id": "084",
+  "question": "Can explicit1x history stores be reduced without losing immediate oversampling warmup?",
+  "kind": "experiment",
+  "status": "implemented_and_tested",
+  "method": "Private direct-island differential correctness test using worker050 SDK header and worker003 replay semantics. Baseline versus removing unused active store, and negative control omitting Off input/knee history. Whole-record bit comparisons, no timing.",
+  "commands": [
+    "/private/tmp/fatstack-1.3-release-venv/bin/python experiments/adaptive-ceiling-swarm/agents/084/run.py",
+    [
+      "clang++",
+      "-std=c++17",
+      "-O2",
+      "-ffp-contract=off",
+      "-fno-fast-math",
+      "-isystem",
+      "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1",
+      "-I/private/tmp/fatstack-1.3-release-venv/lib/python3.13/site-packages/dsp_lab/include",
+      "-I/private/tmp/fatstack-swarm-050/src",
+      "-I/private/tmp/fatstack-swarm-084",
+      "/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/fatstack-mpc/experiments/adaptive-ceiling-swarm/agents/084/test.cpp",
+      "-o",
+      "/private/tmp/fatstack-swarm-084/test"
+    ]
+  ],
+  "hashes": {
+    "source": "81faa37f66266461ef7cf7ccc04ab0d2da85b10917000e68c4b2ada187e7aae7",
+    "test": "41a421d98dab6a1bbfbb3be66a2ce7d981fdf40811a36c7e60a8fec9437ed750",
+    "binary": "3c4132f3a904b46fe5d4ce00c74bdd00fa4749e807bf6aa42f2396c9c3d8f6cc",
+    "no_active": "108a70b896619e05db74f68480f7576af8a14a0e170cfb1dc5e62c4bde82fe0b",
+    "skip_off": "1437d9dcb940e2911959d23fac92b0489642a2fa2504b97ab77109c40f70e1fa"
+  },
+  "scalar_results": {
+    "cases": 45,
+    "compared_words": 979200,
+    "off_history_frame_writes": 244800,
+    "logical_off_scalar_assignments_per_frame": 8,
+    "no_active_unequal_words": 0,
+    "skip_off_post_switch_unequal_words": 5385,
+    "baseline_replay_frames": 2880
+  },
+  "conclusions": [
+    "Off retains history writes and delayed-output copy despite automatic() early return; worker070 already establishes zero FIR renders/scans, not zero overhead.",
+    "Skipping Off input/knee history fails exact warmup on immediate promotion. Keep at least recent FIR/control support (64 replay and80 detector frames); delayed legacy/gain/post need32-frame history.",
+    "Unused active field store can be removed with exact tested output, but compiler may already eliminate it; no demonstrated CPU saving."
+  ],
+  "limits": [
+    "Direct experimental island test, not complete plugin migration or hardware validation.",
+    "No CPU timings, throughput estimates, listening or broad fidelity claims.",
+    "Finite synthetic cohort; no source/production changes.",
+    "Naive history-skip intentionally falsified; no validated general ring-buffer reduction proposed."
+  ]
+}

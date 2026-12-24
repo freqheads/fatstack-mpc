@@ -1,0 +1,19 @@
+--- /dev/null
++++ b/src/dsp_lab/residual_antiderivative_candidate.py
+@@ -0,0 +1,16 @@
++"""PRIVATE generic residual ADAA proposal. Finite float64 1D input only.
++Caller supplies residual curve r and analytic primitive R. Initial previous x=0.
++Returns x + divided_difference(R(x),R(previous)); midpoint r near equal inputs.
++Zero residual/primitive must return exactly zero for exact dry-path preservation.
++No allocations/real-time claim; numpy prototype allocates. No parameter automation,
++nonfinite, chunk state or Float/FMA equivalence contract. Dry latency zero; residual
++has approximately half-sample delay and frequency droop. No integrated host latency.
++"""
++import numpy as np
++
++def residual_first_order(samples, primitive, residual, initial=0., epsilon=1e-7):
++    x=np.asarray(samples,dtype=np.float64)
++    previous=np.concatenate(([initial],x[:-1])); delta=x-previous
++    correction=residual((x+previous)*.5)
++    np.divide(primitive(x)-primitive(previous),delta,out=correction,where=np.abs(delta)>epsilon)
++    return x+correction

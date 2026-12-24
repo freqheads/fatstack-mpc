@@ -1,0 +1,20 @@
+--- /dev/null
++++ b/src/dsp_lab/include/dsp_lab/runtime_stereo_symmetric_fir.hpp
+@@ -0,0 +1,17 @@
++#pragma once
++#include <dsp_lab/runtime_fir.hpp>
++namespace dsp_lab { namespace runtime {
++// Private clang vector-extension proposal: independent lanes, no horizontal reduction.
++class StereoSymmetricFirF64 {
++ using Pair=double __attribute__((ext_vector_type(2)));
++ std::vector<double> c_;std::vector<Pair> s_;std::size_t max_=0;
++public:
++ void configure(const std::vector<double>& c,std::size_t max){auto n=fir_detail::stateSize(c.size(),max,1);for(std::size_t k=0;k<c.size();++k)if(!std::isfinite(c[k])||c[k]!=c[c.size()-1-k])throw std::invalid_argument("finite symmetric taps required");c_=c;s_.assign(n,Pair{0.,0.});max_=max;}
++ void reset(){std::fill(s_.begin(),s_.end(),Pair{0.,0.});}
++ bool process(const double* l,const double* r,double* ol,double* or_,std::size_t n) noexcept {
++ if(c_.empty()||n>max_)return false;if(!n)return true;if(!l||!r||!ol||!or_)return false;
++ auto hist=c_.size()-1,half=c_.size()/2;for(std::size_t i=0;i<n;++i)s_[hist+i]=Pair{l[i],r[i]};
++ for(std::size_t i=0;i<n;++i){auto p=s_.data()+hist+i;Pair v{0.,0.};for(std::size_t k=0;k<half;++k)v+=(p[-std::ptrdiff_t(k)]+p[-std::ptrdiff_t(hist-k)])*c_[k];if(c_.size()%2)v+=p[-std::ptrdiff_t(half)]*c_[half];ol[i]=v[0];or_[i]=v[1];}std::memmove(s_.data(),s_.data()+n,hist*sizeof(Pair));return true;
++ }
++};
++}}

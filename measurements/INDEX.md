@@ -31,6 +31,7 @@ Read [the current sound summary](../docs/RESEARCH.md) first. This table is chron
 | [cmsis-oversampling](../experiments/cmsis-oversampling/REPORT.md) | Measured FIR optimization; later adopted on ARM64 in 1.3 | Exact frozen-wrapper output in the native/MPC cohort; 21.8–24.4% lower standalone MPC processing time at 2x–8x. Historical experiment status remains frozen. |
 | [adaptive-oversampling](../experiments/adaptive-oversampling/README.md) | Not qualified; selector unchanged | Lower factors save native CPU, but no original automatic case using them passes the declared fidelity screen. Whole-core clocks and state-reset transitions need attention; the mistaken MPC rate-cap diagnosis is corrected in ERRATA. |
 | [stable-oversampling](../experiments/stable-oversampling/README.md) | Opt-in native technical gates pass; not promoted | Shared base-rate core and bounded limiter FIR replay preserve tested1x/state contracts. Conservative Auto passes186/186 comparisons,85 using2x; native CPU improves in lower-risk cases. Listening and MPC execution remain open. |
+| [adaptive-ceiling-swarm](../experiments/adaptive-ceiling-swarm/README.md) | 100 workers complete; no promotion | Fused linear-path candidates reduce quiet native CPU to1.25–1.28x released1x, but driven inputs remain3.3–3.5x.48/48 same-input screens pass; ceiling/state integration, independent fidelity, MPC and listening qualification remain. |
 
 ## Release records and evidence availability
 

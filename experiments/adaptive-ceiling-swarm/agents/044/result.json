@@ -1,0 +1,63 @@
+{
+  "worker_id": "044",
+  "question": "Post-gain and Output-trim timing versus limiter32-frame delay",
+  "kind": "experiment",
+  "status": "measured",
+  "method": "Actual worker050 SDK wrapper source; scalar island delayed-gain step checks at factors2/4/8 and capture chunks1/7/37/64. Actual wrapper Output automation against independent neutral-trim instance at factors1/2/4/8 and callbacks1/37/128/511. 48kHz, complete startup retained; deterministic constant diagnostic input, no fitted alignment/gain. Expected trim model uses declared20ms smoother at current output time.",
+  "commands": [
+    [
+      "clang++",
+      "-std=c++17",
+      "-O2",
+      "-ffp-contract=off",
+      "-fno-fast-math",
+      "-isystem",
+      "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1",
+      "-I/private/tmp/fatstack-1.3-release-venv/lib/python3.13/site-packages/dsp_lab/include",
+      "-I/Users/cnolet/Documents/New project 2/FATSTACK-build/mpc-plugin-builder-sdk/framework",
+      "-DFATSTACK_LIMITER_ISLAND=1",
+      "/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/fatstack-mpc/experiments/adaptive-ceiling-swarm/agents/044/test.cpp",
+      "-o",
+      "/private/tmp/fatstack-swarm-044/test"
+    ],
+    [
+      "/private/tmp/fatstack-swarm-044/test"
+    ]
+  ],
+  "hashes": {
+    "src/ColorFilter.h": "f24523f15471e909cd360ff2961a641e2fe792e367a7c6d2f177366501afe723",
+    "src/ControlTargets.h": "ed9beb33203345ebaed335c68f36c12354c22ab9e4afc6e93d0ea46bfec1001b",
+    "src/DynamicsMath.h": "5ca0d6d057df572a40987dbf359a223ebfece3d969f6c5c31985912872242da3",
+    "src/Fatstack.cpp": "23e33b28853d553144b478b6d5d3bdedc2316fd47ed95ab442bcf14b1842a67d",
+    "src/FastApproxMath.h": "045045860b5fbb610c57577b8781e4450ddf5c80eace18657dce2f45b2df6ed4",
+    "src/FatstackCore.h": "b4f2027310147e15bc85f22a7738cab1ff80fd36ffc2a8f22aec53a88fb01c25",
+    "src/HighpassControl.h": "b708059265f2eee02dd60107d6ec4c4757591a731f328c9b67c7eaa6d970ae8b",
+    "src/ControlSmoothing.h": "82d348de98aab892e3dae2e518367f47a0869267196cdd0a0e0aea4061b1e6b7",
+    "src/FloatGainMapping.h": "04ab6e7f012c8677919fbc17dac1b23def030954ed98313dda9c5cd18d37a54c",
+    "src/ColorRamp.h": "958bddb4b443119c2567d53f03eeb5171cf539897018e53ce0362fa101a34e8a",
+    "src/HighpassTarget.h": "de9ee2282310986a21b555dd97bd23be28ee8c83dea593fbc571c1444b2bb4c9",
+    "src/LimiterIsland.h": "81faa37f66266461ef7cf7ccc04ab0d2da85b10917000e68c4b2ada187e7aae7"
+  },
+  "test_sha256": "81f4578bd58c3534a6631e51521d9326f9b26ce13c0e533eb907f1f746d64d2b",
+  "binary_sha256": "49bf4e39a79df84bdd75e8c736c5954c90de9dc32aa6907e76bee4488449bdc5",
+  "scalar_results": {
+    "scalar_cases": 12,
+    "scalar_words": 12288,
+    "postgain_max_abs_error": 0,
+    "gain_step_frame": 256,
+    "first_postgain_output_change": 288,
+    "wrapper_cases": 16,
+    "first_output_trim_change_relative_to_event": 0,
+    "output_trim_model_max_abs_error": 1.81848e-12
+  },
+  "test_exit": 0,
+  "conclusions": [
+    "Core postgain metadata step is delayed exactly32frames with limiter audio. Output trim takes effect at current output time, with no extra32frame metadata delay. These distinct semantics are intentional in current wrapper."
+  ],
+  "limits": [
+    "Scalar island gain contract plus actual native SDK wrapper, not hardware execution.",
+    "No CPU timings, listening, promotion or quality-over1x claim.",
+    "48kHz only; no ceiling transitions, post-stage flag toggles, AutoGain or Mix automation.",
+    "Uses manual limiter-island factors; does not certify adaptive decisions or legacy full-core topology."
+  ]
+}

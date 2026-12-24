@@ -1,0 +1,14 @@
+from pathlib import Path
+import subprocess,json,shutil
+from dsp_lab.cpp import get_include
+from dsp_lab.provenance import sha256
+r=Path(__file__).resolve().parents[4];a=Path(__file__).resolve().parent;p=Path('/private/tmp/fatstack-swarm-055');p.mkdir(exist_ok=True)
+shutil.copytree('/private/tmp/fatstack-swarm-050/src',p/'src',dirs_exist_ok=True)
+sdk=Path('/Users/cnolet/Documents/New project 2/FATSTACK-build/mpc-plugin-builder-sdk/framework')
+cmd=['clang++','-std=c++17','-O2','-ffp-contract=off','-fno-fast-math','-isystem','/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1','-I'+str(get_include()),'-I'+str(sdk),'-DFATSTACK_LIMITER_ISLAND=1','-DFATSTACK_ISLAND_AUTO=1',str(a/'test.cpp'),'-o',str(p/'test')]
+b=subprocess.run(cmd,capture_output=True,text=True);(p/'build.log').write_text(b.stdout+b.stderr)
+t=subprocess.run([str(p/'test')],capture_output=True,text=True) if b.returncode==0 else b
+(a/'evidence.txt').write_text(t.stdout+t.stderr)
+result={'worker_id':'055','question':'Factory programs in legacy versus new instances: separate topology-version intent','kind':'experiment','status':'measured' if t.returncode==0 else 'blocked','method':'Actual SDK effSetProgram/effSetChunk in worker050 private dual graph. Seven factory programs x two instance lineages x four subsequent factor selections, reset and chunk reload. New instances use constructor default; legacy instances load marker-free SDK chunk. No production source edits.','commands':['/private/tmp/fatstack-1.3-release-venv/bin/python experiments/adaptive-ceiling-swarm/agents/055/run.py',cmd],'hashes':{'source':sha256(p/'src/Fatstack.cpp'),'test':sha256(a/'test.cpp'),'sdk':sha256(sdk/'mpc_plugin.h')},'scalar_results':json.loads(t.stdout) if t.returncode==0 else {'exit':t.returncode,'error':t.stderr},'conclusions':['Factory selections retain existing instance lineage: legacy stays fixed graph; fresh stays adaptive graph, including later factor choices and serialized reload. Factory programs select1x and preserve Output trim.','Policy ambiguity remains: whether choosing a factory program on an old project should intentionally adopt new topology is not specified. This measures retention, not policy approval.','effSetProgram returns0 even for valid selections; selection behavior is verified by controls/state, not return-value success.','Worker053 failures remain: ui_mix_popup reset differences and nonidentical post-reset chunks. This narrower lineage test neither resolves nor supersedes them.'],'limits':['Private worker050 prototype dependency; not production integration.','No audio render, fidelity/CPU benchmark, ARM/device or listening acceptance.','Marker-free legacy chunk derived from SDK serialization; released legacy audio equivalence belongs to worker050.']}
+if b.returncode==0:result['hashes']['binary']=sha256(p/'test')
+(a/'result.json').write_text(json.dumps(result,indent=2));print(json.dumps(result,indent=2));raise SystemExit(t.returncode)

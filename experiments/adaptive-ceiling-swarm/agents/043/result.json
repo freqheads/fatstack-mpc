@@ -1,0 +1,217 @@
+{
+  "worker_id": "043",
+  "question": "Knee metadata fractional-phase timing under step and ramp automation",
+  "kind": "audit",
+  "status": "implemented_and_tested",
+  "method": "Instrument actual003 Path::render knee value, use maintained DSP Lab scalar FIR and production softClip, compare every phase against independently evaluated piecewise-linear base-frame metadata oracle.256 frames including startup/tail,2 channels; step frame80; ramp64..96. No fitted alignment or omissions.",
+  "commands": [
+    [
+      "clang++",
+      "-std=c++17",
+      "-O2",
+      "-ffp-contract=off",
+      "-fno-fast-math",
+      "-isystem",
+      "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1",
+      "-I/private/tmp/fatstack-1.3-release-venv/lib/python3.13/site-packages/dsp_lab/include",
+      "/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/fatstack-mpc/experiments/adaptive-ceiling-swarm/agents/043/test.cpp",
+      "-o",
+      "/private/tmp/fatstack-swarm-043/test"
+    ],
+    [
+      "/private/tmp/fatstack-swarm-043/test"
+    ],
+    [
+      "/private/tmp/fatstack-1.3-release-venv/bin/python",
+      "/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/fatstack-mpc/experiments/adaptive-ceiling-swarm/agents/043/run.py"
+    ]
+  ],
+  "hashes": {
+    "/private/tmp/fatstack-swarm-003/LimiterIsland.h": "81faa37f66266461ef7cf7ccc04ab0d2da85b10917000e68c4b2ada187e7aae7",
+    "/private/tmp/fatstack-swarm-043/LimiterIsland.h": "62f6bc96bd228803a95b1b22de95fd20f3720a3d9c4dd4805261f4067cd34aa9",
+    "/private/tmp/fatstack-swarm-003/DynamicsMath.h": "5ca0d6d057df572a40987dbf359a223ebfece3d969f6c5c31985912872242da3",
+    "/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/fatstack-mpc/experiments/adaptive-ceiling-swarm/agents/043/test.cpp": "5010f229636aabb7aa093ef6d9746a4174de783daa7a713f18d4d98f5d899042",
+    "/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/fatstack-mpc/experiments/adaptive-ceiling-swarm/agents/043/run.py": "7848523b8f766628ec29376c5e6fe76d440c7a8825b352ddeb4b7aa3d37aea3c",
+    "/private/tmp/fatstack-swarm-043/test": "58c7f3e9f6cbddb91079b253cd2a1591b54c7c3a69145c4a35291fb627a2f748",
+    "/private/tmp/fatstack-swarm-043/trace.csv": "b64e3c15c372c6031a39b0a64cac6f71bc2657d61aea771e8552b8998c8565c8"
+  },
+  "scalar_results": {
+    "cases": [
+      {
+        "automation": "step",
+        "block": 1,
+        "factor": 2,
+        "phase_observations": 1024,
+        "max_expected_error": 0.0,
+        "zoh_disagreements": 2,
+        "one_frame_delay_mutant_max_error": 0.4375
+      },
+      {
+        "automation": "step",
+        "block": 1,
+        "factor": 4,
+        "phase_observations": 2048,
+        "max_expected_error": 0.0,
+        "zoh_disagreements": 6,
+        "one_frame_delay_mutant_max_error": 0.4375
+      },
+      {
+        "automation": "step",
+        "block": 1,
+        "factor": 8,
+        "phase_observations": 4096,
+        "max_expected_error": 0.0,
+        "zoh_disagreements": 14,
+        "one_frame_delay_mutant_max_error": 0.4375
+      },
+      {
+        "automation": "step",
+        "block": 37,
+        "factor": 2,
+        "phase_observations": 1024,
+        "max_expected_error": 0.0,
+        "zoh_disagreements": 2,
+        "one_frame_delay_mutant_max_error": 0.4375
+      },
+      {
+        "automation": "step",
+        "block": 37,
+        "factor": 4,
+        "phase_observations": 2048,
+        "max_expected_error": 0.0,
+        "zoh_disagreements": 6,
+        "one_frame_delay_mutant_max_error": 0.4375
+      },
+      {
+        "automation": "step",
+        "block": 37,
+        "factor": 8,
+        "phase_observations": 4096,
+        "max_expected_error": 0.0,
+        "zoh_disagreements": 14,
+        "one_frame_delay_mutant_max_error": 0.4375
+      },
+      {
+        "automation": "step",
+        "block": 64,
+        "factor": 2,
+        "phase_observations": 1024,
+        "max_expected_error": 0.0,
+        "zoh_disagreements": 2,
+        "one_frame_delay_mutant_max_error": 0.4375
+      },
+      {
+        "automation": "step",
+        "block": 64,
+        "factor": 4,
+        "phase_observations": 2048,
+        "max_expected_error": 0.0,
+        "zoh_disagreements": 6,
+        "one_frame_delay_mutant_max_error": 0.4375
+      },
+      {
+        "automation": "step",
+        "block": 64,
+        "factor": 8,
+        "phase_observations": 4096,
+        "max_expected_error": 0.0,
+        "zoh_disagreements": 14,
+        "one_frame_delay_mutant_max_error": 0.4375
+      },
+      {
+        "automation": "ramp",
+        "block": 1,
+        "factor": 2,
+        "phase_observations": 1024,
+        "max_expected_error": 0.0,
+        "zoh_disagreements": 64,
+        "one_frame_delay_mutant_max_error": 0.013671875
+      },
+      {
+        "automation": "ramp",
+        "block": 1,
+        "factor": 4,
+        "phase_observations": 2048,
+        "max_expected_error": 0.0,
+        "zoh_disagreements": 192,
+        "one_frame_delay_mutant_max_error": 0.013671875
+      },
+      {
+        "automation": "ramp",
+        "block": 1,
+        "factor": 8,
+        "phase_observations": 4096,
+        "max_expected_error": 0.0,
+        "zoh_disagreements": 448,
+        "one_frame_delay_mutant_max_error": 0.013671875
+      },
+      {
+        "automation": "ramp",
+        "block": 37,
+        "factor": 2,
+        "phase_observations": 1024,
+        "max_expected_error": 0.0,
+        "zoh_disagreements": 64,
+        "one_frame_delay_mutant_max_error": 0.013671875
+      },
+      {
+        "automation": "ramp",
+        "block": 37,
+        "factor": 4,
+        "phase_observations": 2048,
+        "max_expected_error": 0.0,
+        "zoh_disagreements": 192,
+        "one_frame_delay_mutant_max_error": 0.013671875
+      },
+      {
+        "automation": "ramp",
+        "block": 37,
+        "factor": 8,
+        "phase_observations": 4096,
+        "max_expected_error": 0.0,
+        "zoh_disagreements": 448,
+        "one_frame_delay_mutant_max_error": 0.013671875
+      },
+      {
+        "automation": "ramp",
+        "block": 64,
+        "factor": 2,
+        "phase_observations": 1024,
+        "max_expected_error": 0.0,
+        "zoh_disagreements": 64,
+        "one_frame_delay_mutant_max_error": 0.013671875
+      },
+      {
+        "automation": "ramp",
+        "block": 64,
+        "factor": 4,
+        "phase_observations": 2048,
+        "max_expected_error": 0.0,
+        "zoh_disagreements": 192,
+        "one_frame_delay_mutant_max_error": 0.013671875
+      },
+      {
+        "automation": "ramp",
+        "block": 64,
+        "factor": 8,
+        "phase_observations": 4096,
+        "max_expected_error": 0.0,
+        "zoh_disagreements": 448,
+        "one_frame_delay_mutant_max_error": 0.013671875
+      }
+    ],
+    "total_observations": 43008,
+    "max_expected_error": 0.0
+  },
+  "conclusions": [
+    "Actual knee interpolation exactly follows t-16+phase/f base-frame coordinates for this representable-valued cohort.",
+    "A knee step is linearly bridged over the preceding base interval: first changed phase at frame95 phase1, full new knee at96; it is not zero-order-held.",
+    "One-base-frame-late metadata mutant and zero-order hold are detected; they are rejected oracles, not changes to production."
+  ],
+  "limits": [
+    "003 scalar path and metadata only; no full wrapper Color smoothing or independent oversampled nonlinear fidelity reference.",
+    "Raw trace private; no audio, CPU timing, hardware or listening claims.",
+    "Shared FIR16-frame group delay is the intended timing contract; testing this convention does not prove it is perceptually optimal.",
+    "No test of nonfinite knees; representable step/ramp values avoid decimal parsing ambiguity."
+  ]
+}

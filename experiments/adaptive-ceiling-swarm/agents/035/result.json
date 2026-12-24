@@ -1,0 +1,62 @@
+{
+  "worker_id": "035",
+  "question": "Lookahead budget available from fixed32-frame path; avoid hidden added latency",
+  "kind": "audit",
+  "status": "measured",
+  "method": {
+    "sample_rate": 48000,
+    "input": "single nonmusical0.01 impulse at96,256-frame whole record",
+    "modes": [
+      "legacy1x",
+      "2x",
+      "4x",
+      "8x"
+    ],
+    "blocks": [
+      1,
+      37,
+      64
+    ],
+    "arithmetic": "scalar shared DSP Lab FIR; clang++ O2 ffp-contract=off fno-fast-math",
+    "reset": "fresh prepare/reset per mode/block; no fitting/trimming",
+    "reuse_evidence": [
+      "agents/003/result.json",
+      "agents/050/result.json",
+      "agents/009/result.json"
+    ]
+  },
+  "commands": [
+    "zsh experiments/adaptive-ceiling-swarm/agents/035/run.sh"
+  ],
+  "hashes": {
+    "/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/fatstack-mpc/mpc-skin/plugins/Fatstack/src/LimiterIsland.h": "b5ec1f5eb874c1fc0fedb13ad8ecf56118a9131f91ee4694db663e3b422e6524",
+    "/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/fatstack-mpc/experiments/adaptive-ceiling-swarm/agents/035/test.cpp": "4fb88c5c56cd4a871a6470967a490e8f6f908b539b46abb6061aaf3cb63c7df3",
+    "/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/fatstack-mpc/experiments/adaptive-ceiling-swarm/agents/035/run.sh": "c0e41a0e7a4f915f0f14ec06a714936eb819cb9c8a5ace7ab00d14eb64bbf08d",
+    "/private/tmp/fatstack-swarm-035/test": "028eec5aca193a073ed054f8eb8986a29a566805838351973bdf0247ed80c640"
+  },
+  "scalar_results": {
+    "tested_cases": 12,
+    "unequal_words_vs_block1": 0,
+    "all_peak_offsets": 32,
+    "legacy_first_nonzero_offset": 32,
+    "oversampled_first_nonzero_offset": 0,
+    "guaranteed_extra_lookahead_frames": 0,
+    "current_max_chunk_future_frames": 63,
+    "current_min_chunk_future_frames": 0,
+    "up_fir_group_delay_base_frames": 16,
+    "down_fir_group_delay_base_frames": 16
+  },
+  "conclusions": [
+    "The32-frame FIR group delay is consumed by16-frame interpolation and16-frame decimation; it is not a spare32-frame input FIFO. All oversampled paths already respond at impulse frame0 (very small FIR endpoints), with peak32.",
+    "A generic32-frame detector FIFO inserted ahead of the unchanged island would add32 frames and move the peak to64; this violates the fixed32 contract. No such FIFO was inserted.",
+    "Current automatic() scans actual current capture before rendering, giving at most count-1 future input frames at chunk start and zero guaranteed at block1. This supplied-chunk preview adds no latency but is not a fixed lookahead guarantee.",
+    "History128/replay64 are past-state reconstruction, and fade512 is transition duration, not lookahead. Legacy output/control alignment32 does not make32 future frames available before oversampled clipping.",
+    "003 ceilings and050 dual graph reuse the island unchanged regarding delay;009 wrapper measured peak32 is consistent with this targeted class test."
+  ],
+  "limits": [
+    "Native scalar isolated routing audit only; no hardware, CPU, perceptual or production-promotion claim.",
+    "No new adaptive controller test or detector quality certificate. Reported32 wrapper initialDelay relies on009 evidence.",
+    "First nonzero includes tiny finite FIR endpoint values; exact onset supports causality accounting, not audibility.",
+    "A redesigned topology might reallocate delay but requires complete quality/phase/latency tests; it is not established here."
+  ]
+}

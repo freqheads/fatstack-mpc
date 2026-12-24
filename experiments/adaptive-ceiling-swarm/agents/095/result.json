@@ -1,0 +1,88 @@
+{
+  "worker_id": "095",
+  "question": "Audit Float rounding/normalization and effect of alignment fitting on claimed results",
+  "kind": "audit",
+  "status": "measured",
+  "method": "Inspected installed shared metrics and actual host adapters; rendered identical Float wire input from float64/float32 fixtures; measured current auto vs fixed8x; separately demonstrated fitting on synthetic diagnostic impulses. Recomputed archived aggregate scalars.",
+  "commands": [
+    "/private/tmp/fatstack-1.3-release-venv/bin/python experiments/adaptive-ceiling-swarm/agents/095/audit.py"
+  ],
+  "hashes": {
+    "/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/fatstack-mpc/experiments/adaptive-oversampling/run_study.py": "3d48d3e2fb093bc915a34b84779fd501b7c3e09e2a5c74b1e848c03243842d22",
+    "/private/tmp/fatstack-1.3-release-venv/lib/python3.13/site-packages/dsp_lab/waveform.py": "5c55c36916f6b91188cc1a61710c8693f997f3d88b78135f3e757b6a937d744d",
+    "/private/tmp/fatstack-1.3-release-venv/lib/python3.13/site-packages/dsp_lab/hosts.py": "2720303822b9ef8e5a2e3af7b2ce026f2698d51dd2bd48a008752196bee4c39e",
+    "/private/tmp/fatstack-1.3-release-venv/lib/python3.13/site-packages/dsp_lab/metrics.py": "919ba2db7ff4e21f0dd42bb45b04160fa84eb2397b5e0caa3a45d9addd697b68",
+    "/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/fatstack-mpc/experiments/stable-oversampling/auto_quality.py": "bf17eb3e803e8c2079166b08badf82b0a0a985096cd8efcd3e2eed48b32fbd8c",
+    "/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/fatstack-mpc/experiments/stable-oversampling/auto_host.cpp": "d1e4c052d499f2a27f08ebde69451e65da5d55287b4ad39b7413451952f33e9a",
+    "/private/tmp/fatstack-stable-island-final/host": "96b89d983891b4f42b6ad57ce93356dd270fcea614be4c58cf5fdcb45f19ae3b",
+    "/private/tmp/fatstack-stable-island-final/auto.dylib": "3e016395268dfea254e6a1108c26287fb6b62da9903d57b0ebdecdfbedc7d852",
+    "/private/tmp/fatstack-stable-island-final/island.dylib": "4bb9b07cdfd85aacacdea7d19c01ee84d7bce826ee1414eabd3327e886e83d2b"
+  },
+  "scalar_results": {
+    "fixture_dtype": "float64",
+    "wire_dtype": "<f4",
+    "fixture_hash": "6291666310da2c948b2c2ed961058295121e6351c1e685ea1d0fb68af27b9d9b",
+    "wire_input_hash": "20eb00081b965902a1729aedc89656c016f1ded61602579af0bac4bc97258a86",
+    "wire_equivalent_output_unequal_words": 0,
+    "actual_render_frames": 28800,
+    "actual_auto_vs_fixed8x_raw": {
+      "original_frames": 28800,
+      "compared_frames": 28800,
+      "candidate_offset_frames": 0,
+      "sample_rate": 48000,
+      "reference": {
+        "rms_dbfs": -4.747723624691813,
+        "peak_dbfs": -0.10905491798322979,
+        "dc_per_channel": [
+          4.106200867681764e-05,
+          -3.045146331714932e-05
+        ],
+        "clipped_samples": 0,
+        "silent": false
+      },
+      "candidate": {
+        "rms_dbfs": -4.747723624691813,
+        "peak_dbfs": -0.10905491798322979,
+        "dc_per_channel": [
+          4.106200867681764e-05,
+          -3.045146331714932e-05
+        ],
+        "clipped_samples": 0,
+        "silent": false
+      },
+      "residual_rms_dbfs": -240.0,
+      "snr_db": 235.25227637530818,
+      "correlation": 1.0,
+      "level_delta_db": 0.0,
+      "envelope_rmse": 0.0,
+      "spectral_magnitude_rmse_db": 0.0,
+      "normalization": "none",
+      "status": "measurement_only_not_a_compatibility_verdict",
+      "residual_peak_dbfs": -240.0,
+      "worst_10ms_residual_rms_dbfs": -240.0,
+      "unequal_float_words": 0,
+      "float_words": 57600,
+      "screen_pass": true
+    },
+    "float64_accumulated_residual_dbfs": -240.0,
+    "archived_cases": 186,
+    "archived_passes": 186,
+    "archived_worst_raw_rms_dbfs": -148.31462288400115,
+    "archived_worst_raw_peak_dbfs": -133.61303703170546,
+    "delay_demo_raw_dbfs": -38.16479920090451,
+    "delay_demo_explicit_offset1_dbfs": -240.0,
+    "gain_demo_raw_dbfs": -41.17509913534878,
+    "gain_demo_explicit_half_gain_dbfs": -240.0
+  },
+  "conclusions": [
+    "Primary stable score uses default zero offset and no normalization, gain or delay fitting; startup/tails retained.",
+    "Host intentionally rounds to Float32 once at wire boundary; raw Float outputs are not renormalized. Standard fixture uses Float32 stereo already. Deliberately promoted/perturbed float64 fixture demonstrates distinct source/wire hashes with identical actual Float input/output; retain wire hashes when source dtype differs.",
+    "Shared compare retains Float32 subtraction/energy/RMS when Float inputs supplied; Fatstack peak and worst10ms residual paths explicitly promote to Float64. Extremely tiny squared values can underflow in Float32; dB amplitude floor is -240 dBFS.",
+    "Separate fitting demos erase deliberate errors and must never replace raw complete-record scores."
+  ],
+  "limits": [
+    "One0.6-second actual native48kHz/37-frame diagnostic; not a full cohort rerun or CPU/hardware/listening qualification.",
+    "Archived aggregate agreement audits existing scalar report only, not recapture of all186 cases.",
+    "No source or metric changes proposed; general metric precision policy requires explicit historical compatibility review."
+  ]
+}

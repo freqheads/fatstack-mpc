@@ -6,7 +6,7 @@ read the [release notes](../RELEASE_NOTES.md).
 
 ## Find the evidence
 
-- [All 24 campaigns and research implementations](INDEX.md), with a short outcome for each.
+- [Experiment campaigns and research implementations](INDEX.md), with a short outcome for each.
 - [Final full-record matching qualification](binary100-refinement-2026-12-18/README.md).
 - [1.2 device-verified UI and release validation](releases/1.2.0/README.md).
 - [Published 1.1 package and hardware verification](releases/1.1.0/README.md).

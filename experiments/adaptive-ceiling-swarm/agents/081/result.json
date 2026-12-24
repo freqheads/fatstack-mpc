@@ -1,0 +1,87 @@
+{
+  "worker_id": "081",
+  "question": "FIR replay worst callback, raw callback distributions",
+  "kind": "experiment",
+  "status": "implemented_and_tested",
+  "method": "002 quiet_bass fixture, frames30000:42000 multiplied100 to trigger quiet/hot replays. Actual FatstackRun; three complete clips +64 callbacks; continuous cyclic measured state, per-callback DSP Lab measure_batch(0,1), counters and output copies outside measured interval",
+  "commands": [
+    [
+      "clang++",
+      "-std=c++17",
+      "-O2",
+      "-ffp-contract=off",
+      "-fno-fast-math",
+      "-isystem",
+      "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1",
+      "-I/private/tmp/fatstack-1.3-release-venv/lib/python3.13/site-packages/dsp_lab/include",
+      "-I/Users/cnolet/Documents/New project 2/FATSTACK-build/mpc-plugin-builder-sdk/framework",
+      "/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/fatstack-mpc/experiments/adaptive-ceiling-swarm/agents/081/test.cpp",
+      "-o",
+      "/private/tmp/fatstack-swarm-081/host"
+    ],
+    [
+      "/private/tmp/fatstack-swarm-081/host",
+      "/private/tmp/fatstack-stable-island-final/auto.dylib",
+      "48000",
+      "128",
+      "30",
+      "20",
+      "-6",
+      "3",
+      "72013",
+      "1500",
+      "/private/tmp/fatstack-swarm-081/raw1.jsonl",
+      "/private/tmp/fatstack-swarm-081/output1.f32",
+      "0",
+      "/private/tmp/fatstack-swarm-081/trace1.json"
+    ],
+    [
+      "/private/tmp/fatstack-swarm-081/host",
+      "/private/tmp/fatstack-stable-island-final/auto.dylib",
+      "48000",
+      "128",
+      "30",
+      "20",
+      "-6",
+      "3",
+      "72013",
+      "1500",
+      "/private/tmp/fatstack-swarm-081/raw2.jsonl",
+      "/private/tmp/fatstack-swarm-081/output2.f32",
+      "0",
+      "/private/tmp/fatstack-swarm-081/trace2.json"
+    ]
+  ],
+  "hashes": {
+    "source": "48fa8e58eaca9ee968b1b34cc11ce8d5ca70c5758903c5663b5092f8bb0238ec",
+    "runner": "fb6545f1038f965a66eed6f8f7cf67ce1500791426e2aced9dab0f55347cd487",
+    "included_host": "efd0affaa342270682eab67dd9861bc44f2372a9adc34c0fad50ac183738f7dc",
+    "host": "c7bea025828044fff5e84d60f82a0c411ed245b5421944538e599a826b861840",
+    "library": "3e016395268dfea254e6a1108c26287fb6b62da9903d57b0ebdecdfbedc7d852",
+    "input": "29bfe3b3b14857da94b9ccdb3d7536de0566cc829668552013495c7120ccbe46"
+  },
+  "limits": [
+    "No timings unless --quiet-window-confirmed; root must schedule serially.",
+    "Per-callback clocks/fences included without overhead subtraction; trace counters and output copies between callbacks perturb cache/scheduling.",
+    "Native macOS only; not hardware deadline or listening evidence.",
+    "Cold quality is different state; warm render is exact same state/input schedule as timing run.",
+    "Current Auto2x/8x prototype only; no adaptive ceilings claim."
+  ],
+  "timings_run": false,
+  "scalar_results": {
+    "deterministic_output_equal": true,
+    "trace": {
+      "warm_callbacks": 1753,
+      "measured_start_cursor": 8192,
+      "measured_callbacks": 1500,
+      "output_frames": 191898,
+      "warm_replayed_frames": 448,
+      "timings_run": false,
+      "final_replayed_frames": 832
+    },
+    "output_sha256": "f13173344c901dec51732fa1c1f3cdccc4ce93522f6ecb5ec9d105ff48181296",
+    "raw_sha256": "17b7bc7c325e2976dda46f377f0a64da1a434d9f741f076b404abdcc1df38f44",
+    "replay_callbacks": 6
+  },
+  "conclusions": "Runnable raw callback adapter tested without timing; serial timing and worst replay-tail conclusions remain pending."
+}

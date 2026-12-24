@@ -1,0 +1,11 @@
+--- a/LimiterIsland.h
++++ b/LimiterIsland.h
+@@ -92,7 +92,7 @@
+         for(int n=0;n<count;++n){peak=std::max(peak,std::max(std::abs(left[n]),std::abs(right[n])));knee=std::min(knee,knees[n]);}
+         const bool linear=peak*interpolationBound<double(knee)*.98;
+         safeFrames=linear?safeFrames+std::uint64_t(count):0;
+-        requested=linear&&safeFrames>=std::uint64_t(sampleRate*.25)?1:ceiling;
++        requested=linear&&safeFrames>=std::uint64_t(sampleRate*.50)?1:ceiling;
+         if(!linear&&mode<ceiling){
+             // The old path was permitted only while provably linear. Resume8x
+             // before processing this whole input chunk, rather than fading its

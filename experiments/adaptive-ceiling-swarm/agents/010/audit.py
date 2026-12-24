@@ -1,0 +1,23 @@
+"""Small level/readback/normalization audit; no timing or fitted alignment."""
+import ctypes,json,sys
+from pathlib import Path
+import numpy as np
+from dsp_lab.provenance import sha256,write_json
+from dsp_lab import signals
+ROOT=Path(__file__).resolve().parents[4];HERE=Path(__file__).parent
+sys.path.insert(0,str(ROOT/'experiments/adaptive-oversampling'));import run_study as study
+raw=json.loads((HERE/'raw.json').read_text());diag=Path('/private/tmp/fatstack-swarm-001/diagnostic.dylib');dll=ctypes.CDLL(str(diag));ptr=np.ctypeslib.ndpointer(np.float64,flags='C_CONTIGUOUS');dll.probe.argtypes=[ptr,ptr,ctypes.c_int,ctypes.c_int]
+normalization=[]
+for f in (2,4,8):
+ k=np.arange(32*f+1);t=k-(len(k)-1)/2;cut=.46/f;taps=2*cut*np.sinc(2*cut*t)*(.42-.5*np.cos(2*np.pi*k/(len(k)-1))+.08*np.cos(4*np.pi*k/(len(k)-1)));taps/=sum(taps);ph=[float(sum(taps[j::f]*f)) for j in range(f)]
+ x=np.full(4096,.001);y=np.empty_like(x);dll.probe(x,y,len(x),f)
+ normalization.append({'factor':f,'decimation_sum':float(sum(taps)),'interpolation_phase_signed_sums':ph,'phase_max_unity_deviation':max(abs(np.array(ph)-1)),'actual_isolated_path_settled_dc_gain':float(np.mean(y[256:])/.001),'actual_isolated_path_startup_included_error_peak':float(max(abs(y-x)))})
+levels=[]
+for name in ('bass_sine','two_tone','wide_noise','transient_train'):
+ for hold in (False,True):
+  x=study.fixture(name,48000,1.2,holdout=hold).astype(np.float32)
+  levels.append({'fixture':name,'holdout':hold,'peak_by_channel':np.max(abs(x),axis=0).tolist(),'rms_by_channel':np.sqrt(np.mean(x.astype(float)**2,axis=0)).tolist(),'input_sha256':__import__('hashlib').sha256(x.tobytes()).hexdigest()})
+paths=[HERE/'test.cpp',HERE/'readback.cpp',Path(__file__),ROOT/'mpc-skin/plugins/Fatstack/src/FatstackCore.h',ROOT/'mpc-skin/plugins/Fatstack/src/LimiterIsland.h',ROOT/'experiments/adaptive-oversampling/run_study.py',ROOT/'experiments/adaptive-oversampling/host.cpp']
+report={'worker_id':'010','question':'Validate input levels, readbacks and normalization against analytic clipping/no-clipping predictions','kind':'audit','status':'measured','method':'Six actual generated MPC-core observer runs,997Hz stereo1s at48kHz/128 callbacks. Actual wrapper ABI normalized and display readbacks. Analytic per-phase tap sums checked against actual constant-input isolated Path; phase means are secondary settled diagnostics, not omitted-startup waveform scores. Existing DSP Lab signal helpers/sha256 used. No timings.','commands':raw['commands']+[['/private/tmp/fatstack-1.3-release-venv/bin/python',str(Path(__file__))]],'source_hashes':{str(p):sha256(p) for p in paths},'binary_hashes':{str(p):sha256(p) for p in [diag,Path('/private/tmp/fatstack-swarm-010/test'),Path('/private/tmp/fatstack-swarm-010/readback'),Path('/private/tmp/fatstack-stable-island-final/island.dylib')]},'core':raw['core'],'wrapper_readbacks':raw['wrapper'],'normalization':normalization,'fixture_levels':levels,'conclusions':['Host helper Gain normalized=(dB+36)/72, Fatness/Color percent/100 are confirmed by actual wrapper readbacks. Output remains0dB,AutoGain off,Mix100%.','Input peak and knob values alone do not determine clipping: .5-peak997Hz,Fatness0 yields limiter peak .6013 with no clips; Fatness90 yields7.326 with46880/96000 over-knee stereo samples. .001 remains below knee in both tested settings.','Generated core limiter observer plus actual clipping/post-gain reconstruction matches all576000 Float output samples exactly. This is a wiring/readback check, not independent validation of the softClip law.','FIR total normalization does not force each interpolation phase to exactly unity. Reported phase deviations and measured constant-path DC gains quantify this; no per-phase normalization was applied.','Fixtures are not peak normalized: noise/transients can exceed nominal signal scale; holdout multiplies selected interval by1.7 and uses opposite-polarity .37 right channel versus normal .79.'],'limits':['No music, hardware,CPU or subjective quality claims.','Single rate/frequency for generated-core clipping cases; no claim all low-level paths are mathematically linear. Core compressor/filter behavior remains included.','Isolated Path binary reused from worker001 with hash and existing provenance; only factors2/4/8 audited. Analytic taps follow actual limiter design; this tests normalization assumptions, not independent FIR design quality.','No delay/gain fitting. Startup included in core counts; secondary DC means explicitly omit first256 samples. Actual input peak in core cases is float-quantized requested amplitude;997Hz/48kHz hits quarter-cycle within1s.']}
+write_json(HERE/'result.json',report)
+print(json.dumps(normalization,indent=2))

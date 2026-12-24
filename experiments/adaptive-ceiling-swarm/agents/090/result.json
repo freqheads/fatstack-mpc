@@ -1,0 +1,93 @@
+{
+  "worker_id": "090",
+  "question": "Rapid downward ceiling during an active fade suppresses above-ceiling actual Path renders",
+  "kind": "replication",
+  "status": "implemented_and_tested",
+  "method": "Actual worker050 SDK wrapper, instrument every Path::render including replay and old fade branch. Wait for confirmed live8->2 fade then rapid4->2->1 ceiling callbacks. Unseen rates22050/88200 and callback sizes13/257; after finding silent8->2 fade, inject sparse0.5 impulses with alternating0.003 background. Negative control disables existing ceiling guard without modifying controller. No timings.",
+  "commands": [
+    "/private/tmp/fatstack-1.3-release-venv/bin/python experiments/adaptive-ceiling-swarm/agents/090/run.py",
+    [
+      "clang++",
+      "-std=c++17",
+      "-O2",
+      "-ffp-contract=off",
+      "-fno-fast-math",
+      "-isystem",
+      "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1",
+      "-I/private/tmp/fatstack-1.3-release-venv/lib/python3.13/site-packages/dsp_lab/include",
+      "-I/Users/cnolet/Documents/New project 2/FATSTACK-build/mpc-plugin-builder-sdk/framework",
+      "-DFATSTACK_LIMITER_ISLAND=1",
+      "-DFATSTACK_ISLAND_AUTO=1",
+      "/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/fatstack-mpc/experiments/adaptive-ceiling-swarm/agents/090/test.cpp",
+      "-o",
+      "/private/tmp/fatstack-swarm-090/test"
+    ]
+  ],
+  "hashes": {
+    "input_header": "81faa37f66266461ef7cf7ccc04ab0d2da85b10917000e68c4b2ada187e7aae7",
+    "Fatstack.cpp": "23e33b28853d553144b478b6d5d3bdedc2316fd47ed95ab442bcf14b1842a67d",
+    "test.cpp": "87652069a390515dec8e0bea12c3867635f21dfba809c166edb1fca947a7631d",
+    "run.py": "94faaae11265507d5fd54f953748e93e5759f1e56ec32c109a33b026716c1cd3",
+    "candidate": {
+      "header": "bd70835b5e46ea3b1250e54e65aab3123758df7aa8ba54b02f8cf41c62451931",
+      "binary": "86873ad0837625fa7baf5bf35af209a6da34ee18d4941d9091f348b1412b3ec6"
+    },
+    "negative_control": {
+      "header": "ae5f9b56acbf8a4cb92351fbfdbb0215ccc8f5e3b23aaf704ff37599ef5006d9",
+      "binary": "f5804affde87e857cf65519eb89eafd570eef0a1427fb1990478016005a2bd99"
+    }
+  },
+  "scalar_results": {
+    "candidate": {
+      "exit": 0,
+      "scores": {
+        "cases": 4,
+        "confirmed_active_fade_cases": 4,
+        "failed_fade_setup": 0,
+        "audited_host_frames": 1620,
+        "render_base_frames_by_factor": [
+          0,
+          796,
+          796,
+          0
+        ],
+        "above_ceiling_render_calls": 0,
+        "nonfinite_output_samples": 0,
+        "passed": true
+      },
+      "stderr": ""
+    },
+    "negative_control": {
+      "exit": 1,
+      "scores": {
+        "cases": 4,
+        "confirmed_active_fade_cases": 4,
+        "failed_fade_setup": 0,
+        "audited_host_frames": 1620,
+        "render_base_frames_by_factor": [
+          0,
+          1336,
+          1874,
+          0
+        ],
+        "above_ceiling_render_calls": 34,
+        "nonfinite_output_samples": 0,
+        "passed": false
+      },
+      "stderr": ""
+    }
+  },
+  "conclusions": [
+    "Replicated worker041 ceiling-guard failure on four previously untested rate/block combinations (22050/88200Hz,13/257 frames), introducing a nonzero sparse impulse diagnostic immediately after confirmed8->2 fade.",
+    "Disabled guard:34 above-ceiling Path render calls. Existing corrected guard:0; both runs finite across1620 audited host frames.",
+    "This demonstrates ceiling-state handover enforcement only; it does not establish click-free or reference-preserving output."
+  ],
+  "limits": [
+    "Synthetic silence setup followed by nonzero sparse impulse/alternating diagnostic; no waveform fidelity/click/CPU/perceptual or hardware claim.",
+    "Instrumentation counts limiter Path base frames including replay; excludes setup, host-rate core and 1x path arithmetic.",
+    "Requires worker050 staged sources. Candidate includes existing hard handover with unproven click acceptance.",
+    "Negative-control failures are intentionally retained; production sources unchanged.",
+    "Replication of worker041 mechanism using worker050 staged dependency, not an independent algorithm.",
+    "No waveform comparison, aliasing assessment or CPU measurement. Previous values of selected factor or active fade can change when the diagnostic wakes controller; actual render instrumentation is the reported authority."
+  ]
+}

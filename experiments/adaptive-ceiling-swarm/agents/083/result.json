@@ -1,0 +1,84 @@
+{
+  "worker_id": "083",
+  "question": "Inactive-path execution audit: hidden8x work on cheap branch",
+  "kind": "audit",
+  "status": "implemented_and_tested",
+  "method": "Reuse026/041 Path::render instrumentation on private050 SDK dual graph and014 fused copies; instrument legacy/common core calls too. Four rates/four callbacks, quiet alternating nonmusical input; settle >333ms plus1024 callbacks then audit32 callbacks. Negative control enables SHADOW. No timings. Fused is separate from2x label.",
+  "commands": [
+    "/private/tmp/fatstack-1.3-release-venv/bin/python /Users/cnolet/Documents/New project 2/fatstack-cmsis-study/fatstack-mpc/experiments/adaptive-ceiling-swarm/agents/083/run.py"
+  ],
+  "hashes": {
+    "sdk050": {
+      "input_header": "81faa37f66266461ef7cf7ccc04ab0d2da85b10917000e68c4b2ada187e7aae7",
+      "header": "19c06e02fc7c60a5a12d33ec9845a7cedb63c6f1185794fc7360575ca31d938c",
+      "cpp": "ef43409d1f04b6cc5390c149d9fffa35940049180f4c27864eb019f7501059e1",
+      "binary": "71880499ab3dedf71efdeb5cbba95a7d41b7edf8201815e8f7e02460a0393580"
+    },
+    "fused014": {
+      "input_header": "683988f0ea51797bfdc5bd8ca845f58fed26f5f74f0c8c6f427f42867d150fea",
+      "header": "5e19e5dc11b0225df8eebd601da089955cccf72e26f4ccb0bdd435451faf802a",
+      "cpp": "d74554a41fc67fb872517b9a21956e1dc19c8ac03c63f29a8e93cedda90cfc76",
+      "binary": "146c6c16a8d5f615077853586deb19ae1c15ef4f52cb1d84f760a1815ac0543f"
+    },
+    "shadow_negative_control": {
+      "input_header": "81faa37f66266461ef7cf7ccc04ab0d2da85b10917000e68c4b2ada187e7aae7",
+      "header": "19c06e02fc7c60a5a12d33ec9845a7cedb63c6f1185794fc7360575ca31d938c",
+      "cpp": "ef43409d1f04b6cc5390c149d9fffa35940049180f4c27864eb019f7501059e1",
+      "binary": "45383c88e1fd56e8813f212246773a2ca9ce53d6d645fad7e7cb78e684788d27"
+    },
+    "run_py": "0aa41590463fa891543cedce047c1e3c88fc7532ed6fe80b1f9a2e6a256c028c",
+    "test_cpp": "0e23c425bf40f551e8a55d9ca9da775310b392f0e2c1bc0a0b0a838fbd533a75"
+  },
+  "scalar_results": {
+    "sdk050": {
+      "cases": 16,
+      "audited_host_frames": 86656,
+      "render_base_frames_fused_2x_4x_8x": [
+        0,
+        86656,
+        0,
+        0
+      ],
+      "legacy_core_frames": 0,
+      "common_core_frames": 86656,
+      "passed": true
+    },
+    "fused014": {
+      "cases": 16,
+      "audited_host_frames": 86656,
+      "render_base_frames_fused_2x_4x_8x": [
+        86656,
+        0,
+        0,
+        0
+      ],
+      "legacy_core_frames": 0,
+      "common_core_frames": 86656,
+      "passed": true
+    },
+    "shadow_negative_control": {
+      "cases": 16,
+      "audited_host_frames": 86656,
+      "render_base_frames_fused_2x_4x_8x": [
+        0,
+        86656,
+        86656,
+        86656
+      ],
+      "legacy_core_frames": 0,
+      "common_core_frames": 86656,
+      "passed": false
+    }
+  },
+  "conclusions": [
+    "050 actual SDK cheap branch executes only2x limiter path and one host-rate common core, zero legacy full core.",
+    "014 steady cheap branch executes one fused base-rate FIR per channel, no resampling8x/4x/2x path or legacy full core.",
+    "SHADOW negative control must expose8x renders: True"
+  ],
+  "limits": [
+    "Counts exclude setup, controller, history bookkeeping and per-sample arithmetic inside cores; this is not total CPU timing.",
+    "Fused014 scalar backend audit, not original CMSIS binary; no fused/050 integration claimed.",
+    "Steady cheap branch only; transition/replay costs covered by026/041 separately.",
+    "No hardware, fidelity, listening or CPU percentage claim."
+  ]
+}

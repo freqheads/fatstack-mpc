@@ -1,0 +1,17 @@
+--- /dev/null	2026-12-23 22:11:03
++++ /private/tmp/fatstack-swarm-024/dsp-lab-private/src/dsp_lab/antiderivative_candidate.py	2026-12-23 22:11:03
+@@ -0,0 +1,14 @@
++"""Private candidate: finite scalar first divided difference, caller owns curve.
++Arguments float64 samples, derivative f and analytic primitive F; initial prior
++sample zero. No automatic latency compensation. Half-sample low-frequency delay;
++linear response cos(pi*f/fs), hence not transparent even below nonlinear knee.
++Finite stationary transfer only. Automation/nonfinite policy not implemented.
++"""
++import numpy as np
++
++def first_order(samples, primitive, curve, initial=0., epsilon=1e-7):
++    x=np.asarray(samples,dtype=np.float64)
++    p=np.concatenate(([initial],x[:-1])); d=x-p
++    out=curve((x+p)*.5)
++    np.divide(primitive(x)-primitive(p),d,out=out,where=np.abs(d)>epsilon)
++    return out

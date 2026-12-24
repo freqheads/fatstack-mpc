@@ -1,0 +1,36 @@
+--- a/src/dsp_lab/include/dsp_lab/runtime_symmetric_fir.hpp
++++ b/src/dsp_lab/include/dsp_lab/runtime_symmetric_fir.hpp
+@@ -1,25 +1,25 @@
+ #pragma once
+-#include "runtime_fir.hpp"
++#include <dsp_lab/runtime_fir.hpp>
+ #include <cmath>
+ namespace dsp_lab { namespace runtime {
+ // Symmetric newest-first FIR. Pair sums change floating-point order.
+-class SymmetricFirF64 {
+- std::vector<double> coefficients_,state_; std::size_t maximum_=0;
++class SymmetricFirF32 {
++ std::vector<float> coefficients_,state_; std::size_t maximum_=0;
+ public:
+  void configure(const std::vector<double>& c,std::size_t maximum) {
+   const auto extent=fir_detail::stateSize(c.size(),maximum,1);
+   for(std::size_t k=0;k<c.size();++k)if(!std::isfinite(c[k])||c[k]!=c[c.size()-1-k])throw std::invalid_argument("FIR requires finite exactly symmetric coefficients");
+-  coefficients_=c;state_.assign(extent,0.);maximum_=maximum;
++  coefficients_.assign(c.begin(),c.end());state_.assign(extent,0.);maximum_=maximum;
+  }
+  void reserve(std::size_t maximum){if(maximum<=maximum_)return;const auto extent=fir_detail::stateSize(coefficients_.size(),maximum,1);state_.resize(extent,0.);maximum_=maximum;}
+  void reset()noexcept{std::fill(state_.begin(),state_.end(),0.);}
+- std::size_t storageBytes()const noexcept{return (coefficients_.capacity()+state_.capacity())*sizeof(double);}
++ std::size_t storageBytes()const noexcept{return (coefficients_.capacity()+state_.capacity())*sizeof(float);}
+  bool process(const double* input,double* output,std::size_t count)noexcept {
+   if(coefficients_.empty()||count>maximum_)return false;if(!count)return true;if(!input||!output)return false;
+   const auto history=coefficients_.size()-1,half=coefficients_.size()/2;
+-  std::copy_n(input,count,state_.data()+history);
+-  for(std::size_t n=0;n<count;++n){const double* p=state_.data()+history+n;double value=0.;for(std::size_t k=0;k<half;++k)value+=(p[-static_cast<std::ptrdiff_t>(k)]+p[-static_cast<std::ptrdiff_t>(history-k)])*coefficients_[k];if(coefficients_.size()%2)value+=p[-static_cast<std::ptrdiff_t>(half)]*coefficients_[half];output[n]=value;}
+-  std::memmove(state_.data(),state_.data()+count,history*sizeof(double));return true;
++  for(std::size_t n=0;n<count;++n)state_[history+n]=float(input[n]);
++  for(std::size_t n=0;n<count;++n){const float* p=state_.data()+history+n;float value=0.;for(std::size_t k=0;k<half;++k)value+=(p[-static_cast<std::ptrdiff_t>(k)]+p[-static_cast<std::ptrdiff_t>(history-k)])*coefficients_[k];if(coefficients_.size()%2)value+=p[-static_cast<std::ptrdiff_t>(half)]*coefficients_[half];output[n]=value;}
++  std::memmove(state_.data(),state_.data()+count,history*sizeof(float));return true;
+  }
+ };
+ }}

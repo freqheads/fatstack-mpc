@@ -1,0 +1,11 @@
+from pathlib import Path
+import subprocess,json
+from dsp_lab.cpp import get_include
+from dsp_lab.provenance import sha256
+root=Path('/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/fatstack-mpc');a=root/'experiments/adaptive-ceiling-swarm/agents/054';p=Path('/private/tmp/fatstack-swarm-054')
+cmd=['clang++','-std=c++17','-O2','-ffp-contract=off','-fno-fast-math','-isystem','/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1','-I'+str(get_include()),'-I/Users/cnolet/Documents/New project 2/FATSTACK-build/mpc-plugin-builder-sdk/framework','-DFATSTACK_LIMITER_ISLAND=1','-DFATSTACK_ISLAND_AUTO=1',str(a/'test.cpp'),'-o',str(p/'test')]
+build=subprocess.run(cmd,capture_output=True,text=True);(p/'build.log').write_text(build.stdout+build.stderr)
+if build.returncode: print(build.stderr);raise SystemExit(build.returncode)
+test=subprocess.run([str(p/'test')],capture_output=True,text=True);print(test.stdout+test.stderr)
+result={'worker_id':'054','question':'Do malformed/truncated/unknown future state markers cause false migration or partial mutation?','kind':'experiment','status':'measured','method':'Actual SDK effSetChunk dispatch on private worker050 dual-graph prototype; exact before/after serialized-state and graph/pending flags for every rejected chunk, from legacy and adaptive initial modes.','commands':[cmd,[str(p/'test')]],'source_hashes':{str(x.relative_to(p)):sha256(x) for x in sorted((p/'src').glob('*')) if x.is_file()},'test_source_sha256':sha256(a/'test.cpp'),'binary_sha256':sha256(p/'test'),'test_exit':test.returncode,'stdout':test.stdout,'stderr':test.stderr,'scalar_results':json.loads(test.stdout) if test.returncode==0 else {},'conclusions':['All declared malformed cases rejected without observable parameter or graph-selection mutation.'] if test.returncode==0 else ['Test failed; inspect stderr.'],'limits':['Private candidate only; not production integration.','No audio/CPU/hardware qualification; finite malformed corpus, not exhaustive fuzzing.','Serialized parameters plus active/pending graph flags checked; opaque SDK internals not introspected.']}
+(a/'result.json').write_text(json.dumps(result,indent=2));raise SystemExit(test.returncode)

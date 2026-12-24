@@ -1,0 +1,35 @@
+{
+  "worker_id": "037",
+  "question": "Does longer safe downshift hysteresis reduce actual chatter without delaying safety upshifts?",
+  "kind": "experiment",
+  "status": "implemented_and_tested",
+  "method": "Actual worker003 scalar ceiling/FIR class, hold250ms versus500ms; five300ms quiet/10ms unsafe cycles, then700ms quiet and one-sample unsafe wake. Rates8/48k, chunks1/37/64, ceilings4x/8x. Every unsafe capture checks immediate promotion. Reuses003 policy, reviews022 cached-certificate safety and050 legacy isolation; neither cache nor wrapper modified.",
+  "commands": [
+    "python3 experiments/adaptive-ceiling-swarm/agents/037/run.py"
+  ],
+  "hashes": {
+    "/private/tmp/fatstack-swarm-003/LimiterIsland.h": "81faa37f66266461ef7cf7ccc04ab0d2da85b10917000e68c4b2ada187e7aae7",
+    "/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/fatstack-mpc/experiments/adaptive-ceiling-swarm/agents/037/test.cpp": "7f19f67e417bbc5ef8f2462bcbfc4892a6e3e4f56f95acfc05569951cf3e42c5",
+    "/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/fatstack-mpc/experiments/adaptive-ceiling-swarm/agents/037/candidate.patch": "b8c852c84151209b1323e0782fdb9237266e559e8efb04b1f78c4518d257061e",
+    "/private/tmp/fatstack-swarm-037/test": "973503e1f516fc87cd120e145becf5cb70d0d42db72b61ed24f47f6344395273"
+  },
+  "scalar_results": {
+    "cases": 24,
+    "baseline_chatter_switches": 120,
+    "candidate_chatter_switches": 0,
+    "missed_unsafe_promotions": 0,
+    "ceiling_violations": 0,
+    "baseline_replay_frames": 7296,
+    "candidate_replay_frames": 1536
+  },
+  "conclusions": [
+    "Longer hold suppresses repeated short quiet-period down/up chatter while retaining sustained-quiet downshifts and immediate safety promotions in this cohort.",
+    "Candidate trades more high-factor residence for fewer transitions; transition count alone does not demonstrate lower total CPU."
+  ],
+  "limits": [
+    "No timings; total CPU and measured-cost-based optimal hold pending serial root benchmarking.",
+    "Synthetic scalar standalone routing only; no full wrapper, CMSIS, hardware, listening, or full-output fidelity claim.",
+    "Longer hold is a candidate Fatstack policy, not a generic DSP Lab mechanism or production change.",
+    "Worker022 conservative cache was not combined; worker050 state migration remains separate."
+  ]
+}

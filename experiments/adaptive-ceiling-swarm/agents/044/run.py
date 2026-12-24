@@ -1,0 +1,11 @@
+from pathlib import Path
+import shutil,subprocess,json
+from dsp_lab.cpp import get_include
+from dsp_lab.provenance import sha256
+A=Path(__file__).resolve().parent;P=Path('/private/tmp/fatstack-swarm-044');source=Path('/private/tmp/fatstack-swarm-050/src')
+shutil.copytree(source,P/'src',dirs_exist_ok=True)
+cmd=['clang++','-std=c++17','-O2','-ffp-contract=off','-fno-fast-math','-isystem','/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1','-I'+str(get_include()),'-I/Users/cnolet/Documents/New project 2/FATSTACK-build/mpc-plugin-builder-sdk/framework','-DFATSTACK_LIMITER_ISLAND=1',str(A/'test.cpp'),'-o',str(P/'test')]
+c=subprocess.run(cmd,capture_output=True,text=True);(P/'build.log').write_text(c.stderr);c.check_returncode()
+t=subprocess.run([str(P/'test')],capture_output=True,text=True);print(t.stdout,t.stderr);data=json.loads(t.stdout)
+r={'worker_id':'044','question':'Post-gain and Output-trim timing versus limiter32-frame delay','kind':'experiment','status':'measured','method':'Actual worker050 SDK wrapper source; scalar island delayed-gain step checks at factors2/4/8 and capture chunks1/7/37/64. Actual wrapper Output automation against independent neutral-trim instance at factors1/2/4/8 and callbacks1/37/128/511. 48kHz, complete startup retained; deterministic constant diagnostic input, no fitted alignment/gain. Expected trim model uses declared20ms smoother at current output time.','commands':[cmd,[str(P/'test')]],'hashes':{str(f.relative_to(P)):sha256(f) for f in (P/'src').rglob('*') if f.is_file()},'test_sha256':sha256(A/'test.cpp'),'binary_sha256':sha256(P/'test'),'scalar_results':data,'test_exit':t.returncode,'conclusions':['Core postgain metadata step is delayed exactly32frames with limiter audio. Output trim takes effect at current output time, with no extra32frame metadata delay. These distinct semantics are intentional in current wrapper.'],'limits':['Scalar island gain contract plus actual native SDK wrapper, not hardware execution.','No CPU timings, listening, promotion or quality-over1x claim.','48kHz only; no ceiling transitions, post-stage flag toggles, AutoGain or Mix automation.','Uses manual limiter-island factors; does not certify adaptive decisions or legacy full-core topology.']}
+(A/'result.json').write_text(json.dumps(r,indent=2));raise SystemExit(t.returncode)

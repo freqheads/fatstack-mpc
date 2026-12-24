@@ -1,0 +1,88 @@
+{
+  "worker_id": "047",
+  "question": "Real SDK sample-rate notification during active fade: path alignment and stale-bound invalidation",
+  "kind": "experiment",
+  "status": "implemented_and_tested",
+  "method": "Reuse050 actual SDK dual graph,041 fade trigger and034 rate cohort. Trigger actual8-to2 fade using quiet synthetic sine, change actual SDK rate, continue transient input. Compare complete post-notification output exactly with continuous-shadow FIR histories. Negative control removes safeFrames invalidation. No fitting/exclusions/timings.",
+  "commands": [
+    "/private/tmp/fatstack-1.3-release-venv/bin/python experiments/adaptive-ceiling-swarm/agents/047/run.py",
+    [
+      "clang++",
+      "-std=c++17",
+      "-O2",
+      "-ffp-contract=off",
+      "-fno-fast-math",
+      "-isystem",
+      "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1",
+      "-I/private/tmp/fatstack-1.3-release-venv/lib/python3.13/site-packages/dsp_lab/include",
+      "-I/Users/cnolet/Documents/New project 2/FATSTACK-build/mpc-plugin-builder-sdk/framework",
+      "-DFATSTACK_LIMITER_ISLAND=1",
+      "-DFATSTACK_ISLAND_AUTO=1",
+      "/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/fatstack-mpc/experiments/adaptive-ceiling-swarm/agents/047/test.cpp",
+      "-o",
+      "/private/tmp/fatstack-swarm-047/test"
+    ]
+  ],
+  "hashes": {
+    "input_header": "81faa37f66266461ef7cf7ccc04ab0d2da85b10917000e68c4b2ada187e7aae7",
+    "Fatstack.cpp": "23e33b28853d553144b478b6d5d3bdedc2316fd47ed95ab442bcf14b1842a67d",
+    "test.cpp": "189349fd06b06f94f9c77e5037c5d4647ef227a274bd8696c87bb9187e7ee47c",
+    "run.py": "02d269a4aca79eb569c5bc3b5d873171de0a684eeb38fdac488a91a4f1bd6b11"
+  },
+  "scalar_results": {
+    "candidate": {
+      "exit": 0,
+      "scalars": {
+        "cases": 40,
+        "active_fades": 40,
+        "stale_bound_failures": 0,
+        "lost_fades": 0,
+        "nonfinite": 0,
+        "words": 108320
+      },
+      "binary_sha256": "150811077d7a175fd97df2d6d531a6ff4626208962e7f860917523a9dbe92d9c",
+      "header_sha256": "9c7ba541672eb83f233a6864160590097bc0a80d600149cc7a836709808a9953",
+      "output_sha256": "26bee64e3c3af2fb518b6f06dc5931cd75eaa3ee122619b9898591042aa3a42c"
+    },
+    "shadow": {
+      "exit": 0,
+      "scalars": {
+        "cases": 40,
+        "active_fades": 40,
+        "stale_bound_failures": 0,
+        "lost_fades": 0,
+        "nonfinite": 0,
+        "words": 108320
+      },
+      "binary_sha256": "9f4061cf108d0f951cdd353e23444ef7cbfd9e293148cccf495ffcac854bbb57",
+      "header_sha256": "9c7ba541672eb83f233a6864160590097bc0a80d600149cc7a836709808a9953",
+      "output_sha256": "26bee64e3c3af2fb518b6f06dc5931cd75eaa3ee122619b9898591042aa3a42c"
+    },
+    "negative_control": {
+      "exit": 1,
+      "scalars": {
+        "cases": 40,
+        "active_fades": 40,
+        "stale_bound_failures": 40,
+        "lost_fades": 0,
+        "nonfinite": 0,
+        "words": 108320
+      },
+      "binary_sha256": "83f2065ab5486d030dbf1a7e74c114fdb4eff1ac8ec758b27652a89e9111f048",
+      "header_sha256": "d9462aa41067e445e7e3f671c9a7043d79b7b3adabec01d60b46bc6afe8f2dfe",
+      "output_sha256": "52a77859e394cad02a32cb7e9f6fed229198b5e3513cc676a51dbee4e6682d94"
+    }
+  },
+  "candidate_shadow_exact": true,
+  "conclusions": [
+    "All40 SDK rate-change cases entered a confirmed active8-to2 fade; candidate preserved108320 Float output words exactly against continuous-shadow histories, with zero nonfinite samples.",
+    "All40 notifications cleared the previously nonzero safe-frame certificate; removing invalidation caused40 detected stale-bound failures.",
+    "Rate changes do not reinitialize the limiter FIR histories; exact shadow comparison supports path alignment for this finite cohort."
+  ],
+  "limits": [
+    "Mac ARM64 native only; no hardware, CPU, perceptual or alias-fidelity qualification.",
+    "Finite40-case cohort; notification retains512-frame fade timing rather than constant-time fade duration.",
+    "Alignment means exact agreement with continuously running same-topology FIR histories, not alignment against released full-core topology.",
+    "Requires worker050 private staged source. Dense output retained only in private temporary directory."
+  ]
+}

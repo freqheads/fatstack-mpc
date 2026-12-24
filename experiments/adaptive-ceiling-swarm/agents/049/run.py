@@ -1,0 +1,13 @@
+from pathlib import Path
+import shutil,subprocess,json
+from dsp_lab.cpp import get_include
+from dsp_lab.provenance import sha256
+r=Path(__file__).resolve().parents[4];a=Path(__file__).resolve().parent;p=Path('/private/tmp/fatstack-swarm-049');p.mkdir(exist_ok=True)
+shutil.copytree('/private/tmp/fatstack-swarm-050/src',p/'src',dirs_exist_ok=True)
+h=p/'src/LimiterIsland.h';s=h.read_text();s=s.replace('cursor+=std::uint64_t(count);writeOffset+=count;','cursor+=std::uint64_t(count);writeOffset+=count;snap[0]=cursor;snap[1]=safeFrames;snap[2]=mode;snap[3]=remaining;snap[4]=ceiling;');h.write_text(s)
+cmd=['clang++','-std=c++17','-O2','-ffp-contract=off','-fno-fast-math','-isystem','/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1','-I'+str(get_include()),'-I/Users/cnolet/Documents/New project 2/FATSTACK-build/mpc-plugin-builder-sdk/framework','-DFATSTACK_LIMITER_ISLAND=1','-DFATSTACK_ISLAND_AUTO=1',str(a/'test.cpp'),'-o',str(p/'test')]
+b=subprocess.run(cmd,capture_output=True,text=True);(p/'build.log').write_text(b.stdout+b.stderr)
+if b.returncode:raise RuntimeError(b.stderr)
+t=subprocess.run([str(p/'test')],capture_output=True,text=True);print(t.stdout,t.stderr)
+result={'worker_id':'049','question':'Do three interleaved actual SDK instances preserve isolated output and adaptive certificate state?','kind':'experiment','status':'implemented_and_tested','method':'Copy worker050 SDK wrapper privately; render three distinct quiet/hot/silence-onset stereo instances separately then interleaved in alternating order. Rates48/96kHz, callbacks37/511,240 callbacks each. Independent ceiling changes and one-instance resets; compare every output word and callback-end cursor/safeFrames/mode/fade/ceiling trace. No timings.','commands':['/private/tmp/fatstack-1.3-release-venv/bin/python experiments/adaptive-ceiling-swarm/agents/049/run.py',cmd],'hashes':{str(f):sha256(f) for f in [a/'test.cpp',a/'run.py',p/'src/Fatstack.cpp',h,p/'test',Path('/private/tmp/fatstack-swarm-050/src/LimiterIsland.h')]},'scalar_results':json.loads(t.stdout),'exit':t.returncode,'conclusions':['Interleaved output and certificate traces equal isolated runs exactly.' if t.returncode==0 else 'Failure retained.'],'limits':['Isolated reference is the same candidate, testing isolation rather than independent DSP correctness.','Finite synthetic cohort; no CPU, hardware, subjective, fidelity-improvement or click-acceptance claim.','All startup/output words included; finite synthetic states and callback boundaries only; no concurrency/thread-safety claim.','Requires worker050 staged source; production files unchanged.']}
+(a/'result.json').write_text(json.dumps(result,indent=2));raise SystemExit(t.returncode)

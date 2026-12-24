@@ -1,0 +1,56 @@
+--- /dev/null
++++ b/src/dsp_lab/include/dsp_lab/runtime_symmetric_fir.hpp
+@@ -0,0 +1,25 @@
++#pragma once
++#include "runtime_fir.hpp"
++#include <cmath>
++namespace dsp_lab { namespace runtime {
++// Symmetric newest-first FIR. Pair sums change floating-point order.
++class SymmetricFirF64 {
++ std::vector<double> coefficients_,state_; std::size_t maximum_=0;
++public:
++ void configure(const std::vector<double>& c,std::size_t maximum) {
++  const auto extent=fir_detail::stateSize(c.size(),maximum,1);
++  for(std::size_t k=0;k<c.size();++k)if(!std::isfinite(c[k])||c[k]!=c[c.size()-1-k])throw std::invalid_argument("FIR requires finite exactly symmetric coefficients");
++  coefficients_=c;state_.assign(extent,0.);maximum_=maximum;
++ }
++ void reserve(std::size_t maximum){if(maximum<=maximum_)return;const auto extent=fir_detail::stateSize(coefficients_.size(),maximum,1);state_.resize(extent,0.);maximum_=maximum;}
++ void reset()noexcept{std::fill(state_.begin(),state_.end(),0.);}
++ std::size_t storageBytes()const noexcept{return (coefficients_.capacity()+state_.capacity())*sizeof(double);}
++ bool process(const double* input,double* output,std::size_t count)noexcept {
++  if(coefficients_.empty()||count>maximum_)return false;if(!count)return true;if(!input||!output)return false;
++  const auto history=coefficients_.size()-1,half=coefficients_.size()/2;
++  std::copy_n(input,count,state_.data()+history);
++  for(std::size_t n=0;n<count;++n){const double* p=state_.data()+history+n;double value=0.;for(std::size_t k=0;k<half;++k)value+=(p[-static_cast<std::ptrdiff_t>(k)]+p[-static_cast<std::ptrdiff_t>(history-k)])*coefficients_[k];if(coefficients_.size()%2)value+=p[-static_cast<std::ptrdiff_t>(half)]*coefficients_[half];output[n]=value;}
++  std::memmove(state_.data(),state_.data()+count,history*sizeof(double));return true;
++ }
++};
++}}
+--- /dev/null
++++ b/docs/SYMMETRIC_FIR.md
+@@ -0,0 +1,4 @@
++# SymmetricFirF64
++Private proposal. Include dsp_lab/runtime_symmetric_fir.hpp.
++configure(vector<double> newestFirst, size_t maxBlock) requires 1..65535 finite, exactly symmetric taps and a nonzero block bound; throws invalid_argument on violation. reserve preserves history; reset zeroes history. Configuration/reserve allocate; process does not. process(input,output,count) returns false for unconfigured, oversized or null nonempty blocks; zero count succeeds after configuration. In-place is supported because all input is copied before output. State is instance owned. Output has the FIR group delay (N-1)/2; no additional buffering latency.
++Arithmetic: paired input addition then coefficient multiplication and ascending-pair accumulation, center last. Contraction follows caller compiler policy. This intentionally differs from newest-first direct accumulation and is not bit-preserving. 65 taps use 33 multiplies versus 65 and 32 pair additions. Example: SymmetricFirF64 f; f.configure({.25,.5,.25},64); f.process(input,output,count);
+--- /dev/null
++++ b/tests/symmetric_fir_contract.cpp
+@@ -0,0 +1,18 @@
++#include <dsp_lab/runtime_symmetric_fir.hpp>
++#include <cassert>
++#include <cmath>
++#include <iostream>
++#include <vector>
++using dsp_lab::runtime::SymmetricFirF64;
++int main(){double worst=0.;unsigned cases=0;
++for(unsigned taps:{1u,2u,3u,64u,65u})for(unsigned block:{1u,7u,64u}){
++ std::vector<double> c(taps);for(unsigned k=0;k<(taps+1)/2;++k)c[k]=c[taps-1-k]=std::sin(k+1.)/taps;
++ SymmetricFirF64 f;f.configure(c,64);std::vector<double>x(1024),y(1024),z(1024);for(unsigned n=0;n<x.size();++n)x[n]=std::sin(n*1.387)+.4*std::cos(n*.117);
++ for(unsigned at=0;at<x.size();at+=block){unsigned count=std::min<unsigned>(block,x.size()-at);assert(f.process(x.data()+at,y.data()+at,count));}
++ for(unsigned n=0;n<x.size();++n){double ref=0;for(unsigned k=0;k<taps&&k<=n;++k)ref+=c[k]*x[n-k];worst=std::max(worst,std::abs(ref-y[n]));assert(std::abs(ref-y[n])<2e-15);}
++ f.reset();z=x;for(unsigned at=0;at<x.size();at+=block){unsigned count=std::min<unsigned>(block,x.size()-at);assert(f.process(z.data()+at,z.data()+at,count));}assert(y==z);
++ f.reset();f.reserve(128);std::vector<double> zeros(128);assert(f.process(zeros.data(),zeros.data(),128));for(auto v:zeros)assert(v==0.);assert(!f.process(nullptr,nullptr,1));assert(f.process(nullptr,nullptr,0));assert(!f.process(x.data(),z.data(),129));++cases;
++}
++for(auto c:std::vector<std::vector<double>>{{},{1.,2.},{NAN},{INFINITY}}){bool threw=false;try{SymmetricFirF64 f;f.configure(c,64);}catch(const std::invalid_argument&){threw=true;}assert(threw);}
++std::cout<<"{\"cases\":"<<cases<<",\"worst_absolute\":"<<worst<<"}"<<std::endl;
++}

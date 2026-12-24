@@ -1,0 +1,51 @@
+--- a/mpc-skin/plugins/Fatstack/src/LimiterIsland.h
++++ b/mpc-skin/plugins/Fatstack/src/LimiterIsland.h
+@@ -25,10 +25,11 @@
+         bool active=false,post=false;
+     };
+     struct Path {
+-        int factor=2;
++        int factor=2;bool useFused=false;
+         double interpolationL1=1;
+         std::array<dsp_lab::runtime::PolyphaseFirF64<Kernel>,2> up;
+         std::array<Kernel,2> down;
++        std::array<Kernel,2> fused;
+         std::array<std::array<double,64>,2> output{};
+         void configure(int f) {
+             factor=f;std::vector<double> taps(std::size_t(32*f+1));double total=0;
+@@ -40,13 +41,16 @@
+             for(auto& t:taps)t/=total;auto interpolation=taps;for(auto& t:interpolation)t*=f;
+             interpolationL1=1;
+             for(int phase=0;phase<f;++phase){double sum=0;for(std::size_t k=std::size_t(phase);k<interpolation.size();k+=std::size_t(f))sum+=std::abs(interpolation[k]);interpolationL1=std::max(interpolationL1,sum);}
++            std::vector<double> g(65,0.);for(int n=0;n<65;++n)for(int k=0;k<int(taps.size());++k){int j=n*f-k;if(j>=0&&j<int(taps.size()))g[n]+=f*taps[k]*taps[j];}
++            for(int c=0;c<2;++c)fused[c].configure(g,64);
+             for(int c=0;c<2;++c){up[c].configure(interpolation,unsigned(f),64);down[c].configure(taps,std::size_t(64*f),unsigned(f));}
+         }
+-        void reset(){for(int c=0;c<2;++c){up[c].reset();down[c].reset();}}
++        void reset(){for(int c=0;c<2;++c){up[c].reset();down[c].reset();fused[c].reset();}}
+         void render(const std::array<Frame,128>& history,std::uint64_t start,int count) {
+             for(int c=0;c<2;++c){
+                 std::array<double,64> in{};std::array<double,512> hi{};
+                 for(int n=0;n<count;++n)in[n]=history[(start+n)&127].input[c];
++                if(useFused){fused[c].process(in.data(),output[c].data(),std::size_t(count));continue;}
+                 up[c].process(in.data(),hi.data(),std::size_t(count));
+                 for(int n=0;n<count;++n){const auto t=start+std::uint64_t(n);
+                     // Audio interpolation has16 base frames of group delay.
+@@ -117,7 +121,7 @@
+     }
+ public:
+     void reserve(int capacity){for(auto& v:output)v.resize(std::size_t(capacity));}
+-    void prepare(int capacity,double rate){sampleRate=rate;interpolationBound=1;for(int i=0;i<3;++i){paths[std::size_t(i)].configure(2<<i);interpolationBound=std::max(interpolationBound,paths[std::size_t(i)].interpolationL1);}reserve(capacity);reset(0);}
++    void prepare(int capacity,double rate){sampleRate=rate;interpolationBound=1;for(int i=0;i<3;++i){paths[std::size_t(i)].configure(i==0?8:(2<<i));interpolationBound=std::max(interpolationBound,paths[std::size_t(i)].interpolationL1);}paths[0].useFused=true;reserve(capacity);reset(0);}
+     void reset(int initial){history={};cursor=epochStart=0;mode=previous=requested=initial;
+ #ifdef FATSTACK_ISLAND_AUTO
+         if(initial)mode=previous=3;
+@@ -125,7 +129,7 @@
+         remaining=writeOffset=0;safeFrames=replayFrames=switches=safetyUpshifts=0;selectedFrames={};for(auto& p:paths)p.reset();}
+     void rateChanged(double rate){sampleRate=rate;safeFrames=0;}
+     void counters(std::uint64_t* values)const{for(int i=0;i<4;++i)values[i]=selectedFrames[std::size_t(i)];values[4]=switches;values[5]=replayFrames;values[6]=safetyUpshifts;}
+-    std::size_t storageBytes()const{std::size_t bytes=sizeof(*this);for(const auto& v:output)bytes+=v.capacity()*sizeof(float);for(const auto& p:paths)for(int c=0;c<2;++c)bytes+=p.up[c].storageBytes()+p.down[c].storageBytes();return bytes;}
++    std::size_t storageBytes()const{std::size_t bytes=sizeof(*this);for(const auto& v:output)bytes+=v.capacity()*sizeof(float);for(const auto& p:paths)for(int c=0;c<2;++c)bytes+=p.up[c].storageBytes()+p.down[c].storageBytes()+p.fused[c].storageBytes();return bytes;}
+     void begin(int selected){requested=std::clamp(selected,0,3);writeOffset=0;}
+     void copy(float*const* destination,int count)const {for(int c=0;c<2;++c)std::copy(output[c].data(),output[c].data()+count,destination[c]);}
+     static void observe(void* state,const double* left,const double* right,const float* knees,

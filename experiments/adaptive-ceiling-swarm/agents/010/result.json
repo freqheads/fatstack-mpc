@@ -1,0 +1,405 @@
+{
+  "worker_id": "010",
+  "question": "Validate input levels, readbacks and normalization against analytic clipping/no-clipping predictions",
+  "kind": "audit",
+  "status": "measured",
+  "method": "Six actual generated MPC-core observer runs,997Hz stereo1s at48kHz/128 callbacks. Actual wrapper ABI normalized and display readbacks. Analytic per-phase tap sums checked against actual constant-input isolated Path; phase means are secondary settled diagnostics, not omitted-startup waveform scores. Existing DSP Lab signal helpers/sha256 used. No timings.",
+  "commands": [
+    [
+      "clang++",
+      "-std=c++17",
+      "-O2",
+      "-ffp-contract=off",
+      "-fno-fast-math",
+      "-fno-omit-frame-pointer",
+      "-isystem",
+      "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1",
+      "-I/private/tmp/fatstack-1.3-release-venv/lib/python3.13/site-packages/dsp_lab/include",
+      "-I/Users/cnolet/Documents/New project 2/FATSTACK-build/mpc-plugin-builder-sdk/framework",
+      "-DFATSTACK_FIR_BACKEND=2",
+      "-D__GNUC_PYTHON__",
+      "-DDISABLEFLOAT16",
+      "-DARM_MATH_NEON",
+      "-DARM_MATH_LOOPUNROLL",
+      "-I/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/CMSIS-DSP/Include",
+      "-I/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/CMSIS-DSP/PrivateInclude",
+      "-I/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/CMSIS-DSP/ComputeLibrary/Include",
+      "-I/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/fatstack-mpc/mpc-skin/plugins/Fatstack/src",
+      "/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/fatstack-mpc/experiments/adaptive-ceiling-swarm/agents/010/test.cpp",
+      "-o",
+      "/private/tmp/fatstack-swarm-010/test"
+    ],
+    [
+      "clang++",
+      "-std=c++17",
+      "-O2",
+      "-ffp-contract=off",
+      "-fno-fast-math",
+      "-fno-omit-frame-pointer",
+      "-isystem",
+      "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1",
+      "-I/private/tmp/fatstack-1.3-release-venv/lib/python3.13/site-packages/dsp_lab/include",
+      "-I/Users/cnolet/Documents/New project 2/FATSTACK-build/mpc-plugin-builder-sdk/framework",
+      "-DFATSTACK_FIR_BACKEND=2",
+      "-D__GNUC_PYTHON__",
+      "-DDISABLEFLOAT16",
+      "-DARM_MATH_NEON",
+      "-DARM_MATH_LOOPUNROLL",
+      "-I/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/CMSIS-DSP/Include",
+      "-I/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/CMSIS-DSP/PrivateInclude",
+      "-I/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/CMSIS-DSP/ComputeLibrary/Include",
+      "-I/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/fatstack-mpc/experiments/adaptive-oversampling",
+      "/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/fatstack-mpc/experiments/adaptive-ceiling-swarm/agents/010/readback.cpp",
+      "-o",
+      "/private/tmp/fatstack-swarm-010/readback"
+    ],
+    [
+      "/private/tmp/fatstack-swarm-010/test"
+    ],
+    [
+      "/private/tmp/fatstack-swarm-010/readback",
+      "/private/tmp/fatstack-stable-island-final/island.dylib"
+    ],
+    [
+      "/private/tmp/fatstack-1.3-release-venv/bin/python",
+      "/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/fatstack-mpc/experiments/adaptive-ceiling-swarm/agents/010/audit.py"
+    ]
+  ],
+  "source_hashes": {
+    "/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/fatstack-mpc/experiments/adaptive-ceiling-swarm/agents/010/test.cpp": "d0f48eec5831eb7153d2aca4d74d0b965770725ed353520c88a743d94cc532ed",
+    "/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/fatstack-mpc/experiments/adaptive-ceiling-swarm/agents/010/readback.cpp": "f7b4209144224d6fb4d4ab499eba4f090453ae1e7ee6cf8a45b61c2884595feb",
+    "/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/fatstack-mpc/experiments/adaptive-ceiling-swarm/agents/010/audit.py": "4e97d5b7b544248963527272dedd5c9c71f50a69093add164731fedced5669d6",
+    "/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/fatstack-mpc/mpc-skin/plugins/Fatstack/src/FatstackCore.h": "b4f2027310147e15bc85f22a7738cab1ff80fd36ffc2a8f22aec53a88fb01c25",
+    "/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/fatstack-mpc/mpc-skin/plugins/Fatstack/src/LimiterIsland.h": "b5ec1f5eb874c1fc0fedb13ad8ecf56118a9131f91ee4694db663e3b422e6524",
+    "/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/fatstack-mpc/experiments/adaptive-oversampling/run_study.py": "3d48d3e2fb093bc915a34b84779fd501b7c3e09e2a5c74b1e848c03243842d22",
+    "/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/fatstack-mpc/experiments/adaptive-oversampling/host.cpp": "efd0affaa342270682eab67dd9861bc44f2372a9adc34c0fad50ac183738f7dc"
+  },
+  "binary_hashes": {
+    "/private/tmp/fatstack-swarm-001/diagnostic.dylib": "8d7fb2b1d5abb3c7dfa469d31ac01fb6e5adc48a838e103180e14d85448b5953",
+    "/private/tmp/fatstack-swarm-010/test": "33526fbbcfd267cd56d800c70a6f5ca7e982711180ffae6d56c9459e1ed8607c",
+    "/private/tmp/fatstack-swarm-010/readback": "31624b3988c77048a25626c9e7851d8799c75668462105da25cb4864282f0866",
+    "/private/tmp/fatstack-stable-island-final/island.dylib": "4bb9b07cdfd85aacacdea7d19c01ee84d7bce826ee1414eabd3327e886e83d2b"
+  },
+  "core": [
+    {
+      "input_peak": 0.001,
+      "fatness": 0,
+      "gain_normalized": 0.5,
+      "gain_physical": 0,
+      "limiter_peak": 0.0012025763280689716,
+      "knee_min": 0.8999999761581421,
+      "knee_max": 0.8999999761581421,
+      "clipped_samples": 0,
+      "samples": 96000,
+      "observer_reconstruction_peak_error": 0
+    },
+    {
+      "input_peak": 0.001,
+      "fatness": 90,
+      "gain_normalized": 0.5,
+      "gain_physical": 0,
+      "limiter_peak": 0.06458056718111038,
+      "knee_min": 0.8999999761581421,
+      "knee_max": 0.8999999761581421,
+      "clipped_samples": 0,
+      "samples": 96000,
+      "observer_reconstruction_peak_error": 0
+    },
+    {
+      "input_peak": 0.5,
+      "fatness": 0,
+      "gain_normalized": 0.5,
+      "gain_physical": 0,
+      "limiter_peak": 0.60129314661026,
+      "knee_min": 0.8999999761581421,
+      "knee_max": 0.8999999761581421,
+      "clipped_samples": 0,
+      "samples": 96000,
+      "observer_reconstruction_peak_error": 0
+    },
+    {
+      "input_peak": 0.5,
+      "fatness": 90,
+      "gain_normalized": 0.5,
+      "gain_physical": 0,
+      "limiter_peak": 7.326084613800049,
+      "knee_min": 0.8999999761581421,
+      "knee_max": 0.8999999761581421,
+      "clipped_samples": 46880,
+      "samples": 96000,
+      "observer_reconstruction_peak_error": 0
+    },
+    {
+      "input_peak": 1.5,
+      "fatness": 0,
+      "gain_normalized": 0.5,
+      "gain_physical": 0,
+      "limiter_peak": 1.803877592086792,
+      "knee_min": 0.8999999761581421,
+      "knee_max": 0.8999999761581421,
+      "clipped_samples": 21746,
+      "samples": 96000,
+      "observer_reconstruction_peak_error": 0
+    },
+    {
+      "input_peak": 1.5,
+      "fatness": 90,
+      "gain_normalized": 0.5,
+      "gain_physical": 0,
+      "limiter_peak": 8.178720474243164,
+      "knee_min": 0.8999999761581421,
+      "knee_max": 0.8999999761581421,
+      "clipped_samples": 55615,
+      "samples": 96000,
+      "observer_reconstruction_peak_error": 0
+    }
+  ],
+  "wrapper_readbacks": [
+    {
+      "requested_gain_db": -36,
+      "normalized": [
+        0.6666666865348816,
+        0.8999999761581421,
+        0.949999988079071,
+        0,
+        1,
+        0,
+        1
+      ],
+      "display": [
+        "0.0 dB",
+        "90 %",
+        "95 %",
+        "-36.0 dB",
+        "8x",
+        "Off",
+        "100 %"
+      ]
+    },
+    {
+      "requested_gain_db": 0,
+      "normalized": [
+        0.6666666865348816,
+        0.8999999761581421,
+        0.949999988079071,
+        0.5,
+        1,
+        0,
+        1
+      ],
+      "display": [
+        "0.0 dB",
+        "90 %",
+        "95 %",
+        "0.0 dB",
+        "8x",
+        "Off",
+        "100 %"
+      ]
+    },
+    {
+      "requested_gain_db": 12,
+      "normalized": [
+        0.6666666865348816,
+        0.8999999761581421,
+        0.949999988079071,
+        0.6666666865348816,
+        1,
+        0,
+        1
+      ],
+      "display": [
+        "0.0 dB",
+        "90 %",
+        "95 %",
+        "12.0 dB",
+        "8x",
+        "Off",
+        "100 %"
+      ]
+    },
+    {
+      "requested_gain_db": 36,
+      "normalized": [
+        0.6666666865348816,
+        0.8999999761581421,
+        0.949999988079071,
+        1,
+        1,
+        0,
+        1
+      ],
+      "display": [
+        "0.0 dB",
+        "90 %",
+        "95 %",
+        "36.0 dB",
+        "8x",
+        "Off",
+        "100 %"
+      ]
+    }
+  ],
+  "normalization": [
+    {
+      "factor": 2,
+      "decimation_sum": 1.0000000000000002,
+      "interpolation_phase_signed_sums": [
+        1.0000045234658228,
+        0.9999954765341775
+      ],
+      "phase_max_unity_deviation": 4.523465822803274e-06,
+      "actual_isolated_path_settled_dc_gain": 0.9999999893100643,
+      "actual_isolated_path_startup_included_error_peak": 0.0010526190350356622
+    },
+    {
+      "factor": 4,
+      "decimation_sum": 1.0000000000000004,
+      "interpolation_phase_signed_sums": [
+        1.00000467678788,
+        0.9999998466786368,
+        0.9999956298548476,
+        0.9999998466786364
+      ],
+      "phase_max_unity_deviation": 4.67678788007575e-06,
+      "actual_isolated_path_settled_dc_gain": 0.9999999893000862,
+      "actual_isolated_path_startup_included_error_peak": 0.0010526191998532794
+    },
+    {
+      "factor": 8,
+      "decimation_sum": 1.0000000000000013,
+      "interpolation_phase_signed_sums": [
+        1.0000046851231141,
+        1.0000031471181459,
+        0.9999998550138307,
+        0.9999968362114644,
+        0.9999956381900065,
+        0.9999968362114644,
+        0.9999998550138302,
+        1.0000031471181456
+      ],
+      "phase_max_unity_deviation": 4.685123114134271e-06,
+      "actual_isolated_path_settled_dc_gain": 0.9999999892999875,
+      "actual_isolated_path_startup_included_error_peak": 0.001052619209647511
+    }
+  ],
+  "fixture_levels": [
+    {
+      "fixture": "bass_sine",
+      "holdout": false,
+      "peak_by_channel": [
+        0.5,
+        0.39500001072883606
+      ],
+      "rms_by_channel": [
+        0.3288789303362616,
+        0.2598143550050083
+      ],
+      "input_sha256": "9e3f83440d64c0b50fcffee88f6f4a1c3663694f0484ee9307af20f4e6e5afe0"
+    },
+    {
+      "fixture": "bass_sine",
+      "holdout": true,
+      "peak_by_channel": [
+        0.8500000238418579,
+        0.31450000405311584
+      ],
+      "rms_by_channel": [
+        0.3652127700711228,
+        0.135128724967045
+      ],
+      "input_sha256": "734ab1b9c0a167a0028b50a9aa67cd5d7aed1c7b800a95b34f144d3f187d284b"
+    },
+    {
+      "fixture": "two_tone",
+      "holdout": false,
+      "peak_by_channel": [
+        0.4999639093875885,
+        0.39497148990631104
+      ],
+      "rms_by_channel": [
+        0.23273599293300107,
+        0.18386143448052658
+      ],
+      "input_sha256": "c82a9fd17b2ae3d802997579849de1aecb7296d8e7b687e457e0e87af15a7f7b"
+    },
+    {
+      "fixture": "two_tone",
+      "holdout": true,
+      "peak_by_channel": [
+        0.8499749898910522,
+        0.31449073553085327
+      ],
+      "rms_by_channel": [
+        0.25825890973120436,
+        0.09555579665424999
+      ],
+      "input_sha256": "736c8451cb1649ed334f9eaea2a76124fd371c00258859dd40db79fd69a2f4c1"
+    },
+    {
+      "fixture": "wide_noise",
+      "holdout": false,
+      "peak_by_channel": [
+        0.6424709558486938,
+        0.5075520277023315
+      ],
+      "rms_by_channel": [
+        0.139419836929105,
+        0.11014167117611758
+      ],
+      "input_sha256": "54bce2e8b4cae32dc65d3b9ecbeb5931b7ecd28666cda7f0bb23208978231ee3"
+    },
+    {
+      "fixture": "wide_noise",
+      "holdout": true,
+      "peak_by_channel": [
+        1.1030542850494385,
+        0.40813007950782776
+      ],
+      "rms_by_channel": [
+        0.15615040659470517,
+        0.05777565042131854
+      ],
+      "input_sha256": "e0c44c575480e68bbb65280a387ac21ac50be23c3e0262ac30927684a45d2c55"
+    },
+    {
+      "fixture": "transient_train",
+      "holdout": false,
+      "peak_by_channel": [
+        0.939690113067627,
+        0.7423551678657532
+      ],
+      "rms_by_channel": [
+        0.06791316026985289,
+        0.05365139664976811
+      ],
+      "input_sha256": "231c455c902bb4eb6041bc9cb0e136d54625ba0af4c2225d9d2a7cd7ed505544"
+    },
+    {
+      "fixture": "transient_train",
+      "holdout": true,
+      "peak_by_channel": [
+        1.9701977968215942,
+        0.7289731502532959
+      ],
+      "rms_by_channel": [
+        0.1114143172921259,
+        0.041223297472325025
+      ],
+      "input_sha256": "4d74c8ca226026b8c79c125d0323727f79b80ee55b98d67891f6857fe842fe59"
+    }
+  ],
+  "conclusions": [
+    "Host helper Gain normalized=(dB+36)/72, Fatness/Color percent/100 are confirmed by actual wrapper readbacks. Output remains0dB,AutoGain off,Mix100%.",
+    "Input peak and knob values alone do not determine clipping: .5-peak997Hz,Fatness0 yields limiter peak .6013 with no clips; Fatness90 yields7.326 with46880/96000 over-knee stereo samples. .001 remains below knee in both tested settings.",
+    "Generated core limiter observer plus actual clipping/post-gain reconstruction matches all576000 Float output samples exactly. This is a wiring/readback check, not independent validation of the softClip law.",
+    "FIR total normalization does not force each interpolation phase to exactly unity. Reported phase deviations and measured constant-path DC gains quantify this; no per-phase normalization was applied.",
+    "Fixtures are not peak normalized: noise/transients can exceed nominal signal scale; holdout multiplies selected interval by1.7 and uses opposite-polarity .37 right channel versus normal .79."
+  ],
+  "limits": [
+    "No music, hardware,CPU or subjective quality claims.",
+    "Single rate/frequency for generated-core clipping cases; no claim all low-level paths are mathematically linear. Core compressor/filter behavior remains included.",
+    "Isolated Path binary reused from worker001 with hash and existing provenance; only factors2/4/8 audited. Analytic taps follow actual limiter design; this tests normalization assumptions, not independent FIR design quality.",
+    "No delay/gain fitting. Startup included in core counts; secondary DC means explicitly omit first256 samples. Actual input peak in core cases is float-quantized requested amplitude;997Hz/48kHz hits quarter-cycle within1s."
+  ]
+}

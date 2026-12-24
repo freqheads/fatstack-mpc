@@ -1,0 +1,67 @@
+{
+  "worker_id": "018",
+  "question": "Exact-zero tap/phase skipping on current interpolation and fused65 coefficients",
+  "kind": "audit",
+  "status": "measured",
+  "method": "Actual C++ coefficient design copied exactly from LimiterIsland.h and worker014 fused65 formula. IEEE ==0 only; never epsilon pruning. 1000 finite synthetic input dot-products each for dense and ordered exact-zero-skip forms at each factor; no resampling, coefficient, state or index shifts.",
+  "commands": [
+    "clang++ -std=c++17 -O2 -ffp-contract=off -fno-fast-math -isystem /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1 audit.cpp -o /private/tmp/fatstack-swarm-018/audit",
+    "/private/tmp/fatstack-swarm-018/audit"
+  ],
+  "hashes": {
+    "source": "e9169a2cffd732a7910cbf302253b2cc7cb21559d85ab52bc3b269da0cb421e2",
+    "binary": "3685a5d419d1558f470bbbc9ce1d42f1fafd01142d21c791929f02ee77944301",
+    "design": "b5ec1f5eb874c1fc0fedb13ad8ecf56118a9131f91ee4694db663e3b422e6524",
+    "shared_kernel": "14821c2e84503493efc91d9a1ab69892a466248d8299017ac0848a0ca549f0dc"
+  },
+  "results": [
+    {
+      "factor": 2,
+      "interpolation_taps": 65,
+      "exact_zero_taps": 0,
+      "all_zero_phases": 0,
+      "fused_taps": 65,
+      "fused_exact_zero_taps": 0,
+      "endpoint": -1.0636610968419361e-19,
+      "fused_endpoint": 2.262749857869981e-38,
+      "dense_sparse_unequal": 0,
+      "peak_error": 0
+    },
+    {
+      "factor": 4,
+      "interpolation_taps": 129,
+      "exact_zero_taps": 0,
+      "all_zero_phases": 0,
+      "fused_taps": 65,
+      "fused_exact_zero_taps": 0,
+      "endpoint": -5.318306299619528e-20,
+      "fused_endpoint": 1.1313752758629103e-38,
+      "dense_sparse_unequal": 0,
+      "peak_error": 0
+    },
+    {
+      "factor": 8,
+      "interpolation_taps": 257,
+      "exact_zero_taps": 0,
+      "all_zero_phases": 0,
+      "fused_taps": 65,
+      "fused_exact_zero_taps": 0,
+      "endpoint": -2.659153171974325e-20,
+      "fused_endpoint": 5.656876473616891e-39,
+      "dense_sparse_unequal": 0,
+      "peak_error": 0
+    }
+  ],
+  "conclusions": [
+    "Zero removable tap MACs and zero removable phases for all actual2x/4x/8x designs and fused65 paths.",
+    "Tiny window endpoints remain nonzero; calling endpoint pruning exact would be false.",
+    "No sparse generic patch proposed: existing DSP Lab FirF64/PolyphaseFirF64 already execute all necessary nonzero coefficients.",
+    "Leaving coefficients/indexing unchanged preserves original16-frame interpolation and32-frame up/down delay; fused65 group delay remains32 frames."
+  ],
+  "limits": [
+    "No timing or hardware execution.",
+    "Native macOS libm coefficient results; other platforms must count their actual generated coefficients.",
+    "Finite synthetic scalar arithmetic check is not a complete consumer equivalence test.",
+    "Skipping exact zero generally also needs nonfinite and signed-zero policy; no such skip occurs here."
+  ]
+}

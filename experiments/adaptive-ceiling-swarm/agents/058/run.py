@@ -1,0 +1,10 @@
+from pathlib import Path
+import subprocess,json
+from dsp_lab.cpp import get_include
+from dsp_lab.provenance import sha256
+r=Path(__file__).resolve().parent;p=Path('/private/tmp/fatstack-swarm-058');sdk=Path('/Users/cnolet/Documents/New project 2/FATSTACK-build/mpc-plugin-builder-sdk/framework')
+cmd=['clang++','-std=c++17','-O2','-ffp-contract=off','-fno-fast-math','-isystem','/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1','-I'+str(get_include()),'-I'+str(sdk),'-DFATSTACK_LIMITER_ISLAND=1','-DFATSTACK_ISLAND_AUTO=1',str(r/'test.cpp'),'-o',str(p/'test')]
+subprocess.run(cmd,check=True)
+x=subprocess.run([str(p/'test')],capture_output=True,text=True,check=True);print(x.stdout);scores=json.loads(x.stdout)
+result=dict(worker_id='058',question='Cross-version saved-state protocol audit through actual SDK hooks',kind='audit',status='measured',method='8 candidate -> released1.3 -> candidate actual effGetChunk/effSetChunk downgrade roundtrips plus4 released loads, all four factor selections. Unknown marker version rejection tested after each case.',commands=[cmd,'/private/tmp/fatstack-1.3-release-venv/bin/python '+str(r/'run.py')],hashes={k:sha256(v) for k,v in {'candidate_source':p/'src/Fatstack.cpp','test_source':r/'test.cpp','runner':r/'run.py','binary':p/'test','released_binary':Path('/private/tmp/fatstack-1.3.0/Fatstack/build/native/fatstack.dylib'),'sdk':sdk/'mpc_plugin.h'}.items()},scalar_results=scores,conclusions=['Released states select fixed graph and preserve factor. Released1.3 accepts but discards FSAC adaptive intent on resave; all4 adaptive downgrade roundtrips become fixed. Backward load success is not bidirectional semantic preservation. Unknown marker versions rejected before mutation. Prior popup/chunk identity failures remain.'],limits=['Private worker050 wrapper snapshot, copied to058; no production edits.','No audio/CPU/hardware/ARM evidence. No universal compatibility claim.','No preservation promise established for downgrade-resave; requires explicit product policy.'])
+(r/'result.json').write_text(json.dumps(result,indent=2))

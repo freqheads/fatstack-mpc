@@ -1,0 +1,53 @@
+{
+  "worker_id": "070",
+  "question": "Explicit1x disables detector scan/adaptation and preserves released audio exactly",
+  "kind": "experiment",
+  "status": "implemented_and_tested",
+  "method": "Instrument private worker050 SDK source at automatic entry, after zero-ceiling guard before detector scan, and every FIR render. Compare explicit1x against released binary at four rates/four callbacks including silence, hot input and Color automation. Additionally audit immediate8x-to1x change. No timings.",
+  "commands": [
+    "/private/tmp/fatstack-1.3-release-venv/bin/python experiments/adaptive-ceiling-swarm/agents/070/run.py",
+    [
+      "clang++",
+      "-std=c++17",
+      "-O2",
+      "-ffp-contract=off",
+      "-fno-fast-math",
+      "-isystem",
+      "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1",
+      "-I/private/tmp/fatstack-1.3-release-venv/lib/python3.13/site-packages/dsp_lab/include",
+      "-I/Users/cnolet/Documents/New project 2/FATSTACK-build/mpc-plugin-builder-sdk/framework",
+      "-DFATSTACK_LIMITER_ISLAND=1",
+      "-DFATSTACK_ISLAND_AUTO=1",
+      "/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/fatstack-mpc/experiments/adaptive-ceiling-swarm/agents/070/test.cpp",
+      "-o",
+      "/private/tmp/fatstack-swarm-070/test"
+    ]
+  ],
+  "hashes": {
+    "input_LimiterIsland.h": "81faa37f66266461ef7cf7ccc04ab0d2da85b10917000e68c4b2ada187e7aae7",
+    "instrumented_LimiterIsland.h": "e48e34a9cf0dae0ffe94faeefa9b5762fd46d50be9939a3bab3b5c1ea0cb722d",
+    "Fatstack.cpp": "23e33b28853d553144b478b6d5d3bdedc2316fd47ed95ab442bcf14b1842a67d",
+    "test.cpp": "30289a10c7e240066d064868fee553fcd31341ed3f7564db7d831197cacc10ea",
+    "binary": "1446ddb306f9a1a67a29f49467c8eb70df6c704614e4efb9f0b26277a0d3c0c5",
+    "released_binary": "fb7e2e86915b2444e9af16d3e766a6b6238e6807fe4b9b7e5640f1ac178a55e2"
+  },
+  "scalar_results": {
+    "cases": 16,
+    "compared_float_words": 346624,
+    "unequal_words": 0,
+    "automatic_function_entries": 3264,
+    "detector_scans": 0,
+    "fir_render_calls": 0,
+    "passed": true
+  },
+  "conclusions": [
+    "Explicit1x performs no detector scans or FIR renders, including immediate8x-to1x changes; cold1x output is word-exact to released cohort. automatic() is still entered and early-returns; detector call overhead is not eliminated."
+  ],
+  "limits": [
+    "Private experimental SDK candidate, not shipped behavior.",
+    "Exact comparison covers cold explicit1x only; inherited8x-to1x checks activity only, not released waveform parity. Detector function still called; no zero-overhead claim.",
+    "Finite host cohort only; no CPU, hardware, perceptual or waveform fidelity claim.",
+    "Requires existing worker050 staged source; no shared source changed.",
+    "No separate current-host library waveform replication or audio fidelity conclusion above1x; no reset/rate-change continuity proof."
+  ]
+}

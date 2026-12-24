@@ -1,0 +1,52 @@
+{
+  "worker_id": "048",
+  "question": "Does actual SDK capacity growth preserve output during live handover at callbacks 1/37/511/1024?",
+  "kind": "experiment",
+  "status": "implemented_and_tested",
+  "method": "Worker050 actual SDK adaptive wrapper; worker041 fade snapshot instrumentation. Compare growing512-to2048 wrapper against preallocated2048 state shadow, identical callback schedules. Confirm8-to2 fade before growth, then ceiling automation and synthetic sine onset. Five rates8000/44100/48000/96000/192000, four callbacks. No timings.",
+  "commands": [
+    "/private/tmp/fatstack-1.3-release-venv/bin/python experiments/adaptive-ceiling-swarm/agents/048/run.py",
+    [
+      "clang++",
+      "-std=c++17",
+      "-O2",
+      "-ffp-contract=off",
+      "-fno-fast-math",
+      "-isystem",
+      "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1",
+      "-I/private/tmp/fatstack-1.3-release-venv/lib/python3.13/site-packages/dsp_lab/include",
+      "-I/Users/cnolet/Documents/New project 2/FATSTACK-build/mpc-plugin-builder-sdk/framework",
+      "-DFATSTACK_LIMITER_ISLAND=1",
+      "-DFATSTACK_ISLAND_AUTO=1",
+      "/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/fatstack-mpc/experiments/adaptive-ceiling-swarm/agents/048/test.cpp",
+      "-o",
+      "/private/tmp/fatstack-swarm-048/test"
+    ]
+  ],
+  "hashes": {
+    "/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/fatstack-mpc/experiments/adaptive-ceiling-swarm/agents/048/test.cpp": "8e5e3e65e55a3f2d3a8927334a1489a8140bd1d83b99d177d056b7732e162b75",
+    "/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/fatstack-mpc/experiments/adaptive-ceiling-swarm/agents/048/run.py": "4e2085f23217f60bee2eb4689c73ac3c343f03f860c845adc4ff28ceea248755",
+    "/private/tmp/fatstack-swarm-048/src/Fatstack.cpp": "23e33b28853d553144b478b6d5d3bdedc2316fd47ed95ab442bcf14b1842a67d",
+    "/private/tmp/fatstack-swarm-048/src/LimiterIsland.h": "0d2260abedc59b878722fb09547191b903e3c834a8b32e180725cbaf0f43e36c",
+    "/private/tmp/fatstack-swarm-048/test": "604161f69f19f5b5e453a7a5958df17db75d4c8b8c67651994460147d8c168d1",
+    "/private/tmp/fatstack-swarm-050/src/LimiterIsland.h": "81faa37f66266461ef7cf7ccc04ab0d2da85b10917000e68c4b2ada187e7aae7"
+  },
+  "scalar_results": {
+    "cases": 20,
+    "confirmed_fades": 20,
+    "sdk_capacity_growths": 20,
+    "compared_float_words": 188760,
+    "unequal_words": 0,
+    "nonfinite_words": 0
+  },
+  "exit": 0,
+  "conclusions": [
+    "Growing wrapper equals preallocated continuous state shadow exactly for complete post-growth records."
+  ],
+  "limits": [
+    "State shadow is same candidate algorithm, not independent reference or continuously rendered per-factor shadows.",
+    "Finite synthetic cohort; no CPU, hardware, subjective, fidelity-improvement or click-acceptance claim.",
+    "Capacity dispatch occurs outside callback; no allocation instrumentation. Warmup outputs are used for fade detection but not included in equality word count.",
+    "Requires worker050 staged source; production files unchanged."
+  ]
+}

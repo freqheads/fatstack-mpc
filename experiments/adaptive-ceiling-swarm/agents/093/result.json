@@ -1,0 +1,78 @@
+{
+  "worker_id": "093",
+  "question": "Assess missing representative program material and define authorized test cohort",
+  "kind": "audit",
+  "status": "analysis_only",
+  "method": "Bounded repository-only file availability audit, including ignored files; inspect fixture and benchmark source and maintained design. No playback, processing, generation, download, library search outside repository, or timing.",
+  "commands": [
+    "cat experiments/adaptive-ceiling-swarm/WORKER.md",
+    "read tasks.json/resources.json and FATSTACK/DSP Lab skills",
+    "read stable-oversampling README.md/DESIGN.md and comparison guides",
+    "rg --files --hidden --no-ignore -g !.git with wav/aif/aiff/flac/mp3/ogg/m4a extension globs",
+    "inspect adaptive-oversampling/run_study.py:25-46 and stable-oversampling/bench.py:13-25"
+  ],
+  "source_hashes_sha256": {
+    "experiments/stable-oversampling/DESIGN.md": "254f2261163bbf705239144332bfd06e3d1f76374646e61d6582532fee0c8bdc",
+    "experiments/stable-oversampling/README.md": "b8056ce0a224d464f81a74b7bba7bc7afcc1245f921c152656de00463e585f95",
+    "experiments/adaptive-oversampling/run_study.py": "3d48d3e2fb093bc915a34b84779fd501b7c3e09e2a5c74b1e848c03243842d22",
+    "experiments/stable-oversampling/bench.py": "ef2327c38810e457e15bca41cb91125a74b8ae9c0517c86357ad8bfc3eef39e9"
+  },
+  "binary_hashes": {},
+  "scalar_results": {
+    "repository_audio_files_matching_scanned_extensions": 0,
+    "scan_returncode": 1,
+    "authorized_representative_program_items_verified": 0,
+    "fixture_recipe_names_inspected": 8,
+    "benchmark_workload_names_inspected": 6,
+    "audio_renders_performed": 0,
+    "cpu_timings_performed": 0
+  },
+  "verified_facts": [
+    "Repository scan including ignored files returned no matching audio paths; rg exit 1 means no matches.",
+    "Current fixture function implements sine, two-tone, filtered/wide noise, sweep and synthetic transient recipes, not existing representative recordings.",
+    "Six benchmark workloads are synthetic sine/noise/silence/level-change cases.",
+    "Stable-oversampling README explicitly calls for authorized real material and concealed listening before promotion."
+  ],
+  "conclusions": [
+    "Representative-program coverage remains missing in the inspected scope. Synthetic panels remain useful diagnostics but cannot stand in for program-material listening or typical duty-cycle evidence.",
+    "No recording rights, access authorization, or representativeness can be inferred from plugin/reference regression manifests or repository software license."
+  ],
+  "material_authorization_needed": {
+    "acceptable_sources": [
+      "User-uploaded audio with permission for this analysis",
+      "Specific existing files in a user-authorized local/connected library",
+      "Clearly identified public-domain score/edition at least 95 years old only if later rendering is explicitly authorized and relevant; do not infer recording rights"
+    ],
+    "required_manifest_fields": [
+      "source identity and exact authorized local/connected path",
+      "access authorization and permitted analysis scope; license/source evidence when applicable",
+      "original file SHA256, container/codec/rate/channels/frame count",
+      "exact unmodified excerpt frame ranges and selection rationale",
+      "any permitted decoding/channel/rate conversion with implementation/version and resulting hash",
+      "private retention and output-sharing restrictions"
+    ],
+    "current_state": "No such source/access record verified in bounded repository audit. Do not fetch protected recordings or reconstruct missing material."
+  },
+  "cohort_plan": {
+    "proposed_not_executed": true,
+    "selection": "Predeclare at least 12 authorized existing excerpts, approximately 15-30 seconds each, balanced across six strata with two independent sources each; source count is a coverage proposal, not statistical power or approved acceptance.",
+    "strata": [
+      "Dry percussive attacks and decays",
+      "Sustained bass/low-frequency dominated material",
+      "Bright dense/harmonic material",
+      "Sparse high-crest-factor passages",
+      "Dense low-crest-factor mixed passages",
+      "Natural silence/wake and abrupt dynamic changes"
+    ],
+    "holdout": "Reserve one source per stratum before detector tuning; keep excerpts with natural startup/transients/tails and both channels. Do not cherry-pick successful segments.",
+    "render_matrix": "Same decoded Float input and controls across current-topology fixed1x/2x/4x/8x, each adaptive ceiling, and a separately validated higher-quality reference. Include input headroom/control sweeps as separately identified derived cases, never silently normalize source.",
+    "quality": "Retain complete-record unfitted residuals, explicit latency, spectral/alias diagnostics with reference limits, ceiling use and transition traces; preserve failed cases and natural stereo asymmetry. Concealed randomized listening assesses quality/character separately; no invented audibility threshold.",
+    "cost": "Coordinator later measures total plugin CPU serially on exactly these inputs, including detector/history/transitions, callback distributions and demanding controls. MPC execution and listening remain separate acceptance gates."
+  },
+  "limits": [
+    "Bounded scan covers only this checkout and listed case-sensitive audio suffixes, not external drives, user library, connected apps, alternate containers or extensionless files.",
+    "No rights or representative audio availability outside this repository was assessed.",
+    "No quality, subjective preference, CPU, hardware or perceptual pass is claimed.",
+    "No source/binary changes or generated audio."
+  ]
+}

@@ -1,0 +1,61 @@
+{
+  "worker_id": "032",
+  "question": "Peak-envelope bound versus exact phase-L1 certificate with adversarial impulses",
+  "kind": "experiment",
+  "status": "implemented_and_tested",
+  "method": "Run actual003 Path polyphase FIR with its actual coefficients; sign-align finite impulse trains to each phase, plus single and adjacent double impulses. Compare peak-only and maximum phase-L1 sufficient bounds to actual preclip interpolation. Rerun actual022 cached extrema and023 monotonic history mechanism control executables.",
+  "commands": [
+    "python3 experiments/adaptive-ceiling-swarm/agents/032/run.py"
+  ],
+  "hashes": {
+    "/private/tmp/fatstack-swarm-003/LimiterIsland.h": "81faa37f66266461ef7cf7ccc04ab0d2da85b10917000e68c4b2ada187e7aae7",
+    "/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/fatstack-mpc/experiments/adaptive-ceiling-swarm/agents/032/cases.jsonl": "869a810c9f481ed66f20277ea6a4383137f9fcd053a8caae4eb3a203f085c472",
+    "/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/fatstack-mpc/experiments/adaptive-ceiling-swarm/agents/032/test.cpp": "4a870d2b5d80543f9f823ac572b8715799dccd7ba4a4b42f3c547c47a4807e7d",
+    "/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/fatstack-mpc/experiments/adaptive-ceiling-swarm/agents/032/run.py": "354b5ac8fc87928e06c5d745890b38f08eb47cae4df07cdfe392ff9c39d169c9",
+    "/private/tmp/fatstack-swarm-032/test": "62a84ca8566821c5cfcfbad72d963866faf3102dd342f6f05067e939b7bfa640",
+    "/private/tmp/fatstack-swarm-022/test": "787910011b2a446e250d34f453c2f632035e98f4f8381b915e78e93da6dc7a34",
+    "/private/tmp/fatstack-swarm-023/test": "579466e05ff6b664c3ff8a1db5c2f28c67c8d60d8e99a46ec0cb2530febf0ad6"
+  },
+  "scalar_results": {
+    "cases": 84,
+    "peak_only_false_safe": 28,
+    "phase_L1_false_safe": 0,
+    "single_or_double_impulse_cases": 28,
+    "single_or_double_impulse_false_safe": 14,
+    "maximum_observed_interpolation_gain": 2.028832790214433,
+    "global_phase_L1": 2.028832790214433,
+    "factor_phase_L1": [
+      2.028832462240356,
+      2.0288327733037153,
+      2.028832790214433
+    ]
+  },
+  "control_results": {
+    "022": {
+      "cases_per_variant": 256,
+      "baseline_missed_immediate_upshifts": 0,
+      "cached_history_missed_immediate_upshifts": 0,
+      "unsafe_sparse_current_missed_immediate_upshifts": 224,
+      "history_scan_period_captures": 8,
+      "history_scans_avoided_fraction": 0.875
+    },
+    "023": {
+      "chunk_certificates": 42475,
+      "extrema_mismatches": 0,
+      "decision_mismatches": 0,
+      "stale_history_queries": 0,
+      "cohorts": 20
+    }
+  },
+  "conclusions": [
+    "Peak-only envelope cannot replace phase-L1 scaling: preserved adversarial finite impulse trains produce false-safe decisions.",
+    "Phase-L1 uses exact phase absolute coefficient sums, but remains a conservative sufficient bound, not an exact per-signal clipping decision.",
+    "022 cache and023 exact expiry controls pass on rerun; these optimize extrema maintenance and do not remove interpolation gain."
+  ],
+  "limits": [
+    "Finite synthetic standalone FIR cohort, constant knee0.9, zero reset and64-frame inputs; Float cast/clip, knee interpolation, wrapper/state transitions and output fidelity not tested.",
+    "Single/adjacent impulse failures reported separately from signed impulse trains; no false-safe cases discarded.",
+    "No CPU timing, hardware or listening claim; no reusable runtime change or production source edits.",
+    "References staged003/022/023 resources; runnable script requires those resources."
+  ]
+}

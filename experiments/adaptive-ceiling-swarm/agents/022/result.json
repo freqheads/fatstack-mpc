@@ -1,0 +1,36 @@
+{
+  "worker_id": "022",
+  "question": "Reduce history detector scan cadence without skipping current-sample safety coverage",
+  "kind": "experiment",
+  "status": "implemented_and_tested",
+  "method": "Use actual worker003 ceiling class. Rescan previous80 frames every8 captures; on every capture fold ALL current samples into cached peak/min-knee. Cache therefore covers a superset of the active certificate window. Deliberately unsafe control also skips current samples.",
+  "commands": [
+    "python3 experiments/adaptive-ceiling-swarm/agents/022/run.py"
+  ],
+  "hashes": {
+    "/private/tmp/fatstack-swarm-003/LimiterIsland.h": "81faa37f66266461ef7cf7ccc04ab0d2da85b10917000e68c4b2ada187e7aae7",
+    "/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/fatstack-mpc/experiments/adaptive-ceiling-swarm/agents/022/candidate.patch": "95e6879310101249634905eb1dfee9ffd1c429915e33b19e0dea8dad6b6f28f3",
+    "/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/fatstack-mpc/experiments/adaptive-ceiling-swarm/agents/022/test.cpp": "3411435400b878915dd291c0b997032e97ce40959d007460227da4852fffe4c2",
+    "/private/tmp/fatstack-swarm-022/test": "787910011b2a446e250d34f453c2f632035e98f4f8381b915e78e93da6dc7a34"
+  },
+  "scalar_results": {
+    "cases_per_variant": 256,
+    "baseline_missed_immediate_upshifts": 0,
+    "cached_history_missed_immediate_upshifts": 0,
+    "unsafe_sparse_current_missed_immediate_upshifts": 224,
+    "history_scan_period_captures": 8,
+    "history_scans_avoided_fraction": 0.875
+  },
+  "conclusions": [
+    "Sparse current-input scans fail adversarial impulses. Conservative extrema retention preserves every-sample input coverage while reducing history scans by7/8.",
+    "Cache may hold stale extrema until rescan and delay downshift; no claimed output identity or total CPU improvement.",
+    "003 supplies actual ceiling certificate.014/015 retain that certificate and change linear FIR only; their48-case passes do not cover sparse detector scans."
+  ],
+  "limits": [
+    "Native scalar standalone class only; no wrapper/CMSIS/device or listening execution.",
+    "No CPU timings. Root1.57\u20133.40x Auto/fixed1x objective remains unmet.",
+    "No reusable generic block added; patch is Fatstack certificate policy only.",
+    "Finite synthetic impulse cohort; no nonfinite, random controls or full-output fidelity gate.",
+    "Depends on worker003 staged source; hashes recorded."
+  ]
+}

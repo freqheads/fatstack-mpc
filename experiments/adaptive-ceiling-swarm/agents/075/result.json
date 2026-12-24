@@ -1,0 +1,92 @@
+{
+  "worker_id": "075",
+  "question": "Are host text, serialized ceiling value and selected-mode telemetry consistent after adaptive downshift and save/load?",
+  "kind": "audit",
+  "status": "implemented_and_tested",
+  "method": "Actual SDK private worker050 dual graph sources, four normalized factor writes,160 silence callbacks per choice at48k/128; bytewise compare actual chunks before/after processing, parse parameter4 plain/normalized words, then mutate factor and restore through effSetChunk. Reuses059 selected-mode trace semantics.",
+  "commands": [
+    "/private/tmp/fatstack-1.3-release-venv/bin/python experiments/adaptive-ceiling-swarm/agents/075/run.py"
+  ],
+  "hashes": {
+    "experiments/adaptive-ceiling-swarm/agents/075/test.cpp": "1022c7ddcbaa0e870b86633528f78b3da8eae3645ec809ddf5a9e5c93c5d3e7d",
+    "experiments/adaptive-ceiling-swarm/agents/075/run.py": "e4b070b09fd27900573e69c1bee34ff168ebdbdc980162a8559c987d3b009e76",
+    "/private/tmp/fatstack-swarm-075/src/Fatstack.cpp": "23e33b28853d553144b478b6d5d3bdedc2316fd47ed95ab442bcf14b1842a67d",
+    "/private/tmp/fatstack-swarm-075/src/LimiterIsland.h": "81faa37f66266461ef7cf7ccc04ab0d2da85b10917000e68c4b2ada187e7aae7",
+    "/private/tmp/fatstack-swarm-075/test": "73835e63cac341e8d8060b4f37f7ab070361af06fb3fdf22ac713673e9847752"
+  },
+  "scalar_results": {
+    "cases": [
+      {
+        "ceiling": 1,
+        "serialized_plain": 0,
+        "serialized_normalized": 0,
+        "display": "1x",
+        "last_selected_frame_deltas": [
+          128,
+          0,
+          0,
+          0
+        ],
+        "chunk_unchanged_after_processing": true,
+        "chunk_bytes": 333,
+        "roundtrip_pass": true
+      },
+      {
+        "ceiling": 2,
+        "serialized_plain": 1,
+        "serialized_normalized": 0.333333,
+        "display": "2x",
+        "last_selected_frame_deltas": [
+          0,
+          128,
+          0,
+          0
+        ],
+        "chunk_unchanged_after_processing": true,
+        "chunk_bytes": 333,
+        "roundtrip_pass": true
+      },
+      {
+        "ceiling": 4,
+        "serialized_plain": 2,
+        "serialized_normalized": 0.666667,
+        "display": "4x",
+        "last_selected_frame_deltas": [
+          0,
+          128,
+          0,
+          0
+        ],
+        "chunk_unchanged_after_processing": true,
+        "chunk_bytes": 333,
+        "roundtrip_pass": true
+      },
+      {
+        "ceiling": 8,
+        "serialized_plain": 3,
+        "serialized_normalized": 1,
+        "display": "8x",
+        "last_selected_frame_deltas": [
+          0,
+          128,
+          0,
+          0
+        ],
+        "chunk_unchanged_after_processing": true,
+        "chunk_bytes": 333,
+        "roundtrip_pass": true
+      }
+    ],
+    "passed": true
+  },
+  "conclusions": [
+    "All four333-byte chunks stay byte-identical across silence processing and restore selected ceilings correctly; parameter4 stores choice index0/1/2/3 plus normalized0/one-third/two-thirds/1, not literal factor.",
+    "4x/8x SDK labels and saved ceilings remain4x/8x while final selected-mode counts show2x; this is consistent ceiling semantics.",
+    "No public live execution-factor telemetry is established. Destination selection counters are not a measurement of every executed branch or replay cost."
+  ],
+  "limits": [
+    "Private candidate only; requires worker050 staged sources. No production edits, CPU measurements, device/hardware/UI rendering or quality claim.",
+    "Silence48k/128 only, four roundtrips and640 callbacks. Float readback comparisons use1e-6 tolerance; full serialized chunks compared exactly.",
+    "Old chunk compatibility is worker050 evidence, not independently rerun here. No execution-factor instrumentation was added, so actual branch multiplicity remains unmeasured."
+  ]
+}

@@ -1,0 +1,82 @@
+{
+  "worker_id": "045",
+  "question": "Does a long silent certificate or interrupted processing allow unsafe wake at a lower factor?",
+  "kind": "experiment",
+  "status": "measured",
+  "method": "Actual worker050 limiter-island class with 2-second processed silence; ceilings4/8; callbacks1/37/64; wake at +/-8 limiter amplitude, optional knee drop .9 to .025 during no-call suspension. Compare finite-history replay against continuously processed 2/4/8 shadows byte-for-byte over complete records, with no fitting. No-call suspension is modeled without wall sleep because source reads no wall clock.",
+  "commands": [
+    "/private/tmp/fatstack-1.3-release-venv/bin/python experiments/adaptive-ceiling-swarm/agents/045/run.py",
+    [
+      "clang++",
+      "-std=c++17",
+      "-O2",
+      "-ffp-contract=off",
+      "-fno-fast-math",
+      "-isystem",
+      "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1",
+      "-I/private/tmp/fatstack-1.3-release-venv/lib/python3.13/site-packages/dsp_lab/include",
+      "-I/private/tmp/fatstack-swarm-045",
+      "/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/fatstack-mpc/experiments/adaptive-ceiling-swarm/agents/045/test.cpp",
+      "-o",
+      "/private/tmp/fatstack-swarm-045/replay"
+    ],
+    [
+      "clang++",
+      "-std=c++17",
+      "-O2",
+      "-ffp-contract=off",
+      "-fno-fast-math",
+      "-isystem",
+      "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1",
+      "-I/private/tmp/fatstack-1.3-release-venv/lib/python3.13/site-packages/dsp_lab/include",
+      "-I/private/tmp/fatstack-swarm-045",
+      "-DFATSTACK_ISLAND_SHADOW=1",
+      "/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/fatstack-mpc/experiments/adaptive-ceiling-swarm/agents/045/test.cpp",
+      "-o",
+      "/private/tmp/fatstack-swarm-045/shadow"
+    ]
+  ],
+  "hashes": {
+    "LimiterIsland.h": "81faa37f66266461ef7cf7ccc04ab0d2da85b10917000e68c4b2ada187e7aae7",
+    "DynamicsMath.h": "5ca0d6d057df572a40987dbf359a223ebfece3d969f6c5c31985912872242da3",
+    "FastApproxMath.h": "045045860b5fbb610c57577b8781e4450ddf5c80eace18657dce2f45b2df6ed4",
+    "replay": "cebe11fe820fd9adbd68c2c896328b24fd890a85d329a4b16d27891b5418a588",
+    "shadow": "b8a097e71e27fb3520e867a0ab95980d991087fa87661bb9c62b728ac29ae17b",
+    "replay.raw": "51c34f8529ebf2eb79ec99dd45f33014e14ec2cefec55f23bd8dc79f263b4b1e",
+    "shadow.raw": "51c34f8529ebf2eb79ec99dd45f33014e14ec2cefec55f23bd8dc79f263b4b1e"
+  },
+  "test_sha256": "17f272fd18753ff18328be33ed12884db4bd6113be4f24824e4236bab66b49bf",
+  "scalar_results": {
+    "runs": {
+      "replay": {
+        "cases": 12,
+        "host_frames": 1159752,
+        "state_failures": 0,
+        "safety_upshifts": 12,
+        "replay_frames": 1536
+      },
+      "shadow": {
+        "cases": 12,
+        "host_frames": 1159752,
+        "state_failures": 0,
+        "safety_upshifts": 12,
+        "replay_frames": 0
+      }
+    },
+    "comparison": {
+      "float_words": 2319504,
+      "unequal_words": 0,
+      "max_abs_residual": 0.0,
+      "nonfinite_words": 0
+    }
+  },
+  "conclusions": [
+    "All12 wakes promoted to chosen ceiling before rendering hot chunk; finite-history replay matched continuous shadows exactly."
+  ],
+  "limits": [
+    "Limiter class cohort, not full wrapper or core; synthetic limiter-input diagnostics only.",
+    "2 seconds processed silence plus modeled no-call suspension; not a literal multiminute host pause.",
+    "Only48kHz, scalar FIR backend and4/8 ceilings; no reset/state migration claim.",
+    "No CPU timing, MPC execution, listening or general fidelity certificate."
+  ]
+}

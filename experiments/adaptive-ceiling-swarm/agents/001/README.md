@@ -1,0 +1,11 @@
+# Measurement-only high-rate reference
+
+Run with `/private/tmp/fatstack-1.3-release-venv/bin/python experiments/adaptive-ceiling-swarm/agents/001/reference.py` from this checkout. The thin adapter reuses the existing study host, DSP Lab signals, comparison and provenance APIs, and CMSIS FIR objects. It writes private sources/libraries under `/private/tmp/fatstack-swarm-001`; no product source changes or installation occur. The two small patches show exactly how the nominal 8x path becomes 32x/64x, including the larger private scratch array. The engine remains at base rate outside the limiter island.
+
+Six complete 0.32-second stereo records at 48/96 kHz include startup and release, high sine, noise and transient material, controls Fatness90/Color95/Gain+12 dB, fixed128 callbacks. No output normalization, alignment, fitting or quiet-sample exclusion. All six 1x records match the unchanged island build word for word. These checks do not independently requalify that baseline against a release.
+
+32x versus64x residual RMS is −76.96 to −97.73 dBFS. Both high-sine cases fail the existing complete-record engineering peak gate: −40.57/−39.82 dBFS against −45 dBFS. The other four pass the existing screen, which is not a listening threshold. Therefore these references are **not qualified as a converged complete-plugin fidelity oracle**. The retained fixed1/2/4/8x comparisons to64x are exploratory measurements, not promotion evidence.
+
+An independent constant-knee coherent sine diagnostic directly exercises the same shared FIR/clip path and compares it with a quadrature-derived ideal fundamental. Only that fundamental lies below Nyquist. The separate steady4096-frame FFT window follows4096 warmup frames; it does not replace the complete-record comparisons. Nonfundamental RMS is −18.61, −37.04, −62.51, −91.07, −115.06 and −115.11 dBFS at1/2/4/8/32/64x. Ideal fundamental error bottoms out around −88.04 dBFS at32/64x, exposing common finite-FIR response error despite much smaller alias bins. This supports the diagnostic's expected alias ordering while showing why32/64 agreement alone is insufficient.
+
+No CPU timing, human listening, representative recordings, ARM execution or MPC qualification was performed. Result scalars, hashes, commands and explicit failures are retained in `result.json`; no audio or dense arrays are retained here.

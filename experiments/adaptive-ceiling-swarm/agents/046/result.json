@@ -1,0 +1,54 @@
+{
+  "worker_id": "046",
+  "question": "Save/reload at every512-frame fade phase: transient state and graph mode safety",
+  "kind": "experiment",
+  "status": "measured",
+  "method": "Actual SDK dispatcher on private worker050 dual wrapper. At48kHz/block1 await actual8->2 fade; save at remaining511..0 inclusive and load into second prepared instance then reset. Compare serialized source chunks across phases, FSAC marker, restored8x ceiling/adaptive graph/fade0 and finite one-frame output. Deliberately open ui_mix_popup to retain known failure. No timings.",
+  "commands": [
+    "/private/tmp/fatstack-1.3-release-venv/bin/python experiments/adaptive-ceiling-swarm/agents/046/run.py",
+    [
+      "clang++",
+      "-std=c++17",
+      "-O2",
+      "-ffp-contract=off",
+      "-fno-fast-math",
+      "-isystem",
+      "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1",
+      "-I/private/tmp/fatstack-1.3-release-venv/lib/python3.13/site-packages/dsp_lab/include",
+      "-I/Users/cnolet/Documents/New project 2/FATSTACK-build/mpc-plugin-builder-sdk/framework",
+      "-DFATSTACK_LIMITER_ISLAND=1",
+      "-DFATSTACK_ISLAND_AUTO=1",
+      "/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/fatstack-mpc/experiments/adaptive-ceiling-swarm/agents/046/test.cpp",
+      "-o",
+      "/private/tmp/fatstack-swarm-046/test"
+    ]
+  ],
+  "hashes": {
+    "input_wrapper": "23e33b28853d553144b478b6d5d3bdedc2316fd47ed95ab442bcf14b1842a67d",
+    "input_header": "81faa37f66266461ef7cf7ccc04ab0d2da85b10917000e68c4b2ada187e7aae7",
+    "instrumented_wrapper": "601c1eebf092fc6785c20f519a29a0c41be0cdc0f7e77cd4cedea3c912a56c9a",
+    "instrumented_header": "94edf69eace8cbf0ee9ead148a038e5c3adc0ea027ffaa700584f78169a20d59",
+    "test": "6c60e51ba7e06699a677e21cf48cd25ce61c8bd3ba819406e85059f587bf113b",
+    "binary": "0c09cb7758e19ec6b891288260420d69ba0fdbdd2c7dc01a87cafbbd9d22b260",
+    "sdk": "d77aaf02e97d1e25ca852e4577c22f1a3edbae06d7c597fcb3c69ea296e27492"
+  },
+  "scalar_results": {
+    "fade_phase_cases": 512,
+    "source_chunks_differ_across_phases": 0,
+    "wrong_restored_modes": 0,
+    "restored_transient_fades": 0,
+    "popup_resets": 512,
+    "unequal_roundtrip_chunks": 512,
+    "nonfinite_render_pairs": 0,
+    "search_frames": 12000
+  },
+  "conclusions": [
+    "512 fade-phase saves contain identical chunks: no varying fade history/pointers serialized. All reloads restore adaptive graph and selected8x ceiling with zero transient fade.",
+    "Known popup reset and roundtrip chunk inequality retained; full state identity does not pass."
+  ],
+  "limits": [
+    "Single48kHz silence-induced8->2 fade, callback1; no concurrent host/audio serialization test or sanitizer.",
+    "Reset is explicit after load, matching worker053; no claim of uninterrupted tail restoration or reset-free host lifecycle.",
+    "Worker050 private candidate required to rerun; no production edits, CPU, fidelity, ARM or hardware qualification."
+  ]
+}

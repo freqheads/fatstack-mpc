@@ -1,0 +1,50 @@
+{
+  "worker_id": "056",
+  "question": "Output preservation and Mix/AutoGain restore under adaptive ceiling state",
+  "kind": "experiment",
+  "status": "measured",
+  "method": "Actual SDK save/load and factory program hooks in private worker050 dual wrapper; 2 graph modes x4 ceilings x3 Output x3 Mix x2 AutoGain; exact normalized readbacks before/after reset through actual SDK reset.",
+  "commands": [
+    "/private/tmp/fatstack-1.3-release-venv/bin/python experiments/adaptive-ceiling-swarm/agents/056/run.py",
+    [
+      "clang++",
+      "-std=c++17",
+      "-O2",
+      "-ffp-contract=off",
+      "-fno-fast-math",
+      "-isystem",
+      "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1",
+      "-I/private/tmp/fatstack-1.3-release-venv/lib/python3.13/site-packages/dsp_lab/include",
+      "-I/Users/cnolet/Documents/New project 2/FATSTACK-build/mpc-plugin-builder-sdk/framework",
+      "-DFATSTACK_LIMITER_ISLAND=1",
+      "-DFATSTACK_ISLAND_AUTO=1",
+      "/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/fatstack-mpc/experiments/adaptive-ceiling-swarm/agents/056/test.cpp",
+      "-o",
+      "/private/tmp/fatstack-swarm-056/test"
+    ]
+  ],
+  "hashes": {
+    "source": "23e33b28853d553144b478b6d5d3bdedc2316fd47ed95ab442bcf14b1842a67d",
+    "test": "2603b1ace6879571dfecdf0e7dfa7c5210bedc5112e6b00a5f78c45e0d049f71",
+    "runner": "30048f2f2f33cb130dfd136f31a80e0b6e7dbe6822de26e3d5c552bc4e9856c9",
+    "sdk": "d77aaf02e97d1e25ca852e4577c22f1a3edbae06d7c597fcb3c69ea296e27492",
+    "binary": "0ca479defdea2558a0809628977584648d6f8bb5e992f1bc35c516aadc6330e8"
+  },
+  "scalar_results": {
+    "state_cases": 144,
+    "program_output_cases": 42,
+    "target_parameter_mismatches": 0,
+    "popup_resets": 144,
+    "unequal_chunks": 144,
+    "target_contract_passed": true,
+    "full_chunk_identity_passed": false
+  },
+  "conclusions": [
+    "144 actual SDK save/load/reset combinations preserve Output, Mix, AutoGain and graph intent; factory programs preserve Output. Popup reset and chunk byte differences remain recorded separately; this is not full-chunk identity."
+  ],
+  "limits": [
+    "Private worker050 candidate only; needs its staged source to rerun.",
+    "Readback/state-hook test only: no audio render or private smoothing-state inspection; no quality, CPU, device/ARM or promotion claim.",
+    "Malformed-state framing and released-state migration belong to worker050 and are not repeated here."
+  ]
+}

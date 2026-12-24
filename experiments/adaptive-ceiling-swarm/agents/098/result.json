@@ -1,0 +1,54 @@
+{
+  "worker_id": "098",
+  "question": "Allocation/lock/I-O audit of actual processing path and practical instrumentation requirements",
+  "kind": "audit",
+  "status": "measured",
+  "method": "Actual050 FatstackSkin via SDK createEffect/processReplacing; shared DSP Lab RequestedAllocationTracker global C++ new hooks; constructor/prepare excluded; first and repeated callbacks included; source inspection for lock/I-O. No timings.",
+  "commands": [
+    [
+      "clang++",
+      "-std=c++17",
+      "-O2",
+      "-ffp-contract=off",
+      "-fno-fast-math",
+      "-isystem",
+      "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1",
+      "-I/private/tmp/fatstack-swarm-allocation/dsp-lab/src/dsp_lab/include",
+      "-I/private/tmp/fatstack-1.3-release-venv/lib/python3.13/site-packages/dsp_lab/include",
+      "-I/Users/cnolet/Documents/New project 2/FATSTACK-build/mpc-plugin-builder-sdk/framework",
+      "-DFATSTACK_LIMITER_ISLAND=1",
+      "-DFATSTACK_ISLAND_AUTO=1",
+      "/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/fatstack-mpc/experiments/adaptive-ceiling-swarm/agents/098/test.cpp",
+      "-o",
+      "/private/tmp/fatstack-swarm-098/test"
+    ],
+    [
+      "/private/tmp/fatstack-swarm-098/test"
+    ]
+  ],
+  "hashes": {
+    "source": "23e33b28853d553144b478b6d5d3bdedc2316fd47ed95ab442bcf14b1842a67d",
+    "island": "81faa37f66266461ef7cf7ccc04ab0d2da85b10917000e68c4b2ada187e7aae7",
+    "binary": "7ade0832228bc65980f0de99e97d6fdabd05a68ddbc835a9216c7704fceaec10",
+    "test": "ee1fd6363ca398ca06f07affd12a9f032058913b09c733cb9de6f973bb3630ab",
+    "shared_header": "f96d3526ef7670fe9ae03a59d4f1cee08fba7dc4ddb72c50aad9aadca2df0af2"
+  },
+  "scalar_results": {
+    "graphs": 2,
+    "rates": 3,
+    "callbacks": 1536,
+    "frames": 259968,
+    "processing_cpp_allocations": 0,
+    "positive_control_allocations": 1
+  },
+  "conclusions": [
+    "No intercepted C++ new allocations in tested processing callbacks, including mode changes, chunk splitting, silence/wake and both graph branches.",
+    "Sensitivity allocation control is detected. Source inspection found no explicit lock or file-I/O call in wrapper process or LimiterIsland; wrapper uses atomic exchange."
+  ],
+  "limits": [
+    "Not a comprehensive realtime-safety certificate: direct C allocator, aligned allocation, framework/library internals, mutex/system-call interposition and concurrent UI thread not instrumented.",
+    "Host native scalar FIR only; no ARM/hardware or CPU results. Short dwell does not exhaust controller downshift/hold-state coverage.",
+    "Follow-up requires platform malloc/aligned allocation, pthread mutex/unfair-lock and read/write/open interposition scoped to audio thread, with positive controls for each; lifecycle allocation must remain separate.",
+    "Private shared tracker proposal; no pin/source changes."
+  ]
+}

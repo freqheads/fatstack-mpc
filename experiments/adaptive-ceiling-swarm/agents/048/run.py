@@ -1,0 +1,13 @@
+from pathlib import Path
+import shutil,subprocess,json
+from dsp_lab.cpp import get_include
+from dsp_lab.provenance import sha256
+r=Path(__file__).resolve().parents[4];a=Path(__file__).resolve().parent;p=Path('/private/tmp/fatstack-swarm-048');p.mkdir(exist_ok=True)
+shutil.copytree('/private/tmp/fatstack-swarm-050/src',p/'src',dirs_exist_ok=True)
+h=p/'src/LimiterIsland.h';s=h.read_text();s=s.replace('cursor+=std::uint64_t(count);writeOffset+=count;','cursor+=std::uint64_t(count);writeOffset+=count;snapshotRemaining=remaining;snapshotPrevious=previous;snapshotMode=mode;');h.write_text(s)
+cmd=['clang++','-std=c++17','-O2','-ffp-contract=off','-fno-fast-math','-isystem','/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1','-I'+str(get_include()),'-I/Users/cnolet/Documents/New project 2/FATSTACK-build/mpc-plugin-builder-sdk/framework','-DFATSTACK_LIMITER_ISLAND=1','-DFATSTACK_ISLAND_AUTO=1',str(a/'test.cpp'),'-o',str(p/'test')]
+b=subprocess.run(cmd,capture_output=True,text=True);(p/'build.log').write_text(b.stdout+b.stderr)
+if b.returncode:raise RuntimeError(b.stderr)
+t=subprocess.run([str(p/'test')],capture_output=True,text=True);print(t.stdout,t.stderr)
+result={'worker_id':'048','question':'Does actual SDK capacity growth preserve output during live handover at callbacks 1/37/511/1024?','kind':'experiment','status':'implemented_and_tested','method':'Worker050 actual SDK adaptive wrapper; worker041 fade snapshot instrumentation. Compare growing512-to2048 wrapper against preallocated2048 state shadow, identical callback schedules. Confirm8-to2 fade before growth, then ceiling automation and synthetic sine onset. Five rates8000/44100/48000/96000/192000, four callbacks. No timings.','commands':['/private/tmp/fatstack-1.3-release-venv/bin/python experiments/adaptive-ceiling-swarm/agents/048/run.py',cmd],'hashes':{str(f):sha256(f) for f in [a/'test.cpp',a/'run.py',p/'src/Fatstack.cpp',h,p/'test',Path('/private/tmp/fatstack-swarm-050/src/LimiterIsland.h')]},'scalar_results':json.loads(t.stdout),'exit':t.returncode,'conclusions':['Growing wrapper equals preallocated continuous state shadow exactly for complete post-growth records.' if t.returncode==0 else 'Failure retained.'],'limits':['State shadow is same candidate algorithm, not independent reference or continuously rendered per-factor shadows.','Finite synthetic cohort; no CPU, hardware, subjective, fidelity-improvement or click-acceptance claim.','Capacity dispatch occurs outside callback; no allocation instrumentation. Warmup outputs are used for fade detection but not included in equality word count.','Requires worker050 staged source; production files unchanged.']}
+(a/'result.json').write_text(json.dumps(result,indent=2));raise SystemExit(t.returncode)

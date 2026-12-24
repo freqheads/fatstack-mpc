@@ -1,0 +1,13 @@
+# Conditional identity branch: bounded result
+
+Let g be the 65-tap fused ceiling FIR, d=32, z=x[n-d], and use zero extension at reset. The symmetric part s of g has DC defect a=sum(s)-1. Set b[j]=s[d+j], j=1..32. Define q[l]=sum over j>|l| of b[j]*(j-|l|), l=-31..31. A direct discrete second difference of q equals s-sum(s)*delta[d]. Consequently
+
+`(g*x)[n]-x[n-32] = a*x[n-32] + sum_l q[l]*D2x[n-32+l] + ((g-s)*x)[n]`.
+
+Thus the absolute error is at most `(abs(a)+L1(g-s))*P + L1(q)*M2`, where P bounds absolute input over all 65 relevant frames and M2 bounds absolute centered second differences over centers n-63 through n-1. This window's earliest required input is n-64 and latest is n; no future beyond current input is required. It is essential to include startup, sample discontinuities and tails. Low average FFT energy cannot substitute for the local maximum. Convex crossfades between an exact ceiling path and a bounded identity path preserve the instantaneous bound when both paths refer to the same sample/control history.
+
+For the actual Float interpolation boundary, add conservatively `2^-24 * P * (interpolationL1*downL1 + L1(g)+1) + 1e-12*P`. The first term covers intermediate and final Float rounding for normal bounded values with round-to-nearest. The latter is a numerical allowance, not a formal proof of every compiler/CMSIS implementation or subnormal/overflow mode. The script explicitly tests the Float cascade and mathematical decomposition. Production integration still requires exact coefficient extraction and complete-wrapper reference checks. Silence/subnormal arithmetic needs an absolute additive allowance if promoted.
+
+The branch is valid only while the existing interpolation-amplitude certificate proves that every oversampled sample stays below the minimum delayed/interpolated knee. Multiply the bound by aligned post gain, and include post arithmetic rounding. The bare no-clipping certificate alone is insufficient: the 23.19kHz amplitude0.03 test has ~0.02859 absolute identity error, although it never clips.
+
+Measured L1(q) is approximately0.26969 for every ceiling. With a provisional1e-4 instantaneous error budget (not an approved audibility threshold), quiet117Hz permits8193/8320 frames while rejecting the startup/tail where the error exceeds that budget. The20Hz test also rejects its abrupt end. High-frequency and random inputs permit only silence. A direct envelope of absolute curvature may be cheaper than65-tap convolution, but this study measures no cost. End-to-end branch transitions, state continuity, and CPU benefit remain untested. No production sources were edited.

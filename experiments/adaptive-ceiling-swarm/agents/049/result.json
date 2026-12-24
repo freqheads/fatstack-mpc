@@ -1,0 +1,52 @@
+{
+  "worker_id": "049",
+  "question": "Do three interleaved actual SDK instances preserve isolated output and adaptive certificate state?",
+  "kind": "experiment",
+  "status": "implemented_and_tested",
+  "method": "Copy worker050 SDK wrapper privately; render three distinct quiet/hot/silence-onset stereo instances separately then interleaved in alternating order. Rates48/96kHz, callbacks37/511,240 callbacks each. Independent ceiling changes and one-instance resets; compare every output word and callback-end cursor/safeFrames/mode/fade/ceiling trace. No timings.",
+  "commands": [
+    "/private/tmp/fatstack-1.3-release-venv/bin/python experiments/adaptive-ceiling-swarm/agents/049/run.py",
+    [
+      "clang++",
+      "-std=c++17",
+      "-O2",
+      "-ffp-contract=off",
+      "-fno-fast-math",
+      "-isystem",
+      "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1",
+      "-I/private/tmp/fatstack-1.3-release-venv/lib/python3.13/site-packages/dsp_lab/include",
+      "-I/Users/cnolet/Documents/New project 2/FATSTACK-build/mpc-plugin-builder-sdk/framework",
+      "-DFATSTACK_LIMITER_ISLAND=1",
+      "-DFATSTACK_ISLAND_AUTO=1",
+      "/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/fatstack-mpc/experiments/adaptive-ceiling-swarm/agents/049/test.cpp",
+      "-o",
+      "/private/tmp/fatstack-swarm-049/test"
+    ]
+  ],
+  "hashes": {
+    "/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/fatstack-mpc/experiments/adaptive-ceiling-swarm/agents/049/test.cpp": "f5b79faf652e14ed5e985d9f07662024544c64bf7f181ec65aa8560db9a0544f",
+    "/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/fatstack-mpc/experiments/adaptive-ceiling-swarm/agents/049/run.py": "75b553d0ecb395143e82f4bf1a93343d15387de178a5a105eb09f50220376b56",
+    "/private/tmp/fatstack-swarm-049/src/Fatstack.cpp": "23e33b28853d553144b478b6d5d3bdedc2316fd47ed95ab442bcf14b1842a67d",
+    "/private/tmp/fatstack-swarm-049/src/LimiterIsland.h": "03c9275167881c10df0f0536b8de365f31cc7a0545773e6049f74b8cb6c7878a",
+    "/private/tmp/fatstack-swarm-049/test": "62e5de1a109b553d1b58ebfb239369f08c739a31cf04375ec8d7467abd03a286",
+    "/private/tmp/fatstack-swarm-050/src/LimiterIsland.h": "81faa37f66266461ef7cf7ccc04ab0d2da85b10917000e68c4b2ada187e7aae7"
+  },
+  "scalar_results": {
+    "instance_cases": 12,
+    "float_words": 1578240,
+    "unequal_words": 0,
+    "certificate_trace_words": 14400,
+    "unequal_trace_words": 0,
+    "nonfinite_words": 0
+  },
+  "exit": 0,
+  "conclusions": [
+    "Interleaved output and certificate traces equal isolated runs exactly."
+  ],
+  "limits": [
+    "Isolated reference is the same candidate, testing isolation rather than independent DSP correctness.",
+    "Finite synthetic cohort; no CPU, hardware, subjective, fidelity-improvement or click-acceptance claim.",
+    "All startup/output words included; finite synthetic states and callback boundaries only; no concurrency/thread-safety claim.",
+    "Requires worker050 staged source; production files unchanged."
+  ]
+}

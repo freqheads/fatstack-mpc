@@ -1,0 +1,59 @@
+{
+  "worker_id": "027",
+  "question": "Actual A4 ceiling promotes2x to4x before unsafe chunk including active downward fade",
+  "kind": "experiment",
+  "status": "implemented_and_tested",
+  "method": "Worker050 actual SDK staged source; instrument every Path::render including replay/fade and detector unsafe decisions. Silence settles/downshifts then abrupt +/-16 nonmusical input at varied host sample offsets. No timing.",
+  "commands": [
+    "/private/tmp/fatstack-1.3-release-venv/bin/python experiments/adaptive-ceiling-swarm/agents/027/run.py",
+    [
+      "clang++",
+      "-std=c++17",
+      "-O2",
+      "-ffp-contract=off",
+      "-fno-fast-math",
+      "-isystem",
+      "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1",
+      "-I/private/tmp/fatstack-1.3-release-venv/lib/python3.13/site-packages/dsp_lab/include",
+      "-I/Users/cnolet/Documents/New project 2/FATSTACK-build/mpc-plugin-builder-sdk/framework",
+      "-DFATSTACK_LIMITER_ISLAND=1",
+      "-DFATSTACK_ISLAND_AUTO=1",
+      "/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/fatstack-mpc/experiments/adaptive-ceiling-swarm/agents/027/test.cpp",
+      "-o",
+      "/private/tmp/fatstack-swarm-027/test"
+    ]
+  ],
+  "hashes": {
+    "source_LimiterIsland.h": "81faa37f66266461ef7cf7ccc04ab0d2da85b10917000e68c4b2ada187e7aae7",
+    "instrumented_LimiterIsland.h": "fbf18611e0e523ff9b994d05f6ffe356c531e116121c660c89cf906564e6237a",
+    "Fatstack.cpp": "23e33b28853d553144b478b6d5d3bdedc2316fd47ed95ab442bcf14b1842a67d",
+    "test.cpp": "eb88eb1faa00cf3bdeea07252230b232c61c4687be4901f2f63fd8a40b20dab3",
+    "binary": "4e7a3481a2833c7e82231ba93eb3d8fac9135ac2e3270caa37b155782bfe6cd8"
+  },
+  "scalar_results": {
+    "cases": 96,
+    "cases_with_low_mode_before_onset": 96,
+    "audited_frames": 129984,
+    "unsafe_chunks": 2304,
+    "unsafe_lower_factor_render_calls": 0,
+    "above4x_render_calls": 0,
+    "nonfinite_samples": 0,
+    "render_base_frames_by_factor": [
+      0,
+      0,
+      133824,
+      0
+    ],
+    "passed": true
+  },
+  "conclusions": [
+    "See measured unsafe render violations and pre-onset low-mode coverage; no sample fidelity gate measured."
+  ],
+  "limits": [
+    "Private experimental SDK source, not production.",
+    "Unsafe means existing interpolation peak bound fails; not a new alias audibility certificate.",
+    "No8x render work permitted; setup coefficient generation not counted.",
+    "No hardware, CPU or listening claim.",
+    "Requires worker050 staged sources."
+  ]
+}

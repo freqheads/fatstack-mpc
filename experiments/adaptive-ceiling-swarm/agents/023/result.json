@@ -1,0 +1,35 @@
+{
+  "worker_id": "023",
+  "question": "Exact expiry monotonic history peak and knee maintenance",
+  "kind": "experiment",
+  "status": "implemented_and_tested",
+  "method": "Private DSP Lab fixed-capacity monotonic maximum/minimum queues. Query previous80 history before folding entire current chunk; only then insert current samples, expiring each push to80 samples. Compare to literal rescans. Twenty cohorts: four callback sizes1/37/128/511 by impulse expiry, ascending/descending ramps, seeded pseudo-random extrema, recurring peaks/knee dips. ASan/UBSan enabled.",
+  "commands": [
+    "python3 experiments/adaptive-ceiling-swarm/agents/023/run.py (fresh private stage)"
+  ],
+  "hashes": {
+    "/private/tmp/fatstack-swarm-023/dsp-lab/src/dsp_lab/include/dsp_lab/runtime_extrema.hpp": "9b5dcdd64d94d340c21dd623d48a13bcc717244c8b492ece73af27e5c92060b1",
+    "experiments/adaptive-ceiling-swarm/agents/023/test.cpp": "f851ef95f26a8900fe10ebfd65f8cb0c672dcec492f5b1154437a016fd88793a",
+    "experiments/adaptive-ceiling-swarm/agents/023/dsp-lab.patch": "ecbaffe29f02883b4e1eb4d635d3c613cd543927619e45baa87338bfa88dbde2",
+    "/private/tmp/fatstack-swarm-023/test": "579466e05ff6b664c3ff8a1db5c2f28c67c8d60d8e99a46ec0cb2530febf0ad6"
+  },
+  "scalar_results": {
+    "chunk_certificates": 42475,
+    "extrema_mismatches": 0,
+    "decision_mismatches": 0,
+    "stale_history_queries": 0,
+    "cohorts": 20
+  },
+  "conclusions": [
+    "Exact history extrema and synthetic certificate decisions match all42475 chunk checks; no stale extrema after expiry.",
+    "Every element enqueued once and removed at most once: amortized O(1) work/sample, bounded80-entry storage per queue; burst work still possible.",
+    "022 conservatively retains stale extrema; this candidate expires exactly, including low-knee values. Current chunk must be folded BEFORE enqueue/expiry or needed early history could be lost."
+  ],
+  "limits": [
+    "No complete plugin integration, output fidelity or measured CPU benefit.",
+    "Finite values, strictly increasing nonwrapping indices, expiry before push and at most80 live indices are API preconditions. Caller must sanitize nonfinite values using existing policy.",
+    "Test mirrors certificate calculation with bound1.37; actual filter/interpolation/callback integration untested.",
+    "No hardware/listening claims, no production changes.",
+    "Initial compile failed missing standard headers; explicit existing macOS SDK include resolved it. Full shared suite/package checks deferred; private API proposal only."
+  ]
+}

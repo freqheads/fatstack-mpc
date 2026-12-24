@@ -1,0 +1,11 @@
+# Worker019: float32 fused FIR
+
+`run.py` builds an isolated full wrapper from worker015's f64 symmetric65-tap mechanism, using a private DSP Lab header with float coefficients, history, pair sums, products and accumulation. It preserves double input/output interfaces, and leaves nonlinear high-rate f64 paths unchanged. `dsp-lab.patch` is relative to worker015's private proposed shared header; `candidate.patch` applies the plugin routing to baseline source. This is a precision experiment, not an exact-preserving refactor.
+
+Run from repository root with `/private/tmp/fatstack-1.3-release-venv/bin/python experiments/adaptive-ceiling-swarm/agents/019/run.py`. It needs014/015 private fixtures and the CMSIS object record named in WORKER.md. `result.json` records exact build and contract compiler commands; compile/run `contract.cpp` against the generated private DSP Lab include and installed include. Contract covers chunk1 versus16 exact output, reset repeatability, simple impulse coefficients, asymmetric coefficient rejection and oversized-block rejection.
+
+16 complete-record synthetic comparisons at48/96kHz, blocks37/511: quiet bass, near-Nyquist tone, wake/hot excursion, noise with control automation. No fitted delay/gain or discarded startup/tails. Existing diagnostic waveform screen passes all16 versus f64 same-topology fixed8x and all16 versus015 f64 symmetric; exact comparison against015 fails all16 (570777 unequal Float words). Worst residual versus015: peak-150.515dBFS, RMS-175.453dBFS. These numbers do not establish hearing thresholds or quality improvement over1x.
+
+Worker014 fusion removes an intermediate Float boundary;015 additionally changes summation order via symmetry;017 prunes endpoints and offsets history. This experiment chooses015 unpruned as its direct precision baseline, so it does not combine pruning with float conversion or attribute fusion/symmetry differences to precision. The fixed8x reference is the current limiter-only topology, not released full-core8x.128x convergence/shared bias limits remain; no independent reference certification is claimed.
+
+Private runnable library: `/private/tmp/fatstack-swarm-019/fused.dylib`; host copied alongside. No CPU timings were run; root may measure it serially. No production edits, hardware/listening qualification or promotion claim.

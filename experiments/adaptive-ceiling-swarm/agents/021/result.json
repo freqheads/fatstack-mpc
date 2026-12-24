@@ -1,0 +1,72 @@
+{
+  "worker_id": "021",
+  "question": "Stereo-lane symmetric FIR batching with unchanged per-lane arithmetic",
+  "kind": "experiment",
+  "status": "implemented_and_tested",
+  "method": "Private DSP Lab clang 2-double vector lane kernel preserving worker015 pair-sum order; actual worker014/015 fused coefficient recipe at2/4/8x. Compare independent shared015 scalar kernels with lane-batched output including startup, impulses, unequal stereo and tails. No reassociation or horizontal reduction.",
+  "commands": [
+    [
+      "clang++",
+      "-std=c++17",
+      "-O2",
+      "-fno-fast-math",
+      "-ffp-contract=off",
+      "-isystem",
+      "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1",
+      "-I/private/tmp/fatstack-swarm-021/dsp-lab/src/dsp_lab/include",
+      "-I/private/tmp/fatstack-swarm-015/dsp-lab/src/dsp_lab/include",
+      "-I/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/dsp-lab/src/dsp_lab/include",
+      "/private/tmp/fatstack-swarm-021/contract.cpp",
+      "-o",
+      "/private/tmp/fatstack-swarm-021/contract-off"
+    ],
+    [
+      "clang++",
+      "-std=c++17",
+      "-O2",
+      "-fno-fast-math",
+      "-ffp-contract=fast",
+      "-isystem",
+      "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1",
+      "-I/private/tmp/fatstack-swarm-021/dsp-lab/src/dsp_lab/include",
+      "-I/private/tmp/fatstack-swarm-015/dsp-lab/src/dsp_lab/include",
+      "-I/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/dsp-lab/src/dsp_lab/include",
+      "/private/tmp/fatstack-swarm-021/contract.cpp",
+      "-o",
+      "/private/tmp/fatstack-swarm-021/contract-fast"
+    ]
+  ],
+  "hashes": {
+    "kernel": "1bfd632f32ae40f4fdf1e8b0d22b2e1b0397c605a9dc9488f7a52aa93170dcd9",
+    "contract": "6addd2cc0360db5a5139bc4a95c94c46e4b7c3aac86e69fece6b15ac6d3b1d6f",
+    "scalar015": "522deb88373a707bb23c83ed98c7da47b8fca8c878c73a2b160415b9977979a0"
+  },
+  "scalars": [
+    {
+      "contraction": "off",
+      "cases": 9,
+      "double_words": 73746,
+      "unequal_words": 0,
+      "peak_absolute": 0,
+      "binary_sha256": "ac0b6b2ca42e9c347aad14e792bb82ca87d4f560317e024fe299840426edf323"
+    },
+    {
+      "contraction": "fast",
+      "cases": 9,
+      "double_words": 73746,
+      "unequal_words": 5682,
+      "peak_absolute": 2.22045e-16,
+      "binary_sha256": "9ff763a4808135f791d75fe4e75ba20dbc44a5761789894bf893c5b1d078c648"
+    }
+  ],
+  "conclusions": [
+    "Contraction off is exact (73746 words); fast contraction FAILS exactness (5682 unequal words, peak2.22045e-16). Compiler changes numerical context when vectorizing lanes.",
+    "Does not remove existing014/015 fusion or symmetric pairing rounding differences versus original resampler."
+  ],
+  "limits": [
+    "No CPU timing or total-plugin speed claim.",
+    "Not integrated into full wrapper; replay/fades/automation unchanged but untested here.",
+    "clang extension prototype; ARM32, GCC and hardware not tested.",
+    "Worker017 pruning intentionally not combined: separate rounding/quality budget requires complete-consumer test."
+  ]
+}

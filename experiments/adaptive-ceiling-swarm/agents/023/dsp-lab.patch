@@ -1,0 +1,32 @@
+--- /dev/null
++++ b/src/dsp_lab/include/dsp_lab/runtime_extrema.hpp
+@@ -0,0 +1,29 @@
++#pragma once
++#include <array>
++#include <cstddef>
++#include <cstdint>
++#include <functional>
++namespace dsp_lab::runtime {
++// Fixed storage monotonic extremum. Caller supplies finite values, strictly
++// increasing indices and expires before push so at most Capacity indices live.
++// Better(a,b) means a dominates b. No allocations, no arithmetic on values.
++// Empty query uses explicit caller identity; reset drops all prior state.
++// Index wraparound is unsupported. No signal latency is introduced.
++template<class T, std::size_t Capacity, class Better=std::greater_equal<T>>
++class MonotonicExtremum {
++    static_assert(Capacity>0);
++    struct Entry {std::uint64_t index; T value;};
++    std::array<Entry,Capacity> q{};
++    std::size_t head=0,size=0;
++public:
++    void reset(){head=size=0;}
++    void expireBefore(std::uint64_t first){
++        while(size && q[head].index<first){head=(head+1)%Capacity;--size;}
++    }
++    void push(std::uint64_t index,T value){
++        while(size && Better{}(value,q[(head+size-1)%Capacity].value))--size;
++        q[(head+size)%Capacity]={index,value};++size;
++    }
++    T valueOr(T identity)const{return size?q[head].value:identity;}
++};
++}

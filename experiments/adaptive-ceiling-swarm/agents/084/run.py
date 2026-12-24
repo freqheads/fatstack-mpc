@@ -1,0 +1,15 @@
+from pathlib import Path
+import json, subprocess, difflib
+from dsp_lab.cpp import get_include
+from dsp_lab.provenance import sha256
+A=Path(__file__).resolve().parent
+P=Path('/private/tmp/fatstack-swarm-084'); P.mkdir(exist_ok=True)
+S=Path('/private/tmp/fatstack-swarm-050/src'); h=(S/'LimiterIsland.h').read_text()
+for name,body in [('Baseline',h),('NoActive',h.replace('f.active=active;','')),('SkipOffHistory',h.replace('f.input[0]=left[n];f.input[1]=right[n];','if(ceiling){f.input[0]=left[n];f.input[1]=right[n];}').replace('f.knee=knees[n];','if(ceiling)f.knee=knees[n];'))]:
+ (P/(name+'.h')).write_text(body.replace('FatstackLimiterIsland',name))
+(A/'unused-active.patch').write_text(''.join(difflib.unified_diff(h.splitlines(True),h.replace('f.active=active;','').splitlines(True),fromfile='a/LimiterIsland.h',tofile='b/LimiterIsland.h')))
+cmd=['clang++','-std=c++17','-O2','-ffp-contract=off','-fno-fast-math','-isystem','/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1','-I'+str(get_include()),'-I'+str(S),'-I'+str(P),str(A/'test.cpp'),'-o',str(P/'test')]
+b=subprocess.run(cmd,capture_output=True,text=True); (P/'build.log').write_text(b.stdout+b.stderr); b.check_returncode()
+r=subprocess.run([str(P/'test')],capture_output=True,text=True); r.check_returncode(); scalars=json.loads(r.stdout)
+result=dict(worker_id='084',question='Can explicit1x history stores be reduced without losing immediate oversampling warmup?',kind='experiment',status='implemented_and_tested',method='Private direct-island differential correctness test using worker050 SDK header and worker003 replay semantics. Baseline versus removing unused active store, and negative control omitting Off input/knee history. Whole-record bit comparisons, no timing.',commands=['/private/tmp/fatstack-1.3-release-venv/bin/python experiments/adaptive-ceiling-swarm/agents/084/run.py',cmd],hashes={'source':sha256(S/'LimiterIsland.h'),'test':sha256(A/'test.cpp'),'binary':sha256(P/'test'),'no_active':sha256(P/'NoActive.h'),'skip_off':sha256(P/'SkipOffHistory.h')},scalar_results=scalars,conclusions=['Off retains history writes and delayed-output copy despite automatic() early return; worker070 already establishes zero FIR renders/scans, not zero overhead.','Skipping Off input/knee history fails exact warmup on immediate promotion. Keep at least recent FIR/control support (64 replay and80 detector frames); delayed legacy/gain/post need32-frame history.','Unused active field store can be removed with exact tested output, but compiler may already eliminate it; no demonstrated CPU saving.'],limits=['Direct experimental island test, not complete plugin migration or hardware validation.','No CPU timings, throughput estimates, listening or broad fidelity claims.','Finite synthetic cohort; no source/production changes.','Naive history-skip intentionally falsified; no validated general ring-buffer reduction proposed.'])
+(A/'result.json').write_text(json.dumps(result,indent=2)); print(json.dumps(scalars)); assert scalars['no_active_unequal_words']==0 and scalars['skip_off_post_switch_unequal_words']>0

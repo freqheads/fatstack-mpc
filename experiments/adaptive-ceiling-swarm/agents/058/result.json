@@ -1,0 +1,51 @@
+{
+  "worker_id": "058",
+  "question": "Cross-version saved-state protocol audit through actual SDK hooks",
+  "kind": "audit",
+  "status": "measured",
+  "method": "8 candidate -> released1.3 -> candidate actual effGetChunk/effSetChunk downgrade roundtrips plus4 released loads, all four factor selections. Unknown marker version rejection tested after each case.",
+  "commands": [
+    [
+      "clang++",
+      "-std=c++17",
+      "-O2",
+      "-ffp-contract=off",
+      "-fno-fast-math",
+      "-isystem",
+      "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1",
+      "-I/private/tmp/fatstack-1.3-release-venv/lib/python3.13/site-packages/dsp_lab/include",
+      "-I/Users/cnolet/Documents/New project 2/FATSTACK-build/mpc-plugin-builder-sdk/framework",
+      "-DFATSTACK_LIMITER_ISLAND=1",
+      "-DFATSTACK_ISLAND_AUTO=1",
+      "/Users/cnolet/Documents/New project 2/fatstack-cmsis-study/fatstack-mpc/experiments/adaptive-ceiling-swarm/agents/058/test.cpp",
+      "-o",
+      "/private/tmp/fatstack-swarm-058/test"
+    ],
+    "/private/tmp/fatstack-1.3-release-venv/bin/python /Users/cnolet/Documents/New project 2/fatstack-cmsis-study/fatstack-mpc/experiments/adaptive-ceiling-swarm/agents/058/run.py"
+  ],
+  "hashes": {
+    "candidate_source": "23e33b28853d553144b478b6d5d3bdedc2316fd47ed95ab442bcf14b1842a67d",
+    "test_source": "b2181aadff2918ca84b95a373916444510aa55b1dd4bc3f104b384fe5e3f1d90",
+    "runner": "3a8505f04c4340130a1535b3645ce3a3c9ef7e7fd6dabcc50b78ec5b736025c7",
+    "binary": "555e914b7284e0c349a384c026152057d45092fa361f973277a6589f59826f61",
+    "released_binary": "fb7e2e86915b2444e9af16d3e766a6b6238e6807fe4b9b7e5640f1ac178a55e2",
+    "sdk": "d77aaf02e97d1e25ca852e4577c22f1a3edbae06d7c597fcb3c69ea296e27492"
+  },
+  "scalar_results": {
+    "downgrade_roundtrips": 8,
+    "legacy_graph_loads": 12,
+    "adaptive_intent_lost_after_released_resave": 4,
+    "factor_mismatches": 0,
+    "popup_resets": 8,
+    "unequal_chunks": 8,
+    "unknown_marker_rejected_atomically": 8
+  },
+  "conclusions": [
+    "Released states select fixed graph and preserve factor. Released1.3 accepts but discards FSAC adaptive intent on resave; all4 adaptive downgrade roundtrips become fixed. Backward load success is not bidirectional semantic preservation. Unknown marker versions rejected before mutation. Prior popup/chunk identity failures remain."
+  ],
+  "limits": [
+    "Private worker050 wrapper snapshot, copied to058; no production edits.",
+    "No audio/CPU/hardware/ARM evidence. No universal compatibility claim.",
+    "No preservation promise established for downgrade-resave; requires explicit product policy."
+  ]
+}
