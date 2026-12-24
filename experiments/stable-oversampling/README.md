@@ -178,9 +178,16 @@ silently selected from the pilot to improve the final headline.
 
 ## Next design: an adaptive ceiling
 
-The [maintained follow-up design](DESIGN.md) records the user's proposal to keep
-the factor selector as a maximum with an optional Adaptive toggle. Existing
-projects must retain fixed behavior. This is not implemented by the current
-nonzero-request study convention. The design also records missing direct CPU
-comparisons against current-topology fixed 2× and fixed 4×, and the unresolved
-legacy-versus-island fixed-reference compatibility decision.
+The [maintained follow-up design](DESIGN.md) records the clarified goal:
+improve fidelity and character over 1× while keeping total plugin CPU near 1×.
+Adaptation should be the default for selected 2×/4×/8× ceilings, with no separate
+Adaptive toggle. Existing-project compatibility must be handled internally.
+The earlier toggle suggestion is superseded. These ceilings are not implemented
+by the present nonzero-request study convention.
+
+Current savings versus fixed 8× and numerical preservation of that same-topology
+reference do not prove either quality improvement over 1× or CPU near 1×.
+Direct Auto-on comparisons to current fixed 1×/2×/4×, a validated higher-quality
+fidelity reference and actual MPC execution remain required. The current 2×/8×
+certificate is a starting point, not a permanent minimum-factor decision;
+downshifting to 1× needs separate transparency and state tests.

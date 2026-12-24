@@ -1,72 +1,95 @@
-# Follow-up: adaptation with a selected quality ceiling
+# Follow-up: adaptive ceilings with total CPU near 1×
 
-Design handoff received at the end of this native qualification: the user's
-objective is consistently high quality with lower CPU when the actual signal
-and processing permit it. Preserve the selected factor as a **maximum**, rather
-than replacing it with an unconstrained Auto setting. This is a proposal to
-carry into subsequent implementation; the final interface and every minimum
-factor choice have not been accepted as a finished product design.
+The user's clarified primary objective is **better quality, character and overall
+signal fidelity than 1×, while keeping actual total plugin CPU as close to 1×
+as possible**. Saving CPU relative to fixed 8× alone does not establish success.
+Detector, history management, transitions and occasional high-rate processing
+all count. This is an optimization objective, not a promised performance result.
+No particular CPU percentage or audibility threshold has been approved.
 
-A proposed interface is an Adaptive toggle alongside the factor selector:
+## Product behavior
 
-| State | Intended behavior |
+Adaptation should be the default whenever oversampling is selected. **Do not add
+a separate Adaptive toggle.** The earlier toggle suggestion was a recommendation
+from the side discussion, not the user's preference, and is superseded.
+
+| Selected value | Intended behavior |
 | --- | --- |
-| Adaptive off | Run the chosen factor continuously. |
-| Adaptive on | Treat the chosen factor as the ceiling; reduce only within validated fidelity gates. |
+| 1× | Base-rate processing. |
+| 2× | Adaptive processing with a maximum of 2×. |
+| 4× | Adaptive processing with a maximum of 4×. |
+| 8× | Adaptive processing with a maximum of 8×. |
 
-Conservative initial factor sets to validate:
+The selected factor is a ceiling, not a promise to run continuously at that
+factor. Safety promotions must respect it. Resolve old-project compatibility
+internally, preserving saved fixed-factor behavior and automation mappings
+without assuming that another user-facing option is required. State/version
+migration and fresh-instance behavior need explicit tests.
 
-| Ceiling | Candidate factors | Detection |
-| --- | --- | --- |
-| 1× | 1× | Disabled. |
-| 2× | 2× | Disabled; no cheaper oversampled factor in this initial policy. |
-| 4× | 2× / 4× | Conservative reductions and immediate safety promotion to 4×. |
-| 8× | 2× / 4× / 8× | Conservative reductions and safety promotion within the ceiling. |
+The present opt-in prototype implements neither these ceilings nor a finished
+interface. Any nonzero parameter-4 request currently enables the earlier
+conservative 2×/8× study controller. Do not ship that convention as the proposed
+2×/4×/8× product behavior or silently reinterpret existing saved requests.
 
-The present code implements neither this toggle nor these ceilings. Its opt-in
-study flag interprets any nonzero parameter-4 request as the earlier 2×/8× Auto
-prototype. Do not mistake that internal experiment convention for the new UI or
-ship it as compatibility behavior. The present certificate does not choose 4×;
-that decision needs a separate validation panel.
+## Quality target and references
 
-## Compatibility and quality target
+Establish an actual quality/fidelity improvement over 1×, not only preservation
+of a same-topology fixed-8× output. Use a validated higher-quality reference to
+assess aliasing and other errors. Analyze character separately and gather
+controlled listening evidence; numerical reference closeness alone cannot
+establish subjective improvement or universal inaudibility.
 
-Preserve existing saved projects' fixed-factor behavior and automation mapping;
-adaptation must be opt-in for those projects. Do not renumber the existing
-oversampling parameter or silently reinterpret a saved fixed request as Auto.
-An eventual added toggle needs explicit state/version migration tests.
+For each ceiling, also compare with its own fixed-factor result. A 4× ceiling
+cannot promise 8× quality. Retain raw, unfitted complete-record measurements,
+including startup, signal/control changes, transients, silence/wake and tails.
+The previous numerical gates were engineering screens, not user-approved
+hearing thresholds or final product acceptance criteria.
 
-Each adaptive ceiling must be tested against the **fixed result at that ceiling**.
-A 4× ceiling cannot promise 8× quality, and safety promotions must never exceed
-the chosen maximum. Preserve stable reported/measured latency, bounded handover,
-fast safety promotions and slower reductions with hysteresis/hold time. Dropping
-to 1× from oversampled operation removes resampling filters and changes response;
-it needs separate proof and is excluded from the initial adaptive sets above.
+Current evidence compares a **limiter-only oversampling topology** with its own
+fixed 8× result. Its filters, compressor and control clocks stay at host rate;
+only the clipper is oversampled. It does not preserve the released full-core
+2×/4×/8× algorithm, nor establish overall improvement over 1×. The generated MPC
+core already permits 3.072 MHz; the older 384 kHz diagnosis was incorrect.
+Keep the reference topology/version explicit and preserve legacy saved-project
+behavior until the migration and quality implications have been validated.
 
-The topology used for that reference must be explicit. Current native evidence
-compares the limiter-island Auto prototype to fixed 8× **of the limiter-island
-topology**, not to released full-core 8×. Existing projects use the released
-graph, whose oversampled tone and dynamics can differ. A transparent adaptive
-replacement for those existing fixed outputs has not been established. Keep
-legacy graph behavior/versioning until migration and listening acceptance have
-been decided; a same-numbered factor alone does not establish compatibility.
+## Processing factors to investigate
 
-## Missing comparisons and acceptance
+The current 2×/8× certificate is an initial conservative prototype, not a
+commitment to 2× as the permanent minimum. Investigate cheaper processing paths
+and lower factors when evidence shows they preserve the intended quality.
 
-Current timing files compare prototype Auto with same-topology fixed 8× and
-released full-core 8×. The Off file compares prototype Off with released 1×.
-**Direct current-prototype Auto versus same-topology fixed 2× and fixed 4× CPU
-pairs are missing.** Do not substitute timings from the old full-core topology.
-Add those direct comparisons when evaluating the respective ceilings, using
-identical signals, controls, reset/loop policy and callback sizes, and include
-the controller, history replay and transitions in cost.
+Dropping to 1× removes resampling filters and changes response. It is not assumed
+transparent: validate bandwidth/phase, state handover, stable latency and
+transient behavior before using it adaptively. Likewise, automatic 4× decisions
+and lower ceilings need their own tests. Use fast safety promotions and cautious
+reductions with hysteresis/hold time, without trading fidelity for a favorable
+CPU number.
 
-Retain per-ceiling fixed-reference fidelity scores, raw alternating CPU pairs,
-actual selected-factor traces, rapid ceiling/toggle automation, saved-state
-migration, silence/wake, host-rate/block changes and prospective holdouts.
-The present 8×-reference native scenario medians range from 54.6% CPU reduction
-to 0.8% overhead; they are workload-specific, not actual MPC measurements.
+## Required comparisons and promotion evidence
 
-Before promotion, qualify actual ARM execution and callback deadlines, authorized
-representative material and controlled listening. No source pin, release,
-installation or restart is authorized by this design note.
+Use the **same inputs, controls, block/rate, reset/warmup, loop policy and timing
+method** for the complete current prototype versus:
+
+- Current-topology fixed 1×, plus the released 1× implementation where relevant.
+- Current-topology fixed 2× and fixed 4×.
+- Current-topology fixed 8× and the validated higher-quality fidelity reference.
+
+Include both low-risk and demanding/transient material, controller cost,
+history/replay, transitions, timing distributions and callback tails. Retain
+serial raw pairs and negative results. Any separate comparison to the released
+full-core topology must be labeled as such.
+
+Existing native files compare Auto with same-topology fixed 8× and released
+full-core 8×. `cpu-off.json` compares **prototype Off**, not Auto-on, to released
+1×. Direct Auto-on versus current fixed 1×/2×/4× comparisons are missing.
+The reported 51–55% quiet-case savings versus fixed 8× therefore do not prove
+that Auto is near 1× or that it improves fidelity over 1×.
+
+Promotion requires both demonstrated improvement over 1× and meaningful CPU
+reductions, including actual MPC execution before any hardware-performance
+claim. Validate prospective holdouts, selected-factor traces, rapid ceiling
+changes, saved-state migration, long silence/wake, rate/block changes,
+authorized representative material and controlled listening. Current native
+technical success alone is not product acceptance or permission to release,
+install or restart anything.
