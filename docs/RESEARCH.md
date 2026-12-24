@@ -103,3 +103,10 @@ functional/listening acceptance remain open. The
 [recovery and benchmark report](../experiments/oversampling-promotion-checks/arm64-recovery/README.md)
 retains the original failure, actual fix controls, paired timings and verified
 temporary-file cleanup. No app restart or release was performed.
+
+The next [controller-overhead study](../experiments/oversampling-controller-overhead/README.md)
+tests an eligibility-first check without changing detector history or decisions.
+It preserves 384 native audio/routing comparisons and 256 MPC renders exactly.
+A 48 kHz CPU pilot finds small savings (about 0.2–1.3% on three profiles), with
+quiet bass effectively unchanged. It does not resolve the larger controller
+overhead or change production defaults.

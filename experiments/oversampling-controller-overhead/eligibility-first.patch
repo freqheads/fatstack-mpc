@@ -1,0 +1,13 @@
+--- a/src/LimiterIsland.h
++++ b/src/LimiterIsland.h
+@@ -117,8 +117,8 @@
+         const bool witness=finite&&samplePeak*interpolationBound>=double(std::min(1.f,kneeValue))*.98;
+         const auto extrema=livedExtrema.push(samplePeak,kneeValue,witness,finite);
+         const auto variation=variationWindow.push({double(float(left)),double(float(right))});
+-        const bool transparent=paths[std::size_t(ceiling-1)].linearResponse.allows(variation,relativeTransparencyBudget,absoluteTransparencyBudget,numericalReferenceFloor);
+-        const bool linear=transparent&&finite&&!extrema.forcedNegative&&extrema.high*interpolationBound<double(std::min(1.f,extrema.low))*.98;
++        const bool eligible=finite&&!extrema.forcedNegative&&extrema.high*interpolationBound<double(std::min(1.f,extrema.low))*.98;
++        const bool linear=eligible&&paths[std::size_t(ceiling-1)].linearResponse.allows(variation,relativeTransparencyBudget,absoluteTransparencyBudget,numericalReferenceFloor);
+         if(!linear)initialLinearPermit=false;
+         safeFrames=linear?safeFrames+1:0;
+         return {linear,linear&&(initialLinearPermit||safeFrames>=std::uint64_t(81))?ceiling+3:ceiling};
