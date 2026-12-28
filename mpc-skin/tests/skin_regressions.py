@@ -442,8 +442,13 @@ for name,value_left in [('Oversampling',326),('Auto Gain',783),('Mix',1062)]:
     first=np.flatnonzero(np.asarray(frame)[10,:,3]>0)
     assert gx+int(first.min())+3==label_left, f'{name} outline does not meet the label edge'
 
-reference = Image.open(root/'artwork-input/freqheads/user-reference.png').convert('RGBA').resize((1280,628),Image.Resampling.LANCZOS)
-assert np.array_equal(np.asarray(reference)[:185],np.asarray(background)[:185]), 'Supplied header/brand artwork changed'
+artwork = root/'artwork-input/freqheads'
+reference = Image.open(artwork/'user-reference.png').convert('RGBA')
+with Image.open(artwork/'freqheads-waveform.png') as waveform:
+    assert waveform.size == (75, 79)
+    reference.paste(waveform, (1335, 44))
+reference = reference.resize((1280,628),Image.Resampling.LANCZOS)
+assert np.array_equal(np.asarray(reference)[:185],np.asarray(background)[:185]), 'Header and updated FreqHeads artwork differ from the source'
 # Endpoints for human review: same live value position, no baked slider remnants.
 contact = Image.new('RGBA',(300,5*70),'#160c1d')
 f = ImageFont.truetype('/System/Library/Fonts/Supplemental/Arial Bold.ttf',31)
@@ -452,4 +457,4 @@ for row,percent in enumerate((0,25,50,75,100)):
     ImageDraw.Draw(crop).text((192,39),f'{percent}%',font=f,anchor='mm',fill='#ffed00')
     contact.alpha_composite(crop,(0,row*70))
 contact.save(Path(environ.get('TEST_AUDIO_DIR', str(root)))/'mix-regression-preview.png')
-print('PASS FreqHeads live controls, 4 captioned choices and live Mix slider, no close-X controls, native rotating metal knobs, meter-aligned unnumbered fader marks, +6 dB peak-only red overlays, Q-Links and original branding')
+print('PASS FreqHeads live controls, 4 captioned choices and live Mix slider, no close-X controls, native rotating metal knobs, meter-aligned unnumbered fader marks, +6 dB peak-only red overlays, Q-Links and updated branding')

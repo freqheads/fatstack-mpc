@@ -317,8 +317,10 @@ def main():
             generated.unlink()
     (SKINS/'knob-ring.png').unlink(missing_ok=True)
     background = Image.open(ARTWORK/'clean-plate.png').convert('RGBA')
-    # Static asset slicing preserves the supplied branding exactly.
+    # Apply the recolored FreqHeads bars to the supplied header before scaling.
     original = Image.open(ARTWORK/'user-reference.png').convert('RGBA')
+    with Image.open(ARTWORK/'freqheads-waveform.png') as waveform:
+        original.paste(waveform, (1335, 44))
     background.paste(original.crop((0, 0, original.width, 270)), (0, 0))
     background = background.resize(CANVAS, Image.Resampling.LANCZOS)
     # Slice the existing caption tiles with their original artwork and type.
